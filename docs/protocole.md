@@ -76,7 +76,7 @@ Le module répond en **deux temps** :
 |---|---|
 | `accepted` | Ordre reçu, le mouvement commence. |
 | `done` | Terminé. Arrive seul si le module était déjà dans la position demandée. |
-| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `sequence` (une séquence est en cours), `moving` (un mouvement est en cours), `busy`, `bad_position`, `bad_config`, `unknown_command`. |
+| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `sequence` (une séquence est en cours), `moving` (un mouvement est en cours), `updating` (une mise à jour est en cours), `busy`, `bad_position`, `bad_config`, `unknown_command`. |
 | `failed` | Le mouvement a commencé mais n'a pas abouti, avec `reason`. |
 
 | Ordre | Champs | Effet |
@@ -85,6 +85,7 @@ Le module répond en **deux temps** :
 | `get_state` | | Fait republier `state`. |
 | `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence ou un mouvement, et (`bad_config`) si une valeur sort des limites. |
 | `reset_sequence` | | Abandonne la séquence en cours et rend la main. |
+| `update` | `url`, `size`, `sha256` | Installe un nouveau programme (voir « Les mises à jour »). |
 | `restart` | | Redémarre le module. |
 | `sim_pass` | | ESP32 nu seulement : fait comme si un train passait. |
 
@@ -163,6 +164,33 @@ Les réglages, tels que publiés sur `config` et acceptés par `set_config` :
 
 Cette logique est écrite à part (`src/circuit.cpp`) et essayée sur PC, sans carte : voir `test/`.
 
+## Les mises à jour
+
+Le programme du module se remplace à distance, sans câble.
+
+```json
+{"id": "u7", "cmd": "update", "url": "http://192.168.1.23:8080/firmware.bin", "size": 1204208, "sha256": "604c765d…"}
+```
+
+1. Le module répond `accepted`, puis télécharge le fichier en publiant `{"event": "update_progress", "percent": 40}` tous les 10 %. Pendant ce temps il refuse tout autre ordre (`updating`).
+2. Il calcule l'empreinte SHA-256 de ce qu'il a reçu. Si elle ne correspond pas, il répond `failed` (`checksum`) et garde son programme.
+3. Sinon il répond `done` et redémarre sur le nouveau programme, écrit **à côté** de l'ancien.
+4. Le nouveau programme est **à l'essai** : `status` porte `"trial": true`. Il n'est confirmé qu'après être resté relié au serveur 10 secondes ; le module publie alors `update_done`.
+5. S'il plante, ou s'il n'est pas relié au bout de 90 secondes, le module redémarre sur l'ancien programme, resté intact, et publie `update_rolled_back`.
+
+| `reason` d'un `failed` | Sens |
+|---|---|
+| `download` | Téléchargement refusé ou interrompu. |
+| `size` | Le fichier n'a pas la taille annoncée. |
+| `checksum` | L'empreinte ne correspond pas : fichier abîmé. |
+| `no_space` | Le programme est trop gros. |
+| `flash` | Écriture impossible. |
+| `bad_request` | Adresse, taille ou empreinte manquante. |
+
+Une mise à jour est refusée (`busy`) pendant un mouvement, une séquence, ou tant que le programme en place est encore à l'essai.
+
+Mesuré sur ESP32 : 6 à 7 secondes pour télécharger et installer 1,2 Mo, puis 1,3 seconde de redémarrage.
+
 ## La mise en route
 
 Elle se fait en **Bluetooth**, depuis la page « Ajouter un module ». L'utilisateur ne tape ni adresse, ni nom de réseau.
@@ -204,7 +232,7 @@ Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi c
 - **Contrôle du code d'appairage** par le serveur, et rattachement du module à un compte. Le banc d'essai accepte tout le monde.
 - **Code QR** sur le module, pour ne même pas taper le code : la page le lirait dans l'adresse (`?code=`), c'est prévu côté page.
 - **Le mot de passe du Wi-Fi circule en clair dans le Bluetooth**, protégé seulement par la courte portée et le code. À chiffrer avant toute vente.
-- **Mises à jour à distance.**
+- **Mises à jour signées.** L'empreinte protège d'un fichier abîmé, pas d'un fichier malveillant : quiconque peut publier sur le serveur peut faire installer un programme. À signer, et à télécharger en liaison chiffrée, avant toute vente.
 - **Ordre différé** : « change de voie dès que le train est passé », pour les timelines.
 - **Sens de passage** : avec un seul détecteur, le module compte sans connaître le sens. La seconde entrée de la carte le permettrait.
 - **Liaison directe entre modules**, pour le panneau de contrôle et les sécurités.

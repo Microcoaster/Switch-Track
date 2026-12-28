@@ -114,7 +114,7 @@ void Pairing::loop(uint32_t now) {
   // Il revient au prochain démarrage si le module n'est pas relié.
   if (!link_->online()) onlineSince_ = 0;
   else if (!onlineSince_) onlineSince_ = now | 1;
-  if (onlineSince_ && now - onlineSince_ > 30000 && !watchingJoin_ && !watchingServer_ && !scanning_ &&
+  if (onlineSince_ && (int32_t)(now - onlineSince_) > 30000 && !watchingJoin_ && !watchingServer_ && !scanning_ &&
       bleServer->getConnectedCount() == 0) {
     NimBLEDevice::deinit(true);
     tx = nullptr;

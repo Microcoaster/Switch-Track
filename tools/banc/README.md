@@ -56,4 +56,8 @@ Sur l'ESP32 :
 
 Sur la carte du module, « Type de circuit » ouvre les réglages : manuel, ou automatique avec le nombre de passages avant et après le changement de voie. La page dit en clair ce que le module fera. Avec un ESP32 nu, le bouton « Simuler un passage » remplace le détecteur. Le faux module, lui, reste en manuel.
 
+## Mettre à jour un module
+
+Le banc propose aux modules le programme compilé sur ce PC (`pio run`). Quand sa version diffère de celle d'un module, un bouton « Installer » apparaît sur sa carte. Le module télécharge, vérifie, redémarre, puis confirme la nouvelle version ; s'il n'y arrive pas, il revient seul à l'ancienne.
+
 Les messages échangés sont décrits dans [docs/protocole.md](../../docs/protocole.md).

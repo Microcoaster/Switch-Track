@@ -17,6 +17,7 @@
 #include "link.h"
 #include "pairing.h"
 #include "switch_track.h"
+#include "updater.h"
 
 namespace {
 const int PIN_BUTTON = 0;
@@ -27,9 +28,18 @@ Settings settings;
 Link link_;
 SwitchTrack track;
 Pairing pairing;
+Updater updater;
+
+// Une mise à jour demandée, à lancer hors du traitement des messages.
+struct {
+  bool waiting = false, running = false;
+  String id, url, sha256;
+  size_t size = 0;
+} update_;
 
 String pendingId;        // numéro de l'ordre en cours, pour le compte rendu d'arrivée
 uint32_t lastState = 0;
+const char *pendingOutcome = nullptr;   // résultat de la dernière mise à jour, à annoncer une fois relié
 bool stateDirty = true;
 bool configDirty = true;
 
@@ -45,9 +55,10 @@ void sendAck(const String &id, const char *status, const char *reason = nullptr)
   link_.publish("ack", out);
 }
 
-void sendEvent(const char *name) {
+void sendEvent(const char *name, int percent = -1) {
   JsonDocument d;
   d["event"] = name;
+  if (percent >= 0) d["percent"] = percent;
   d["trainCount"] = track.trainCount();
   d["uptime"] = millis() / 1000;
   String out;
@@ -61,6 +72,7 @@ void sendStatus() {
   d["type"] = "switch-track";
   d["name"] = "Switch Track";
   d["fw"] = MC_FW_VERSION;
+  if (updater.onTrial()) d["trial"] = true;
   d["hw"] = "devkit";
   d["ip"] = WiFi.localIP().toString();
   String out;
@@ -179,6 +191,10 @@ void onCommand(const char *json, size_t len) {
   }
   String id = d["id"] | "";
   const char *cmd = d["cmd"] | "";
+  if (update_.waiting || update_.running) {
+    sendAck(id, "rejected", "updating");
+    return;
+  }
   if (!strcmp(cmd, "set_position")) {
     const char *p = d["position"] | "";
     if (!strcmp(p, "left")) order(Position::Left, id, "server");
@@ -200,6 +216,16 @@ void onCommand(const char *json, size_t len) {
     track.simulatePass(millis());
     sendAck(id, "done");
 #endif
+  } else if (!strcmp(cmd, "update")) {
+    if (track.moving() || track.sequence().locked()) {
+      sendAck(id, "rejected", "busy");
+    } else {
+      update_.id = id;
+      update_.url = d["url"] | "";
+      update_.sha256 = d["sha256"] | "";
+      update_.size = d["size"] | 0;
+      update_.waiting = true;
+    }
   } else if (!strcmp(cmd, "restart")) {
     sendAck(id, "done");
     delay(100);
@@ -208,6 +234,26 @@ void onCommand(const char *json, size_t len) {
   } else {
     sendAck(id, "rejected", "unknown_command");
   }
+}
+
+// Télécharge et installe le nouveau programme. Pendant ce temps le module ne
+// fait rien d'autre : il refuse les ordres et garde seulement sa liaison en vie.
+void runUpdate() {
+  update_.waiting = false;
+  update_.running = true;
+  sendAck(update_.id, "accepted");
+  const char *why = updater.install(
+      update_.url, update_.sha256, update_.size, [] { link_.loop(millis()); },
+      [](int percent) { sendEvent("update_progress", percent); });
+  update_.running = false;
+  if (why) {
+    sendAck(update_.id, "failed", why);
+    return;
+  }
+  sendAck(update_.id, "done");
+  delay(100);
+  link_.goodbye();
+  ESP.restart();
 }
 
 void handleButton(uint32_t now) {
@@ -247,12 +293,23 @@ void setup() {
   track.begin((Position)settings.lastPosition, settings.circuit);
   link_.begin(settings, onCommand);
   pairing.begin(settings, link_);
+  updater.begin();
 }
 
 void loop() {
   uint32_t now = millis();
+#ifndef MC_TEST_NO_LINK
   link_.loop(now);
+#endif
   pairing.loop(now);
+  updater.loop(now, link_.online());
+  if (update_.waiting && link_.online()) runUpdate();
+  switch (updater.takeOutcome()) {
+    case UpdateOutcome::Done: pendingOutcome = "update_done"; break;
+    case UpdateOutcome::RolledBack: pendingOutcome = "update_rolled_back"; break;
+    default: break;
+  }
+
   track.loop(now);
   handleButton(now);
   handleLed(now);
@@ -276,6 +333,11 @@ void loop() {
     sendStatus();
     stateDirty = true;
     configDirty = true;
+  }
+  if (pendingOutcome && link_.online()) {
+    sendStatus();  // la version annoncée n'est plus « à l'essai »
+    sendEvent(pendingOutcome);
+    pendingOutcome = nullptr;
   }
   if (link_.online() && configDirty) sendConfig();
   if (link_.online() && (stateDirty || now - lastState > STATE_EVERY_MS)) sendState(now);

@@ -8,6 +8,18 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const creeAedes = require('aedes');
+const crypto = require('crypto');
+
+// Le programme compilé sur ce PC, proposé aux modules comme mise à jour.
+const RACINE = path.join(__dirname, '..', '..');
+const FIRMWARE = path.join(RACINE, '.pio', 'build', 'devkit', 'firmware.bin');
+function firmware() {
+  try {
+    const octets = fs.readFileSync(FIRMWARE);
+    const version = (/MC_FW_VERSION=\\"([^\\"]+)/.exec(fs.readFileSync(path.join(RACINE, 'platformio.ini'), 'utf8')) || [])[1] || '?';
+    return { octets, version, size: octets.length, sha256: crypto.createHash('sha256').update(octets).digest('hex') };
+  } catch { return null; }
+}
 
 const MQTT_PORT = Number(process.env.MQTT_PORT || 1883);
 const WEB_PORT = Number(process.env.WEB_PORT || 8080);
@@ -68,8 +80,36 @@ async function main() {
         }
       });
     } else if (req.url === '/infos') {
+      const f = firmware();
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ adresses: adressesLocales(), port: MQTT_PORT }));
+      res.end(JSON.stringify({ adresses: adressesLocales(), port: MQTT_PORT, firmware: f && { version: f.version, size: f.size } }));
+    } else if (req.url === '/firmware.bin') {
+      const f = firmware();
+      if (!f) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': f.size });
+      res.end(f.octets);
+    } else if (req.url === '/maj' && req.method === 'POST') {
+      // Demande à un module d'installer le programme compilé sur ce PC.
+      let corps = '';
+      req.on('data', c => { corps += c; if (corps.length > 2000) req.destroy(); });
+      req.on('end', () => {
+        try {
+          const { id, abime } = JSON.parse(corps);
+          if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) throw new Error('identifiant');
+          const f = firmware();
+          if (!f) throw new Error('pas de programme compilé');
+          // L'adresse de ce PC telle que le module la voit : celle de sa propre liaison.
+          const vue = aedes.clients[id]?.conn?.localAddress?.replace(/^::ffff:/, '') || adressesLocales()[0];
+          // « abime » : essai volontaire avec une fausse empreinte, que le module doit refuser.
+          const message = { id: `b${++numero}`, cmd: 'update', url: `http://${vue}:${WEB_PORT}/firmware.bin`, size: f.size, sha256: abime ? '0'.repeat(64) : f.sha256, version: f.version };
+          aedes.publish({ topic: `mc/v1/${id}/cmd`, payload: JSON.stringify(message), qos: 1 }, () => {});
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ envoye: message }));
+        } catch (e) {
+          res.writeHead(400);
+          res.end(String(e.message));
+        }
+      });
     } else if (req.url === '/' || req.url === '/index.html') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(fs.readFileSync(path.join(__dirname, 'page.html')));

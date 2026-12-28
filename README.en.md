@@ -55,9 +55,9 @@ The actuator has its own end stops: when it reaches the end, it cuts out by itse
 
 The whole module is modelled with the real MicroCoaster parts: the rails, the supports and their joints, the ground plates, the train, and the switch block with its actuator. The v1.0 board sits in it exactly as designed, component by component.
 
-<img src="docs/en/schemas/plans-3d.jpg" alt="Four views of the 3D model: the train entering the switch, the train up the spike, a cutaway showing the board on its mount under the track, and a top view with the track removed, showing the board, the cable duct and the actuator and sensor cables." width="100%">
+<img src="docs/en/schemas/plans-3d.jpg" alt="Four views of the 3D model: the train entering the switch, the train up the spike, a cutaway showing the board on its mount under the track, and a top view with the track removed, showing the board, the two actuator wires and the three detector wires." width="100%">
 
-The board sits under the track, on a printed mount that clamps onto the two bars of the switch block. Four screws hold the board, the two cells hang underneath, and the LEDs and buttons face outwards. Two wires run from the actuator to the `ACTUATOR` terminal, and the cable of the detector, placed at the exit of the switch, runs down a leg to the `SENSOR 1` terminal. Everything goes through a cable duct.
+The board sits under the track, on a printed mount that clamps onto the two bars of the switch block. Four screws hold the board, the two cells hang underneath, and the LEDs and buttons face outwards. Two wires, red and black, leave the back of the actuator and run along the board to the `ACTUATOR` terminal. The detector is set into the floor of the track, between the two rails, in the middle of the fixed exit section. Its three wires run under the rail, drop straight down a rod fixed to the board mount, pass under the board around the cells, and reach the `SENSOR 1` terminal.
 
 > [!NOTE]
 > The mount, the wiring and the detector position are a proposal drawn in the model: they have not been printed or fitted on a real module yet.

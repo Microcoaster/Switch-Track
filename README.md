@@ -55,9 +55,9 @@ Le vérin possède ses propres butées : arrivé au bout, il se coupe tout seul.
 
 Le module entier est modélisé avec les vraies pièces MicroCoaster : les rails, les supports et leurs joints, les plaques de sol, le train, et le bloc d'aiguillage avec son vérin. La carte v1.0 y est posée telle qu'elle a été conçue, composant par composant.
 
-<img src="docs/schemas/plans-3d.jpg" alt="Quatre plans de la maquette 3D : le train qui s'engage sur l'aiguillage, le train dans le spike, une vue en coupe qui montre la carte sur son support sous la voie, et une vue de dessus, voie retirée, avec la carte, la goulotte et les câbles du vérin et du détecteur." width="100%">
+<img src="docs/schemas/plans-3d.jpg" alt="Quatre plans de la maquette 3D : le train qui s'engage sur l'aiguillage, le train dans le spike, une vue en coupe qui montre la carte sur son support sous la voie, et une vue de dessus, voie retirée, avec la carte, les deux fils du vérin et les trois fils du détecteur." width="100%">
 
-La carte est logée sous la voie, sur un support imprimé qui se serre sur les deux barres du bloc d'aiguillage. Quatre vis tiennent la carte, les deux accus pendent dessous, et les LED et les boutons regardent vers l'extérieur. Deux fils vont du vérin au bornier `ACTUATOR`, et le câble du détecteur, placé à la sortie de l'aiguillage, descend le long d'un pied jusqu'au bornier `SENSOR 1`. Tout passe par une goulotte.
+La carte est logée sous la voie, sur un support imprimé qui se serre sur les deux barres du bloc d'aiguillage. Quatre vis tiennent la carte, les deux accus pendent dessous, et les LED et les boutons regardent vers l'extérieur. Deux fils, rouge et noir, sortent à l'arrière du vérin et longent la carte jusqu'au bornier `ACTUATOR`. Le détecteur est encastré dans le fond de la voie, entre les deux rails, au milieu du tronçon fixe de sortie. Ses trois fils filent sous le rail, descendent tout droit le long d'une tige fixée au support de la carte, passent sous la carte en contournant les accus, et arrivent au bornier `SENSOR 1`.
 
 > [!NOTE]
 > Le support, le câblage et la place du détecteur sont une proposition dessinée dans la maquette : ils n'ont pas encore été imprimés ni montés sur un vrai module.

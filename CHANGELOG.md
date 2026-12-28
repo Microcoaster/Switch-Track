@@ -4,6 +4,9 @@ Tous les changements notables de ce projet sont consignés ici.
 
 ## [Unreleased]
 
+- Retrait du programme 2.0.0 (montage DRV8871) : il ne convient pas à la carte v1.0. Le firmware v1.0 est en cours d'écriture.
+- Page du dépôt refaite : animation et plans 3D du module, carte v1.0, comportement prévu du firmware.
+
 ## [2.0.0] - 04-10-2025
 
 - Pilotage du vérin par DRV8871 sur les GPIO 21 et 22, en remplacement de la commande directe.

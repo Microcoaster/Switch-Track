@@ -15,6 +15,8 @@ Comme les autres modules, il se configure au premier démarrage par portail capt
 
 **Version 2.0.0**
 
+**Carte Switch Track v1.0.** Une nouvelle carte a été conçue pour ce module : ESP32, USB-C, deux accus 18650 rechargés par la carte, vérin linéaire. Sa [page de présentation](https://microcoaster.github.io/Switch-Track/) la montre en détail, avec une vue 3D, et ses fichiers sont dans [`hardware/`](hardware/). Le programme décrit ci-dessous vise le montage précédent : il ne doit pas être téléversé tel quel sur la carte v1.0, dont les broches diffèrent.
+
 <img src="docs/sections/s01.png" alt="01 Principe" width="100%">
 
 Le module ne décide rien. Il reçoit un ordre de position, actionne le vérin, vérifie que la position est atteinte, et rend compte. C'est le contrôleur qui sait si la voie en aval est libre et si le changement est autorisé.

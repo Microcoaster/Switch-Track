@@ -184,8 +184,8 @@ Les deux accus 18650 et le vérin ne font pas partie de la commande.
 <a id="logiciel"></a>
 <img src="docs/sections/s12.png" alt="12 Le logiciel" width="100%">
 
-> [!WARNING]
-> Le programme présent dans ce dépôt, en version 2.0.0, vise le montage précédent : un DRV8871 sur les broches 21 et 22, deux LED sur les broches 2 et 4. **Il ne doit pas être téléversé tel quel sur la carte v1.0**, dont les broches diffèrent : la broche 2, par exemple, y est une autorisation de charge.
+> [!NOTE]
+> L'ancien programme (version 2.0.0, écrit pour le montage précédent à DRV8871) a été retiré de ce dépôt : il n'était pas fait pour la carte v1.0 et ne doit pas y être téléversé. Il reste dans l'historique du dépôt.
 
 Le firmware de la carte v1.0 est **en cours d'écriture**. Ce qu'il fera, vu de l'utilisateur :
 
@@ -198,7 +198,7 @@ La carte lui impose aussi six règles, qui viennent directement de son électron
 
 <img src="docs/schemas/exigences.png" alt="Six exigences. Au démarrage : les deux autorisations de charge à 0 avant toute autre chose, et le chien de garde activé. Charger : seulement si chaque accu est à 3,0 V ou plus, arrêt à 4,20 V au repos, reprise sous 4,15 V, douze heures au plus. Bouger : le pont réveillé uniquement pendant un mouvement, et 6 V en moyenne au plus sur le vérin. Fin de course : courant du vérin sous 50 mA pendant 50 ms, avec une durée maximale par mouvement. Sur accus : aucun mouvement sous 7,0 V au total. Défaut : arrêt immédiat et signalement si le pont ou le fusible électronique se plaint." width="100%">
 
-Ce qui ne change pas : la configuration au premier démarrage par portail captif, la liaison avec le contrôleur, et les messages échangés. Les trois sections qui suivent décrivent le programme actuel, et ce protocole sera conservé.
+Ce qui ne change pas : la liaison avec le contrôleur et les messages échangés. La section suivante décrit ce protocole, que le nouveau firmware conservera.
 
 <a id="protocole"></a>
 <img src="docs/sections/s13.png" alt="13 Le protocole" width="100%">
@@ -236,38 +236,16 @@ Le module répond à chaque commande et envoie une télémétrie périodique ave
 <a id="mise-en-service"></a>
 <img src="docs/sections/s14.png" alt="14 Mise en service" width="100%">
 
-Cette section concerne le programme actuel, sur le montage précédent.
+Cette section sera écrite avec le firmware v1.0 : première configuration, téléversement, et ce que montrent les LED.
 
-Copiez d'abord [`include/env.h.example`](include/env.h.example) en `include/env.h` et renseignez-le : identifiants du portail de secours, identité du module et son secret. Ce fichier n'est pas versionné, et sans lui le programme ne compile pas.
-
-Nécessite [PlatformIO](https://platformio.org/) dans Visual Studio Code.
-
-```bash
-pio run                  # compilation
-pio run -t upload        # téléversement du programme
-pio run -t uploadfs      # téléversement du portail vers LittleFS
-pio device monitor       # console série, 115200 bauds
-```
-
-1. Alimenter le module. Il crée un point d'accès Wi-Fi.
-2. S'y connecter et ouvrir `http://192.168.4.1`.
-3. Renseigner le réseau de destination.
-4. Le module redémarre, rejoint le réseau et s'annonce auprès du serveur.
-
-Les identifiants Wi-Fi restent en mémoire du module, jamais dans le dépôt.
+En attendant, une carte tout juste fabriquée se met en service avec la [fiche de tests](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) et son [programme d'essai](hardware/tests/SwitchTrack_test/), qui vérifient la carte étape par étape avant de charger le moindre firmware.
 
 <a id="ecosysteme"></a>
 <img src="docs/sections/s15.png" alt="15 Écosystème, licences et auteur" width="100%">
 
-```ini
-links2004/WebSockets        ; liaison avec le contrôleur
-bblanchon/ArduinoJson       ; messages échangés
-ayresnet/AyresWiFiManager   ; portail captif et reconnexion
-```
+Le socle commun à tous les modules est le [WiFi Manager](https://github.com/Microcoaster/MicroCoaster_WifiManager), le [Banc LED](https://github.com/Microcoaster/ESP-32-led) en est la version d'essai sans mécanique, et le pilotage se fait depuis la [WebApp](https://github.com/Microcoaster/MicroCoasterWebApp).
 
-Système de fichiers embarqué : **LittleFS**, il héberge les pages du portail. Le socle commun à tous les modules est le [WiFi Manager](https://github.com/Microcoaster/MicroCoaster_WifiManager), le [Banc LED](https://github.com/Microcoaster/ESP-32-led) en est la version d'essai sans mécanique, et le pilotage se fait depuis la [WebApp](https://github.com/Microcoaster/MicroCoasterWebApp).
-
-**Deux licences.** Les fichiers de la carte, dans [`hardware/`](hardware/), sont du matériel libre, sous [CERN-OHL-S v2](hardware/LICENSE). Le reste du dépôt, dont le programme, suit la [licence du dépôt](LICENCE).
+**Deux licences.** Les fichiers de la carte, dans [`hardware/`](hardware/), sont du matériel libre, sous [CERN-OHL-S v2](hardware/LICENSE). Le reste du dépôt suit la [licence du dépôt](LICENCE).
 
 Les images de cette page ne sortent d'aucun logiciel de dessin : ce sont des pages HTML capturées par Chrome et des SVG écrits par un script, rangés dans [`docs/tools/`](docs/tools/). Changer un texte, c'est changer une ligne.
 

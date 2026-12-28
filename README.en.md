@@ -184,8 +184,8 @@ The two 18650 cells and the actuator are not part of the order.
 <a id="firmware"></a>
 <img src="docs/en/sections/s12.png" alt="12 Firmware" width="100%">
 
-> [!WARNING]
-> The firmware in this repository, version 2.0.0, targets the previous assembly: a DRV8871 on pins 21 and 22, two LEDs on pins 2 and 4. **It must not be uploaded as is to the v1.0 board**, whose pins differ: pin 2, for instance, is a charge enable there.
+> [!NOTE]
+> The previous firmware (version 2.0.0, written for the earlier DRV8871 assembly) has been removed from this repository: it was not made for the v1.0 board and must not be uploaded to it. It remains in the history of the repository.
 
 The firmware of the v1.0 board is **being written**. What it will do, seen from the user:
 
@@ -198,7 +198,7 @@ The board also imposes six rules on it, which come straight from its electronics
 
 <img src="docs/en/schemas/exigences.png" alt="Six requirements. At start-up: both charge enables low before anything else, and the watchdog enabled. Charging: only if each cell is at 3.0 V or more, stop at 4.20 V at rest, resume below 4.15 V, twelve hours at most. Moving: the bridge awake only during a move, and 6 V on average at most across the actuator. End of travel: actuator current below 50 mA for 50 ms, with a maximum duration per move. On cells: no move below 7.0 V in total. Fault: immediate stop and report if the bridge or the electronic fuse complains." width="100%">
 
-What does not change: configuration on first boot through a captive portal, the link to the controller, and the messages exchanged. The three sections that follow describe the current firmware, and that protocol will be kept.
+What does not change: the link to the controller and the messages exchanged. The next section describes that protocol, which the new firmware will keep.
 
 <a id="protocol"></a>
 <img src="docs/en/sections/s13.png" alt="13 Protocol" width="100%">
@@ -236,38 +236,16 @@ The module answers every command and sends periodic telemetry with its position 
 <a id="bringing-it-up"></a>
 <img src="docs/en/sections/s14.png" alt="14 Bringing it up" width="100%">
 
-This section is about the current firmware, on the previous assembly.
+This section will be written with the v1.0 firmware: first configuration, upload, and what the LEDs show.
 
-First copy [`include/env.h.example`](include/env.h.example) to `include/env.h` and fill it in: fallback portal credentials, the module identity and its secret. That file is not in git, and without it the firmware does not compile.
-
-Requires [PlatformIO](https://platformio.org/) inside Visual Studio Code.
-
-```bash
-pio run                  # build
-pio run -t upload        # upload the firmware
-pio run -t uploadfs      # upload the portal to LittleFS
-pio device monitor       # serial console, 115200 baud
-```
-
-1. Power the module. It creates a Wi-Fi access point.
-2. Connect to it and open `http://192.168.4.1`.
-3. Enter the target network.
-4. The module reboots, joins the network and announces itself to the server.
-
-The Wi-Fi credentials stay in the module's memory, never in the repository.
+Until then, a freshly built board is brought up with the [test sheet](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) and its [test program](hardware/tests/SwitchTrack_test/), which check the board step by step before any firmware is loaded.
 
 <a id="ecosystem"></a>
 <img src="docs/en/sections/s15.png" alt="15 Ecosystem, licences and author" width="100%">
 
-```ini
-links2004/WebSockets        ; link to the controller
-bblanchon/ArduinoJson       ; the messages exchanged
-ayresnet/AyresWiFiManager   ; captive portal and reconnection
-```
+The common base for every module is the [WiFi Manager](https://github.com/Microcoaster/MicroCoaster_WifiManager/blob/main/README.en.md), the [LED bench](https://github.com/Microcoaster/ESP-32-led/blob/main/README.en.md) is its test version without the mechanics, and the driving is done from the [WebApp](https://github.com/Microcoaster/MicroCoasterWebApp/blob/main/README.en.md).
 
-Embedded filesystem: **LittleFS**, which holds the portal pages. The common base for every module is the [WiFi Manager](https://github.com/Microcoaster/MicroCoaster_WifiManager/blob/main/README.en.md), the [LED bench](https://github.com/Microcoaster/ESP-32-led/blob/main/README.en.md) is its test version without the mechanics, and the driving is done from the [WebApp](https://github.com/Microcoaster/MicroCoasterWebApp/blob/main/README.en.md).
-
-**Two licences.** The board files, in [`hardware/`](hardware/), are open hardware, under [CERN-OHL-S v2](hardware/LICENSE). The rest of the repository, firmware included, follows the [repository licence](LICENCE).
+**Two licences.** The board files, in [`hardware/`](hardware/), are open hardware, under [CERN-OHL-S v2](hardware/LICENSE). The rest of the repository follows the [repository licence](LICENCE).
 
 The pictures on this page come from no drawing software: they are HTML pages captured by Chrome and SVGs written by a script, kept in [`docs/tools/`](docs/tools/). Changing a text means changing one line.
 

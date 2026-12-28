@@ -16,14 +16,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Tant que le dépôt ne contient pas de firmware (pas de platformio.ini),
+      # il n'y a rien à compiler : les étapes suivantes sont sautées.
+      - name: Chercher un firmware à compiler
+        id: fw
+        run: |
+          if [ -f platformio.ini ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "Pas de firmware dans le dépôt pour l'instant : rien à compiler."; fi
+
       - uses: actions/setup-python@v5
+        if: steps.fw.outputs.present == 'true'
         with:
           python-version: '3.12'
 
       - name: Installer PlatformIO
+        if: steps.fw.outputs.present == 'true'
         run: pip install --upgrade platformio
 
       - name: Générer un env.h de compilation
+        if: steps.fw.outputs.present == 'true'
         run: |
           set -e
           cp include/env.h.example include/env.h
@@ -31,9 +41,11 @@ jobs:
           sed -i 's|<secret du module>|secretdecompilation|' include/env.h
 
       - name: Compiler le firmware
+        if: steps.fw.outputs.present == 'true'
         run: pio run
 
       # Le firmware peut tenir en flash pendant que le portail déborde de
       # son système de fichiers. Les deux images se vérifient séparément.
       - name: Construire l'image du système de fichiers
+        if: steps.fw.outputs.present == 'true'
         run: pio run -t buildfs

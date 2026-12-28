@@ -20,6 +20,13 @@ function diffuse(message) {
   for (const p of pages) p.write(texte);
 }
 
+// Les adresses de ce PC sur le réseau, celles du réseau de la maison d'abord.
+function adressesLocales() {
+  const toutes = Object.values(os.networkInterfaces()).flat().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a.address);
+  const rang = a => (/^192\.168\.56\./.test(a) ? 2 : /^100\./.test(a) ? 1 : 0);
+  return toutes.sort((a, b) => rang(a) - rang(b));
+}
+
 async function main() {
   const aedes = creeAedes({ heartbeatInterval: 5000 });
   net.createServer(aedes.handle).listen(MQTT_PORT);
@@ -59,6 +66,9 @@ async function main() {
           res.end('ordre illisible');
         }
       });
+    } else if (req.url === '/infos') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ adresses: adressesLocales(), port: MQTT_PORT }));
     } else if (req.url === '/' || req.url === '/index.html') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(fs.readFileSync(path.join(__dirname, 'page.html')));
@@ -68,7 +78,7 @@ async function main() {
     }
   }).listen(WEB_PORT);
 
-  const adresses = Object.values(os.networkInterfaces()).flat().filter(a => a && a.family === 'IPv4' && !a.internal).map(a => a.address);
+  const adresses = adressesLocales();
   console.log(`Page du banc      : http://localhost:${WEB_PORT}`);
   console.log(`Serveur de messages : port ${MQTT_PORT}`);
   console.log(`Adresse à donner au module : ${adresses.join(' ou ') || '(aucune adresse réseau trouvée)'}`);

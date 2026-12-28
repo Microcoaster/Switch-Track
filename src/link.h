@@ -7,6 +7,7 @@
 #include "config.h"
 
 enum class LinkState : uint8_t { Setup, WifiLost, ServerLost, Online };
+enum class JoinResult : uint8_t { None, Pending, Ok, BadPassword, NotFound, Timeout };
 
 class Link {
  public:
@@ -22,6 +23,12 @@ class Link {
 
   // Publie sur mc/v1/<module>/<sujet>. Sans effet hors ligne.
   bool publish(const char *subject, const String &json, bool retained = false);
+  // Rejoint un Wi-Fi donné par la mise en route Bluetooth. Le résultat se lit
+  // ensuite avec joinResult().
+  void joinWifi(const String &ssid, const String &password, uint32_t now);
+  JoinResult joinResult() const { return join_; }
+  void setServer(const String &host, uint16_t port);
+
   // Efface le Wi-Fi et le serveur, puis redémarre en mode réglage.
   void factoryReset();
 
@@ -31,6 +38,10 @@ class Link {
   CommandHandler onCommand_;
   LinkState state_ = LinkState::Setup;
   bool justConnected_ = false;
+  JoinResult join_ = JoinResult::None;
+  uint32_t joinStart_ = 0;
+  String apName_;
+  uint8_t hostIndex_ = 0;   // plusieurs adresses possibles : on les essaie tour à tour
   uint32_t nextTry_ = 0, retryDelay_ = 1000;
   String base_;
 };

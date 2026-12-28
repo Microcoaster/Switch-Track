@@ -36,9 +36,12 @@ Un module `MC-ST-FAUX01` apparaît sur la page. Un train y passe toutes les 20 s
 ## Avec un ESP32
 
 1. Téléverser le programme du dépôt (`pio run -t upload`, ou le bouton « Upload » de PlatformIO dans VS Code).
-2. Le module crée un Wi-Fi `MicroCoaster-SwitchTrack-XXXX`. S'y connecter avec un téléphone : une page s'ouvre. Elle affiche le **code d'appairage** du module, huit chiffres du genre `1234 5678`.
-3. Choisir son Wi-Fi, et dans « Server address » mettre l'adresse affichée par le banc.
-4. Le module apparaît sur la page du banc. La LED bleue reste allumée.
+2. Sur la page du banc, ouverte dans Chrome ou Edge sur un PC qui a le Bluetooth, cliquer sur **« Ajouter un module »** et choisir « Switch Track XXXX ».
+3. Taper le code à huit chiffres du module. Tant qu'il n'a pas d'étiquette, il l'affiche au démarrage sur le port série (`pio device monitor`).
+4. Choisir son Wi-Fi dans la liste et donner son mot de passe.
+5. Le module apparaît sur la page. La LED bleue reste allumée.
+
+Aucune adresse à taper : la page donne elle-même celle du PC au module.
 
 Sur l'ESP32 :
 

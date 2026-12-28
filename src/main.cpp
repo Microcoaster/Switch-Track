@@ -15,6 +15,7 @@
 #include <ArduinoJson.h>
 #include "config.h"
 #include "link.h"
+#include "pairing.h"
 #include "switch_track.h"
 
 namespace {
@@ -25,6 +26,7 @@ const uint32_t STATE_EVERY_MS = 30000;
 Settings settings;
 Link link_;
 SwitchTrack track;
+Pairing pairing;
 
 String pendingId;        // numéro de l'ordre en cours, pour le compte rendu d'arrivée
 uint32_t lastState = 0;
@@ -168,11 +170,13 @@ void setup() {
   Serial.printf("\nMicroCoaster Switch Track %s\n  pairing code : %s\n  technical id  : %s\n", MC_FW_VERSION, settings.pairCodeSpaced().c_str(), settings.moduleId.c_str());
   track.begin((Position)settings.lastPosition);
   link_.begin(settings, onCommand);
+  pairing.begin(settings, link_);
 }
 
 void loop() {
   uint32_t now = millis();
   link_.loop(now);
+  pairing.loop(now);
   track.loop(now);
   handleButton(now);
   handleLed(now);

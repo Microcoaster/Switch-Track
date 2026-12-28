@@ -36,14 +36,29 @@
   .chiffres b { color:var(--texte); font-weight:600; }
   .journal { margin-top:14px; border-top:1px solid var(--trait); padding-top:10px; font:12px/1.6 ui-monospace, Consolas, monospace; color:var(--doux); max-height:150px; overflow:auto; }
   .journal .ko { color:var(--ko); } .journal .bon { color:var(--ok); }
+  dialog { background:var(--carte); color:var(--texte); border:1px solid var(--trait); border-radius:12px; padding:24px; width:min(440px, 92vw); }
+  dialog::backdrop { background:#000a; }
+  dialog h2 { margin:0 0 4px; font-size:19px; }
+  dialog p { color:var(--doux); margin:6px 0 14px; }
+  dialog input { width:100%; background:var(--fond); color:var(--texte); border:1px solid var(--trait); border-radius:7px; padding:10px 12px; font:16px inherit; margin-bottom:10px; }
+  dialog input.code { font:600 22px ui-monospace, Consolas, monospace; letter-spacing:.14em; text-align:center; }
+  .reseaux { display:grid; gap:6px; margin-bottom:12px; max-height:240px; overflow:auto; }
+  .reseaux button { display:flex; justify-content:space-between; background:var(--fond); color:var(--texte); border:1px solid var(--trait); font-weight:500; }
+  .reseaux button small { color:var(--doux); }
+  .ligneb { display:flex; gap:8px; justify-content:flex-end; margin-top:6px; }
+  .erreur { color:var(--ko) !important; }
+  label.retenir { display:flex; gap:8px; align-items:center; color:var(--doux); font-size:13px; margin-bottom:8px; }
+  label.retenir input { width:auto; margin:0; }
 </style>
 </head>
 <body>
 <header>
   <h1>MicroCoaster · banc d'essai</h1>
   <p>Les modules reliés à ce PC apparaissent ici tout seuls.</p>
+  <p><button id="ajout">+ Ajouter un module</button></p>
 </header>
 <main id="liste"><div class="vide" id="vide">Aucun module pour l'instant. Allume ton ESP32, ou lance le faux module.</div></main>
+<dialog id="boite"><div id="etape"></div></dialog>
 <script>
 const modules = {};
 const liste = document.getElementById('liste');
@@ -108,6 +123,104 @@ function recu({ id, sujet, contenu }) {
 function ordre(id, position) {
   fetch('/ordre', { method: 'POST', body: JSON.stringify({ id, ordre: { cmd: 'set_position', position } }) }).catch(() => note(id, 'le banc ne répond pas', 'ko'));
 }
+
+// ---------- Ajouter un module, par Bluetooth ----------
+const SVC = '6d630001-7377-4d43-8f1a-0c0a57e20001', C_INFO = '6d630002-7377-4d43-8f1a-0c0a57e20001', C_RX = '6d630003-7377-4d43-8f1a-0c0a57e20001', C_TX = '6d630004-7377-4d43-8f1a-0c0a57e20001';
+const boite = document.getElementById('boite'), etape = document.getElementById('etape');
+const ajout = { rx: null, code: '', ecoute: null, appareil: null };
+const texte = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+function montre(html) { etape.innerHTML = html; if (!boite.open) boite.showModal(); }
+function ferme() { try { ajout.appareil?.gatt.disconnect(); } catch {} boite.close(); }
+const envoie = o => ajout.rx.writeValue(new TextEncoder().encode(JSON.stringify({ ...o, code: ajout.code })));
+const BARRES = r => (r > -60 ? 'très bon' : r > -72 ? 'bon' : r > -82 ? 'faible' : 'très faible');
+
+document.getElementById('ajout').onclick = async () => {
+  if (!navigator.bluetooth) return montre(`<h2>Bluetooth indisponible</h2><p>Ce navigateur ne sait pas parler en Bluetooth. Utilise Chrome ou Edge, sur PC ou sur Android.</p><div class="ligneb"><button onclick="ferme()">Fermer</button></div>`);
+  try {
+    ajout.appareil = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }] });
+    montre(`<h2>Connexion…</h2><p>Je me relie au module.</p>`);
+    const service = await (await ajout.appareil.gatt.connect()).getPrimaryService(SVC);
+    const info = JSON.parse(new TextDecoder().decode(await (await service.getCharacteristic(C_INFO)).readValue()));
+    ajout.rx = await service.getCharacteristic(C_RX);
+    const tx = await service.getCharacteristic(C_TX);
+    await tx.startNotifications();
+    tx.addEventListener('characteristicvaluechanged', e => ajout.ecoute?.(JSON.parse(new TextDecoder().decode(e.target.value))));
+    demandeCode(info);
+  } catch (e) {
+    if (e.name !== 'NotFoundError') montre(`<h2>Connexion impossible</h2><p class="erreur">${texte(e.message)}</p><div class="ligneb"><button onclick="ferme()">Fermer</button></div>`);
+  }
+};
+
+function demandeCode(info, erreur) {
+  const connu = new URLSearchParams(location.search).get('code') || '';
+  montre(`<h2>${texte(info.name)} trouvé</h2><p ${erreur ? 'class="erreur"' : ''}>${erreur || 'Tape le code à huit chiffres inscrit sur le module.'}</p>
+    <input class="code" id="code" inputmode="numeric" maxlength="9" placeholder="1234 5678" value="${texte(connu)}">
+    <div class="ligneb"><button class="second" onclick="ferme()">Annuler</button><button id="ok">Continuer</button></div>`);
+  const champ = document.getElementById('code');
+  champ.focus();
+  const valide = () => {
+    ajout.code = champ.value.replace(/\D/g, '');
+    if (ajout.code.length !== 8) return;
+    cherche(info);
+  };
+  document.getElementById('ok').onclick = valide;
+  champ.onkeydown = e => e.key === 'Enter' && valide();
+}
+
+function cherche(info) {
+  const reseaux = [];
+  montre(`<h2>Recherche des Wi-Fi…</h2><p>Le module regarde quels réseaux il capte.</p>`);
+  ajout.ecoute = m => {
+    if (m.err === 'code') return demandeCode(info, 'Ce n\'est pas le bon code. Vérifie l\'étiquette du module.');
+    if (m.net) reseaux.push(m);
+    if (m.scan) choisit(info, reseaux);
+  };
+  envoie({ op: 'scan' });
+}
+
+function choisit(info, reseaux) {
+  if (!reseaux.length) return montre(`<h2>Aucun Wi-Fi capté</h2><p>Rapproche le module de ta box, puis recommence.</p><div class="ligneb"><button class="second" onclick="ferme()">Fermer</button><button id="re">Rechercher encore</button></div>`), document.getElementById('re').onclick = () => cherche(info);
+  montre(`<h2>Choisis ton Wi-Fi</h2><p>Voici ce que le module capte, du plus fort au plus faible.</p><div class="reseaux"></div><div class="ligneb"><button class="second" onclick="ferme()">Annuler</button></div>`);
+  const liste = etape.querySelector('.reseaux');
+  for (const r of reseaux) {
+    const b = document.createElement('button');
+    b.innerHTML = `<span>${texte(r.net)}</span><small>${BARRES(r.rssi)}</small>`;
+    b.onclick = () => motDePasse(info, r);
+    liste.append(b);
+  }
+}
+
+function motDePasse(info, r, erreur) {
+  const retenus = JSON.parse(localStorage.getItem('mc-wifi') || '{}');
+  if (!r.lock) return rejoint(info, r, '');
+  if (retenus[r.net] && !erreur) return rejoint(info, r, retenus[r.net]);
+  montre(`<h2>${texte(r.net)}</h2><p ${erreur ? 'class="erreur"' : ''}>${erreur || 'Mot de passe de ce Wi-Fi. Il ne sera demandé qu\'une fois.'}</p>
+    <input id="mdp" type="password" autocomplete="off" placeholder="Mot de passe du Wi-Fi">
+    <label class="retenir"><input type="checkbox" id="retenir" checked> Le retenir sur ce PC pour les prochains modules</label>
+    <div class="ligneb"><button class="second" onclick="ferme()">Annuler</button><button id="ok">Connecter</button></div>`);
+  const champ = document.getElementById('mdp');
+  champ.focus();
+  const valide = () => rejoint(info, r, champ.value, document.getElementById('retenir').checked);
+  document.getElementById('ok').onclick = valide;
+  champ.onkeydown = e => e.key === 'Enter' && valide();
+}
+
+async function rejoint(info, r, pass, retenir) {
+  montre(`<h2>Connexion au Wi-Fi…</h2><p>Le module rejoint « ${texte(r.net)} ».</p>`);
+  const { adresses, port } = await (await fetch('/infos')).json();
+  ajout.ecoute = m => {
+    if (m.wifi === 'bad_password') { oublie(r.net); return motDePasse(info, r, 'Mot de passe refusé par la box. Réessaie.'); }
+    if (m.wifi === 'not_found' || m.wifi === 'timeout') return montre(`<h2>Wi-Fi injoignable</h2><p class="erreur">Le module n'arrive pas à rejoindre ce réseau. Rapproche-le de la box.</p><div class="ligneb"><button onclick="ferme()">Fermer</button></div>`);
+    if (m.wifi === 'ok') {
+      if (retenir) { const t = JSON.parse(localStorage.getItem('mc-wifi') || '{}'); t[r.net] = pass; localStorage.setItem('mc-wifi', JSON.stringify(t)); }
+      montre(`<h2>Wi-Fi rejoint</h2><p>Le module cherche maintenant le serveur.</p>`);
+    }
+    if (m.server === 'ok') { montre(`<h2>${texte(info.name)} est prêt</h2><p>Il est relié et apparaît dans la liste.</p><div class="ligneb"><button onclick="ferme()">Terminer</button></div>`); }
+    if (m.server === 'unreachable') montre(`<h2>Serveur injoignable</h2><p class="erreur">Le module est sur le Wi-Fi mais ne trouve pas ce PC. Vérifie que le pare-feu de Windows autorise Node.js sur les réseaux privés.</p><div class="ligneb"><button onclick="ferme()">Fermer</button></div>`);
+  };
+  envoie({ op: 'wifi', ssid: r.net, pass, host: adresses.join(','), port });
+}
+function oublie(net) { const t = JSON.parse(localStorage.getItem('mc-wifi') || '{}'); delete t[net]; localStorage.setItem('mc-wifi', JSON.stringify(t)); }
 
 const flux = new EventSource('/flux');
 flux.onmessage = e => {

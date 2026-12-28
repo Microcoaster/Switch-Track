@@ -91,17 +91,43 @@ Le module répond en **deux temps** :
 
 ## La mise en route
 
-1. Module neuf : il crée un Wi-Fi `MicroCoaster-SwitchTrack-5678` (les quatre derniers chiffres de son code). On s'y connecte, une page s'ouvre et affiche le code d'appairage.
-2. On y choisit son Wi-Fi et on donne l'adresse du serveur.
-3. Le module redémarre sur ce Wi-Fi et se connecte au serveur.
+Elle se fait en **Bluetooth**, depuis la page « Ajouter un module ». L'utilisateur ne tape ni adresse, ni nom de réseau.
 
-Un appui de 5 secondes sur le bouton efface ces réglages.
+1. La page trouve le module, qui s'annonce sous le nom `Switch Track 5678` (les quatre derniers chiffres de son code).
+2. L'utilisateur tape le code à huit chiffres du module.
+3. Le module envoie la liste des Wi-Fi qu'il capte. L'utilisateur touche le sien et donne son mot de passe, une seule fois.
+4. La page envoie le Wi-Fi au module, avec l'adresse du serveur qu'elle connaît déjà.
+5. Le module rejoint le Wi-Fi, se relie au serveur, et le dit à la page.
+
+### Le dialogue Bluetooth
+
+Service `6d630001-7377-4d43-8f1a-0c0a57e20001`, trois caractéristiques :
+
+| Caractéristique | Fin de l'identifiant | Usage |
+|---|---|---|
+| Identité | `…0002…` | Lecture : `{"name": "Switch Track", "type": "switch-track", "fw": "…", "id": "MC-ST-A1B2C3"}` |
+| Demandes | `…0003…` | Écriture, par la page. |
+| Réponses | `…0004…` | Notification, par le module. |
+
+Toute demande porte le code d'appairage. Sans le bon code, le module répond `{"err": "code"}` et ne fait rien.
+
+| Demande | Réponses du module |
+|---|---|
+| `{"op": "scan", "code": "12345678"}` | Une ligne par réseau, `{"net": "MaBox", "rssi": -61, "lock": true}`, puis `{"scan": "done"}`. |
+| `{"op": "wifi", "code": "…", "ssid": "MaBox", "pass": "…", "host": "192.168.1.23", "port": 1883}` | `{"wifi": "connecting"}`, puis `{"wifi": "ok", "ip": "…"}` ou `bad_password`, `not_found`, `timeout` ; enfin `{"server": "ok"}` ou `{"server": "unreachable"}`. |
+
+`host` peut contenir plusieurs adresses séparées par des virgules : le module les essaie tour à tour et garde celle qui répond.
+
+### En secours
+
+Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi crée un réseau `MicroCoaster-SwitchTrack-5678` avec une page de réglage. Un appui de 5 secondes sur le bouton efface les réglages.
 
 ## Ce qui n'est pas encore fait
 
 - **Liaison chiffrée.** Les messages passent en clair : à n'utiliser que sur le réseau de la maison pour l'instant.
 - **Contrôle du code d'appairage** par le serveur, et rattachement du module à un compte. Le banc d'essai accepte tout le monde.
-- **Mise en route par Bluetooth** depuis la WebApp, avec le code d'appairage. Seul le Wi-Fi de réglage existe.
+- **Code QR** sur le module, pour ne même pas taper le code : la page le lirait dans l'adresse (`?code=`), c'est prévu côté page.
+- **Le mot de passe du Wi-Fi circule en clair dans le Bluetooth**, protégé seulement par la courte portée et le code. À chiffrer avant toute vente.
 - **Mises à jour à distance.**
 - **Types de circuit** (aiguillage simple, aller-retour dans le spike, swing launch) et comptage des passages.
 - **Liaison directe entre modules**, pour le panneau de contrôle et les sécurités.

@@ -10,6 +10,7 @@ WiFiManager wm;
 WiFiManagerParameter *pHost, *pPort, *pCode;
 Link::CommandHandler *handler = nullptr;
 bool mustSave = false;
+volatile uint8_t lastReason = 0;   // pourquoi le Wi-Fi a refusé, d'après l'ESP32
 
 void onMessage(char *topic, byte *payload, unsigned int len) {
   if (handler && *handler) (*handler)((const char *)payload, len);
@@ -40,8 +41,10 @@ void Link::begin(Settings &settings, CommandHandler onCommand) {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
 
-  String ap = "MicroCoaster-SwitchTrack-" + settings.pairCode.substring(4);
-  bool connected = wm.autoConnect(ap.c_str());
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { lastReason = info.wifi_sta_disconnected.reason; },
+               ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  apName_ = "MicroCoaster-SwitchTrack-" + settings.pairCode.substring(4);
+  bool connected = wm.autoConnect(apName_.c_str());
   state_ = connected ? LinkState::ServerLost : LinkState::Setup;
 
   mqtt.setCallback(onMessage);
@@ -59,6 +62,20 @@ void Link::loop(uint32_t now) {
     if (!settings_->serverPort) settings_->serverPort = 1883;
     settings_->saveServer();
     Serial.printf("[link] server saved: %s:%u\n", settings_->serverHost.c_str(), settings_->serverPort);
+  }
+
+  if (join_ == JoinResult::Pending) {
+    uint8_t r = lastReason;
+    if (WiFi.status() == WL_CONNECTED) join_ = JoinResult::Ok;
+    else if (r == 201) join_ = JoinResult::NotFound;
+    else if (r == 2 || r == 15 || r == 202 || r == 204) join_ = JoinResult::BadPassword;
+    else if (now - joinStart_ > 20000) join_ = JoinResult::Timeout;
+    if (join_ != JoinResult::Pending && join_ != JoinResult::Ok) {
+      // Échec : on oublie ce Wi-Fi et on rouvre le mode réglage.
+      WiFi.disconnect(true, true);
+      wm.startConfigPortal(apName_.c_str());
+      state_ = LinkState::Setup;
+    }
   }
 
   if (WiFi.status() != WL_CONNECTED) {
@@ -84,7 +101,20 @@ void Link::connectServer(uint32_t now) {
     nextTry_ = now + 5000;
     return;
   }
-  mqtt.setServer(settings_->serverHost.c_str(), settings_->serverPort);
+  // La mise en route peut donner plusieurs adresses, séparées par des virgules
+  // (un PC en a souvent plusieurs). On les essaie tour à tour et on garde la bonne.
+  static String host;
+  {
+    const String &all = settings_->serverHost;
+    int count = 1;
+    for (char c : all) count += c == ',';
+    int want = hostIndex_ % count, start = 0;
+    for (int i = 0; i < want; i++) start = all.indexOf(',', start) + 1;
+    int end = all.indexOf(',', start);
+    host = all.substring(start, end < 0 ? all.length() : end);
+    host.trim();
+  }
+  mqtt.setServer(host.c_str(), settings_->serverPort);
   String status = base_ + "status";
   // « Dernière volonté » : si le module disparaît, le serveur publie lui-même
   // qu'il est hors ligne. La WebApp le sait sans attendre.
@@ -92,15 +122,42 @@ void Link::connectServer(uint32_t now) {
                          status.c_str(), 1, true, "{\"online\":false}");
   if (!ok) {
     Serial.printf("[link] server refused (code %d), retry in %lu ms\n", mqtt.state(), (unsigned long)retryDelay_);
+    hostIndex_++;
     nextTry_ = now + retryDelay_;
     retryDelay_ = min<uint32_t>(retryDelay_ * 2, 15000);
     return;
   }
   retryDelay_ = 1000;
+  if (host != settings_->serverHost) {
+    settings_->serverHost = host;
+    settings_->saveServer();
+  }
   mqtt.subscribe((base_ + "cmd").c_str(), 1);
   state_ = LinkState::Online;
   justConnected_ = true;
   Serial.println("[link] online");
+}
+
+void Link::joinWifi(const String &ssid, const String &password, uint32_t now) {
+  Serial.printf("[link] joining wifi '%s'\n", ssid.c_str());
+  if (wm.getConfigPortalActive()) wm.stopConfigPortal();
+  mqtt.disconnect();
+  WiFi.mode(WIFI_STA);
+  lastReason = 0;
+  WiFi.begin(ssid.c_str(), password.c_str());
+  join_ = JoinResult::Pending;
+  joinStart_ = now;
+  state_ = LinkState::WifiLost;
+}
+
+void Link::setServer(const String &host, uint16_t port) {
+  settings_->serverHost = host;
+  settings_->serverPort = port ? port : 1883;
+  settings_->saveServer();
+  mqtt.disconnect();
+  hostIndex_ = 0;
+  nextTry_ = 0;
+  retryDelay_ = 1000;
 }
 
 bool Link::takeJustConnected() {

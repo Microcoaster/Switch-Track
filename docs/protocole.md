@@ -99,6 +99,8 @@ Elle se fait en **Bluetooth**, depuis la page « Ajouter un module ». L'utilisa
 4. La page envoie le Wi-Fi au module, avec l'adresse du serveur qu'elle connaît déjà.
 5. Le module rejoint le Wi-Fi, se relie au serveur, et le dit à la page.
 
+Le Bluetooth ne sert qu'à cela. Trente secondes après s'être relié au serveur, le module l'éteint : son Wi-Fi reste alors éveillé en permanence et un ordre est pris en compte en une vingtaine de millisecondes (mesuré sur ESP32, réseau local). Le Bluetooth revient au démarrage tant que le module n'est pas relié.
+
 ### Le dialogue Bluetooth
 
 Service `6d630001-7377-4d43-8f1a-0c0a57e20001`, trois caractéristiques :

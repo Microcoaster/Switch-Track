@@ -57,7 +57,8 @@ void SwitchTrack::loop(uint32_t now) {
     trainChanged_ = true;
   }
 
-  if (moving_ && now - moveStart_ >= MOVE_MS) {
+  // Comparaison signée : l'ordre peut être daté un peu après le « now » de ce tour de boucle.
+  if (moving_ && (int32_t)(now - moveStart_) >= (int32_t)MOVE_MS) {
     moving_ = false;
     position_ = target_;
     finished_ = true;

@@ -33,6 +33,7 @@ class ServerCallbacks : public NimBLEServerCallbacks {
   }
   void onDisconnect(NimBLEServer *s) override { Serial.println("[pairing] bluetooth disconnected"); }
 };
+NimBLEServer *bleServer = nullptr;
 }  // namespace
 
 void Pairing::begin(Settings &settings, Link &link) {
@@ -44,6 +45,7 @@ void Pairing::begin(Settings &settings, Link &link) {
   NimBLEDevice::init(name.c_str());
   NimBLEDevice::setMTU(247);
   NimBLEServer *server = NimBLEDevice::createServer();
+  bleServer = server;
   server->advertiseOnDisconnect(true);
   server->setCallbacks(new ServerCallbacks());
   NimBLEService *svc = server->createService(SVC);
@@ -64,6 +66,7 @@ void Pairing::begin(Settings &settings, Link &link) {
   adv->addServiceUUID(SVC);
   adv->setScanResponse(true);
   adv->start();
+  active_ = true;
   Serial.printf("[pairing] bluetooth ready as '%s'\n", name.c_str());
 }
 
@@ -103,6 +106,24 @@ void Pairing::handle(const String &json, uint32_t now) {
 }
 
 void Pairing::loop(uint32_t now) {
+  if (!active_) return;
+
+  // Le Bluetooth ne sert qu'à la mise en route. Une fois le module relié au
+  // serveur depuis 30 s et la page partie, on l'éteint : le Wi-Fi peut alors
+  // rester éveillé en permanence, et les ordres arrivent sans retard.
+  // Il revient au prochain démarrage si le module n'est pas relié.
+  if (!link_->online()) onlineSince_ = 0;
+  else if (!onlineSince_) onlineSince_ = now | 1;
+  if (onlineSince_ && now - onlineSince_ > 30000 && !watchingJoin_ && !watchingServer_ && !scanning_ &&
+      bleServer->getConnectedCount() == 0) {
+    NimBLEDevice::deinit(true);
+    tx = nullptr;
+    active_ = false;
+    WiFi.setSleep(false);
+    Serial.println("[pairing] bluetooth off, wifi fully awake");
+    return;
+  }
+
   String msg;
   xSemaphoreTake(lock, portMAX_DELAY);
   if (hasInbox) {

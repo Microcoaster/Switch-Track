@@ -27,6 +27,12 @@ class RxCallbacks : public NimBLECharacteristicCallbacks {
     xSemaphoreGive(lock);
   }
 };
+class ServerCallbacks : public NimBLEServerCallbacks {
+  void onConnect(NimBLEServer *s, ble_gap_conn_desc *desc) override {
+    Serial.printf("[pairing] bluetooth connected (interval %u)\n", desc->conn_itvl);
+  }
+  void onDisconnect(NimBLEServer *s) override { Serial.println("[pairing] bluetooth disconnected"); }
+};
 }  // namespace
 
 void Pairing::begin(Settings &settings, Link &link) {
@@ -39,6 +45,7 @@ void Pairing::begin(Settings &settings, Link &link) {
   NimBLEDevice::setMTU(247);
   NimBLEServer *server = NimBLEDevice::createServer();
   server->advertiseOnDisconnect(true);
+  server->setCallbacks(new ServerCallbacks());
   NimBLEService *svc = server->createService(SVC);
 
   JsonDocument d;

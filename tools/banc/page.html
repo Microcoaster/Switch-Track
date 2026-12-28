@@ -139,7 +139,20 @@ document.getElementById('ajout').onclick = async () => {
   try {
     ajout.appareil = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }] });
     montre(`<h2>Connexion…</h2><p>Je me relie au module.</p>`);
-    const service = await (await ajout.appareil.gatt.connect()).getPrimaryService(SVC);
+    // Sous Windows, la première liaison Bluetooth tombe souvent aussitôt : on réessaie.
+    let service;
+    for (let essai = 1; ; essai++) {
+      try {
+        const gatt = await ajout.appareil.gatt.connect();
+        await new Promise(r => setTimeout(r, 400));
+        service = await gatt.getPrimaryService(SVC);
+        break;
+      } catch (e) {
+        if (essai >= 5) throw e;
+        montre(`<h2>Connexion…</h2><p>Je me relie au module (essai ${essai + 1}).</p>`);
+        await new Promise(r => setTimeout(r, 900));
+      }
+    }
     const info = JSON.parse(new TextDecoder().decode(await (await service.getCharacteristic(C_INFO)).readValue()));
     ajout.rx = await service.getCharacteristic(C_RX);
     const tx = await service.getCharacteristic(C_TX);
@@ -164,7 +177,7 @@ function demandeCode(info, erreur) {
     cherche(info);
   };
   document.getElementById('ok').onclick = valide;
-  champ.onkeydown = e => e.key === 'Enter' && valide();
+  champ.onkeydown = e => { if (e.key === 'Enter') valide(); };
 }
 
 function cherche(info) {
@@ -202,12 +215,17 @@ function motDePasse(info, r, erreur) {
   champ.focus();
   const valide = () => rejoint(info, r, champ.value, document.getElementById('retenir').checked);
   document.getElementById('ok').onclick = valide;
-  champ.onkeydown = e => e.key === 'Enter' && valide();
+  champ.onkeydown = e => { if (e.key === 'Enter') valide(); };
 }
 
 async function rejoint(info, r, pass, retenir) {
   montre(`<h2>Connexion au Wi-Fi…</h2><p>Le module rejoint « ${texte(r.net)} ».</p>`);
-  const { adresses, port } = await (await fetch('/infos')).json();
+  let adresses, port;
+  try {
+    ({ adresses, port } = await (await fetch('/infos')).json());
+  } catch {
+    return montre(`<h2>Banc à relancer</h2><p class="erreur">Le banc qui tourne est une ancienne version. Arrête-le avec Ctrl+C, relance « npm start », puis recommence.</p><div class="ligneb"><button onclick="ferme()">Fermer</button></div>`);
+  }
   ajout.ecoute = m => {
     if (m.wifi === 'bad_password') { oublie(r.net); return motDePasse(info, r, 'Mot de passe refusé par la box. Réessaie.'); }
     if (m.wifi === 'not_found' || m.wifi === 'timeout') return montre(`<h2>Wi-Fi injoignable</h2><p class="erreur">Le module n'arrive pas à rejoindre ce réseau. Rapproche-le de la box.</p><div class="ligneb"><button onclick="ferme()">Fermer</button></div>`);
@@ -216,7 +234,7 @@ async function rejoint(info, r, pass, retenir) {
       montre(`<h2>Wi-Fi rejoint</h2><p>Le module cherche maintenant le serveur.</p>`);
     }
     if (m.server === 'ok') { montre(`<h2>${texte(info.name)} est prêt</h2><p>Il est relié et apparaît dans la liste.</p><div class="ligneb"><button onclick="ferme()">Terminer</button></div>`); }
-    if (m.server === 'unreachable') montre(`<h2>Serveur injoignable</h2><p class="erreur">Le module est sur le Wi-Fi mais ne trouve pas ce PC. Vérifie que le pare-feu de Windows autorise Node.js sur les réseaux privés.</p><div class="ligneb"><button onclick="ferme()">Fermer</button></div>`);
+    if (m.server === 'unreachable') montre(`<h2>Serveur injoignable</h2><p class="erreur">Le module a rejoint « ${texte(r.net)} » mais ne trouve pas ce PC. Le PC doit être sur le même réseau que lui : choisis le Wi-Fi de ta box. Si c'est déjà le cas, vérifie que le pare-feu de Windows autorise Node.js.</p><div class="ligneb"><button onclick="ferme()">Fermer</button></div>`);
   };
   envoie({ op: 'wifi', ssid: r.net, pass, host: adresses.join(','), port });
 }

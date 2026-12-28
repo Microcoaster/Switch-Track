@@ -15,7 +15,7 @@ Carte 100 × 60 mm, 4 couches, 189 composants. État au 27/12/2026 : contrôle �
 | `fabrication_v1/BOM_SwitchTrack_v1.0.csv` | Liste des composants avec numéros LCSC |
 | `fabrication_v1/CPL_SwitchTrack_v1.0.csv` | Positions et rotations pour la pose automatique |
 | `fabrication_v1/Netlist_SwitchTrack_v1.0.net` | Liste des connexions (archive) |
-| `../site/3d.html` | Vue 3D de la carte, aussi sur la [page de présentation](https://microcoaster.github.io/Switch-Track/#vue3d) |
+| `vue3d/SwitchTrack_3D.html` | Vue 3D de la carte, à ouvrir dans un navigateur ; présentée dans le [README du dépôt](../README.md#vue-3d) |
 
 Le plus simple pour commander : ouvrir le projet dans EasyEDA Pro, puis « Commander PCB/SMT chez JLCPCB » ; EasyEDA envoie lui-même ces trois fichiers.
 

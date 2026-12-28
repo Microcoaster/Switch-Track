@@ -1,7 +1,7 @@
 # Switch Track v1.0 – fichiers de la carte
 
 Tout ce qu'il faut pour comprendre, faire fabriquer ou modifier la carte de commande d'aiguillage.
-Présentation animée, visite de la carte et vue 3D : **<https://microcoaster.github.io/Switch-Track/>**
+Présentation de la carte, schémas animés et vues 3D : le [README du dépôt](../README.md).
 
 *English: everything needed to understand, manufacture or modify the track switch control board. Animated overview, board tour and 3D view at the address above. The manual exists in English; the design report and the test sheet are in French.*
 

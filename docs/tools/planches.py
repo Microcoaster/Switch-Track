@@ -69,6 +69,10 @@ def cote_v(y1, y2, x, texte, xa=None, dx=0):
 
 
 # ══════════════════════════════════════════════ 1. la carte et ses repères
+def trait(d):
+    return '<path class="o" d="%s"/><path class="t" d="%s"/>' % (d, d)
+
+
 def reperes():
     E = 6.6; L = (1280 - 122.2 * E) / 2; H0 = 104
     X = lambda x: L + (x + 14.2) * E
@@ -76,7 +80,7 @@ def reperes():
     svg = ''; txt = ''
 
     def point(x, y):
-        return '<circle class="p" cx="%.1f" cy="%.1f" r="3.6"/>' % (X(x), Y(y))
+        return '<circle cx="%.1f" cy="%.1f" r="6.4" fill="#0D1117" opacity=".55"/><circle cx="%.1f" cy="%.1f" r="4" fill="#FFFFFF" stroke="#0D1117" stroke-width="1.6"/>' % (X(x), Y(y), X(x), Y(y))
 
     # en haut : les cinq prises, sur le même bord
     haut = [(31.5, 57.5, 300, 'USB-C', 'USB1', t('5 V et recharge', '5 V and charging')),
@@ -85,7 +89,7 @@ def reperes():
             (70.2, 57.5, 826, 'SENSOR 2', 'J4', t('en réserve', 'spare')),
             (85.5, 57.5, 980, 'ACTUATOR', 'J1', t('le vérin, 6 V', 'the actuator, 6 V'))]
     for x, y, lx, nm, rf, tx in haut:
-        svg += '<path class="f" d="M%.1f 66V80L%.1f 100V%.1f"/>' % (lx, X(x), Y(y)) + point(x, y)
+        svg += trait('M%.1f 66V80L%.1f 100V%.1f' % (lx, X(x), Y(y))) + point(x, y)
         txt += '<div class="e" style="left:%dpx;top:18px;transform:translateX(-50%%);text-align:center"><b>%s<u>%s</u></b><i>%s</i></div>' % (lx, nm, rf, tx)
     # en bas : ce qu'on touche et ce qu'on regarde
     yb = Y(0) + 62
@@ -95,7 +99,7 @@ def reperes():
            (58.5, 3.4, 818, t('Interrupteur général', 'Master switch'), 'SW3', 'OFF / ON'),
            (69.3, 2.6, 990, t('Bouton SWITCH', 'SWITCH button'), 'SW4', t('bascule la voie', 'toggles the track'))]
     for x, y, lx, nm, rf, tx in bas:
-        svg += '<path class="f" d="M%.1f %.1fV%.1fL%.1f %.1fV%.1f"/>' % (lx, yb - 6, yb - 20, X(x), yb - 40, Y(y)) + point(x, y)
+        svg += trait('M%.1f %.1fV%.1fL%.1f %.1fV%.1f' % (lx, yb - 6, yb - 20, X(x), yb - 40, Y(y))) + point(x, y)
         txt += '<div class="e" style="left:%dpx;top:%.0fpx;transform:translateX(-50%%);text-align:center"><b>%s<u>%s</u></b><i>%s</i></div>' % (lx, yb, nm, rf, tx)
     # à gauche et à droite : les circuits
     xg = L - 14
@@ -105,7 +109,7 @@ def reperes():
     for x, y, ly, coude, nm, rf, tx in gauche:
         d = 'M%.1f %.1fH%.1f' % (xg, Y(ly), X(coude if coude else x))
         if coude: d += 'L%.1f %.1f' % (X(x), Y(y))
-        svg += '<path class="f" d="%s"/>' % d + point(x, y)
+        svg += trait('%s' % d) + point(x, y)
         txt += '<div class="e" style="right:%.0fpx;top:%.0fpx;text-align:right"><b><u style="margin:0 7px 0 0">%s</u>%s</b><i>%s</i></div>' % (1280 - xg + 10, Y(ly) - 11, rf, nm, tx)
     xd = 1280 - L + 14
     droite = [(84.6, 43.6, 46.5, None, t('Pont en H', 'H-bridge'), 'U10', t('DRV8876 : pousse ou tire<br>le vérin, mesure son courant', 'DRV8876: pushes or pulls<br>the actuator, senses its current')),
@@ -115,11 +119,11 @@ def reperes():
     for x, y, ly, coude, nm, rf, tx in droite:
         d = 'M%.1f %.1fH%.1f' % (xd, Y(ly), X(coude if coude else x))
         if coude: d += 'L%.1f %.1f' % (X(x), Y(y))
-        svg += '<path class="f" d="%s"/>' % d + point(x, y)
+        svg += trait('%s' % d) + point(x, y)
         txt += '<div class="e" style="left:%.0fpx;top:%.0fpx"><b>%s<u>%s</u></b><i>%s</i></div>' % (xd + 10, Y(ly) - 11, nm, rf, tx)
     haut_total = int(yb + 84)
     corps = '<img src="%s/carte-dessus.png" style="position:absolute;left:%.1fpx;top:%dpx;width:%.1fpx;filter:drop-shadow(0 22px 34px #000B)">' % (SRC, L, H0, 122.2 * E)
-    corps += '<svg width="1280" height="%d">%s</svg>%s' % (haut_total, svg, txt)
+    corps += '<style>.o{fill:none;stroke:#0D1117;stroke-width:4.4;opacity:.6;stroke-linejoin:round}.t{fill:none;stroke:#FFFFFF;stroke-width:1.5;stroke-linejoin:round}</style><svg width="1280" height="%d">%s</svg>%s' % (haut_total, svg, txt)
     corps += fig(2, t('la carte vue de dessus, grandeur réelle 100 × 60 mm', 'the board from above, actual size 100 × 60 mm'), haut_total - 24)
     page('reperes', haut_total, corps)
 

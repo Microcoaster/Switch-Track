@@ -10,7 +10,6 @@ const int PIN_LED_LEFT = 26;
 const int PIN_LED_RIGHT = 27;
 const uint32_t MOVE_MS = 1200;        // durée simulée d'un changement de voie
 const uint32_t SENSOR_FILTER_MS = 20; // anti-rebond du détecteur
-const uint32_t CLEAR_MS = 2000;       // temps laissé au train pour dégager
 }
 
 const char *positionName(Position p) {
@@ -21,7 +20,8 @@ const char *positionName(Position p) {
   }
 }
 
-void SwitchTrack::begin(Position remembered) {
+void SwitchTrack::begin(Position remembered, const CircuitConfig &circuit) {
+  seq_.configure(circuit);
   pinMode(PIN_SENSOR, INPUT_PULLUP);
   pinMode(PIN_LED_LEFT, OUTPUT);
   pinMode(PIN_LED_RIGHT, OUTPUT);
@@ -32,11 +32,20 @@ void SwitchTrack::begin(Position remembered) {
 MoveAnswer SwitchTrack::request(Position target, uint32_t now) {
   if (moving_) return MoveAnswer::Busy;
   if (target == position_) return MoveAnswer::AlreadyThere;
-  if (train_) return MoveAnswer::TrainPresent;
+  if (seq_.inSequence()) return MoveAnswer::Sequence;
+  if (seq_.trainPresent()) return MoveAnswer::TrainPresent;
+  start(target, now);
+  return MoveAnswer::Accepted;
+}
+
+void SwitchTrack::start(Position target, uint32_t now) {
   target_ = target;
   moving_ = true;
   moveStart_ = now;
-  return MoveAnswer::Accepted;
+}
+
+void SwitchTrack::simulatePass(uint32_t now) {
+  if (seq_.pass(now)) trainPass_ = true;
 }
 
 void SwitchTrack::loop(uint32_t now) {
@@ -46,15 +55,22 @@ void SwitchTrack::loop(uint32_t now) {
     sensorLast_ = raw;
     sensorSince_ = now;
   } else if (raw && sensorSince_ && now - sensorSince_ >= SENSOR_FILTER_MS) {
-    sensorSince_ = 0;  // compté une fois par front
-    trainCount_++;
-    trainPass_ = true;
+    sensorSince_ = 0;  // une impulsion par front
+    if (seq_.pass(now)) trainPass_ = true;
   }
-  if (raw) trainUntil_ = now + CLEAR_MS;
-  bool train = raw || (int32_t)(trainUntil_ - now) > 0;
-  if (train != train_) {
-    train_ = train;
-    trainChanged_ = true;
+
+  // La logique de circuit décide seule des changements de voie de la séquence.
+  seq_.tick(now, (uint8_t)position_, moving_, raw);
+  uint8_t wanted;
+  if (seq_.takeMove(wanted)) {
+    if (moving_ || wanted == (uint8_t)position_) seq_.moveFailed();
+    else start((Position)wanted, now);
+  }
+  if (seq_.trainPresent() != lastTrain_ || seq_.stage() != lastStage_ || seq_.seen() != lastSeen_) {
+    lastTrain_ = seq_.trainPresent();
+    lastStage_ = seq_.stage();
+    lastSeen_ = seq_.seen();
+    changed_ = true;
   }
 
   // Comparaison signée : l'ordre peut être daté un peu après le « now » de ce tour de boucle.
@@ -77,9 +93,9 @@ bool SwitchTrack::takeMoveFinished(bool &ok) {
   return true;
 }
 
-bool SwitchTrack::takeTrainChanged() {
-  bool c = trainChanged_;
-  trainChanged_ = false;
+bool SwitchTrack::takeChanged() {
+  bool c = changed_;
+  changed_ = false;
   return c;
 }
 

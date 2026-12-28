@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include "circuit.h"
 
 struct Settings {
   String moduleId;      // identifiant technique, tiré de l'adresse du module ; l'utilisateur ne le tape jamais
@@ -11,6 +12,7 @@ struct Settings {
   String serverHost;    // adresse du serveur de messages (MQTT)
   uint16_t serverPort = 1883;
   uint8_t lastPosition = 0;   // 0 inconnue, 1 gauche, 2 droite
+  CircuitConfig circuit;      // type de circuit et ses réglages
 
   void load() {
     Preferences p;
@@ -19,6 +21,15 @@ struct Settings {
     serverHost = p.getString("host", "");
     serverPort = p.getUShort("port", 1883);
     lastPosition = p.getUChar("pos", 0);
+    CircuitConfig c;
+    c.mode = (CircuitMode)p.getUChar("cmode", 0);
+    c.entry = p.getUChar("centry", c.entry);
+    c.passes = p.getUChar("cpass", c.passes);
+    c.returnHome = p.getBool("chome", c.returnHome);
+    c.clearMs = p.getUShort("cclr", c.clearMs);
+    c.minGapMs = p.getUShort("cgap", c.minGapMs);
+    c.timeoutS = p.getUShort("ctmo", c.timeoutS);
+    if (c.valid()) circuit = c;  // des réglages abîmés laissent les valeurs d'usine
     p.end();
     if (pairCode.length() != 8) {
       char c[9];
@@ -41,6 +52,20 @@ struct Settings {
     p.begin("mc", false);
     p.putString("host", serverHost);
     p.putUShort("port", serverPort);
+    p.end();
+  }
+
+  void saveCircuit(const CircuitConfig &c) {
+    circuit = c;
+    Preferences p;
+    p.begin("mc", false);
+    p.putUChar("cmode", (uint8_t)c.mode);
+    p.putUChar("centry", c.entry);
+    p.putUChar("cpass", c.passes);
+    p.putBool("chome", c.returnHome);
+    p.putUShort("cclr", c.clearMs);
+    p.putUShort("cgap", c.minGapMs);
+    p.putUShort("ctmo", c.timeoutS);
     p.end();
   }
 

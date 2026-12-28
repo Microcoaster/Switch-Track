@@ -32,14 +32,15 @@ async function main() {
   net.createServer(aedes.handle).listen(MQTT_PORT);
 
   aedes.on('publish', packet => {
-    const m = /^mc\/v1\/([^/]+)\/(status|state|ack|event|cmd)$/.exec(packet.topic);
+    const m = /^mc\/v1\/([^/]+)\/(status|state|config|ack|event|cmd)$/.exec(packet.topic);
     if (!m) return;
     const [, id, sujet] = m;
     let contenu;
     try { contenu = JSON.parse(packet.payload.toString()); } catch { return; }
-    const mod = (modules[id] ||= { status: null, state: null });
+    const mod = (modules[id] ||= { status: null, state: null, config: null });
     if (sujet === 'status') mod.status = contenu;
     if (sujet === 'state') mod.state = contenu;
+    if (sujet === 'config') mod.config = contenu;
     diffuse({ id, sujet, contenu, heure: Date.now() });
   });
 

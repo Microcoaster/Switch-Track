@@ -5,6 +5,8 @@ Tous les changements notables de ce projet sont consignés ici.
 ## [Unreleased]
 
 - Firmware, premier jalon : réglage du Wi-Fi sur le module, liaison MQTT, ordres avec compte rendu en deux temps, code d'appairage à huit chiffres, mise en route par Bluetooth sans adresse à taper. Tourne sur un ESP32 nu, mouvement simulé. Protocole décrit dans `docs/protocole.md`, banc d'essai dans `tools/banc/`.
+- Firmware : types de circuit (aiguillage simple, aller-retour dans le spike, swing launch) avec comptage des passages, réglables à distance et gardés dans le module. Logique essayée sur PC (`test/`) et sur ESP32.
+- Firmware : ordre pris en compte en 20 ms, module disparu vu en 4 à 6 s, retour en ligne en 2 s (mesures sur ESP32).
 - Retrait du programme 2.0.0 (montage DRV8871) : il ne convient pas à la carte v1.0. Le firmware v1.0 est en cours d'écriture.
 - Page du dépôt refaite autour du module : film et plans 3D, planches techniques de la carte v1.0, comportement prévu du firmware.
 - Maquette 3D : support de carte sous la voie, câblage du vérin et du détecteur, détecteur encastré dans la voie de sortie.

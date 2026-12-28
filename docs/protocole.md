@@ -26,7 +26,8 @@ Dans la WebApp, le module s'appelle par son nom, « Switch Track ».
 | `state` | module → système | oui | Son état complet, à chaque changement et toutes les 30 s. |
 | `cmd` | système → module | non | Un ordre. |
 | `ack` | module → système | non | La réponse à un ordre. |
-| `event` | module → système | non | Un fait ponctuel : un train est passé. |
+| `config` | module → système | oui | Les réglages du circuit, à la connexion et à chaque changement. |
+| `event` | module → système | non | Un fait ponctuel : un train est passé, une séquence a commencé. |
 
 « Gardé en mémoire » : le serveur conserve le dernier message et le donne tout de suite à quiconque s'abonne. La WebApp affiche donc l'état d'un module dès son ouverture, sans attendre.
 
@@ -51,7 +52,8 @@ Si le module disparaît (coupure de courant, Wi-Fi perdu), **le serveur publie l
 | `target` | `left`, `right` | Présent seulement pendant un mouvement. |
 | `train` | vrai / faux | Un train est sur l'aiguillage. |
 | `trainCount` | nombre | Passages comptés depuis l'allumage. |
-| `lock` | `none`, `train` | Pourquoi le module refuserait de bouger. |
+| `lock` | `none`, `train`, `sequence` | Pourquoi le module refuserait de bouger. |
+| `sequence` | objet | Présent seulement pendant une séquence : `stage` (étape), `seen` (passages vus), `needed` (passages attendus avant de changer de voie). |
 | `rssi` | nombre négatif | Qualité du Wi-Fi (plus proche de 0 = meilleur). |
 | `uptime` | secondes | Temps depuis l'allumage. |
 
@@ -74,20 +76,73 @@ Le module répond en **deux temps** :
 |---|---|
 | `accepted` | Ordre reçu, le mouvement commence. |
 | `done` | Terminé. Arrive seul si le module était déjà dans la position demandée. |
-| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `moving` (un mouvement est en cours), `bad_position`, `unknown_command`. |
+| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `sequence` (une séquence est en cours), `moving` (un mouvement est en cours), `busy`, `bad_position`, `bad_config`, `unknown_command`. |
 | `failed` | Le mouvement a commencé mais n'a pas abouti, avec `reason`. |
 
 | Ordre | Champs | Effet |
 |---|---|---|
 | `set_position` | `position` : `left`, `right` ou `toggle` | Change de voie. |
 | `get_state` | | Fait republier `state`. |
+| `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence ou un mouvement, et (`bad_config`) si une valeur sort des limites. |
+| `reset_sequence` | | Abandonne la séquence en cours et rend la main. |
 | `restart` | | Redémarre le module. |
+| `sim_pass` | | ESP32 nu seulement : fait comme si un train passait. |
 
 ### `event`
 
 ```json
 {"event": "train_pass", "trainCount": 13, "uptime": 3610}
 ```
+
+Pendant une séquence, d'autres faits sont publiés de la même façon : `sequence_started`, `sequence_switched`, `sequence_done`, `sequence_timeout`, `sequence_failed`, `sequence_cancelled`.
+
+## Les types de circuit
+
+Le détecteur donne une impulsion à chaque passage d'un train, sans dire dans quel sens. Le module compte donc des passages, et le type de circuit lui dit quoi en faire. Ce réglage est gardé dans le module : il s'applique même sans Wi-Fi.
+
+| Type (`mode`) | Ce que fait le module |
+|---|---|
+| `classic` | Aiguillage simple. Il ne bouge que sur ordre. Après un passage, il refuse de bouger le temps que le train dégage. |
+| `rollback` | Aller-retour dans le spike. Le train arrive par la voie d'entrée et monte dans le spike. Dès qu'il a dégagé, la table change de voie toute seule. Le train redescend et repart par l'autre voie ; la table revient alors en position d'entrée. |
+| `swing` | Swing launch. Comme `rollback`, mais la table ne change de voie qu'après `passes` passages : le train peut aller et venir plusieurs fois sur la même voie. |
+
+Une séquence démarre quand un train passe alors que la table est en position d'entrée. Elle suit ces étapes, visibles dans `state.sequence.stage` :
+
+| Étape | Sens | Fin de l'étape |
+|---|---|---|
+| `counting` | On compte les passages. | Le nombre attendu est atteint. |
+| `clearing` | Dernier passage vu, le train dégage. | `clearMs` sans rien voir. |
+| `switching` | La table passe sur la voie de sortie. | Mouvement terminé, fait `sequence_switched`. |
+| `leaving` | On attend que le train reparte. | Un passage. |
+| `homing` | Le train est reparti, il dégage. | `clearMs` sans rien voir. |
+| `returning` | La table revient en position d'entrée. | Mouvement terminé, fait `sequence_done`. |
+
+Du premier passage à la fin, tout ordre de mouvement est refusé (`sequence`). Trois sécurités :
+
+- **Train qui ne repasse pas.** Sans passage pendant `timeoutS`, la séquence est abandonnée (`sequence_timeout`) : la table ne bouge plus toute seule et la main est rendue.
+- **Passage de trop.** Un passage pendant que le train dégage repousse le mouvement d'autant.
+- **Impulsions parasites.** Deux impulsions à moins de `minGapMs` comptent pour un seul passage.
+
+Les réglages, tels que publiés sur `config` et acceptés par `set_config` :
+
+```json
+{"mode": "rollback", "entry": "right", "passes": 3, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30}
+```
+
+| Réglage | Limites | Sens |
+|---|---|---|
+| `mode` | `classic`, `rollback`, `swing` | Type de circuit. |
+| `entry` | `left`, `right` | Position de la table quand le train arrive. |
+| `passes` | 2 à 9 | `swing` seulement : passages avant de changer de voie. |
+| `returnHome` | vrai / faux | Revenir en position d'entrée une fois le train reparti. |
+| `clearMs` | 300 à 15000 | Temps laissé au train pour dégager après un passage. |
+| `minGapMs` | 50 à 5000 | Écart minimal entre deux passages. |
+| `timeoutS` | 5 à 600 | Attente maximale du passage suivant. |
+
+> [!IMPORTANT]
+> Le détecteur voit un aimant passer, pas un train présent. Si un passage n'est pas vu, ou si un train s'arrête sur l'aiguillage, le module ne peut pas le savoir. Cette logique suppose aussi que le détecteur voit chaque traversée, dans les deux positions de la table.
+
+Cette logique est écrite à part (`src/circuit.cpp`) et essayée sur PC, sans carte : voir `test/`.
 
 ## La mise en route
 
@@ -131,6 +186,7 @@ Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi c
 - **Code QR** sur le module, pour ne même pas taper le code : la page le lirait dans l'adresse (`?code=`), c'est prévu côté page.
 - **Le mot de passe du Wi-Fi circule en clair dans le Bluetooth**, protégé seulement par la courte portée et le code. À chiffrer avant toute vente.
 - **Mises à jour à distance.**
-- **Types de circuit** (aiguillage simple, aller-retour dans le spike, swing launch) et comptage des passages.
+- **Ordre différé** : « change de voie dès que le train est passé », pour les timelines.
+- **Sens de passage** : avec un seul détecteur, le module compte sans connaître le sens. La seconde entrée de la carte le permettrait.
 - **Liaison directe entre modules**, pour le panneau de contrôle et les sécurités.
 - **La carte v1.0** : vérin, accus, charge. Le mouvement est simulé.

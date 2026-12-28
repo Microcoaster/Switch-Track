@@ -31,6 +31,7 @@ Pairing pairing;
 String pendingId;        // numéro de l'ordre en cours, pour le compte rendu d'arrivée
 uint32_t lastState = 0;
 bool stateDirty = true;
+bool configDirty = true;
 
 void sendAck(const String &id, const char *status, const char *reason = nullptr) {
   if (id.isEmpty()) return;
@@ -74,7 +75,14 @@ void sendState(uint32_t now) {
   if (track.moving()) d["target"] = positionName(track.target());
   d["train"] = track.trainPresent();
   d["trainCount"] = track.trainCount();
-  d["lock"] = track.trainPresent() ? "train" : "none";
+  const Sequencer &s = track.sequence();
+  d["lock"] = s.inSequence() ? "sequence" : s.trainPresent() ? "train" : "none";
+  if (s.inSequence()) {
+    JsonObject q = d["sequence"].to<JsonObject>();
+    q["stage"] = stageName(s.stage());
+    q["seen"] = s.seen();
+    q["needed"] = s.needed();
+  }
   d["rssi"] = WiFi.RSSI();
   d["uptime"] = now / 1000;
   String out;
@@ -83,6 +91,55 @@ void sendState(uint32_t now) {
     lastState = now;
     stateDirty = false;
   }
+}
+
+void sendConfig() {
+  const CircuitConfig &c = track.sequence().config();
+  JsonDocument d;
+  d["mode"] = circuitModeName(c.mode);
+  d["entry"] = positionName((Position)c.entry);
+  d["passes"] = c.passes;
+  d["returnHome"] = c.returnHome;
+  d["clearMs"] = c.clearMs;
+  d["minGapMs"] = c.minGapMs;
+  d["timeoutS"] = c.timeoutS;
+  String out;
+  serializeJson(d, out);
+  if (link_.publish("config", out, true)) configDirty = false;
+}
+
+// Change les réglages du circuit. Seuls les champs présents sont modifiés.
+// Rend la raison du refus, ou nullptr si tout est bon.
+const char *applyConfig(JsonDocument &d) {
+  if (track.sequence().inSequence() || track.moving()) return "busy";
+  CircuitConfig c = track.sequence().config();
+  if (d["mode"].is<const char *>()) {
+    const char *m = d["mode"];
+    if (!strcmp(m, "classic")) c.mode = CircuitMode::Classic;
+    else if (!strcmp(m, "rollback")) c.mode = CircuitMode::Rollback;
+    else if (!strcmp(m, "swing")) c.mode = CircuitMode::Swing;
+    else return "bad_config";
+  }
+  if (d["entry"].is<const char *>()) {
+    const char *e = d["entry"];
+    if (!strcmp(e, "left")) c.entry = 1;
+    else if (!strcmp(e, "right")) c.entry = 2;
+    else return "bad_config";
+  }
+  // Les nombres passent par un entier large : une valeur hors limites est refusée, pas tronquée.
+  long passes = d["passes"] | (long)c.passes, clearMs = d["clearMs"] | (long)c.clearMs;
+  long minGapMs = d["minGapMs"] | (long)c.minGapMs, timeoutS = d["timeoutS"] | (long)c.timeoutS;
+  if (passes < 0 || passes > 255 || clearMs < 0 || clearMs > 65535 || minGapMs < 0 || minGapMs > 65535 || timeoutS < 0 || timeoutS > 65535) return "bad_config";
+  c.passes = passes;
+  c.clearMs = clearMs;
+  c.minGapMs = minGapMs;
+  c.timeoutS = timeoutS;
+  if (d["returnHome"].is<bool>()) c.returnHome = d["returnHome"];
+  if (!c.valid()) return "bad_config";
+  settings.saveCircuit(c);
+  track.setCircuit(c);
+  configDirty = true;
+  return nullptr;
 }
 
 // Le seul endroit où un ordre de mouvement est traité, d'où qu'il vienne.
@@ -103,6 +160,9 @@ void order(Position target, const String &id, const char *source) {
       break;
     case MoveAnswer::TrainPresent:
       sendAck(id, "rejected", "train");
+      break;
+    case MoveAnswer::Sequence:
+      sendAck(id, "rejected", "sequence");
       break;
   }
   stateDirty = true;
@@ -125,6 +185,18 @@ void onCommand(const char *json, size_t len) {
   } else if (!strcmp(cmd, "get_state")) {
     stateDirty = true;
     sendAck(id, "done");
+  } else if (!strcmp(cmd, "set_config")) {
+    const char *why = applyConfig(d);
+    sendAck(id, why ? "rejected" : "done", why);
+  } else if (!strcmp(cmd, "reset_sequence")) {
+    track.cancelSequence();
+    sendAck(id, "done");
+#ifdef MC_BOARD_DEVKIT
+  } else if (!strcmp(cmd, "sim_pass")) {
+    // Sur un ESP32 nu seulement : remplace le fil sur la broche du détecteur.
+    track.simulatePass(millis());
+    sendAck(id, "done");
+#endif
   } else if (!strcmp(cmd, "restart")) {
     sendAck(id, "done");
     delay(100);
@@ -169,7 +241,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   settings.load();
   Serial.printf("\nMicroCoaster Switch Track %s\n  pairing code : %s\n  technical id  : %s\n", MC_FW_VERSION, settings.pairCodeSpaced().c_str(), settings.moduleId.c_str());
-  track.begin((Position)settings.lastPosition);
+  track.begin((Position)settings.lastPosition, settings.circuit);
   link_.begin(settings, onCommand);
   pairing.begin(settings, link_);
 }
@@ -190,12 +262,19 @@ void loop() {
     stateDirty = true;
   }
   if (track.takeTrainPass()) sendEvent("train_pass");
-  if (track.takeTrainChanged()) stateDirty = true;
+  for (SeqEvent e; (e = track.takeSequenceEvent()) != SeqEvent::None;) {
+    Serial.printf("[circuit] %s\n", seqEventName(e));
+    sendEvent(seqEventName(e));
+    stateDirty = true;
+  }
+  if (track.takeChanged()) stateDirty = true;
 
   if (link_.takeJustConnected()) {
     sendStatus();
     stateDirty = true;
+    configDirty = true;
   }
+  if (link_.online() && configDirty) sendConfig();
   if (link_.online() && (stateDirty || now - lastState > STATE_EVERY_MS)) sendState(now);
   delay(2);
 }

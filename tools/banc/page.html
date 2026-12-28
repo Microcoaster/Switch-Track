@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MicroCoaster · banc d'essai</title>
 <style>
-  :root { --fond:#0d1117; --carte:#161b22; --trait:#30363d; --texte:#f0f3f6; --doux:#9aa4b1; --ok:#3fb950; --alerte:#f0883e; --ko:#f85149; }
+  :root { color-scheme:dark; --fond:#0d1117; --carte:#161b22; --trait:#30363d; --texte:#f0f3f6; --doux:#9aa4b1; --ok:#3fb950; --alerte:#f0883e; --ko:#f85149; }
   * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; background:var(--fond); color:var(--texte); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
   header { padding:28px 24px 8px; max-width:980px; margin:auto; }
   h1 { font-size:22px; letter-spacing:.14em; text-transform:uppercase; margin:0; }
@@ -36,6 +37,15 @@
   .chiffres b { color:var(--texte); font-weight:600; }
   .journal { margin-top:14px; border-top:1px solid var(--trait); padding-top:10px; font:12px/1.6 ui-monospace, Consolas, monospace; color:var(--doux); max-height:150px; overflow:auto; }
   .journal .ko { color:var(--ko); } .journal .bon { color:var(--ok); }
+  .sequence { margin-top:14px; border:1px solid var(--alerte); color:var(--alerte); border-radius:8px; padding:10px 14px; font-weight:600; }
+  details.circuit { margin-top:14px; border-top:1px solid var(--trait); padding-top:12px; }
+  details.circuit summary { cursor:pointer; color:var(--doux); font-size:13px; }
+  details.circuit summary b { color:var(--texte); }
+  .reglages { display:grid; gap:10px; margin-top:12px; max-width:520px; }
+  .reglages label { display:grid; gap:4px; color:var(--doux); font-size:13px; }
+  .reglages label.coche { display:flex; gap:8px; align-items:center; }
+  .reglages select, .reglages input[type=number] { background:var(--fond); color:var(--texte); border:1px solid var(--trait); border-radius:7px; padding:8px 10px; font:15px inherit; }
+  .reglages .aide { margin:0; color:var(--doux); font-size:13px; }
   dialog { background:var(--carte); color:var(--texte); border:1px solid var(--trait); border-radius:12px; padding:24px; width:min(440px, 92vw); }
   dialog::backdrop { background:#000a; }
   dialog h2 { margin:0 0 4px; font-size:19px; }
@@ -62,7 +72,26 @@
 <script>
 const modules = {};
 const liste = document.getElementById('liste');
-const RAISONS = { train: 'un train est sur l\'aiguillage', moving: 'un mouvement est déjà en cours', bad_position: 'position inconnue', unknown_command: 'ordre inconnu' };
+const MODES = { classic: 'aiguillage simple', rollback: 'aller-retour dans le spike', swing: 'swing launch' };
+const AIDES = {
+  classic: 'Le module ne bouge que sur ordre. Après un passage, il refuse de bouger pendant deux secondes, le temps que le train dégage.',
+  rollback: 'Le train arrive et monte dans le spike. Pendant qu\'il y est, la table change de voie toute seule ; le train redescend et repart par l\'autre voie.',
+  swing: 'Le train passe plusieurs fois, d\'avant en arrière, sur la même voie. La table ne change de voie qu\'après le nombre de passages réglé.',
+};
+const ETAPES = {
+  counting: s => `Train dans le circuit : passage ${s.seen} sur ${s.needed}`,
+  clearing: () => 'Le train dégage, la table va changer de voie',
+  switching: () => 'La table change de voie',
+  leaving: () => 'En attente du départ du train',
+  homing: () => 'Le train repart, la table va revenir',
+  returning: () => 'La table revient en position d\'entrée',
+};
+const FAITS = {
+  sequence_started: ['séquence : un train est arrivé', ''], sequence_switched: ['séquence : voie changée, le train peut repartir', ''],
+  sequence_done: ['séquence terminée', 'bon'], sequence_timeout: ['séquence abandonnée : le train n\'est pas repassé à temps', 'ko'],
+  sequence_failed: ['séquence abandonnée : le changement de voie a échoué', 'ko'], sequence_cancelled: ['séquence abandonnée sur demande', 'ko'],
+};
+const RAISONS = { sequence: 'une séquence est en cours', busy: 'le module est occupé', bad_config: 'réglage refusé', train: 'un train est sur l\'aiguillage', moving: 'un mouvement est déjà en cours', bad_position: 'position inconnue', unknown_command: 'ordre inconnu' };
 
 function carte(id) {
   if (modules[id]) return modules[id];
@@ -73,13 +102,36 @@ function carte(id) {
     <div class="tete"><span class="nom"></span><span class="tech"></span><span class="pastille ligne">hors ligne</span><span class="pastille train" hidden>train</span><span class="info"></span></div>
     <div class="voie"><div data-p="left"><b>LEFT</b>voie directe</div><div data-p="right"><b>RIGHT</b>voie déviée</div></div>
     <div class="boutons"><button data-o="left">Gauche</button><button data-o="right">Droite</button><button class="second" data-o="toggle">Basculer</button></div>
+    <div class="sequence" hidden></div>
     <div class="chiffres"><span>Passages <b class="passages">0</b></span><span>Wi-Fi <b class="rssi">–</b></span><span>Allumé depuis <b class="duree">–</b></span></div>
+    <details class="circuit"><summary>Type de circuit : <b class="cmode">–</b></summary>
+      <div class="reglages">
+        <label>Type de circuit <select class="r-mode"><option value="classic">Aiguillage simple</option><option value="rollback">Aller-retour dans le spike</option><option value="swing">Swing launch</option></select></label>
+        <p class="aide"></p>
+        <label class="pour-seq">Le train arrive par <select class="r-entry"><option value="left">LEFT, voie directe</option><option value="right">RIGHT, voie déviée</option></select></label>
+        <label class="pour-swing">Passages avant de changer de voie <input type="number" class="r-passes" min="2" max="9" value="3"></label>
+        <label class="coche pour-seq"><input type="checkbox" class="r-home"> Revenir en position d'entrée une fois le train reparti</label>
+        <div class="boutons"><button class="r-ok">Appliquer</button><button class="second r-sim">Simuler un passage</button><button class="second r-reset">Abandonner la séquence</button></div>
+      </div>
+    </details>
     <div class="journal"></div>`;
   el.querySelector('.nom').textContent = 'Module';
   el.querySelector('.tech').textContent = id;
-  el.querySelectorAll('button').forEach(b => b.onclick = () => ordre(id, b.dataset.o));
+  el.querySelectorAll('button[data-o]').forEach(b => b.onclick = () => envoiOrdre(id, { cmd: 'set_position', position: b.dataset.o }));
+  const q = c => el.querySelector(c);
+  const visibles = () => {
+    const mode = q('.r-mode').value;
+    q('.aide').textContent = AIDES[mode];
+    el.querySelectorAll('.pour-seq').forEach(x => x.hidden = mode === 'classic');
+    q('.pour-swing').hidden = mode !== 'swing';
+  };
+  q('.r-mode').onchange = visibles;
+  visibles();
+  q('.r-ok').onclick = () => envoiOrdre(id, { cmd: 'set_config', mode: q('.r-mode').value, entry: q('.r-entry').value, passes: Number(q('.r-passes').value), returnHome: q('.r-home').checked });
+  q('.r-sim').onclick = () => envoiOrdre(id, { cmd: 'sim_pass' });
+  q('.r-reset').onclick = () => envoiOrdre(id, { cmd: 'reset_sequence' });
   liste.append(el);
-  return modules[id] = { el, status: null, state: null };
+  return modules[id] = { el, status: null, state: null, config: null };
 }
 
 function note(id, texte, classe) {
@@ -105,6 +157,11 @@ function dessine(id) {
     d.className = s.moving && s.target === d.dataset.p ? 'vers' : !s.moving && s.position === d.dataset.p ? 'ici' : '';
   });
   el.querySelectorAll('button').forEach(b => b.disabled = !enLigne);
+  const seq = el.querySelector('.sequence');
+  seq.hidden = !(enLigne && s.sequence);
+  if (s.sequence) seq.textContent = (ETAPES[s.sequence.stage] || (() => s.sequence.stage))(s.sequence);
+  el.querySelector('.r-sim').hidden = !(m.status && m.status.hw === 'devkit');
+  el.querySelector('.r-reset').hidden = !s.sequence;
   el.querySelector('.passages').textContent = s.trainCount ?? 0;
   el.querySelector('.rssi').textContent = s.rssi != null ? s.rssi + ' dBm' : '–';
   el.querySelector('.duree').textContent = s.uptime != null ? duree(s.uptime) : '–';
@@ -114,14 +171,28 @@ function recu({ id, sujet, contenu }) {
   const m = carte(id);
   if (sujet === 'status') { const avant = m.status && m.status.online; m.status = contenu; if (avant !== contenu.online) note(id, contenu.online ? 'module relié' : 'module disparu', contenu.online ? 'bon' : 'ko'); }
   if (sujet === 'state') m.state = contenu;
+  if (sujet === 'config') reglages(id, contenu);
+  if (sujet === 'event' && FAITS[contenu.event]) note(id, ...FAITS[contenu.event]);
   if (sujet === 'cmd') note(id, `ordre ${contenu.id} envoyé : ${contenu.position || contenu.cmd}`);
-  if (sujet === 'ack') note(id, `ordre ${contenu.id} : ` + ({ accepted: 'reçu, le mouvement commence', done: 'terminé, position ' + contenu.position, rejected: 'refusé, ' + (RAISONS[contenu.reason] || contenu.reason), failed: 'échec, ' + contenu.reason }[contenu.status] || contenu.status), contenu.status === 'done' ? 'bon' : contenu.status === 'accepted' ? '' : 'ko');
+  if (sujet === 'ack') note(id, `ordre ${contenu.id} : ` + ({ accepted: 'reçu, le mouvement commence', done: 'terminé' + (contenu.position ? ', position ' + contenu.position : ''), rejected: 'refusé, ' + (RAISONS[contenu.reason] || contenu.reason), failed: 'échec, ' + contenu.reason }[contenu.status] || contenu.status), contenu.status === 'done' ? 'bon' : contenu.status === 'accepted' ? '' : 'ko');
   if (sujet === 'event' && contenu.event === 'train_pass') note(id, 'un train est passé (n° ' + contenu.trainCount + ')');
   dessine(id);
 }
 
-function ordre(id, position) {
-  fetch('/ordre', { method: 'POST', body: JSON.stringify({ id, ordre: { cmd: 'set_position', position } }) }).catch(() => note(id, 'le banc ne répond pas', 'ko'));
+// Les réglages reçus du module remplissent le formulaire (jamais l'inverse en silence).
+function reglages(id, c) {
+  const m = carte(id), q = s => m.el.querySelector(s);
+  m.config = c;
+  q('.cmode').textContent = MODES[c.mode] || c.mode;
+  q('.r-mode').value = c.mode;
+  q('.r-entry').value = c.entry;
+  q('.r-passes').value = c.passes;
+  q('.r-home').checked = c.returnHome;
+  q('.r-mode').onchange();
+}
+
+function envoiOrdre(id, ordre) {
+  fetch('/ordre', { method: 'POST', body: JSON.stringify({ id, ordre }) }).catch(() => note(id, 'le banc ne répond pas', 'ko'));
 }
 
 // ---------- Ajouter un module, par Bluetooth ----------
@@ -243,7 +314,7 @@ function oublie(net) { const t = JSON.parse(localStorage.getItem('mc-wifi') || '
 const flux = new EventSource('/flux');
 flux.onmessage = e => {
   const m = JSON.parse(e.data);
-  if (m.depart) { for (const [id, v] of Object.entries(m.depart)) { Object.assign(carte(id), { status: v.status, state: v.state }); dessine(id); } return; }
+  if (m.depart) { for (const [id, v] of Object.entries(m.depart)) { Object.assign(carte(id), { status: v.status, state: v.state }); if (v.config) reglages(id, v.config); dessine(id); } return; }
   recu(m);
 };
 </script>

@@ -32,6 +32,11 @@ jobs:
         if: steps.fw.outputs.present == 'true'
         run: pip install --upgrade platformio
 
+      # La logique de circuit ne dépend pas de l'ESP32 : elle est essayée ici, sans carte.
+      - name: Essayer la logique de circuit
+        if: steps.fw.outputs.present == 'true'
+        run: g++ -std=c++17 -Wall -Wextra -o /tmp/test_circuit test/test_circuit.cpp src/circuit.cpp && /tmp/test_circuit
+
       - name: Compiler le firmware
         if: steps.fw.outputs.present == 'true'
         run: pio run

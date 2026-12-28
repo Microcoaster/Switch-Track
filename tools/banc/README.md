@@ -52,4 +52,8 @@ Sur l'ESP32 :
 | Broche `14` reliée à `GND` | Fait comme si un train passait. |
 | Broches `26` et `27` | Voyants `LEFT` et `RIGHT`, si l'on branche deux LED (facultatif). |
 
+## Types de circuit
+
+Sur la carte du module, « Type de circuit » ouvre les réglages : aiguillage simple, aller-retour dans le spike ou swing launch. Avec un ESP32 nu, le bouton « Simuler un passage » remplace le détecteur. Le faux module, lui, reste un aiguillage simple.
+
 Les messages échangés sont décrits dans [docs/protocole.md](../../docs/protocole.md).

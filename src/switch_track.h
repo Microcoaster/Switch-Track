@@ -3,15 +3,16 @@
 // ou plus tard du panneau de contrôle : tout passe par request().
 #pragma once
 #include <Arduino.h>
+#include "circuit.h"
 
 enum class Position : uint8_t { Unknown = 0, Left = 1, Right = 2 };
-enum class MoveAnswer : uint8_t { Accepted, AlreadyThere, Busy, TrainPresent };
+enum class MoveAnswer : uint8_t { Accepted, AlreadyThere, Busy, TrainPresent, Sequence };
 
 const char *positionName(Position p);
 
 class SwitchTrack {
  public:
-  void begin(Position remembered);
+  void begin(Position remembered, const CircuitConfig &circuit);
   void loop(uint32_t now);
 
   // Demande un changement de voie. Répond tout de suite ; l'arrivée est
@@ -22,13 +23,21 @@ class SwitchTrack {
   Position position() const { return position_; }
   Position target() const { return target_; }
   bool moving() const { return moving_; }
-  bool trainPresent() const { return train_; }
-  uint32_t trainCount() const { return trainCount_; }
+  bool trainPresent() const { return seq_.trainPresent(); }
+  uint32_t trainCount() const { return seq_.count(); }
+
+  // La logique de circuit : ce que le module fait seul quand un train passe.
+  const Sequencer &sequence() const { return seq_; }
+  void setCircuit(const CircuitConfig &c) { seq_.configure(c); }
+  void cancelSequence() { seq_.cancel(); }
+  SeqEvent takeSequenceEvent() { return seq_.takeEvent(); }
+  // Fait comme si le détecteur venait de voir un train (essais sans détecteur).
+  void simulatePass(uint32_t now);
 
   // Vrai une seule fois après la fin d'un mouvement ; ok dit s'il a réussi.
   bool takeMoveFinished(bool &ok);
-  // Vrai une seule fois quand l'état « train sur l'aiguillage » change.
-  bool takeTrainChanged();
+  // Vrai une seule fois quand quelque chose a changé : train présent, étape de la séquence.
+  bool takeChanged();
   // Vrai une seule fois à chaque passage détecté.
   bool takeTrainPass();
 
@@ -39,7 +48,13 @@ class SwitchTrack {
   uint32_t moveStart_ = 0;
   bool finished_ = false, finishedOk_ = false;
 
-  bool train_ = false, trainChanged_ = false, trainPass_ = false;
+  void start(Position target, uint32_t now);
+
+  Sequencer seq_;
+  bool changed_ = false, trainPass_ = false;
+  bool lastTrain_ = false;
+  Stage lastStage_ = Stage::Idle;
+  uint8_t lastSeen_ = 0;
   bool sensorLast_ = false;
-  uint32_t sensorSince_ = 0, trainUntil_ = 0, trainCount_ = 0;
+  uint32_t sensorSince_ = 0;
 };

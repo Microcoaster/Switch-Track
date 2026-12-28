@@ -20,7 +20,7 @@ Présentation de la carte, schémas animés et vues 3D : le [README du dépôt](
 
 - **Aucune carte n'a encore été fabriquée.** Le schéma et le circuit ont été contrôlés et relus, pas essayés. Suivre la fiche de tests à la première mise sous tension.
 - La carte contient **deux accus au lithium**. Sans logiciel qui surveille chaque accu, elle ne les charge pas : c'est voulu.
-- **Le programme à la racine de ce dépôt (v2.0.0) vise le montage précédent** (pont DRV8871, GPIO 21, 22, 2 et 4). Il ne doit pas être téléversé tel quel sur cette carte, où IO2 est l'une des deux autorisations de charge. Le logiciel de la carte v1.0 reste à écrire ; ses exigences sont dans le manuel, section 11.
+- **Le firmware de cette carte n'est pas encore écrit.** L'ancien programme (v2.0.0), fait pour le montage précédent (pont DRV8871, GPIO 21, 22, 2 et 4), a été retiré du dépôt : il ne doit pas être téléversé sur cette carte, où IO2 est l'une des deux autorisations de charge. Seul le [programme de test](tests/) lui est destiné. Les exigences du futur firmware sont dans le manuel, section 11.
 
 ## Licence
 

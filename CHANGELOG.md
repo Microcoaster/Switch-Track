@@ -5,9 +5,11 @@ Tous les changements notables de ce projet sont consignés ici.
 ## [Unreleased]
 
 - Retrait du programme 2.0.0 (montage DRV8871) : il ne convient pas à la carte v1.0. Le firmware v1.0 est en cours d'écriture.
-- Page du dépôt refaite : animation et plans 3D du module, carte v1.0, comportement prévu du firmware.
+- Page du dépôt refaite autour du module : film et plans 3D, planches techniques de la carte v1.0, comportement prévu du firmware.
+- Maquette 3D : support de carte sous la voie, câblage du vérin et du détecteur, détecteur encastré dans la voie de sortie.
+- Fichiers de la carte v1.0 publiés dans `hardware/` : schéma, fabrication, projet EasyEDA, manuel en français et en anglais, fiche de tests.
 
-## [2.0.0] - 04-10-2025
+## 2.0.0 - 04-10-2025
 
 - Pilotage du vérin par DRV8871 sur les GPIO 21 et 22, en remplacement de la commande directe.
 - Signalisation de position par deux LED, sur les GPIO 2 et 4.
@@ -17,6 +19,5 @@ Tous les changements notables de ce projet sont consignés ici.
 
 - Première version du module d'aiguillage.
 
-[unreleased]: https://github.com/Microcoaster/Switch-Track/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/Microcoaster/Switch-Track/releases/tag/v2.0.0
+[unreleased]: https://github.com/Microcoaster/Switch-Track/compare/v0.0.0...HEAD
 [0.0.0]: https://github.com/Microcoaster/Switch-Track/releases/tag/v0.0.0

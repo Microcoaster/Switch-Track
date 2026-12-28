@@ -1,18 +1,14 @@
 # Les outils qui dessinent ce README
 
-Aucune image de ce dépôt ne sort d'un logiciel de dessin. Les figures fixes
-sont des pages HTML que Chrome capture sans affichage, deux fois plus denses
-que leur taille à l'écran ; les schémas animés sont des SVG écrits par un
-script. Changer un texte, c'est changer une ligne. Le moteur et le style
-viennent du dépôt AESTHETICS : noir, gris et blanc, la couleur ne sert qu'à
-dire quelque chose.
+Aucune image de ce dépôt ne sort d'un logiciel de dessin. Les vues 3D sortent
+de la maquette, les planches techniques sont des pages HTML écrites par un
+script puis capturées par Chrome, deux fois plus denses que leur taille à
+l'écran. Changer un texte, c'est changer une ligne.
 
 ## Refaire les images
 
-    bash docs/tools/figures.sh     # bannière, bandeaux, sommaire, grilles, brochage, carte, couches
-    python docs/tools/anime.py     # les deux schémas animés
+    bash docs/tools/figures.sh     # bannière, titres de section, plans 3D, planches
     bash docs/tools/pastilles.sh   # les pastilles FRANÇAIS et ENGLISH, dans docs/langues
-    python docs/tools/vues.py <dossier>   # la carte qui tourne
 
 Chaque commande fait la version française, puis l'anglaise dans `docs/en/`.
 
@@ -20,20 +16,24 @@ Chaque commande fait la version française, puis l'anglaise dans `docs/en/`.
 
 - `rendu.sh` : le moteur commun. La page écrit sa hauteur réelle dans son
   `<title>` une fois les polices chargées, la capture suit à cette hauteur.
-- `figures.sh` : tout le texte des figures fixes, dans les deux langues,
-  `t <français> <anglais>`. C'est le seul fichier à ouvrir pour corriger
-  une phrase.
-- `anime.py` : l'aiguillage et l'énergie, en SVG animé. Pas de police
-  externe : un SVG affiché en `<img>` n'a pas le droit d'aller la chercher.
-- `vues.py` : assemble la carte qui tourne à partir des images d'un tour de
-  la vue 3D (`hardware/vue3d/SwitchTrack_3D.html`).
-- `src/` : les images de départ. Le cuivre des quatre couches, tiré des
-  Gerber (`top`, `in1`, `in2`, `bottom`), la carte vue de dessus, quatre
-  vues de la maquette 3D et le symbole MicroCoaster.
+- `figures.sh` : la bannière, les titres de section et les plans de la
+  maquette 3D du module, puis l'appel des planches.
+- `planches.py` : les six planches techniques (mouvement, repères, plan coté,
+  couches, énergie, charge), avec tous leurs textes dans les deux langues,
+  `t(français, anglais)`. Traits de rappel et cotes sont placés au millimètre.
+- `atelier/` : ce qui produit les images de la carte seule.
+  `cuivre.py` rend le cuivre des quatre couches à partir des Gerber, dans le
+  cadre de la carte. `studio.html` est la maquette 3D de la carte (three.js) :
+  vues à plat à l'échelle, carte ouverte couche par couche, tour complet.
+  `tour.py` assemble les 96 images du tour en une boucle sans raccord.
+  Le studio a besoin du modèle 3D de la carte (`carte.json`, `carte.bin`),
+  qui n'est pas dans le dépôt.
+- `src/` : les images de départ. Les rendus de la carte (`carte-*.png`), les
+  plans de la maquette du module (`3d-*.jpg`), le logo.
 
 ## Ce dont ils dépendent
 
 Chrome, cherché dans `C:\Program Files\Google\Chrome\Application` ; la
-variable `CHROME` prend le dessus. Python avec Pillow. Les polices, Syne,
-Space Grotesk, JetBrains Mono et Material Symbols, viennent de Google Fonts
-au moment du rendu : il faut une connexion.
+variable `CHROME` prend le dessus. Python avec Pillow (et pygerber pour
+`cuivre.py`). Les polices, Syne, Space Grotesk et JetBrains Mono, viennent
+de Google Fonts au moment du rendu : il faut une connexion.

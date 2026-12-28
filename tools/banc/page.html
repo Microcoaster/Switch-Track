@@ -47,6 +47,9 @@
   .reglages label { display:grid; gap:4px; color:var(--doux); font-size:13px; }
   .reglages label.coche { display:flex; gap:8px; align-items:center; }
   .reglages select, .reglages input[type=number] { background:var(--fond); color:var(--texte); border:1px solid var(--trait); border-radius:7px; padding:8px 10px; font:15px inherit; }
+  .plan { border:1px solid var(--trait); border-radius:8px; padding:10px 12px; }
+  .plan svg { display:block; width:100%; height:auto; }
+  .plan p { margin:6px 0 0; color:var(--doux); font-size:13px; }
   .reglages .aide { margin:0; color:var(--doux); font-size:13px; }
   dialog { background:var(--carte); color:var(--texte); border:1px solid var(--trait); border-radius:12px; padding:24px; width:min(440px, 92vw); }
   dialog::backdrop { background:#000a; }
@@ -77,26 +80,50 @@ const liste = document.getElementById('liste');
 const MODES = { manual: 'manuel', auto: 'automatique' };
 const NOMS = { left: 'LEFT', right: 'RIGHT' };
 const fois = n => n + (n > 1 ? ' passages' : ' passage');
+// Où sont les détecteurs sur le parcours, et à quoi sert le second.
+const PLANS = {
+  off: { d1: 150, d2: null, texte: 'Un seul détecteur, à l\'entrée de l\'aiguillage. Il compte les passages. Le module suppose que le train a dégagé deux secondes après.' },
+  zone: { d1: 150, d2: 250, texte: 'Un détecteur avant l\'aiguillage, un après. Quand le premier voit le train, il est dessus ; quand l\'autre le voit, il est sorti. Le module sait donc vraiment quand la voie est libre, et dans quel sens le train est passé.' },
+  direction: { d1: 122, d2: 150, texte: 'Deux détecteurs collés, avant l\'aiguillage. Celui qui voit le train en premier donne le sens du passage. Si l\'un des deux tombe en panne, le module le signale et continue de compter.' },
+  release: { d1: 150, d2: 356, bosse: true, texte: 'Le second détecteur est loin, après un top hat par exemple. Quand il voit le train, c\'est que le train est parti pour de bon : la table peut revenir à sa position de départ. Plus sûr que de compter les passages.' },
+};
+function plan(role) {
+  const p = PLANS[role] || PLANS.off;
+  const voie = p.bosse ? 'M10 46 H270 C300 46 300 14 322 14 C344 14 344 46 372 46 H392' : 'M10 46 H392';
+  const pastille = (x, n, y) => x == null ? '' : `<circle cx="${x}" cy="${y}" r="9" fill="#f0883e"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#0d1117">${n}</text>`;
+  return `<svg viewBox="0 0 402 66" role="img" aria-label="Emplacement des détecteurs sur le parcours">
+    <path d="${voie}" fill="none" stroke="#9aa4b1" stroke-width="3"/>
+    <rect x="166" y="34" width="68" height="24" rx="5" fill="#161b22" stroke="#f0f3f6" stroke-width="1.5"/>
+    <text x="200" y="50" text-anchor="middle" font-size="10" fill="#f0f3f6">aiguillage</text>
+    <text x="12" y="62" font-size="10" fill="#9aa4b1">le train arrive →</text>
+    ${p.bosse ? '<text x="322" y="9" text-anchor="middle" font-size="10" fill="#9aa4b1">top hat</text>' : ''}
+    ${pastille(p.d1, 1, 46)}${pastille(p.d2, 2, 46)}
+  </svg><p>${p.texte}</p>`;
+}
+
 // Dit en clair ce que le module fera avec ces réglages.
 function resume(c) {
   if (c.mode === 'manual') return 'Le module ne bouge que sur ordre. Après un passage, il refuse de bouger le temps que le train dégage.';
   const depart = c.entry === 'any' ? 'Quelle que soit la position de la table' : 'Quand la table est sur ' + NOMS[c.entry];
   let t = `${depart} : après ${fois(c.before)}, la table change de voie toute seule.`;
   if (c.after === 0) return t + ' Elle y reste jusqu\'au train suivant.';
-  t += ` Elle attend ensuite ${fois(c.after)} sur la nouvelle voie, `;
+  t += c.sensor2 === 'release' ? ' Elle attend ensuite que le détecteur de sortie voie le train partir, ' : ` Elle attend ensuite ${fois(c.after)} sur la nouvelle voie, `;
   return t + (c.returnHome ? 'puis revient à sa position de départ.' : 'puis reste où elle est.');
 }
 const ETAPES = {
   counting: s => `Train dans le circuit : passage ${s.seen} sur ${s.needed} avant de changer de voie`,
   clearing: () => 'Le train dégage, la table va changer de voie',
   switching: () => 'La table change de voie',
-  leaving: s => `Voie changée : passage ${s.seen} sur ${s.needed}`,
+  leaving: s => s.waiting === 'release' ? 'Voie changée : en attente du détecteur de sortie' : `Voie changée : passage ${s.seen} sur ${s.needed}`,
   homing: () => 'Le train repart, la table va revenir',
   returning: () => 'La table revient en position d\'entrée',
 };
 const FAITS = {
   sequence_started: ['séquence : un train est arrivé', ''], sequence_switched: ['séquence : voie changée, le train peut repartir', ''],
   sequence_done: ['séquence terminée', 'bon'], sequence_timeout: ['séquence abandonnée : le train n\'est pas repassé à temps', 'ko'],
+  train_turned_back: ['le train est ressorti par où il était entré', ''], train_stuck: ['le train est entré sur l\'aiguillage et n\'en ressort pas : le module reste verrouillé', 'ko'],
+  train_released: ['le détecteur de sortie a vu le train partir', ''],
+  sensor_missing: ['un seul des deux détecteurs a vu le train : vérifie l\'autre', 'ko'],
   sequence_failed: ['séquence abandonnée : le changement de voie a échoué', 'ko'], sequence_cancelled: ['séquence abandonnée sur demande', 'ko'],
 };
 const ECHECS = { download: 'téléchargement interrompu', checksum: 'fichier abîmé, refusé', size: 'taille inattendue', no_space: 'pas assez de place', flash: 'écriture impossible', bad_request: 'demande incomplète' };
@@ -121,8 +148,10 @@ function carte(id) {
         <label class="pour-seq">Passages avant de changer de voie <input type="number" class="r-before" min="1" max="9" value="1"></label>
         <label class="pour-seq">Passages ensuite, sur la nouvelle voie <input type="number" class="r-after" min="0" max="9" value="1"></label>
         <label class="coche pour-seq"><input type="checkbox" class="r-home"> Revenir ensuite à la position de départ</label>
+        <label>Second détecteur <select class="r-s2"><option value="off">Pas de second détecteur</option><option value="zone">Juste après l'aiguillage</option><option value="direction">Collé au premier, avant l'aiguillage</option><option value="release">Plus loin sur le circuit, en sortie</option></select></label>
+        <div class="plan"></div>
         <p class="aide"></p>
-        <div class="boutons"><button class="r-ok">Appliquer</button><button class="second r-sim">Simuler un passage</button><button class="second r-reset">Abandonner la séquence</button></div>
+        <div class="boutons"><button class="r-ok">Appliquer</button><button class="second r-sim">Simuler le détecteur 1</button><button class="second r-sim2">Simuler le détecteur 2</button><button class="second r-reset">Abandonner la séquence</button></div>
       </div>
     </details>
     <div class="journal"></div>`;
@@ -130,18 +159,24 @@ function carte(id) {
   el.querySelector('.tech').textContent = id;
   el.querySelectorAll('button[data-o]').forEach(b => b.onclick = () => envoiOrdre(id, { cmd: 'set_position', position: b.dataset.o }));
   const q = c => el.querySelector(c);
-  const saisie = () => ({ mode: q('.r-mode').value, entry: q('.r-entry').value, before: Number(q('.r-before').value), after: Number(q('.r-after').value), returnHome: q('.r-home').checked });
+  const saisie = () => ({ mode: q('.r-mode').value, entry: q('.r-entry').value, before: Number(q('.r-before').value), after: Number(q('.r-after').value), returnHome: q('.r-home').checked, sensor2: q('.r-s2').value });
   const visibles = () => {
     const c = saisie();
     q('.aide').textContent = resume(c);
+    q('.plan').innerHTML = plan(c.sensor2);
     el.querySelectorAll('.pour-seq').forEach(x => x.hidden = c.mode === 'manual');
-    if (c.mode === 'auto') q('.r-home').closest('label').hidden = c.after === 0;
+    if (c.mode === 'auto') {
+      // Avec un détecteur de sortie, c'est lui qui décide : le nombre de passages ne sert plus.
+      q('.r-after').closest('label').hidden = c.sensor2 === 'release';
+      q('.r-home').closest('label').hidden = c.after === 0;
+    }
   };
   el.querySelectorAll('.reglages select, .reglages input').forEach(x => x.onchange = x.oninput = visibles);
   visibles();
   q('.r-ok').onclick = () => envoiOrdre(id, { cmd: 'set_config', ...saisie() });
   q('.r-maj').onclick = () => fetch('/maj', { method: 'POST', body: JSON.stringify({ id }) }).catch(() => note(id, 'le banc ne répond pas', 'ko'));
-  q('.r-sim').onclick = () => envoiOrdre(id, { cmd: 'sim_pass' });
+  q('.r-sim').onclick = () => envoiOrdre(id, { cmd: 'sim_pass', sensor: 1 });
+  q('.r-sim2').onclick = () => envoiOrdre(id, { cmd: 'sim_pass', sensor: 2 });
   q('.r-reset').onclick = () => envoiOrdre(id, { cmd: 'reset_sequence' });
   liste.append(el);
   return modules[id] = { el, status: null, state: null, config: null, maj: '' };
@@ -178,7 +213,10 @@ function dessine(id) {
   el.querySelector('.maj-texte').textContent = m.maj || (dispo ? `Version ${programme.version} prête sur ce PC (le module a la ${fw}).` : '');
   el.querySelector('.r-maj').hidden = !!m.maj || !dispo;
   el.querySelector('.r-sim').hidden = !(m.status && m.status.hw === 'devkit');
-  el.querySelector('.r-reset').hidden = !s.sequence;
+  el.querySelector('.r-sim2').hidden = el.querySelector('.r-sim').hidden || !m.config || m.config.sensor2 === 'off';
+  el.querySelector('.r-reset').hidden = !(s.sequence || s.inside);
+  el.querySelector('.r-reset').textContent = s.sequence ? 'Abandonner la séquence' : 'Déclarer la voie libre';
+  el.querySelector('.pastille.train').textContent = s.inside ? 'train sur l\'aiguillage' : 'train';
   el.querySelector('.passages').textContent = s.trainCount ?? 0;
   el.querySelector('.rssi').textContent = s.rssi != null ? s.rssi + ' dBm' : '–';
   el.querySelector('.duree').textContent = s.uptime != null ? duree(s.uptime) : '–';
@@ -198,7 +236,7 @@ function recu({ id, sujet, contenu }) {
   if (sujet === 'ack' && m.maj && (contenu.status === 'failed' || contenu.status === 'rejected')) m.maj = '';
   if (sujet === 'cmd') note(id, `ordre ${contenu.id} envoyé : ${contenu.position || contenu.cmd}`);
   if (sujet === 'ack') note(id, `ordre ${contenu.id} : ` + ({ accepted: 'reçu, le mouvement commence', done: 'terminé' + (contenu.position ? ', position ' + contenu.position : ''), rejected: 'refusé, ' + (RAISONS[contenu.reason] || contenu.reason), failed: 'échec, ' + (ECHECS[contenu.reason] || contenu.reason) }[contenu.status] || contenu.status), contenu.status === 'done' ? 'bon' : contenu.status === 'accepted' ? '' : 'ko');
-  if (sujet === 'event' && contenu.event === 'train_pass') note(id, 'un train est passé (n° ' + contenu.trainCount + ')');
+  if (sujet === 'event' && contenu.event === 'train_pass') note(id, 'un train est passé (n° ' + contenu.trainCount + ')' + ({ forward: ', du détecteur 1 vers le 2', backward: ', du détecteur 2 vers le 1' }[contenu.direction] || ''));
   dessine(id);
 }
 
@@ -212,6 +250,7 @@ function reglages(id, c) {
   q('.r-before').value = c.before;
   q('.r-after').value = c.after;
   q('.r-home').checked = c.returnHome;
+  q('.r-s2').value = c.sensor2 || 'off';
   q('.r-mode').onchange();
 }
 

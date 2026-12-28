@@ -5,6 +5,7 @@
 // Le changement de voie et le détecteur sont simulés (voir switch_track.cpp).
 //
 //   Bouton BOOT (IO0)  appui court : change de voie, comme le bouton SWITCH
+//                      appui de 2 à 5 s : « la voie est libre », rend la main après un blocage
 //                      appui de 5 s : efface les réglages, retour au mode réglage
 //   LED bleue (IO2)    clignote lent : mode réglage, connecte-toi à « MicroCoaster-SwitchTrack-XXXX »
 //                      clignote vite : Wi-Fi ou serveur absent
@@ -55,10 +56,11 @@ void sendAck(const String &id, const char *status, const char *reason = nullptr)
   link_.publish("ack", out);
 }
 
-void sendEvent(const char *name, int percent = -1) {
+void sendEvent(const char *name, int percent = -1, Direction direction = Direction::Unknown) {
   JsonDocument d;
   d["event"] = name;
   if (percent >= 0) d["percent"] = percent;
+  if (direction != Direction::Unknown) d["direction"] = directionName(direction);
   d["trainCount"] = track.trainCount();
   d["uptime"] = millis() / 1000;
   String out;
@@ -86,6 +88,7 @@ void sendState(uint32_t now) {
   d["moving"] = track.moving();
   if (track.moving()) d["target"] = positionName(track.target());
   d["train"] = track.trainPresent();
+  if (track.sequence().config().sensor2 == Sensor2Role::Zone) d["inside"] = track.sequence().inside();
   d["trainCount"] = track.trainCount();
   const Sequencer &s = track.sequence();
   d["lock"] = s.inSequence() ? "sequence" : s.trainPresent() ? "train" : "none";
@@ -95,6 +98,7 @@ void sendState(uint32_t now) {
     q["seen"] = s.seen();
     q["needed"] = s.needed();
     q["phase"] = s.afterSwitch() ? "after" : "before";
+    if (s.waitingRelease()) q["waiting"] = "release";
   }
   d["rssi"] = WiFi.RSSI();
   d["uptime"] = now / 1000;
@@ -117,6 +121,8 @@ void sendConfig() {
   d["clearMs"] = c.clearMs;
   d["minGapMs"] = c.minGapMs;
   d["timeoutS"] = c.timeoutS;
+  d["sensor2"] = sensor2Name(c.sensor2);
+  d["pairMs"] = c.pairMs;
   String out;
   serializeJson(d, out);
   if (link_.publish("config", out, true)) configDirty = false;
@@ -140,6 +146,17 @@ const char *applyConfig(JsonDocument &d) {
     else if (!strcmp(e, "any")) c.entry = 0;
     else return "bad_config";
   }
+  if (d["sensor2"].is<const char *>()) {
+    const char *r = d["sensor2"];
+    if (!strcmp(r, "off")) c.sensor2 = Sensor2Role::Off;
+    else if (!strcmp(r, "zone")) c.sensor2 = Sensor2Role::Zone;
+    else if (!strcmp(r, "direction")) c.sensor2 = Sensor2Role::Direction;
+    else if (!strcmp(r, "release")) c.sensor2 = Sensor2Role::Release;
+    else return "bad_config";
+  }
+  long pairMs = d["pairMs"] | (long)c.pairMs;
+  if (pairMs < 0 || pairMs > 65535) return "bad_config";
+  c.pairMs = pairMs;
   // Les nombres passent par un entier large : une valeur hors limites est refusée, pas tronquée.
   long before = d["before"] | (long)c.before, after = d["after"] | (long)c.after, clearMs = d["clearMs"] | (long)c.clearMs;
   long minGapMs = d["minGapMs"] | (long)c.minGapMs, timeoutS = d["timeoutS"] | (long)c.timeoutS;
@@ -213,7 +230,7 @@ void onCommand(const char *json, size_t len) {
 #ifdef MC_BOARD_DEVKIT
   } else if (!strcmp(cmd, "sim_pass")) {
     // Sur un ESP32 nu seulement : remplace le fil sur la broche du détecteur.
-    track.simulatePass(millis());
+    track.simulatePulse(d["sensor"] | 1, millis());
     sendAck(id, "done");
 #endif
   } else if (!strcmp(cmd, "update")) {
@@ -268,7 +285,16 @@ void handleButton(uint32_t now) {
     longDone = true;
     link_.factoryReset();
   }
-  if (!down && last && !longDone && now - since > 30) order(track.toggleTarget(), "", "button");
+  if (!down && last && !longDone) {
+    if (now - since > 2000) {
+      // Appui de 2 à 5 s : « la voie est libre ». Abandonne la séquence et oublie le train.
+      Serial.println("[button] track declared clear");
+      track.cancelSequence();
+      stateDirty = true;
+    } else if (now - since > 30) {
+      order(track.toggleTarget(), "", "button");
+    }
+  }
   last = down;
 }
 
@@ -321,7 +347,7 @@ void loop() {
     pendingId = "";
     stateDirty = true;
   }
-  if (track.takeTrainPass()) sendEvent("train_pass");
+  for (Direction dir; track.takeTrainPass(dir);) sendEvent("train_pass", -1, dir);
   for (SeqEvent e; (e = track.takeSequenceEvent()) != SeqEvent::None;) {
     Serial.printf("[circuit] %s\n", seqEventName(e));
     sendEvent(seqEventName(e));

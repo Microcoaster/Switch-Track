@@ -84,10 +84,10 @@ Le module répond en **deux temps** :
 | `set_position` | `position` : `left`, `right` ou `toggle` | Change de voie. |
 | `get_state` | | Fait republier `state`. |
 | `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence ou un mouvement, et (`bad_config`) si une valeur sort des limites. |
-| `reset_sequence` | | Abandonne la séquence en cours et rend la main. |
+| `reset_sequence` | | Abandonne la séquence en cours, oublie le train que le module croyait sur l'aiguillage, et rend la main. |
 | `update` | `url`, `size`, `sha256` | Installe un nouveau programme (voir « Les mises à jour »). |
 | `restart` | | Redémarre le module. |
-| `sim_pass` | | ESP32 nu seulement : fait comme si un train passait. |
+| `sim_pass` | `sensor` : 1 ou 2 | ESP32 nu seulement : fait comme si ce détecteur voyait le train. |
 
 ### `event`
 
@@ -99,7 +99,7 @@ Pendant une séquence, d'autres faits sont publiés de la même façon : `sequen
 
 ## Les passages de train
 
-Le détecteur donne une impulsion à chaque passage d'un train, sans dire dans quel sens. Le module compte donc des passages, et ses réglages lui disent quoi en faire. Ils sont gardés dans le module : ils s'appliquent même sans Wi-Fi.
+Un détecteur donne une impulsion quand l'aimant du train passe devant lui. Le module compte des passages, et ses réglages lui disent quoi en faire. Ils sont gardés dans le module : ils s'appliquent même sans Wi-Fi.
 
 Deux modes :
 
@@ -120,6 +120,25 @@ Ces réglages couvrent les aiguillages qu'on rencontre sur les attractions :
 | Alternance | 1 | 0 | Avec `entry` à `any` : la table change de voie après chaque train. Deux quais ou deux voies servis tour à tour. |
 
 Avec `returnHome` à faux, la table reste sur la nouvelle voie à la fin : c'est le cas d'un train qui recule une fois et reste garé.
+
+### Le second détecteur
+
+La carte a deux entrées de détecteur. Le premier est à l'aiguillage. Le rôle du second se règle par son emplacement sur le parcours (`sensor2`) :
+
+| `sensor2` | Emplacement | Ce qu'il apporte |
+|---|---|---|
+| `off` | Pas de second détecteur. | Une impulsion = un passage, sens inconnu. Le train est supposé dégagé `clearMs` après. |
+| `zone` | Juste après l'aiguillage, le premier étant juste avant. | La première impulsion dit « le train entre », celle de l'autre détecteur « il est sorti ». Le module sait quand le train est vraiment sur l'aiguillage (`state.inside`) et dans quel sens il l'a traversé. Un passage n'est compté qu'à la sortie. |
+| `direction` | Collé au premier, sur la même voie. | L'ordre des deux impulsions donne le sens. Si un seul détecteur voit le train dans les `pairMs`, le passage compte quand même et le module publie `sensor_missing`. |
+| `release` | Plus loin sur le circuit, par exemple après un top hat. | Son impulsion dit « le train est parti pour de bon ». En mode automatique, c'est elle qui fait revenir la table, à la place du nombre `after` de passages. |
+
+Le sens est donné dans `train_pass` : `"direction": "forward"` du détecteur 1 vers le 2, `"backward"` dans l'autre sens.
+
+Faits publiés en plus : `train_turned_back` (`zone` : le train est ressorti par où il était entré, ce n'est pas un passage), `train_stuck` (`zone` : entré depuis `timeoutS` et toujours pas ressorti ; le module reste verrouillé), `train_released` (`release`), `sensor_missing` (`direction`).
+
+Avec `zone`, un train entré et jamais vu ressortir verrouille le module sans limite de temps : c'est voulu. On rend la main avec l'ordre `reset_sequence`, ou sur le module par un appui de 2 à 5 secondes sur le bouton.
+
+### La séquence automatique
 
 Une séquence démarre quand un train passe, table immobile et dans la position `entry`. Ses étapes sont visibles dans `state.sequence` :
 
@@ -145,7 +164,7 @@ Du premier passage à la fin, tout ordre de mouvement est refusé (`sequence`). 
 Les réglages, tels que publiés sur `config` et acceptés par `set_config` :
 
 ```json
-{"mode": "auto", "entry": "right", "before": 1, "after": 1, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30}
+{"mode": "auto", "entry": "right", "before": 1, "after": 1, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30, "sensor2": "off", "pairMs": 1000}
 ```
 
 | Réglage | Limites | Sens |
@@ -158,6 +177,8 @@ Les réglages, tels que publiés sur `config` et acceptés par `set_config` :
 | `clearMs` | 300 à 15000 | Temps laissé au train pour dégager après un passage. |
 | `minGapMs` | 50 à 5000 | Écart minimal entre deux passages. |
 | `timeoutS` | 5 à 600 | Attente maximale du passage suivant. |
+| `sensor2` | `off`, `zone`, `direction`, `release` | Emplacement et rôle du second détecteur. |
+| `pairMs` | 100 à 5000 | `direction` : délai maximal entre les deux détecteurs. |
 
 > [!IMPORTANT]
 > Le détecteur voit un aimant passer, pas un train présent. Si un passage n'est pas vu, ou si un train s'arrête sur l'aiguillage, le module ne peut pas le savoir. Cette logique suppose aussi que le détecteur voit chaque traversée, dans les deux positions de la table.
@@ -234,6 +255,6 @@ Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi c
 - **Le mot de passe du Wi-Fi circule en clair dans le Bluetooth**, protégé seulement par la courte portée et le code. À chiffrer avant toute vente.
 - **Mises à jour signées.** L'empreinte protège d'un fichier abîmé, pas d'un fichier malveillant : quiconque peut publier sur le serveur peut faire installer un programme. À signer, et à télécharger en liaison chiffrée, avant toute vente.
 - **Ordre différé** : « change de voie dès que le train est passé », pour les timelines.
-- **Sens de passage** : avec un seul détecteur, le module compte sans connaître le sens. La seconde entrée de la carte le permettrait.
+- **Sens de passage dans la séquence** : le sens est mesuré et publié, mais la séquence ne s'en sert pas encore pour refuser un passage dans le mauvais sens.
 - **Liaison directe entre modules**, pour le panneau de contrôle et les sécurités.
 - **La carte v1.0** : vérin, accus, charge. Le mouvement est simulé.

@@ -28,13 +28,31 @@
 //   Alternance (1, 0, entry = any)      La table change de voie après chaque
 //           train : deux quais, deux voies de garage servis tour à tour.
 //
-// Le détecteur donne une impulsion par passage, sans dire le sens : la logique
-// compte donc des passages. Elle suppose que le détecteur voit chaque
-// traversée de l'aiguillage, dans les deux positions.
+// Un détecteur donne une impulsion quand l'aimant du train passe devant lui.
+// La carte a deux entrées. Le rôle de la seconde se règle (`sensor2`) :
+//
+//   Off        Un seul détecteur. Une impulsion = un passage, sens inconnu.
+//              Le train est supposé dégagé `clearMs` après son passage.
+//   Zone       Un détecteur de chaque côté de l'aiguillage. La première
+//              impulsion dit « le train entre », celle de l'autre détecteur
+//              « il est sorti » : le module sait quand le train est vraiment
+//              sur l'aiguillage, et dans quel sens il l'a traversé.
+//   Direction  Deux détecteurs côte à côte sur la même voie. L'ordre des deux
+//              impulsions donne le sens de chaque passage.
+//   Release    Le second détecteur est plus loin sur le circuit, par exemple
+//              après un top hat. Son impulsion dit « le train est parti pour
+//              de bon » : en mode automatique, c'est elle qui fait revenir
+//              la table, au lieu d'un nombre de passages.
+//
+// Dans tous les cas la logique suppose que les détecteurs voient chaque
+// traversée de l'aiguillage, dans les deux positions de la table.
 #pragma once
 #include <stdint.h>
 
 enum class CircuitMode : uint8_t { Manual = 0, Auto = 1 };
+enum class Sensor2Role : uint8_t { Off = 0, Zone = 1, Direction = 2, Release = 3 };
+// Sens d'un passage : Forward = du détecteur 1 vers le détecteur 2.
+enum class Direction : uint8_t { Unknown = 0, Forward = 1, Backward = 2 };
 
 struct CircuitConfig {
   CircuitMode mode = CircuitMode::Manual;
@@ -45,11 +63,13 @@ struct CircuitConfig {
   uint16_t clearMs = 2000;    // temps laissé au train pour dégager après un passage
   uint16_t minGapMs = 400;    // deux impulsions plus rapprochées comptent pour un seul passage
   uint16_t timeoutS = 30;     // attente maximale du passage suivant
+  Sensor2Role sensor2 = Sensor2Role::Off;
+  uint16_t pairMs = 1000;     // Direction : délai maximal entre les deux détecteurs
 
   bool valid() const {
     return (uint8_t)mode <= 1 && entry <= 2 && before >= 1 && before <= 9 && after <= 9 &&
            clearMs >= 300 && clearMs <= 15000 && minGapMs >= 50 && minGapMs <= 5000 &&
-           timeoutS >= 5 && timeoutS <= 600;
+           timeoutS >= 5 && timeoutS <= 600 && (uint8_t)sensor2 <= 3 && pairMs >= 100 && pairMs <= 5000;
   }
   // Passages attendus avant de changer de voie ; 0 = le module ne bouge jamais seul.
   uint8_t passesBeforeSwitch() const { return mode == CircuitMode::Auto ? before : 0; }
@@ -65,9 +85,17 @@ enum class Stage : uint8_t {
   Returning,  // la table revient en position de départ
 };
 
-enum class SeqEvent : uint8_t { None, Started, Switched, Done, Timeout, MoveFailed, Cancelled };
+enum class SeqEvent : uint8_t {
+  None, Started, Switched, Done, Timeout, MoveFailed, Cancelled,
+  TurnedBack,     // Zone : le train est ressorti par où il était entré
+  Stuck,          // Zone : le train est entré et n'est pas ressorti à temps
+  SensorMissing,  // Direction : un seul des deux détecteurs a vu le train
+  Released,       // Release : le détecteur de sortie a vu le train partir
+};
 
 const char *circuitModeName(CircuitMode m);
+const char *sensor2Name(Sensor2Role r);
+const char *directionName(Direction d);
 const char *stageName(Stage s);
 const char *seqEventName(SeqEvent e);
 
@@ -77,13 +105,18 @@ class Sequencer {
   void configure(const CircuitConfig &c);
   const CircuitConfig &config() const { return cfg_; }
 
-  // Une impulsion du détecteur. Rend vrai si elle compte pour un passage.
+  // Une impulsion du détecteur 1 ou 2.
+  void pulse(uint8_t sensor, uint32_t now);
+  // Raccourci : une impulsion du détecteur 1. Rend vrai si un passage a été compté.
   bool pass(uint32_t now);
+  // Vrai une seule fois par passage compté, avec son sens.
+  bool takePass(Direction &direction);
   // À appeler à chaque tour de boucle, avec l'état réel de l'aiguillage.
   void tick(uint32_t now, uint8_t position, bool moving, bool sensorActive);
   // Le mouvement demandé par takeMove() a été refusé ou a échoué.
   void moveFailed();
-  // Abandon demandé par l'utilisateur.
+  // Abandon demandé par l'utilisateur : arrête la séquence et oublie le train
+  // que le module croyait sur l'aiguillage.
   void cancel();
 
   // Vrai une seule fois quand la logique veut changer de voie.
@@ -99,12 +132,18 @@ class Sequencer {
   bool afterSwitch() const { return stage_ >= Stage::Leaving; }
   uint8_t seen() const { return afterSwitch() ? left_ : seen_; }
   uint8_t needed() const { return afterSwitch() ? cfg_.after : cfg_.passesBeforeSwitch(); }
+  // La séquence attend le détecteur de sortie, pas un nombre de passages.
+  bool waitingRelease() const { return stage_ == Stage::Leaving && cfg_.sensor2 == Sensor2Role::Release; }
   uint32_t count() const { return count_; }
+  Direction lastDirection() const { return lastDirection_; }
+  // Zone : le train est entre les deux détecteurs.
+  bool inside() const { return inside_ != 0; }
 
  private:
   void push(SeqEvent e);
   void stop(SeqEvent why);
   bool expired(uint32_t now) const;
+  void countPass(uint32_t now, Direction d);
 
   CircuitConfig cfg_;
   Stage stage_ = Stage::Idle;
@@ -118,12 +157,19 @@ class Sequencer {
 
   bool present_ = false;
   uint32_t clearAt_ = 0;      // instant où le train est considéré comme dégagé
-  bool anyPass_ = false;
-  uint32_t lastPass_ = 0;
+  bool anyPulse_[2] = {false, false};
+  uint32_t lastPulse_[2] = {0, 0};   // anti-rebond, par détecteur
+  uint8_t inside_ = 0;        // Zone : détecteur par lequel le train est entré, 0 si personne
+  uint32_t insideSince_ = 0;
+  bool stuckSaid_ = false;
+  uint8_t half_ = 0;          // Direction : détecteur qui a vu le train en premier, 0 si aucun
+  uint32_t halfAt_ = 0;
+  Direction lastDirection_ = Direction::Unknown;
+  uint8_t passesPending_ = 0;
   uint32_t waitFrom_ = 0;     // début de l'attente du passage suivant
 
   bool wantMove_ = false;
   uint8_t moveTarget_ = 0;
-  SeqEvent queue_[4] = {};
+  SeqEvent queue_[6] = {};
   uint8_t queued_ = 0;
 };

@@ -49,7 +49,9 @@ Sur l'ESP32 :
 |---|---|
 | Bouton `BOOT` | Appui court : change de voie. Appui de 5 secondes : efface les réglages. |
 | LED bleue | Clignote lentement : attend ses réglages. Clignote vite : Wi-Fi ou serveur absent. Fixe : relié. |
-| Broche `14` reliée à `GND` | Fait comme si un train passait. |
+| Broche `14` reliée à `GND` | Le détecteur 1 voit le train. |
+| Broche `5` reliée à `GND` | Le détecteur 2 voit le train. |
+| Bouton `BOOT`, 2 à 5 secondes | « La voie est libre » : rend la main après un blocage. |
 | Broches `26` et `27` | Voyants `LEFT` et `RIGHT`, si l'on branche deux LED (facultatif). |
 
 ## Types de circuit

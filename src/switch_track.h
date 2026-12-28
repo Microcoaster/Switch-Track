@@ -32,14 +32,14 @@ class SwitchTrack {
   void cancelSequence() { seq_.cancel(); }
   SeqEvent takeSequenceEvent() { return seq_.takeEvent(); }
   // Fait comme si le détecteur venait de voir un train (essais sans détecteur).
-  void simulatePass(uint32_t now);
+  void simulatePulse(uint8_t sensor, uint32_t now) { seq_.pulse(sensor, now); }
 
   // Vrai une seule fois après la fin d'un mouvement ; ok dit s'il a réussi.
   bool takeMoveFinished(bool &ok);
   // Vrai une seule fois quand quelque chose a changé : train présent, étape de la séquence.
   bool takeChanged();
   // Vrai une seule fois à chaque passage détecté.
-  bool takeTrainPass();
+  bool takeTrainPass(Direction &direction) { return seq_.takePass(direction); }
 
  private:
   Position position_ = Position::Unknown;
@@ -51,10 +51,11 @@ class SwitchTrack {
   void start(Position target, uint32_t now);
 
   Sequencer seq_;
-  bool changed_ = false, trainPass_ = false;
+  bool changed_ = false;
+  bool lastInside_ = false;
   bool lastTrain_ = false;
   Stage lastStage_ = Stage::Idle;
   uint8_t lastSeen_ = 0;
-  bool sensorLast_ = false;
-  uint32_t sensorSince_ = 0;
+  bool sensorLast_[2] = {false, false};
+  uint32_t sensorSince_[2] = {0, 0};
 };

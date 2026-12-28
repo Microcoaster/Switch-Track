@@ -4,6 +4,14 @@ const char *circuitModeName(CircuitMode m) {
   return m == CircuitMode::Auto ? "auto" : "manual";
 }
 
+const char *sensor2Name(Sensor2Role r) {
+  return r == Sensor2Role::Zone ? "zone" : r == Sensor2Role::Direction ? "direction" : r == Sensor2Role::Release ? "release" : "off";
+}
+
+const char *directionName(Direction d) {
+  return d == Direction::Forward ? "forward" : d == Direction::Backward ? "backward" : "unknown";
+}
+
 const char *stageName(Stage s) {
   switch (s) {
     case Stage::Counting: return "counting";
@@ -24,12 +32,16 @@ const char *seqEventName(SeqEvent e) {
     case SeqEvent::Timeout: return "sequence_timeout";
     case SeqEvent::MoveFailed: return "sequence_failed";
     case SeqEvent::Cancelled: return "sequence_cancelled";
+    case SeqEvent::TurnedBack: return "train_turned_back";
+    case SeqEvent::Stuck: return "train_stuck";
+    case SeqEvent::SensorMissing: return "sensor_missing";
+    case SeqEvent::Released: return "train_released";
     default: return "";
   }
 }
 
 void Sequencer::configure(const CircuitConfig &c) {
-  if (inSequence()) stop(SeqEvent::Cancelled);
+  cancel();
   cfg_ = c;
 }
 
@@ -65,6 +77,8 @@ void Sequencer::moveFailed() {
 }
 
 void Sequencer::cancel() {
+  inside_ = 0;
+  half_ = 0;
   if (inSequence()) stop(SeqEvent::Cancelled);
 }
 
@@ -75,14 +89,85 @@ bool Sequencer::expired(uint32_t now) const {
 }
 
 bool Sequencer::pass(uint32_t now) {
-  if (anyPass_ && (int32_t)(now - lastPass_) < (int32_t)cfg_.minGapMs) {
-    clearAt_ = now + cfg_.clearMs;  // le train est toujours là
-    return false;
+  uint32_t before = count_;
+  pulse(1, now);
+  return count_ != before;
+}
+
+bool Sequencer::takePass(Direction &direction) {
+  if (!passesPending_) return false;
+  passesPending_--;
+  direction = lastDirection_;
+  return true;
+}
+
+void Sequencer::pulse(uint8_t sensor, uint32_t now) {
+  if (sensor != 1 && sensor != 2) return;
+  if (sensor == 2 && cfg_.sensor2 == Sensor2Role::Off) return;
+  uint8_t i = sensor - 1;
+  if (sensor == 2 && cfg_.sensor2 == Sensor2Role::Release) {
+    // Le détecteur de sortie est loin de l'aiguillage : il ne dit rien sur la
+    // présence d'un train dessus. Il termine seulement l'attente du départ.
+    if (anyPulse_[i] && (int32_t)(now - lastPulse_[i]) < (int32_t)cfg_.minGapMs) return;
+    anyPulse_[i] = true;
+    lastPulse_[i] = now;
+    push(SeqEvent::Released);
+    if (stage_ == Stage::Leaving) stage_ = Stage::Homing;
+    return;
   }
-  anyPass_ = true;
-  lastPass_ = now;
+  // Anti-rebond : une impulsion trop proche de la précédente, sur le même
+  // détecteur, ne compte pas. Elle prouve seulement que le train est encore là.
+  if (anyPulse_[i] && (int32_t)(now - lastPulse_[i]) < (int32_t)cfg_.minGapMs) {
+    clearAt_ = now + cfg_.clearMs;
+    return;
+  }
+  anyPulse_[i] = true;
+  lastPulse_[i] = now;
+  present_ = true;
+  clearAt_ = now + cfg_.clearMs;
+
+  switch (cfg_.sensor2) {
+    case Sensor2Role::Off:
+    case Sensor2Role::Release:  // seul le détecteur 1 arrive ici
+      countPass(now, Direction::Unknown);
+      break;
+    case Sensor2Role::Zone:
+      if (!inside_) {
+        inside_ = sensor;  // le train entre
+        insideSince_ = now;
+        stuckSaid_ = false;
+      } else if (sensor != inside_) {
+        Direction d = inside_ == 1 ? Direction::Forward : Direction::Backward;
+        inside_ = 0;       // il est sorti de l'autre côté : une traversée
+        countPass(now, d);
+      } else {
+        inside_ = 0;       // il est ressorti par où il était entré : pas une traversée
+        push(SeqEvent::TurnedBack);
+      }
+      break;
+    case Sensor2Role::Direction:
+      if (!half_) {
+        half_ = sensor;
+        halfAt_ = now;
+      } else if (sensor != half_) {
+        Direction d = half_ == 1 ? Direction::Forward : Direction::Backward;
+        half_ = 0;
+        countPass(now, d);
+      } else {
+        // Deux fois le même détecteur : l'autre a manqué le passage précédent.
+        push(SeqEvent::SensorMissing);
+        countPass(now, Direction::Unknown);
+        halfAt_ = now;
+      }
+      break;
+  }
+}
+
+void Sequencer::countPass(uint32_t now, Direction d) {
   waitFrom_ = now;
   count_++;
+  lastDirection_ = d;
+  if (passesPending_ < 255) passesPending_++;
   present_ = true;
   clearAt_ = now + cfg_.clearMs;
 
@@ -103,7 +188,8 @@ bool Sequencer::pass(uint32_t now) {
       if (++seen_ >= cfg_.passesBeforeSwitch()) stage_ = Stage::Clearing;
       break;
     case Stage::Leaving:
-      if (++left_ >= cfg_.after) stage_ = Stage::Homing;
+      // Avec un détecteur de sortie, c'est lui qui décide : on compte sans conclure.
+      if (++left_ >= cfg_.after && cfg_.sensor2 != Sensor2Role::Release) stage_ = Stage::Homing;
       break;
     default:
       // Clearing, Homing : un passage de plus que prévu repousse simplement le
@@ -111,14 +197,29 @@ bool Sequencer::pass(uint32_t now) {
       // table bouge déjà, il n'y a plus rien à décider.
       break;
   }
-  return true;
 }
+
 
 void Sequencer::tick(uint32_t now, uint8_t position, bool moving, bool sensorActive) {
   position_ = position;
   moving_ = moving;
   if (sensorActive) clearAt_ = now + cfg_.clearMs;
-  if (present_ && !sensorActive && (int32_t)(now - clearAt_) >= 0) present_ = false;
+
+  // Direction : le second détecteur n'a rien vu à temps. Le passage compte quand même.
+  if (half_ && (int32_t)(now - halfAt_) >= (int32_t)cfg_.pairMs) {
+    half_ = 0;
+    push(SeqEvent::SensorMissing);
+    countPass(now, Direction::Unknown);
+  }
+  // Zone : tant que le train est entre les deux détecteurs, il est sur l'aiguillage.
+  if (inside_) {
+    clearAt_ = now + cfg_.clearMs;
+    if (!stuckSaid_ && (int32_t)(now - insideSince_) >= (int32_t)(cfg_.timeoutS * 1000UL)) {
+      stuckSaid_ = true;
+      push(SeqEvent::Stuck);
+    }
+  }
+  if (present_ && !sensorActive && !inside_ && (int32_t)(now - clearAt_) >= 0) present_ = false;
 
   switch (stage_) {
     case Stage::Idle:

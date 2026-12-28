@@ -15,7 +15,7 @@ struct Bench {
   uint8_t target = 0;
   uint32_t moveStart = 0;
   int moves = 0;
-  std::string events;
+  std::string events, passes;
 
   Bench(CircuitConfig c, uint8_t pos, uint32_t start = 1000) : now(start), position(pos) { seq.configure(c); step(0); }
 
@@ -28,11 +28,16 @@ struct Bench {
         if (failNextMove) { failNextMove = false; seq.moveFailed(); }
         else { moving = true; target = t; moveStart = now; moves++; }
       }
-      for (SeqEvent e; (e = seq.takeEvent()) != SeqEvent::None;) events += std::string(seqEventName(e) + 9) + " ";
+      for (SeqEvent e; (e = seq.takeEvent()) != SeqEvent::None;) {
+        std::string n = seqEventName(e);
+        events += (n.rfind("sequence_", 0) == 0 ? n.substr(9) : n) + " ";
+      }
+      for (Direction d; seq.takePass(d);) passes += directionName(d)[0];   // f, b ou u
       if ((int32_t)(now - end) >= 0) break;
     }
   }
   bool pass() { bool c = seq.pass(now); step(0); return c; }
+  void pulse(uint8_t sensor) { seq.pulse(sensor, now); step(0); }
   // Un ordre manuel : accepté seulement si rien ne l'interdit.
   bool manual(uint8_t t) {
     if (moving || seq.locked()) return false;
@@ -155,6 +160,130 @@ static void alternate() {
   CHECK(u.moves == 0 && u.events.empty());
 }
 
+static CircuitConfig with2(Sensor2Role r, CircuitConfig c = CircuitConfig()) {
+  c.sensor2 = r;
+  return c;
+}
+
+static void secondSensorOff() {
+  printf("Second detecteur non utilise\n");
+  Bench b(CircuitConfig(), 1);
+  b.pulse(2); b.step(100);
+  CHECK(!b.seq.locked() && b.seq.count() == 0);      // ignoré
+  b.pulse(1);
+  CHECK(b.seq.count() == 1 && b.passes == "u");      // sens inconnu avec un seul détecteur
+}
+
+static void zone() {
+  printf("Deux detecteurs, un de chaque cote\n");
+  Bench b(with2(Sensor2Role::Zone), 1);
+  b.pulse(1);                                // le train entre
+  CHECK(b.seq.inside() && b.seq.trainPresent() && b.seq.count() == 0);
+  b.step(10000);
+  CHECK(b.seq.locked() && !b.manual(2));     // toujours dessus, bien après le délai de dégagement
+  b.pulse(2);                                // il sort de l'autre côté
+  CHECK(!b.seq.inside() && b.seq.count() == 1 && b.passes == "f");
+  CHECK(b.seq.locked());
+  b.step(2100); CHECK(!b.seq.locked());      // dégagé
+  b.pulse(2); b.step(800); b.pulse(1);       // traversée dans l'autre sens
+  CHECK(b.seq.count() == 2 && b.passes == "fb" && b.seq.lastDirection() == Direction::Backward);
+  b.step(2100); CHECK(b.manual(2));
+}
+
+static void zoneTurnedBack() {
+  printf("Deux cotes : le train entre et ressort par ou il est venu\n");
+  Bench b(with2(Sensor2Role::Zone), 1);
+  b.pulse(1); b.step(100); b.pulse(1);       // rebond : ne veut pas dire « ressorti »
+  CHECK(b.seq.inside() && b.events.empty());
+  b.step(3000); b.pulse(1);                  // il repasse devant le même détecteur
+  CHECK(!b.seq.inside() && b.seq.count() == 0 && b.events == "train_turned_back ");
+  CHECK(b.seq.locked());
+  b.step(2100); CHECK(!b.seq.locked());
+}
+
+static void zoneStuck() {
+  printf("Deux cotes : le train ne ressort pas\n");
+  Bench b(with2(Sensor2Role::Zone), 1);
+  b.pulse(1); b.step(29000); CHECK(b.events.empty());
+  b.step(1100); CHECK(b.events == "train_stuck ");
+  b.step(60000);
+  CHECK(b.seq.locked() && b.events == "train_stuck ");   // dit une fois, et toujours verrouillé
+  b.seq.cancel(); b.step(2100);              // l'utilisateur confirme que la voie est libre
+  CHECK(!b.seq.locked() && b.manual(2));
+}
+
+static void zoneSequence() {
+  printf("Deux cotes, mode automatique : passage puis marche arriere\n");
+  Bench b(with2(Sensor2Role::Zone, automatic(1)), 2);
+  b.pulse(1);
+  CHECK(!b.seq.inSequence());                // la séquence démarre à la sortie, pas à l'entrée
+  b.step(6000); CHECK(b.moves == 0);         // train sur l'aiguillage : rien ne bouge
+  b.pulse(2);
+  CHECK(b.seq.stage() == Stage::Clearing);
+  b.step(3400); CHECK(b.position == 1 && b.seq.stage() == Stage::Leaving);
+  b.pulse(2); b.step(5000);                  // il revient et s'arrête sur l'aiguillage
+  CHECK(b.moves == 1 && b.seq.stage() == Stage::Leaving);
+  b.pulse(1); b.step(3400);
+  CHECK(b.position == 2 && b.moves == 2 && b.events == "started switched done " && b.passes == "fb");
+}
+
+static void direction() {
+  printf("Deux detecteurs cote a cote\n");
+  Bench b(with2(Sensor2Role::Direction), 1);
+  b.pulse(1); CHECK(b.seq.count() == 0 && b.seq.trainPresent());
+  b.step(80); b.pulse(2);
+  CHECK(b.seq.count() == 1 && b.passes == "f");
+  b.step(3000); CHECK(!b.seq.locked());
+  b.pulse(2); b.step(80); b.pulse(1);
+  CHECK(b.seq.count() == 2 && b.passes == "fb");
+  b.step(60); b.pulse(1);                    // rebond après le passage : ne lance rien
+  b.step(1500);
+  CHECK(b.seq.count() == 2 && b.events.empty());
+}
+
+static void directionOneSensorDead() {
+  printf("Cote a cote : un des deux detecteurs ne voit rien\n");
+  Bench b(with2(Sensor2Role::Direction, automatic(2)), 2);
+  b.pulse(1); b.step(900); CHECK(b.seq.count() == 0);
+  b.step(200);                               // délai dépassé : le passage compte, sens inconnu
+  CHECK(b.seq.count() == 1 && b.passes == "u" && b.events == "sensor_missing started ");
+  b.step(3000); b.pulse(1); b.step(500); b.pulse(1);   // deux passages rapprochés, même détecteur
+  CHECK(b.seq.count() == 2);
+  b.step(1100);
+  CHECK(b.seq.count() == 3 && b.passes == "uuu");
+  b.step(3500); CHECK(b.position == 1);      // la séquence continue malgré le détecteur en panne
+}
+
+static void release() {
+  printf("Detecteur de sortie, apres un top hat\n");
+  // Spike derrière le train, mais c'est le détecteur de sortie qui fait revenir la table.
+  Bench b(with2(Sensor2Role::Release, automatic(1, 1)), 2);
+  b.pulse(2); b.step(100);
+  CHECK(!b.seq.locked() && b.seq.count() == 0 && b.events == "train_released ");   // hors séquence : simple information
+  b.events.clear();
+  b.pulse(1); b.step(3400);
+  CHECK(b.position == 1 && b.seq.waitingRelease());
+  b.pulse(1); b.step(4000); b.pulse(1); b.step(4000); b.pulse(1); b.step(4000);
+  CHECK(b.moves == 1 && b.seq.stage() == Stage::Leaving);    // trois passages : la table attend toujours
+  CHECK(!b.manual(2));
+  b.pulse(2);                                // le train a franchi le top hat
+  b.step(50); b.pulse(2);                    // rebond
+  b.step(1400);
+  CHECK(b.position == 2 && b.moves == 2);    // retour immédiat : l'aiguillage était déjà dégagé
+  CHECK(b.events == "started switched train_released done " && b.seq.count() == 4);
+
+  // Le train n'atteint jamais le détecteur de sortie.
+  Bench c(with2(Sensor2Role::Release, automatic(1, 1)), 2);
+  c.pulse(1); c.step(3400); c.step(31000);
+  CHECK(!c.seq.inSequence() && c.position == 1 && c.events == "started switched timeout ");
+
+  // Sortie vue alors que le train vient à peine de passer : on attend qu'il dégage.
+  Bench d(with2(Sensor2Role::Release, automatic(1, 1)), 2);
+  d.pulse(1); d.step(3400); d.pulse(1); d.step(500); d.pulse(2);
+  d.step(1000); CHECK(d.moves == 1);
+  d.step(700);  CHECK(d.moves == 2);
+}
+
 static void bounce() {
   printf("Impulsions parasites\n");
   Bench b(automatic(3), 2);
@@ -227,11 +356,15 @@ static void limits() {
   c.after = 10; CHECK(!c.valid()); c.after = 0; CHECK(c.valid());
   c.entry = 3; CHECK(!c.valid()); c.entry = 0; CHECK(c.valid());
   c.clearMs = 100; CHECK(!c.valid()); c.clearMs = 2000;
-  c.timeoutS = 2; CHECK(!c.valid());
+  c.timeoutS = 2; CHECK(!c.valid()); c.timeoutS = 30;
+  c.pairMs = 50; CHECK(!c.valid()); c.pairMs = 1000;
+  c.sensor2 = (Sensor2Role)4; CHECK(!c.valid());
 }
 
 int main() {
-  classic(); rollback(); rollbackNoReturn(); wrongSide(); swing(); spikeBehind(); alternate(); bounce();
+  classic(); rollback(); rollbackNoReturn(); wrongSide(); swing(); spikeBehind(); alternate();
+  secondSensorOff(); zone(); zoneTurnedBack(); zoneStuck(); zoneSequence(); direction(); directionOneSensorDead(); release();
+  bounce();
   latePass(); timeouts(); failAndCancel(); wraparound(); limits();
   printf("\n%d verifications, %d echec(s)\n", checks, failures);
   return failures ? 1 : 0;

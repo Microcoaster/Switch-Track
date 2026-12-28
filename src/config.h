@@ -30,6 +30,8 @@ struct Settings {
     c.clearMs = p.getUShort("cclr", c.clearMs);
     c.minGapMs = p.getUShort("cgap", c.minGapMs);
     c.timeoutS = p.getUShort("ctmo", c.timeoutS);
+    c.sensor2 = (Sensor2Role)p.getUChar("cs2", 0);
+    c.pairMs = p.getUShort("cpair", c.pairMs);
     if (c.valid()) circuit = c;  // des réglages abîmés laissent les valeurs d'usine
     p.end();
     if (pairCode.length() != 8) {
@@ -68,6 +70,8 @@ struct Settings {
     p.putUShort("cclr", c.clearMs);
     p.putUShort("cgap", c.minGapMs);
     p.putUShort("ctmo", c.timeoutS);
+    p.putUChar("cs2", (uint8_t)c.sensor2);
+    p.putUShort("cpair", c.pairMs);
     p.end();
   }
 

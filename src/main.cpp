@@ -82,6 +82,7 @@ void sendState(uint32_t now) {
     q["stage"] = stageName(s.stage());
     q["seen"] = s.seen();
     q["needed"] = s.needed();
+    q["phase"] = s.afterSwitch() ? "after" : "before";
   }
   d["rssi"] = WiFi.RSSI();
   d["uptime"] = now / 1000;
@@ -97,8 +98,9 @@ void sendConfig() {
   const CircuitConfig &c = track.sequence().config();
   JsonDocument d;
   d["mode"] = circuitModeName(c.mode);
-  d["entry"] = positionName((Position)c.entry);
-  d["passes"] = c.passes;
+  d["entry"] = c.entry ? positionName((Position)c.entry) : "any";
+  d["before"] = c.before;
+  d["after"] = c.after;
   d["returnHome"] = c.returnHome;
   d["clearMs"] = c.clearMs;
   d["minGapMs"] = c.minGapMs;
@@ -115,22 +117,23 @@ const char *applyConfig(JsonDocument &d) {
   CircuitConfig c = track.sequence().config();
   if (d["mode"].is<const char *>()) {
     const char *m = d["mode"];
-    if (!strcmp(m, "classic")) c.mode = CircuitMode::Classic;
-    else if (!strcmp(m, "rollback")) c.mode = CircuitMode::Rollback;
-    else if (!strcmp(m, "swing")) c.mode = CircuitMode::Swing;
+    if (!strcmp(m, "manual")) c.mode = CircuitMode::Manual;
+    else if (!strcmp(m, "auto")) c.mode = CircuitMode::Auto;
     else return "bad_config";
   }
   if (d["entry"].is<const char *>()) {
     const char *e = d["entry"];
     if (!strcmp(e, "left")) c.entry = 1;
     else if (!strcmp(e, "right")) c.entry = 2;
+    else if (!strcmp(e, "any")) c.entry = 0;
     else return "bad_config";
   }
   // Les nombres passent par un entier large : une valeur hors limites est refusée, pas tronquée.
-  long passes = d["passes"] | (long)c.passes, clearMs = d["clearMs"] | (long)c.clearMs;
+  long before = d["before"] | (long)c.before, after = d["after"] | (long)c.after, clearMs = d["clearMs"] | (long)c.clearMs;
   long minGapMs = d["minGapMs"] | (long)c.minGapMs, timeoutS = d["timeoutS"] | (long)c.timeoutS;
-  if (passes < 0 || passes > 255 || clearMs < 0 || clearMs > 65535 || minGapMs < 0 || minGapMs > 65535 || timeoutS < 0 || timeoutS > 65535) return "bad_config";
-  c.passes = passes;
+  if (before < 0 || before > 255 || after < 0 || after > 255 || clearMs < 0 || clearMs > 65535 || minGapMs < 0 || minGapMs > 65535 || timeoutS < 0 || timeoutS > 65535) return "bad_config";
+  c.before = before;
+  c.after = after;
   c.clearMs = clearMs;
   c.minGapMs = minGapMs;
   c.timeoutS = timeoutS;

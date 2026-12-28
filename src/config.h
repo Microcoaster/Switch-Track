@@ -24,7 +24,8 @@ struct Settings {
     CircuitConfig c;
     c.mode = (CircuitMode)p.getUChar("cmode", 0);
     c.entry = p.getUChar("centry", c.entry);
-    c.passes = p.getUChar("cpass", c.passes);
+    c.before = p.getUChar("cbef", c.before);
+    c.after = p.getUChar("caft", c.after);
     c.returnHome = p.getBool("chome", c.returnHome);
     c.clearMs = p.getUShort("cclr", c.clearMs);
     c.minGapMs = p.getUShort("cgap", c.minGapMs);
@@ -61,7 +62,8 @@ struct Settings {
     p.begin("mc", false);
     p.putUChar("cmode", (uint8_t)c.mode);
     p.putUChar("centry", c.entry);
-    p.putUChar("cpass", c.passes);
+    p.putUChar("cbef", c.before);
+    p.putUChar("caft", c.after);
     p.putBool("chome", c.returnHome);
     p.putUShort("cclr", c.clearMs);
     p.putUShort("cgap", c.minGapMs);

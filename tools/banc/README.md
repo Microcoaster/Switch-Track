@@ -54,6 +54,6 @@ Sur l'ESP32 :
 
 ## Types de circuit
 
-Sur la carte du module, « Type de circuit » ouvre les réglages : aiguillage simple, aller-retour dans le spike ou swing launch. Avec un ESP32 nu, le bouton « Simuler un passage » remplace le détecteur. Le faux module, lui, reste un aiguillage simple.
+Sur la carte du module, « Type de circuit » ouvre les réglages : manuel, ou automatique avec le nombre de passages avant et après le changement de voie. La page dit en clair ce que le module fera. Avec un ESP32 nu, le bouton « Simuler un passage » remplace le détecteur. Le faux module, lui, reste en manuel.
 
 Les messages échangés sont décrits dans [docs/protocole.md](../../docs/protocole.md).

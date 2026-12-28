@@ -1,11 +1,7 @@
 #include "circuit.h"
 
 const char *circuitModeName(CircuitMode m) {
-  switch (m) {
-    case CircuitMode::Rollback: return "rollback";
-    case CircuitMode::Swing: return "swing";
-    default: return "classic";
-  }
+  return m == CircuitMode::Auto ? "auto" : "manual";
 }
 
 const char *stageName(Stage s) {
@@ -59,6 +55,7 @@ bool Sequencer::takeMove(uint8_t &target) {
 void Sequencer::stop(SeqEvent why) {
   stage_ = Stage::Idle;
   seen_ = 0;
+  left_ = 0;
   wantMove_ = false;
   push(why);
 }
@@ -91,10 +88,13 @@ bool Sequencer::pass(uint32_t now) {
 
   switch (stage_) {
     case Stage::Idle:
-      // Une séquence ne démarre que si le train arrive par la voie d'entrée,
-      // table immobile. Sinon le passage est traité comme sur un aiguillage simple.
-      if (cfg_.passesBeforeSwitch() && position_ == cfg_.entry && !moving_) {
+      // Une séquence ne démarre que table immobile, dans une position connue et,
+      // si une position de départ est exigée, dans celle-là. Sinon le passage
+      // est traité comme en mode manuel.
+      if (cfg_.passesBeforeSwitch() && (position_ == 1 || position_ == 2) && (cfg_.entry == 0 || position_ == cfg_.entry) && !moving_) {
+        home_ = position_;
         seen_ = 1;
+        left_ = 0;
         push(SeqEvent::Started);
         stage_ = seen_ >= cfg_.passesBeforeSwitch() ? Stage::Clearing : Stage::Counting;
       }
@@ -103,7 +103,7 @@ bool Sequencer::pass(uint32_t now) {
       if (++seen_ >= cfg_.passesBeforeSwitch()) stage_ = Stage::Clearing;
       break;
     case Stage::Leaving:
-      stage_ = Stage::Homing;
+      if (++left_ >= cfg_.after) stage_ = Stage::Homing;
       break;
     default:
       // Clearing, Homing : un passage de plus que prévu repousse simplement le
@@ -130,22 +130,26 @@ void Sequencer::tick(uint32_t now, uint8_t position, bool moving, bool sensorAct
     case Stage::Clearing:
       if (!present_) {
         wantMove_ = true;
-        moveTarget_ = cfg_.exit();
+        moveTarget_ = away();
         stage_ = Stage::Switching;
       }
       break;
     case Stage::Switching:
-      if (!wantMove_ && !moving && position == cfg_.exit()) {
-        waitFrom_ = now;  // l'attente du départ commence maintenant
-        stage_ = Stage::Leaving;
+      if (!wantMove_ && !moving && position == away()) {
         push(SeqEvent::Switched);
+        if (cfg_.after == 0) {
+          stop(SeqEvent::Done);  // rien à attendre : la table reste sur la nouvelle voie
+        } else {
+          waitFrom_ = now;  // l'attente du passage suivant commence maintenant
+          stage_ = Stage::Leaving;
+        }
       }
       break;
     case Stage::Homing:
       if (!present_) {
         if (cfg_.returnHome) {
           wantMove_ = true;
-          moveTarget_ = cfg_.entry;
+          moveTarget_ = home_;
           stage_ = Stage::Returning;
         } else {
           stop(SeqEvent::Done);
@@ -153,7 +157,7 @@ void Sequencer::tick(uint32_t now, uint8_t position, bool moving, bool sensorAct
       }
       break;
     case Stage::Returning:
-      if (!wantMove_ && !moving && position == cfg_.entry) stop(SeqEvent::Done);
+      if (!wantMove_ && !moving && position == home_) stop(SeqEvent::Done);
       break;
   }
 }

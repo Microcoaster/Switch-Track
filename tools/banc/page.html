@@ -72,17 +72,23 @@
 <script>
 const modules = {};
 const liste = document.getElementById('liste');
-const MODES = { classic: 'aiguillage simple', rollback: 'aller-retour dans le spike', swing: 'swing launch' };
-const AIDES = {
-  classic: 'Le module ne bouge que sur ordre. Après un passage, il refuse de bouger pendant deux secondes, le temps que le train dégage.',
-  rollback: 'Le train arrive et monte dans le spike. Pendant qu\'il y est, la table change de voie toute seule ; le train redescend et repart par l\'autre voie.',
-  swing: 'Le train passe plusieurs fois, d\'avant en arrière, sur la même voie. La table ne change de voie qu\'après le nombre de passages réglé.',
-};
+const MODES = { manual: 'manuel', auto: 'automatique' };
+const NOMS = { left: 'LEFT', right: 'RIGHT' };
+const fois = n => n + (n > 1 ? ' passages' : ' passage');
+// Dit en clair ce que le module fera avec ces réglages.
+function resume(c) {
+  if (c.mode === 'manual') return 'Le module ne bouge que sur ordre. Après un passage, il refuse de bouger le temps que le train dégage.';
+  const depart = c.entry === 'any' ? 'Quelle que soit la position de la table' : 'Quand la table est sur ' + NOMS[c.entry];
+  let t = `${depart} : après ${fois(c.before)}, la table change de voie toute seule.`;
+  if (c.after === 0) return t + ' Elle y reste jusqu\'au train suivant.';
+  t += ` Elle attend ensuite ${fois(c.after)} sur la nouvelle voie, `;
+  return t + (c.returnHome ? 'puis revient à sa position de départ.' : 'puis reste où elle est.');
+}
 const ETAPES = {
-  counting: s => `Train dans le circuit : passage ${s.seen} sur ${s.needed}`,
+  counting: s => `Train dans le circuit : passage ${s.seen} sur ${s.needed} avant de changer de voie`,
   clearing: () => 'Le train dégage, la table va changer de voie',
   switching: () => 'La table change de voie',
-  leaving: () => 'En attente du départ du train',
+  leaving: s => `Voie changée : passage ${s.seen} sur ${s.needed}`,
   homing: () => 'Le train repart, la table va revenir',
   returning: () => 'La table revient en position d\'entrée',
 };
@@ -106,11 +112,12 @@ function carte(id) {
     <div class="chiffres"><span>Passages <b class="passages">0</b></span><span>Wi-Fi <b class="rssi">–</b></span><span>Allumé depuis <b class="duree">–</b></span></div>
     <details class="circuit"><summary>Type de circuit : <b class="cmode">–</b></summary>
       <div class="reglages">
-        <label>Type de circuit <select class="r-mode"><option value="classic">Aiguillage simple</option><option value="rollback">Aller-retour dans le spike</option><option value="swing">Swing launch</option></select></label>
+        <label>Fonctionnement <select class="r-mode"><option value="manual">Manuel : la table ne bouge que sur ordre</option><option value="auto">Automatique : la table suit les passages du train</option></select></label>
+        <label class="pour-seq">Position de la table quand le train arrive <select class="r-entry"><option value="left">LEFT, voie directe</option><option value="right">RIGHT, voie déviée</option><option value="any">Peu importe</option></select></label>
+        <label class="pour-seq">Passages avant de changer de voie <input type="number" class="r-before" min="1" max="9" value="1"></label>
+        <label class="pour-seq">Passages ensuite, sur la nouvelle voie <input type="number" class="r-after" min="0" max="9" value="1"></label>
+        <label class="coche pour-seq"><input type="checkbox" class="r-home"> Revenir ensuite à la position de départ</label>
         <p class="aide"></p>
-        <label class="pour-seq">Le train arrive par <select class="r-entry"><option value="left">LEFT, voie directe</option><option value="right">RIGHT, voie déviée</option></select></label>
-        <label class="pour-swing">Passages avant de changer de voie <input type="number" class="r-passes" min="2" max="9" value="3"></label>
-        <label class="coche pour-seq"><input type="checkbox" class="r-home"> Revenir en position d'entrée une fois le train reparti</label>
         <div class="boutons"><button class="r-ok">Appliquer</button><button class="second r-sim">Simuler un passage</button><button class="second r-reset">Abandonner la séquence</button></div>
       </div>
     </details>
@@ -119,15 +126,16 @@ function carte(id) {
   el.querySelector('.tech').textContent = id;
   el.querySelectorAll('button[data-o]').forEach(b => b.onclick = () => envoiOrdre(id, { cmd: 'set_position', position: b.dataset.o }));
   const q = c => el.querySelector(c);
+  const saisie = () => ({ mode: q('.r-mode').value, entry: q('.r-entry').value, before: Number(q('.r-before').value), after: Number(q('.r-after').value), returnHome: q('.r-home').checked });
   const visibles = () => {
-    const mode = q('.r-mode').value;
-    q('.aide').textContent = AIDES[mode];
-    el.querySelectorAll('.pour-seq').forEach(x => x.hidden = mode === 'classic');
-    q('.pour-swing').hidden = mode !== 'swing';
+    const c = saisie();
+    q('.aide').textContent = resume(c);
+    el.querySelectorAll('.pour-seq').forEach(x => x.hidden = c.mode === 'manual');
+    if (c.mode === 'auto') q('.r-home').closest('label').hidden = c.after === 0;
   };
-  q('.r-mode').onchange = visibles;
+  el.querySelectorAll('.reglages select, .reglages input').forEach(x => x.onchange = x.oninput = visibles);
   visibles();
-  q('.r-ok').onclick = () => envoiOrdre(id, { cmd: 'set_config', mode: q('.r-mode').value, entry: q('.r-entry').value, passes: Number(q('.r-passes').value), returnHome: q('.r-home').checked });
+  q('.r-ok').onclick = () => envoiOrdre(id, { cmd: 'set_config', ...saisie() });
   q('.r-sim').onclick = () => envoiOrdre(id, { cmd: 'sim_pass' });
   q('.r-reset').onclick = () => envoiOrdre(id, { cmd: 'reset_sequence' });
   liste.append(el);
@@ -186,7 +194,8 @@ function reglages(id, c) {
   q('.cmode').textContent = MODES[c.mode] || c.mode;
   q('.r-mode').value = c.mode;
   q('.r-entry').value = c.entry;
-  q('.r-passes').value = c.passes;
+  q('.r-before').value = c.before;
+  q('.r-after').value = c.after;
   q('.r-home').checked = c.returnHome;
   q('.r-mode').onchange();
 }

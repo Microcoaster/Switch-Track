@@ -40,16 +40,18 @@ struct Bench {
   }
 };
 
-static CircuitConfig cfg(CircuitMode m, uint8_t passes = 3) {
+// Mode automatique : `before` passages, changement de voie, `after` passages.
+static CircuitConfig automatic(uint8_t before, uint8_t after = 1) {
   CircuitConfig c;
-  c.mode = m;
-  c.passes = passes;
+  c.mode = CircuitMode::Auto;
+  c.before = before;
+  c.after = after;
   return c;
 }
 
 static void classic() {
   printf("Aiguillage simple\n");
-  Bench b(cfg(CircuitMode::Classic), 2);
+  Bench b(CircuitConfig(), 2);
   CHECK(b.manual(1)); b.step(1300); CHECK(b.position == 1);
   CHECK(b.pass());
   CHECK(b.seq.trainPresent() && !b.seq.inSequence());
@@ -63,7 +65,7 @@ static void classic() {
 
 static void rollback() {
   printf("Aller-retour dans le spike\n");
-  Bench b(cfg(CircuitMode::Rollback), 2);
+  Bench b(automatic(1), 2);
   CHECK(b.pass());                           // le train entre et monte dans le spike
   CHECK(b.seq.stage() == Stage::Clearing && b.events == "started ");
   b.step(1900); CHECK(b.moves == 0);         // pas avant que le train ait dégagé
@@ -85,7 +87,7 @@ static void rollback() {
 
 static void rollbackNoReturn() {
   printf("Aller-retour, sans retour en position d'entrée\n");
-  CircuitConfig c = cfg(CircuitMode::Rollback);
+  CircuitConfig c = automatic(1);
   c.returnHome = false;
   Bench b(c, 2);
   b.pass(); b.step(3500); b.pass(); b.step(2100);
@@ -98,7 +100,7 @@ static void rollbackNoReturn() {
 
 static void wrongSide() {
   printf("Train qui arrive alors que la table n'est pas en position d'entrée\n");
-  Bench b(cfg(CircuitMode::Rollback), 1);    // entrée = droite, table à gauche
+  Bench b(automatic(1), 1);    // entrée = droite, table à gauche
   CHECK(b.pass());
   CHECK(!b.seq.inSequence() && b.seq.trainPresent());
   b.step(2100);
@@ -107,7 +109,7 @@ static void wrongSide() {
 
 static void swing() {
   printf("Swing launch, trois passages\n");
-  Bench b(cfg(CircuitMode::Swing, 3), 2);
+  Bench b(automatic(3), 2);
   CHECK(b.pass()); CHECK(b.seq.stage() == Stage::Counting && b.seq.seen() == 1);
   b.step(5000); CHECK(b.moves == 0);         // dégagé, mais il manque des passages
   CHECK(!b.manual(1));
@@ -120,9 +122,42 @@ static void swing() {
   CHECK(b.seq.count() == 4);
 }
 
+static void spikeBehind() {
+  printf("Spike derriere le train : un passage, changement, deux passages\n");
+  Bench b(automatic(1, 2), 2);
+  b.pass(); b.step(3500);
+  CHECK(b.position == 1 && b.seq.stage() == Stage::Leaving && b.seq.needed() == 2);
+  b.step(3000); CHECK(b.pass());             // le train recule dans le spike
+  CHECK(b.seq.stage() == Stage::Leaving && b.seq.seen() == 1);
+  b.step(5000); CHECK(b.moves == 1);         // dégagé, mais il doit encore repasser
+  CHECK(!b.manual(2));
+  CHECK(b.pass());                           // il repart en avant
+  CHECK(b.seq.stage() == Stage::Homing);
+  b.step(3500);
+  CHECK(b.position == 2 && b.moves == 2 && b.events == "started switched done ");
+}
+
+static void alternate() {
+  printf("Alternance : la table change apres chaque train\n");
+  CircuitConfig c = automatic(1, 0);
+  c.entry = 0;
+  Bench b(c, 1);
+  b.pass(); b.step(1900); CHECK(b.moves == 0);
+  b.step(1500);
+  CHECK(b.position == 2 && !b.seq.locked() && b.events == "started switched done ");
+  b.pass(); b.step(3500);
+  CHECK(b.position == 1 && b.moves == 2);
+  b.pass(); b.step(3500);
+  CHECK(b.position == 2 && b.moves == 3);
+  // Position inconnue (jamais bougé depuis l'usine) : rien ne démarre.
+  Bench u(c, 0);
+  u.pass(); u.step(3500);
+  CHECK(u.moves == 0 && u.events.empty());
+}
+
 static void bounce() {
   printf("Impulsions parasites\n");
-  Bench b(cfg(CircuitMode::Swing, 3), 2);
+  Bench b(automatic(3), 2);
   CHECK(b.pass());
   b.step(50);  CHECK(!b.pass());             // rebond : pas un passage de plus
   b.step(300); CHECK(!b.pass());
@@ -133,7 +168,7 @@ static void bounce() {
 
 static void latePass() {
   printf("Passage de trop pendant l'attente de dégagement\n");
-  Bench b(cfg(CircuitMode::Rollback), 2);
+  Bench b(automatic(1), 2);
   b.pass(); b.step(1500);
   CHECK(b.pass());                           // le train repasse : on repousse le mouvement
   b.step(1500); CHECK(b.moves == 0);
@@ -142,14 +177,14 @@ static void latePass() {
 
 static void timeouts() {
   printf("Train qui ne revient pas\n");
-  Bench b(cfg(CircuitMode::Swing, 3), 2);
+  Bench b(automatic(3), 2);
   b.pass(); b.step(5000); b.pass();
   b.step(29000); CHECK(b.seq.inSequence());
   b.step(1100);
   CHECK(!b.seq.inSequence() && b.moves == 0 && b.events == "started timeout ");
   CHECK(b.manual(1));                        // la main est rendue à l'utilisateur
 
-  Bench c(cfg(CircuitMode::Rollback), 2);
+  Bench c(automatic(1), 2);
   c.pass(); c.step(3500);
   CHECK(c.seq.stage() == Stage::Leaving);
   c.step(31000);
@@ -159,12 +194,12 @@ static void timeouts() {
 
 static void failAndCancel() {
   printf("Mouvement en échec, puis abandon demandé\n");
-  Bench b(cfg(CircuitMode::Rollback), 2);
+  Bench b(automatic(1), 2);
   b.failNextMove = true;
   b.pass(); b.step(2200);
   CHECK(!b.seq.inSequence() && b.position == 2 && b.events == "started failed ");
 
-  Bench c(cfg(CircuitMode::Swing, 3), 2);
+  Bench c(automatic(3), 2);
   c.pass(); c.step(3000);
   c.seq.cancel(); c.step(0);
   CHECK(!c.seq.locked() && c.events == "started cancelled ");
@@ -173,13 +208,13 @@ static void failAndCancel() {
 
 static void wraparound() {
   printf("Compteur de temps qui repasse par zéro\n");
-  Bench b(cfg(CircuitMode::Rollback), 2, 0xFFFFFFFFu - 2500);   // le zéro tombe au milieu de la séquence
+  Bench b(automatic(1), 2, 0xFFFFFFFFu - 2500);   // le zéro tombe au milieu de la séquence
   b.pass(); b.step(3500);
   CHECK(b.position == 1 && b.seq.stage() == Stage::Leaving);
   b.step(2000); b.pass(); b.step(3500);
   CHECK(b.position == 2 && b.events == "started switched done ");
 
-  Bench c(cfg(CircuitMode::Classic), 1, 0xFFFFFFFFu - 1000);
+  Bench c(CircuitConfig(), 1, 0xFFFFFFFFu - 1000);
   c.pass(); c.step(1500); CHECK(c.seq.locked());
   c.step(600); CHECK(!c.seq.locked());
 }
@@ -188,14 +223,15 @@ static void limits() {
   printf("Réglages refusés\n");
   CircuitConfig c;
   CHECK(c.valid());
-  c.passes = 1; CHECK(!c.valid()); c.passes = 10; CHECK(!c.valid()); c.passes = 3;
-  c.entry = 0; CHECK(!c.valid()); c.entry = 2;
+  c.before = 0; CHECK(!c.valid()); c.before = 10; CHECK(!c.valid()); c.before = 3;
+  c.after = 10; CHECK(!c.valid()); c.after = 0; CHECK(c.valid());
+  c.entry = 3; CHECK(!c.valid()); c.entry = 0; CHECK(c.valid());
   c.clearMs = 100; CHECK(!c.valid()); c.clearMs = 2000;
   c.timeoutS = 2; CHECK(!c.valid());
 }
 
 int main() {
-  classic(); rollback(); rollbackNoReturn(); wrongSide(); swing(); bounce();
+  classic(); rollback(); rollbackNoReturn(); wrongSide(); swing(); spikeBehind(); alternate(); bounce();
   latePass(); timeouts(); failAndCancel(); wraparound(); limits();
   printf("\n%d verifications, %d echec(s)\n", checks, failures);
   return failures ? 1 : 0;

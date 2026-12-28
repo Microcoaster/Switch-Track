@@ -96,26 +96,44 @@ Le module répond en **deux temps** :
 
 Pendant une séquence, d'autres faits sont publiés de la même façon : `sequence_started`, `sequence_switched`, `sequence_done`, `sequence_timeout`, `sequence_failed`, `sequence_cancelled`.
 
-## Les types de circuit
+## Les passages de train
 
-Le détecteur donne une impulsion à chaque passage d'un train, sans dire dans quel sens. Le module compte donc des passages, et le type de circuit lui dit quoi en faire. Ce réglage est gardé dans le module : il s'applique même sans Wi-Fi.
+Le détecteur donne une impulsion à chaque passage d'un train, sans dire dans quel sens. Le module compte donc des passages, et ses réglages lui disent quoi en faire. Ils sont gardés dans le module : ils s'appliquent même sans Wi-Fi.
 
-| Type (`mode`) | Ce que fait le module |
-|---|---|
-| `classic` | Aiguillage simple. Il ne bouge que sur ordre. Après un passage, il refuse de bouger le temps que le train dégage. |
-| `rollback` | Aller-retour dans le spike. Le train arrive par la voie d'entrée et monte dans le spike. Dès qu'il a dégagé, la table change de voie toute seule. Le train redescend et repart par l'autre voie ; la table revient alors en position d'entrée. |
-| `swing` | Swing launch. Comme `rollback`, mais la table ne change de voie qu'après `passes` passages : le train peut aller et venir plusieurs fois sur la même voie. |
+Deux modes :
 
-Une séquence démarre quand un train passe alors que la table est en position d'entrée. Elle suit ces étapes, visibles dans `state.sequence.stage` :
+- **`manual`**. Le module ne bouge que sur ordre. Après un passage, il refuse de bouger le temps que le train dégage. C'est le cas d'une voie de garage, ou d'un aiguillage commandé par une timeline.
+- **`auto`**. Le module déroule une séquence tout seul :
+  1. il compte `before` passages, table en position de départ ;
+  2. il change de voie dès que le train a dégagé ;
+  3. il compte `after` passages sur la nouvelle voie ;
+  4. il revient en position de départ si `returnHome` est vrai.
+
+Ces réglages couvrent les aiguillages qu'on rencontre sur les attractions :
+
+| Cas | `before` | `after` | Ce qui se passe |
+|---|---|---|---|
+| Passage puis marche arrière | 1 | 1 | Le train passe une fois et s'arrête plus loin. La table change derrière lui. Il revient en marche arrière par l'autre voie, puis la table reprend sa place. |
+| Spike derrière le train | 1 | 2 | Le train entre sur la voie de lancement. La table change derrière lui. Il recule dans le spike, puis repart en avant : deux passages sur la nouvelle voie. |
+| Va-et-vient puis sortie | 2 à 9 | 1 | Le train passe plusieurs fois sur la même voie avant que la table ne lui ouvre la sortie. |
+| Alternance | 1 | 0 | Avec `entry` à `any` : la table change de voie après chaque train. Deux quais ou deux voies servis tour à tour. |
+
+Avec `returnHome` à faux, la table reste sur la nouvelle voie à la fin : c'est le cas d'un train qui recule une fois et reste garé.
+
+Une séquence démarre quand un train passe, table immobile et dans la position `entry`. Ses étapes sont visibles dans `state.sequence` :
+
+```json
+{"stage": "leaving", "seen": 1, "needed": 2, "phase": "after"}
+```
 
 | Étape | Sens | Fin de l'étape |
 |---|---|---|
-| `counting` | On compte les passages. | Le nombre attendu est atteint. |
+| `counting` | On compte les passages avant le changement. | `before` passages vus. |
 | `clearing` | Dernier passage vu, le train dégage. | `clearMs` sans rien voir. |
-| `switching` | La table passe sur la voie de sortie. | Mouvement terminé, fait `sequence_switched`. |
-| `leaving` | On attend que le train reparte. | Un passage. |
-| `homing` | Le train est reparti, il dégage. | `clearMs` sans rien voir. |
-| `returning` | La table revient en position d'entrée. | Mouvement terminé, fait `sequence_done`. |
+| `switching` | La table change de voie. | Mouvement terminé, fait `sequence_switched`. |
+| `leaving` | On compte les passages sur la nouvelle voie. | `after` passages vus. |
+| `homing` | Dernier passage vu, le train dégage. | `clearMs` sans rien voir. |
+| `returning` | La table revient en position de départ. | Mouvement terminé, fait `sequence_done`. |
 
 Du premier passage à la fin, tout ordre de mouvement est refusé (`sequence`). Trois sécurités :
 
@@ -126,15 +144,16 @@ Du premier passage à la fin, tout ordre de mouvement est refusé (`sequence`). 
 Les réglages, tels que publiés sur `config` et acceptés par `set_config` :
 
 ```json
-{"mode": "rollback", "entry": "right", "passes": 3, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30}
+{"mode": "auto", "entry": "right", "before": 1, "after": 1, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30}
 ```
 
 | Réglage | Limites | Sens |
 |---|---|---|
-| `mode` | `classic`, `rollback`, `swing` | Type de circuit. |
-| `entry` | `left`, `right` | Position de la table quand le train arrive. |
-| `passes` | 2 à 9 | `swing` seulement : passages avant de changer de voie. |
-| `returnHome` | vrai / faux | Revenir en position d'entrée une fois le train reparti. |
+| `mode` | `manual`, `auto` | Le module bouge sur ordre seulement, ou suit les passages. |
+| `entry` | `left`, `right`, `any` | Position de la table exigée pour démarrer une séquence. |
+| `before` | 1 à 9 | Passages avant de changer de voie. |
+| `after` | 0 à 9 | Passages attendus ensuite sur la nouvelle voie. À 0, la séquence s'arrête au changement de voie. |
+| `returnHome` | vrai / faux | Revenir en position de départ à la fin. |
 | `clearMs` | 300 à 15000 | Temps laissé au train pour dégager après un passage. |
 | `minGapMs` | 50 à 5000 | Écart minimal entre deux passages. |
 | `timeoutS` | 5 à 600 | Attente maximale du passage suivant. |

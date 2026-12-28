@@ -12,8 +12,9 @@ SRC="file:///$B/src"
 ICONES='<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet">'
 
 # ------------------------------------------------------------- bannière
-# En noir et blanc, sans couleur d'accent. Le logo est le symbole
-# MicroCoaster. Pas de chiffres dans le titre : ceux de Syne sont mauvais.
+# En noir et blanc, sans couleur d'accent, sur le modèle de la carte
+# MicroCoaster du README de profil : même logo, même plaque, même titre.
+# Pas de chiffres dans le titre : ceux de Syne sont mauvais.
 { entete 1280; cat <<HTML
 <style>
 .w{width:1280px;height:340px;position:relative;overflow:hidden;
@@ -25,9 +26,10 @@ ICONES='<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Ro
 .cat b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12px;letter-spacing:2.2px;
   color:#E6E6EA;border:1px solid #FFFFFF3A;background:#FFFFFF10;border-radius:5px;padding:7px 13px}
 .in{position:absolute;inset:0;display:flex;align-items:center;gap:48px;padding:0 66px}
-.logo{width:150px;height:150px;flex-shrink:0;border-radius:34px;background:#000;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 0 0 1px #FFFFFF24,0 0 44px #FFFFFF24,0 16px 34px #000C}
-.logo img{width:104px}
+.logo{width:150px;height:150px;flex-shrink:0;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 30px #FFFFFF30)}
+.logo img{width:146px;height:146px;object-fit:cover;border-radius:30px;border:1px solid #FFFFFF24;box-shadow:0 12px 32px #000C}
+.mk{font-family:Syne,sans-serif;font-weight:800;font-size:19px;letter-spacing:.4px;color:#B9B9C1;margin-bottom:10px}
+.mk em{font-style:normal;color:#8A8A92}
 h1{font-family:Syne,sans-serif;font-weight:800;font-size:60px;line-height:1;letter-spacing:1px;color:#FFFFFF}
 .sl{font-family:'Space Grotesk',sans-serif;font-size:23px;line-height:1.55;color:#9A9AA2;margin-top:18px}
 .sl b{font-weight:500;color:#EDEDF0}
@@ -37,11 +39,11 @@ h1{font-family:Syne,sans-serif;font-weight:800;font-size:60px;line-height:1;lett
 .ln{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#FFFFFF 0%,#8A8A92 40%,transparent 90%)}
 </style></head><body>
 <div class="w"><div class="grille"></div>
-<div class="cat"><b>MICROCOASTER</b><b>$(t 'CARTE ÉLECTRONIQUE' 'CIRCUIT BOARD')</b><b>$(t 'MATÉRIEL LIBRE' 'OPEN HARDWARE')</b></div>
-<div class="in"><div class="logo"><img src="$SRC/symbole.svg"></div>
-<div><h1>SWITCH TRACK</h1>
-<p class="sl"><b>$(t 'Un vérin. Deux accus. Un aiguillage.' 'One actuator. Two cells. One track switch.')</b><br>$(t "La carte qui change la voie, et qui sait où elle en est." 'The board that throws the switch, and knows where it stands.')</p>
-<div class="pl"><span>ESP32</span><span>USB-C</span><span>2 × 18650</span><span>$(t '4 couches' '4 layers')</span><span>$(t '189 composants' '189 components')</span><span>v1.0</span></div></div></div>
+<div class="cat"><b>$(t 'CARTE' 'BOARD')</b><b>$(t 'MAQUETTE 3D' '3D MODEL')</b><b>FIRMWARE</b></div>
+<div class="in"><div class="logo"><img src="$SRC/logo.png"></div>
+<div><div class="mk">Micro<em>Coaster</em>™</div><h1>SWITCH TRACK</h1>
+<p class="sl"><b>$(t 'Un vérin. Deux accus. Un aiguillage.' 'One actuator. Two cells. One track switch.')</b><br>$(t "Le module d'aiguillage : sa carte, sa maquette 3D, son firmware." 'The track switch module: its board, its 3D model, its firmware.')</p>
+<div class="pl"><span>ESP32</span><span>USB-C</span><span>2 × 18650</span><span>$(t '4 couches' '4 layers')</span><span>$(t '189 composants' '189 components')</span><span>$(t 'Matériel libre' 'Open hardware')</span><span>v1.0</span></div></div></div>
 <div class="ln"></div></div>
 HTML
 pied; } > "$D/html/banniere.html"
@@ -302,29 +304,57 @@ pied; } > "$D/html/vues.html"
 rendre vues.html "$DOCS/schemas/vues.png"
 }
 
+# ------------------------------------------------- les plans du module en 3D
+# galerie <nom> <colonnes> <format> "fichier|légende" ... : des plans de la
+# scène 3D du module (docs/tools/src/3d-*.jpg), chacun avec son étiquette.
+# L'image sort en JPEG : ce sont des photos, un PNG pèserait trois fois plus.
+galerie () {
+local nom="$1" col="$2" fmt="$3"; shift 3
+local cartes="" e f lg p
+for e in "$@"; do IFS='|' read -r f lg <<< "$e"; cartes+="<div class=\"c\"><img src=\"$SRC/3d-$f.jpg\"><span>$lg</span></div>"; done
+{ entete 1280; cat <<HTML
+<style>
+.w{padding:14px 56px;display:grid;grid-template-columns:repeat($col,1fr);gap:14px}
+.c{position:relative;aspect-ratio:$fmt;border-radius:14px;overflow:hidden;border:1px solid #34363D;background:#F1F1F0}
+.c img{width:100%;height:100%;object-fit:cover;display:block}
+span{position:absolute;left:12px;bottom:12px;font-family:'JetBrains Mono',monospace;font-weight:500;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;
+  color:#F5F5F7;background:#0D1117EB;border:1px solid #FFFFFF2A;border-radius:6px;padding:6px 10px}
+</style></head><body><div class="w">$cartes</div>
+HTML
+pied; } > "$D/html/$nom.html"
+rendre "$nom.html" "$DOCS/schemas/$nom.png"
+p="$DOCS/schemas/$nom.png"; [ "$LANGUE" = en ] && p="$DOCS/en/schemas/$nom.png"
+python -c "import sys,os;from PIL import Image;p=sys.argv[1];Image.open(p).convert('RGB').save(p[:-3]+'jpg',quality=90,optimize=True);os.remove(p)" "$p"
+}
+
 # ====================================================== les appels
+galerie module-3d 1 2/1 "large|$(t "Le module sur son circuit : l'aiguillage, la voie déviée et le spike" 'The module on its layout: the switch, the diverging track and the spike')"
+galerie plans-3d 3 3/2 "aiguillage|$(t "Le train sur l'aiguillage" 'Train on the switch')" "train|$(t 'Le train' 'The train')" "spike|$(t 'Dans le spike' 'Up the spike')" \
+  "carte|$(t 'La carte et ses LED' 'The board and its LEDs')" "table|$(t 'La carte sur son support' 'The board on its mount')" "dessus|$(t 'Les câbles du vérin et du détecteur' 'Actuator and sensor wiring')"
+
 vues "dessus|$(t 'Dessus' 'Top')" "dessous|$(t 'Dessous, accus en place' 'Bottom, cells fitted')" "accus|$(t 'Les deux logements' 'The two holders')" "profil|$(t 'De profil' 'Side view')"
 
-TITRES_FR=("La carte en bref" "Le principe" "Le tour de la carte" "La carte en 3D" "L'énergie" "La charge" "Quatre couches" "Le brochage" "La méthode" "Les fichiers" "Le logiciel" "Le protocole" "Mise en service" "Écosystème, licences et auteur")
-TITRES_EN=("The board at a glance" "How it works" "A tour of the board" "The board in 3D" "Power" "Charging" "Four layers" "Pinout" "Method" "Files" "Firmware" "Protocol" "Bringing it up" "Ecosystem, licences and author")
+TITRES_FR=("La carte en bref" "Le principe" "Le module en 3D" "Le tour de la carte" "La carte en 3D" "L'énergie" "La charge" "Quatre couches" "Le brochage" "La méthode" "Les fichiers" "Le logiciel" "Le protocole" "Mise en service" "Écosystème, licences et auteur")
+TITRES_EN=("The board at a glance" "How it works" "The module in 3D" "A tour of the board" "The board in 3D" "Power" "Charging" "Four layers" "Pinout" "Method" "Files" "Firmware" "Protocol" "Bringing it up" "Ecosystem, licences and author")
 n=1
 for i in "${!TITRES_FR[@]}"; do bandeau "$(printf '%02d' $n)" "$(t "${TITRES_FR[$i]}" "${TITRES_EN[$i]}")"; n=$((n+1)); done
 bandeau "00" "$(t 'Sommaire' 'Contents')"
 
 tuile 01 auto_awesome "$(t 'La carte en bref' 'At a glance')"
 tuile 02 alt_route "$(t 'Le principe' 'How it works')"
-tuile 03 explore "$(t 'Le tour de la carte' 'A tour of the board')"
-tuile 04 view_in_ar "$(t 'La carte en 3D' 'The board in 3D')"
-tuile 05 bolt "$(t "L'énergie" 'Power')"
-tuile 06 battery_charging_full "$(t 'La charge' 'Charging')"
-tuile 07 layers "$(t 'Quatre couches' 'Four layers')"
-tuile 08 memory "$(t 'Le brochage' 'Pinout')"
-tuile 09 fact_check "$(t 'La méthode' 'Method')"
-tuile 10 folder_open "$(t 'Les fichiers' 'Files')"
-tuile 11 code "$(t 'Le logiciel' 'Firmware')"
-tuile 12 sync_alt "$(t 'Le protocole' 'Protocol')"
-tuile 13 rocket_launch "$(t 'Mise en service' 'Bringing it up')"
-tuile 14 gavel "$(t 'Écosystème et licences' 'Ecosystem and licences')"
+tuile 03 attractions "$(t 'Le module en 3D' 'The module in 3D')"
+tuile 04 explore "$(t 'Le tour de la carte' 'A tour of the board')"
+tuile 05 view_in_ar "$(t 'La carte en 3D' 'The board in 3D')"
+tuile 06 bolt "$(t "L'énergie" 'Power')"
+tuile 07 battery_charging_full "$(t 'La charge' 'Charging')"
+tuile 08 layers "$(t 'Quatre couches' 'Four layers')"
+tuile 09 memory "$(t 'Le brochage' 'Pinout')"
+tuile 10 fact_check "$(t 'La méthode' 'Method')"
+tuile 11 folder_open "$(t 'Les fichiers' 'Files')"
+tuile 12 code "$(t 'Le logiciel' 'Firmware')"
+tuile 13 sync_alt "$(t 'Le protocole' 'Protocol')"
+tuile 14 rocket_launch "$(t 'Mise en service' 'Bringing it up')"
+tuile 15 gavel "$(t 'Écosystème et licences' 'Ecosystem and licences')"
 
 grille en-bref 3 \
 "alt_route|$(t 'Un aiguillage motorisé' 'A motorised switch')|$(t "Un vérin linéaire 6 V déplace la voie mobile. La carte l'alimente dans un sens ou dans l'autre, jusqu'à 1,1 A." 'A 6 V linear actuator moves the switch blade. The board feeds it one way or the other, up to 1.1 A.')" \

@@ -147,6 +147,7 @@ void sendConfig() {
   d["timeoutS"] = c.timeoutS;
   d["sensor2"] = sensor2Name(c.sensor2);
   d["pairMs"] = c.pairMs;
+  d["sensor2Branch"] = c.branch ? positionName((Position)c.branch) : "any";
   String out;
   serializeJson(d, out);
   if (link_.publish("config", out, true)) configDirty = false;
@@ -160,7 +161,7 @@ const char *applyConfig(JsonDocument &d) {
   if (track.busy()) return "busy";
   CircuitConfig c = track.sequence().config();
   // Un champ présent mais du mauvais type est une erreur, pas un champ ignoré.
-  for (const char *k : {"mode", "entry", "sensor2"})
+  for (const char *k : {"mode", "entry", "sensor2", "sensor2Branch"})
     if (!d[k].isNull() && !d[k].is<const char *>()) return "bad_config";
   if (!d["returnHome"].isNull() && !d["returnHome"].is<bool>()) return "bad_config";
   for (const char *k : {"before", "after", "clearMs", "minGapMs", "timeoutS", "pairMs"})
@@ -184,6 +185,13 @@ const char *applyConfig(JsonDocument &d) {
     else if (!strcmp(r, "zone")) c.sensor2 = Sensor2Role::Zone;
     else if (!strcmp(r, "direction")) c.sensor2 = Sensor2Role::Direction;
     else if (!strcmp(r, "release")) c.sensor2 = Sensor2Role::Release;
+    else return "bad_config";
+  }
+  if (d["sensor2Branch"].is<const char *>()) {
+    const char *b = d["sensor2Branch"];
+    if (!strcmp(b, "left")) c.branch = 1;
+    else if (!strcmp(b, "right")) c.branch = 2;
+    else if (!strcmp(b, "any")) c.branch = 0;
     else return "bad_config";
   }
   long pairMs = d["pairMs"] | (long)c.pairMs;

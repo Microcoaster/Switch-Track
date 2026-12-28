@@ -304,7 +304,7 @@ void Link::factoryReset() {
   p.remove("port");
   p.remove("pos");
   p.remove("ch");
-  for (const char *k : {"cmode", "centry", "cbef", "caft", "chome", "cclr", "cgap", "ctmo", "cs2", "cpair"}) p.remove(k);
+  for (const char *k : {"cmode", "centry", "cbef", "caft", "chome", "cclr", "cgap", "ctmo", "cs2", "cpair", "cs2b"}) p.remove(k);
   p.remove("bssid");
   p.end();   // le code d'appairage est gardé : c'est celui de l'étiquette
   delay(300);

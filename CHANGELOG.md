@@ -6,7 +6,7 @@ Tous les changements notables de ce projet sont consignés ici.
 
 - Firmware, premier jalon : réglage du Wi-Fi sur le module, liaison MQTT, ordres avec compte rendu en deux temps, code d'appairage à huit chiffres, mise en route par Bluetooth sans adresse à taper. Tourne sur un ESP32 nu, mouvement simulé. Protocole décrit dans `docs/protocole.md`, banc d'essai dans `tools/banc/`.
 - Firmware : comptage des passages et mode automatique (passage puis marche arrière, spike derrière le train, va-et-vient, alternance), réglables à distance et gardés dans le module. Logique essayée sur PC (`test/`) et sur ESP32.
-- Firmware : second détecteur, au rôle réglable selon son emplacement (après l'aiguillage, collé au premier, ou en sortie après un top hat).
+- Firmware : second détecteur, au rôle réglable selon son emplacement autour du module (même voie que le premier, voie directe ou voie déviée de l'autre côté de la table, ou loin après un top hat). Le détecteur 1, lui, fait partie du module.
 - Firmware : revue complète. Détecteurs lus par interruption (aucun train perdu quand le réseau occupe le programme), réglages et redémarrage refusés avec un train sur l'aiguillage, détecteur resté actif signalé, ordres rejoués ignorés, Wi-Fi connu réessayé sans fin, programme à l'essai renvoyé aussi s'il se fige. Tableau des essais dans `docs/essais.md`.
 - Firmware : changement de Wi-Fi à distance avec retour automatique à l'ancien, oubli d'un module à distance, Bluetooth rallumé par un appui de 5 à 10 s. Ces ordres exigent le code d'appairage. L'effacement complet passe de 5 à 10 s d'appui.
 - Firmware : mise à jour à distance avec empreinte vérifiée, période d'essai et retour automatique à l'ancienne version (essayé sur ESP32).

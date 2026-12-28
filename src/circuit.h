@@ -65,12 +65,16 @@ struct CircuitConfig {
   uint16_t timeoutS = 30;     // attente maximale du passage suivant
   Sensor2Role sensor2 = Sensor2Role::Off;
   uint16_t pairMs = 1000;     // Direction : délai maximal entre les deux détecteurs
+  // Zone : branche du Y où se trouve le second détecteur (1 = LEFT, 2 = RIGHT).
+  // Il n'est sur le trajet du train que si la table est sur cette branche ;
+  // sinon le module fait comme s'il n'y avait qu'un détecteur. 0 = il voit tous les trains.
+  uint8_t branch = 0;
 
   bool valid() const {
     return (uint8_t)mode <= 1 && entry <= 2 && before >= 1 && before <= 9 && after <= 9 &&
            clearMs >= 300 && clearMs <= 15000 && minGapMs >= 50 && minGapMs <= 5000 &&
            minGapMs <= clearMs &&   // sinon un rebond pourrait arriver après la fin du verrou
-           timeoutS >= 5 && timeoutS <= 600 && (uint8_t)sensor2 <= 3 && pairMs >= 100 && pairMs <= 5000;
+           timeoutS >= 5 && timeoutS <= 600 && (uint8_t)sensor2 <= 3 && pairMs >= 100 && pairMs <= 5000 && branch <= 2;
   }
   // Passages attendus avant de changer de voie ; 0 = le module ne bouge jamais seul.
   uint8_t passesBeforeSwitch() const { return mode == CircuitMode::Auto ? before : 0; }
@@ -164,6 +168,8 @@ class Sequencer {
   uint32_t clearAt_ = 0;      // instant où le train est considéré comme dégagé
   bool anyPulse_[2] = {false, false};
   uint32_t lastPulse_[2] = {0, 0};   // anti-rebond, par détecteur
+  // Zone : le second détecteur est-il sur le trajet du train en ce moment ?
+  bool zoneOnPath() const { return cfg_.branch == 0 || (position_ == cfg_.branch && !moving_); }
   uint8_t inside_ = 0;        // Zone : détecteur par lequel le train est entré, 0 si personne
   uint32_t insideSince_ = 0;
   bool stuckSaid_ = false;

@@ -117,6 +117,9 @@ void Sequencer::pulse(uint8_t sensor, uint32_t now) {
   if (sensor != 1 && sensor != 2) return;
   if (sensor == 2 && cfg_.sensor2 == Sensor2Role::Off) return;
   uint8_t i = sensor - 1;
+  // Second détecteur sur une branche où la table n'est pas : aucun train ne
+  // peut l'atteindre par l'aiguillage. Son impulsion ne dit rien, on l'ignore.
+  if (sensor == 2 && cfg_.sensor2 == Sensor2Role::Zone && !inside_ && !zoneOnPath()) return;
   if (sensor == 2 && cfg_.sensor2 == Sensor2Role::Release) {
     // Le détecteur de sortie est loin de l'aiguillage : il ne dit rien sur la
     // présence d'un train dessus. Il termine seulement l'attente du départ.
@@ -148,6 +151,10 @@ void Sequencer::pulse(uint8_t sensor, uint32_t now) {
       countPass(now, Direction::Unknown);
       break;
     case Sensor2Role::Zone:
+      if (!inside_ && !zoneOnPath()) {
+        countPass(now, Direction::Unknown);  // table sur l'autre branche : un seul détecteur utile
+        break;
+      }
       if (!inside_) {
         inside_ = sensor;  // le train entre
         insideSince_ = now;

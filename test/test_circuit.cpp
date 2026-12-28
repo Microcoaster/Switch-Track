@@ -617,6 +617,44 @@ static void longChatter() {
   b.step(200); CHECK(!b.seq.locked());
 }
 
+static void zoneBranch() {
+  printf("Second detecteur sur une seule branche du Y\n");
+  CircuitConfig k = with2(Sensor2Role::Zone);
+  k.branch = 2;                              // second détecteur sur la voie déviée (RIGHT)
+  Bench b(k, 2);                             // table sur RIGHT : il est sur le trajet
+  b.pulse(1); b.step(8000);
+  CHECK(b.seq.inside() && b.seq.locked() && b.seq.count() == 0);
+  b.pulse(2);
+  CHECK(!b.seq.inside() && b.seq.count() == 1 && b.passes == "f");
+  b.step(2100); CHECK(b.manual(1)); b.step(1300);
+
+  b.pulse(1);                                // table sur LEFT : le train part sur l'autre branche
+  CHECK(!b.seq.inside() && b.seq.count() == 2 && b.passes == "fu");   // compté tout de suite, sens inconnu
+  b.step(1900); CHECK(b.seq.locked());
+  b.step(200);  CHECK(!b.seq.locked());      // dégagé après le délai, comme avec un seul détecteur
+  b.step(40000); CHECK(b.events.empty());    // et jamais de « train bloqué »
+  b.pulse(2); b.step(100);                   // un train sur l'autre branche touche le détecteur : rien
+  CHECK(!b.seq.locked() && !b.seq.inside() && b.seq.count() == 2);
+
+  // Séquence « passage puis marche arrière » : le train arrive table sur RIGHT,
+  // monte dans le spike, la table passe sur LEFT, il repart par l'autre branche.
+  Bench c(with2(Sensor2Role::Zone, [] { CircuitConfig a = automatic(1); a.branch = 2; return a; }()), 2);
+  c.pulse(1); c.step(600); c.pulse(2);       // traversée vers RIGHT, vue par les deux détecteurs
+  CHECK(c.seq.stage() == Stage::Clearing && c.passes == "f");
+  c.step(3400); CHECK(c.position == 1 && c.seq.stage() == Stage::Leaving);
+  c.pulse(2); c.step(200);                   // il redescend devant le détecteur de RIGHT : table ailleurs, ignoré
+  CHECK(!c.seq.inside() && c.seq.stage() == Stage::Leaving);
+  c.step(800); c.pulse(1);                   // il repasse sur la voie commune : le passage attendu
+  c.step(3400);
+  CHECK(c.position == 2 && c.events == "started switched done " && c.passes == "fu");
+
+  // Pendant que la table bouge, le second détecteur n'est sur aucun trajet.
+  Bench d(k, 2);
+  CHECK(d.manual(1)); d.step(300); d.pulse(2); d.step(100);
+  CHECK(!d.seq.inside() && d.seq.count() == 0);
+  CircuitConfig bad = k; bad.branch = 3; CHECK(!bad.valid());
+}
+
 static void limits() {
   printf("Réglages refusés\n");
   CircuitConfig c;
@@ -645,7 +683,7 @@ int main() {
   bounce();
   latePass(); timeouts(); failAndCancel(); wraparound();
   longIdle(); heldSensor(); pulsesWhileMoving(); cancelEverywhere(); moveTrouble();
-  zoneHard(); directionHard(); releaseHard(); entries(); queues(); longChatter(); limits();
+  zoneBranch(); zoneHard(); directionHard(); releaseHard(); entries(); queues(); longChatter(); limits();
   printf("\n%d verifications, %d echec(s)\n", checks, failures);
   return failures ? 1 : 0;
 }

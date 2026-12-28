@@ -37,6 +37,8 @@
   .chiffres b { color:var(--texte); font-weight:600; }
   .journal { margin-top:14px; border-top:1px solid var(--trait); padding-top:10px; font:12px/1.6 ui-monospace, Consolas, monospace; color:var(--doux); max-height:150px; overflow:auto; }
   .journal .ko { color:var(--ko); } .journal .bon { color:var(--ok); }
+  .det.vu circle { animation: vu 1.2s ease-out; }
+  @keyframes vu { 0% { r:16; fill:#fff; } 100% { r:10; fill:#f0883e; } }
   .maj { margin-top:14px; color:var(--doux); font-size:13px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
   .maj button { padding:6px 12px; font-size:13px; }
   .sequence { margin-top:14px; border:1px solid var(--alerte); color:var(--alerte); border-radius:8px; padding:10px 14px; font-weight:600; }
@@ -81,23 +83,43 @@ const MODES = { manual: 'manuel', auto: 'automatique' };
 const NOMS = { left: 'LEFT', right: 'RIGHT' };
 const fois = n => n + (n > 1 ? ' passages' : ' passage');
 // Où sont les détecteurs sur le parcours, et à quoi sert le second.
+// Le détecteur 1 fait partie du module : il est dans le petit rail fixe collé à
+// la table, du côté où il n'y a qu'une voie. Tous les trains passent devant lui.
+// Le second détecteur est un ajout, et c'est son emplacement que l'on choisit.
 const PLANS = {
-  off: { d1: 150, d2: null, texte: 'Un seul détecteur, à l\'entrée de l\'aiguillage. Il compte les passages. Le module suppose que le train a dégagé deux secondes après.' },
-  zone: { d1: 150, d2: 250, texte: 'Un détecteur avant l\'aiguillage, un après. Quand le premier voit le train, il est dessus ; quand l\'autre le voit, il est sorti. Le module sait donc vraiment quand la voie est libre, et dans quel sens le train est passé.' },
-  direction: { d1: 122, d2: 150, texte: 'Deux détecteurs collés, avant l\'aiguillage. Celui qui voit le train en premier donne le sens du passage. Si l\'un des deux tombe en panne, le module le signale et continue de compter.' },
-  release: { d1: 150, d2: 356, bosse: true, texte: 'Le second détecteur est loin, après un top hat par exemple. Quand il voit le train, c\'est que le train est parti pour de bon : la table peut revenir à sa position de départ. Plus sûr que de compter les passages.' },
+  off: { d2: null, texte: 'Le détecteur 1 est dans le petit rail fixe, collé à la table, du côté où il n\'y a qu\'une voie : tous les trains passent devant lui, dans un sens comme dans l\'autre. Seul, il compte les passages. Le module suppose que le train a dégagé deux secondes après.' },
+  direction: { d2: [346, 60], texte: 'Second détecteur sur la même voie que le premier, un peu plus loin de la table. Si le train passe devant le 2 puis le 1, il va vers la table ; devant le 1 puis le 2, il s\'en éloigne. Si l\'un des deux tombe en panne, le module le signale et continue de compter.' },
+  'zone-left': { d2: [112, 60], texte: 'Second détecteur sur la voie directe, juste de l\'autre côté de la table. Quand la table est sur LEFT, le train est sur la table tant qu\'il a été vu par l\'un des deux détecteurs et pas encore par l\'autre : le module sait vraiment quand elle est libre. Quand la table est sur RIGHT, ce détecteur n\'est pas sur le trajet : le module fait comme s\'il n\'y avait que le 1.' },
+  'zone-right': { d2: [106, 88], texte: 'Second détecteur sur la voie déviée, juste de l\'autre côté de la table. Quand la table est sur RIGHT, le train est sur la table tant qu\'il a été vu par l\'un des deux détecteurs et pas encore par l\'autre : le module sait vraiment quand elle est libre. Quand la table est sur LEFT, ce détecteur n\'est pas sur le trajet : le module fait comme s\'il n\'y avait que le 1.' },
+  release: { d2: [392, 60], bosse: true, texte: 'Second détecteur loin du module, après un top hat par exemple. Quand il voit le train, c\'est que le train est parti pour de bon : la table peut revenir à sa position de départ. Plus sûr que de compter les passages.' },
 };
-function plan(role) {
-  const p = PLANS[role] || PLANS.off;
-  const voie = p.bosse ? 'M10 46 H270 C300 46 300 14 322 14 C344 14 344 46 372 46 H392' : 'M10 46 H392';
-  const pastille = (x, n, y) => x == null ? '' : `<circle cx="${x}" cy="${y}" r="9" fill="#f0883e"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#0d1117">${n}</text>`;
-  return `<svg viewBox="0 0 402 66" role="img" aria-label="Emplacement des détecteurs sur le parcours">
-    <path d="${voie}" fill="none" stroke="#9aa4b1" stroke-width="3"/>
-    <rect x="166" y="34" width="68" height="24" rx="5" fill="#161b22" stroke="#f0f3f6" stroke-width="1.5"/>
-    <text x="200" y="50" text-anchor="middle" font-size="10" fill="#f0f3f6">aiguillage</text>
-    <text x="12" y="62" font-size="10" fill="#9aa4b1">le train arrive →</text>
-    ${p.bosse ? '<text x="322" y="9" text-anchor="middle" font-size="10" fill="#9aa4b1">top hat</text>' : ''}
-    ${pastille(p.d1, 1, 46)}${pastille(p.d2, 2, 46)}
+// Ce que la page appelle un emplacement, en réglages du module, et l'inverse.
+const versModule = s => s.startsWith('zone-') ? { sensor2: 'zone', sensor2Branch: s.slice(5) } : { sensor2: s, sensor2Branch: 'any' };
+const versPage = c => c.sensor2 === 'zone' ? (c.sensor2Branch === 'left' ? 'zone-left' : 'zone-right') : (c.sensor2 || 'off');
+// Vue de dessus du module. La table porte un morceau droit et un morceau courbe ;
+// elle coulisse, et celui qui est en face des rails donne la voie.
+function plan(choix, position) {
+  const p = PLANS[choix] || PLANS.off;
+  const devie = position === 'right', D = 20;
+  const dy = devie ? -D : 0;                 // décalage de la table
+  const rail = (d, actif, extra = '') => `<path d="${d}" fill="none" stroke="${actif ? '#f0f3f6' : '#4b5563'}" stroke-width="${actif ? 4 : 3}" stroke-linecap="round" ${extra}/>`;
+  const commune = p.bosse ? 'M252 60 H304 C324 60 324 34 340 34 C356 34 356 60 372 60 H406' : 'M252 60 H406';
+  const pastille = (xy, n) => !xy ? '' : `<g class="det det${n}"><circle cx="${xy[0]}" cy="${xy[1]}" r="10" fill="#f0883e"/><text x="${xy[0]}" y="${xy[1] + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#0d1117">${n}</text></g>`;
+  return `<svg viewBox="0 0 414 136" role="img" aria-label="Vue de dessus du module : la table, les voies et les détecteurs">
+    ${rail('M8 60 H148', !devie)}
+    ${rail('M148 80 C112 84 60 100 8 118', devie)}
+    ${rail(commune, true)}
+    <g transform="translate(0 ${dy})">
+      <rect x="150" y="46" width="100" height="${D + 48}" rx="6" fill="#161b22" stroke="#30363d"/>
+      ${rail('M152 60 H248', !devie)}
+      ${rail(`M248 ${60 + D} C214 ${60 + D} 190 ${80 + D} 152 ${80 + D}`, devie)}
+    </g>
+    <text x="200" y="${devie ? 18 : 20}" text-anchor="middle" font-size="9" fill="#9aa4b1">table ${position === 'left' ? 'sur LEFT' : devie ? 'sur RIGHT' : ''}</text>
+    <text x="10" y="50" font-size="10" fill="${!devie ? '#f0f3f6' : '#9aa4b1'}">voie directe</text>
+    <text x="64" y="128" font-size="10" fill="${devie ? '#f0f3f6' : '#9aa4b1'}">voie déviée</text>
+    <text x="270" y="84" font-size="9" fill="#9aa4b1">rail fixe du détecteur</text>
+    ${p.bosse ? '<text x="340" y="28" text-anchor="middle" font-size="9" fill="#9aa4b1">top hat</text>' : ''}
+    ${pastille([268, 60], 1)}${pastille(p.d2, 2)}
   </svg><p>${p.texte}</p>`;
 }
 
@@ -150,7 +172,7 @@ function carte(id) {
         <label class="pour-seq">Passages avant de changer de voie <input type="number" class="r-before" min="1" max="9" value="1"></label>
         <label class="pour-seq">Passages ensuite, sur la nouvelle voie <input type="number" class="r-after" min="0" max="9" value="1"></label>
         <label class="coche pour-seq"><input type="checkbox" class="r-home"> Revenir ensuite à la position de départ</label>
-        <label>Second détecteur <select class="r-s2"><option value="off">Pas de second détecteur</option><option value="zone">Juste après l'aiguillage</option><option value="direction">Collé au premier, avant l'aiguillage</option><option value="release">Plus loin sur le circuit, en sortie</option></select></label>
+        <label>Second détecteur (le premier est dans le module) <select class="r-s2"><option value="off">Pas de second détecteur</option><option value="direction">Sur la même voie que le premier, plus loin</option><option value="zone-left">Sur la voie directe, de l'autre côté de la table</option><option value="zone-right">Sur la voie déviée, de l'autre côté de la table</option><option value="release">Loin du module, après un top hat</option></select></label>
         <div class="plan"></div>
         <p class="aide"></p>
         <div class="boutons"><button class="r-ok">Appliquer</button><button class="second r-sim">Simuler le détecteur 1</button><button class="second r-sim2">Simuler le détecteur 2</button><button class="second r-reset">Abandonner la séquence</button></div>
@@ -171,11 +193,11 @@ function carte(id) {
   el.querySelector('.tech').textContent = id;
   el.querySelectorAll('button[data-o]').forEach(b => b.onclick = () => envoiOrdre(id, { cmd: 'set_position', position: b.dataset.o }));
   const q = c => el.querySelector(c);
-  const saisie = () => ({ mode: q('.r-mode').value, entry: q('.r-entry').value, before: Number(q('.r-before').value), after: Number(q('.r-after').value), returnHome: q('.r-home').checked, sensor2: q('.r-s2').value });
+  const saisie = () => ({ mode: q('.r-mode').value, entry: q('.r-entry').value, before: Number(q('.r-before').value), after: Number(q('.r-after').value), returnHome: q('.r-home').checked, ...versModule(q('.r-s2').value) });
   const visibles = () => {
     const c = saisie();
     q('.aide').textContent = resume(c);
-    q('.plan').innerHTML = plan(c.sensor2);
+    q('.plan').innerHTML = plan(q('.r-s2').value, modules[id]?.state?.position);
     el.querySelectorAll('.pour-seq').forEach(x => x.hidden = c.mode === 'manual');
     if (c.mode === 'auto') {
       // Avec un détecteur de sortie, c'est lui qui décide : le nombre de passages ne sert plus.
@@ -277,6 +299,8 @@ function recu({ id, sujet, contenu }) {
   if (sujet === 'ack' && m.maj && (contenu.status === 'failed' || contenu.status === 'rejected')) m.maj = '';
   if (sujet === 'cmd') note(id, `ordre ${contenu.id} envoyé : ${contenu.position || contenu.cmd}`);
   if (sujet === 'ack') note(id, `ordre ${contenu.id} : ` + ({ accepted: 'reçu, le mouvement commence', done: 'terminé' + (contenu.position ? ', position ' + contenu.position : ''), rejected: 'refusé, ' + (RAISONS[contenu.reason] || contenu.reason), failed: 'échec, ' + (ECHECS[contenu.reason] || contenu.reason) }[contenu.status] || contenu.status), contenu.status === 'done' ? 'bon' : contenu.status === 'accepted' ? '' : 'ko');
+  if (sujet === 'state' && m.planPos !== contenu.position) { m.planPos = contenu.position; m.el.querySelector('.r-mode').onchange(); }
+  if (sujet === 'event' && contenu.event === 'train_pass') { m.el.querySelectorAll('.det').forEach(g => { g.classList.remove('vu'); void g.getBoundingClientRect(); g.classList.add('vu'); }); }
   if (sujet === 'event' && contenu.event === 'train_pass') note(id, 'un train est passé (n° ' + contenu.trainCount + ')' + ({ forward: ', du détecteur 1 vers le 2', backward: ', du détecteur 2 vers le 1' }[contenu.direction] || ''));
   dessine(id);
 }
@@ -291,7 +315,7 @@ function reglages(id, c) {
   q('.r-before').value = c.before;
   q('.r-after').value = c.after;
   q('.r-home').checked = c.returnHome;
-  q('.r-s2').value = c.sensor2 || 'off';
+  q('.r-s2').value = versPage(c);
   q('.r-mode').onchange();
 }
 

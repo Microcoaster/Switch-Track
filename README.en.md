@@ -16,7 +16,7 @@
 <a id="module"></a>
 <img src="docs/en/sections/s01.png" alt="01 The module" width="100%">
 
-Switch Track is the MicroCoaster track switch module. An electric actuator slides a section of track sideways, and the train takes the chosen track: straight on, or towards the spike. The animation above shows a full cycle, built in 3D with the real kit parts.
+Switch Track is the MicroCoaster track switch module. An electric actuator slides a section of track sideways, and the train takes the chosen track: the straight one, or the diverging one. The animation above shows a full cycle, built in 3D with the real kit parts.
 
 This repository holds the whole module. It is made of three parts, which are not at the same stage:
 
@@ -42,7 +42,7 @@ This repository holds the whole module. It is made of three parts, which are not
 
 <img src="docs/schemas/bascule.webp" alt="Looping 3D animation, seen from above: the switch table slides sideways and brings the curved track in line with the rails, then slides back and brings the straight track in line." width="100%">
 
-The table carries two pieces of track, one straight and one curved. The actuator pushes or pulls it, and one or the other ends up in line with the rails. The `LEFT` position gives the straight track, the `RIGHT` position the diverging track, towards the spike.
+The table carries two pieces of track, one straight and one curved. The actuator pushes or pulls it, and one or the other ends up in line with the rails. The `LEFT` position gives the straight track, the `RIGHT` position the diverging track. On the model, the straight track is the one that leads to the spike.
 
 The module decides nothing. It receives an order, moves the table, checks that it has arrived, and reports. It only refuses to move while a train is on the switch.
 

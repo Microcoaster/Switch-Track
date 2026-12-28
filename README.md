@@ -16,7 +16,7 @@
 <a id="module"></a>
 <img src="docs/sections/s01.png" alt="01 Le module" width="100%">
 
-Switch Track est le module d'aiguillage de MicroCoaster. Un vérin électrique fait glisser une portion de voie sur le côté, et le train prend la voie choisie : tout droit, ou vers le spike. L'animation ci-dessus montre un cycle complet, construit en 3D avec les vraies pièces du kit.
+Switch Track est le module d'aiguillage de MicroCoaster. Un vérin électrique fait glisser une portion de voie sur le côté, et le train prend la voie choisie : la voie directe, ou la voie déviée. L'animation ci-dessus montre un cycle complet, construit en 3D avec les vraies pièces du kit.
 
 Ce dépôt contient le module entier. Il est fait de trois parties, qui n'en sont pas au même point :
 
@@ -42,7 +42,7 @@ Ce dépôt contient le module entier. Il est fait de trois parties, qui n'en son
 
 <img src="docs/schemas/bascule.webp" alt="Animation 3D en boucle, vue de dessus : la table de l'aiguillage glisse sur le côté et met la voie courbe en face des rails, puis revient et remet la voie droite." width="100%">
 
-La table porte deux morceaux de voie, un droit et un courbe. Le vérin la pousse ou la tire, et c'est l'un ou l'autre qui se retrouve en face des rails. La position `LEFT` donne la voie directe, la position `RIGHT` la voie déviée, vers le spike.
+La table porte deux morceaux de voie, un droit et un courbe. Le vérin la pousse ou la tire, et c'est l'un ou l'autre qui se retrouve en face des rails. La position `LEFT` donne la voie directe, la position `RIGHT` la voie déviée. Sur la maquette, c'est la voie directe qui mène au spike.
 
 Le module ne décide rien. Il reçoit un ordre, déplace la table, vérifie qu'elle est arrivée, et rend compte. Il refuse seulement de bouger quand un train est sur l'aiguillage.
 

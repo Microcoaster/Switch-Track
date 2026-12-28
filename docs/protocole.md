@@ -129,14 +129,18 @@ Avec `returnHome` à faux, la table reste sur la nouvelle voie à la fin : c'est
 
 ### Le second détecteur
 
-La carte a deux entrées de détecteur. Le premier est à l'aiguillage. Le rôle du second se règle par son emplacement sur le parcours (`sensor2`) :
+La carte a deux entrées de détecteur.
+
+Le **détecteur 1 fait partie du module**. Il est logé dans le petit rail fixe collé à la table, du côté où il n'y a qu'une voie : tous les trains passent devant lui, dans un sens comme dans l'autre. De l'autre côté de la table partent la voie directe (`left`) et la voie déviée (`right`).
+
+Le **second détecteur est un ajout**. Son rôle se règle par son emplacement (`sensor2`, et `sensor2Branch` quand il est sur une seule des deux voies) :
 
 | `sensor2` | Emplacement | Ce qu'il apporte |
 |---|---|---|
 | `off` | Pas de second détecteur. | Une impulsion = un passage, sens inconnu. Le train est supposé dégagé `clearMs` après. |
-| `zone` | Juste après l'aiguillage, le premier étant juste avant. | La première impulsion dit « le train entre », celle de l'autre détecteur « il est sorti ». Le module sait quand le train est vraiment sur l'aiguillage (`state.inside`) et dans quel sens il l'a traversé. Un passage n'est compté qu'à la sortie. |
-| `direction` | Collé au premier, sur la même voie. | L'ordre des deux impulsions donne le sens. Si un seul détecteur voit le train dans les `pairMs`, le passage compte quand même et le module publie `sensor_missing`. |
-| `release` | Plus loin sur le circuit, par exemple après un top hat. | Son impulsion dit « le train est parti pour de bon ». En mode automatique, c'est elle qui fait revenir la table, à la place du nombre `after` de passages. |
+| `zone` | De l'autre côté de la table, sur la voie directe (`sensor2Branch: left`) ou sur la voie déviée (`right`). | La première impulsion dit « le train entre », celle de l'autre détecteur « il est sorti ». Le module sait quand le train est vraiment sur l'aiguillage (`state.inside`) et dans quel sens il l'a traversé. Un passage n'est compté qu'à la sortie. Quand la table est sur l'autre voie, ce détecteur n'est pas sur le trajet : le module l'ignore et fait comme s'il n'y avait que le détecteur 1. Avec `sensor2Branch: any`, le second détecteur est supposé voir tous les trains. |
+| `direction` | Sur la même voie que le premier, un peu plus loin de la table. | L'ordre des deux impulsions donne le sens. Si un seul détecteur voit le train dans les `pairMs`, le passage compte quand même et le module publie `sensor_missing`. |
+| `release` | Loin du module, par exemple après un top hat. | Son impulsion dit « le train est parti pour de bon ». En mode automatique, c'est elle qui fait revenir la table, à la place du nombre `after` de passages. |
 
 Le sens est donné dans `train_pass` : `"direction": "forward"` du détecteur 1 vers le 2, `"backward"` dans l'autre sens.
 
@@ -172,7 +176,7 @@ Du premier passage à la fin, tout ordre de mouvement est refusé (`sequence`). 
 Les réglages, tels que publiés sur `config` et acceptés par `set_config` :
 
 ```json
-{"mode": "auto", "entry": "right", "before": 1, "after": 1, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30, "sensor2": "off", "pairMs": 1000}
+{"mode": "auto", "entry": "right", "before": 1, "after": 1, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30, "sensor2": "off", "pairMs": 1000, "sensor2Branch": "any"}
 ```
 
 | Réglage | Limites | Sens |
@@ -187,6 +191,7 @@ Les réglages, tels que publiés sur `config` et acceptés par `set_config` :
 | `timeoutS` | 5 à 600 | Attente maximale du passage suivant. |
 | `sensor2` | `off`, `zone`, `direction`, `release` | Emplacement et rôle du second détecteur. |
 | `pairMs` | 100 à 5000 | `direction` : délai maximal entre les deux détecteurs. |
+| `sensor2Branch` | `any`, `left`, `right` | `zone` : la voie sur laquelle est le second détecteur. |
 
 > [!IMPORTANT]
 > Le détecteur voit un aimant passer, pas un train présent. Si un passage n'est pas vu, ou si un train s'arrête sur l'aiguillage, le module ne peut pas le savoir. Cette logique suppose aussi que le détecteur voit chaque traversée, dans les deux positions de la table.

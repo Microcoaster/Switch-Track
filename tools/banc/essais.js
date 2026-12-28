@@ -40,7 +40,7 @@ const raz = async () => { await jusqua(() => !etat.moving, 3000); await ordre({ 
 // Un ordre passé par le banc, qui y joint le code d'appairage du module.
 const parBanc = async o => { const r = await (await fetch(BANC + '/ordre', { method: 'POST', body: JSON.stringify({ id, ordre: o }) })).json(); return r.envoye.id; };
 const reponse = (i, statuts, ms) => jusqua(() => acks.some(a => a.id === i && statuts.includes(a.status)), ms).then(() => { const a = acks.filter(x => x.id === i).pop(); return a ? a.status + (a.reason ? ' (' + a.reason + ')' : '') : 'sans reponse'; });
-const MANUEL = { cmd: 'set_config', mode: 'manual', entry: 'right', before: 1, after: 1, returnHome: true, sensor2: 'off', clearMs: 2000, minGapMs: 400, timeoutS: 30, pairMs: 1000 };
+const MANUEL = { cmd: 'set_config', mode: 'manual', entry: 'right', before: 1, after: 1, returnHome: true, sensor2: 'off', sensor2Branch: 'any', clearMs: 2000, minGapMs: 400, timeoutS: 30, pairMs: 1000 };
 
 async function socle() {
   dit('=== SOCLE : messages, ordres, redemarrage');
@@ -257,6 +257,24 @@ async function sequences() {
 async function detecteurs() {
   dit('=== SECOND DETECTEUR');
   await raz();
+  // Second détecteur sur une seule voie, de l'autre côté de la table.
+  verifie('branche inconnue refusee', await ordre({ cmd: 'set_config', sensor2Branch: 'haut' }) === 'rejected (bad_config)');
+  await ordre({ ...MANUEL, sensor2: 'zone', sensor2Branch: 'right' }); await ordre({ cmd: 'set_position', position: 'right' }); await attend(300);
+  verifie('reglage de branche publie', conf.sensor2 === 'zone' && conf.sensor2Branch === 'right');
+  let b0 = etat.trainCount; faits.length = 0;
+  await det(1); await attend(2600);
+  verifie('table sur la voie du detecteur 2 : train sur la table, verrouille au-dela du delai', etat.inside === true && etat.train === true && etat.trainCount === b0);
+  await det(2);
+  verifie('... il sort devant le detecteur 2 : un passage, sens connu', await jusqua(() => etat.trainCount === b0 + 1 && etat.inside === false, 1500) && derniers() === 'passage:forward');
+  await jusqua(() => etat.lock === 'none', 4000); await ordre({ cmd: 'set_position', position: 'left' }); await attend(300);
+  b0 = etat.trainCount; faits.length = 0;
+  await det(1);
+  verifie('table sur l\'autre voie : passage compte tout de suite, comme avec un seul detecteur', await jusqua(() => etat.trainCount === b0 + 1, 1500) && etat.inside === false && derniers() === 'passage:inconnu');
+  verifie('... et le module se libere seul apres le delai', await jusqua(() => etat.lock === 'none', 3500));
+  await det(2); await attend(400);
+  verifie('... le detecteur 2, hors trajet, est ignore', etat.trainCount === b0 + 1 && etat.train === false && etat.inside === false);
+  await raz(); await ordre({ cmd: 'set_position', position: 'right' });
+  await ordre({ ...MANUEL, sensor2Branch: 'any' }); await attend(300);
 
   const base = { cmd: 'set_config', mode: 'manual', entry: 'right', before: 1, after: 1, returnHome: true };
   dit('--- Un detecteur de chaque cote de l\'aiguillage');

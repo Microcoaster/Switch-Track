@@ -5,7 +5,7 @@
   <img src="docs/langues/en-on.png" alt="English, current page" width="150" />
 </p>
 
-<img src="docs/en/banniere.png?v=4" alt="MicroCoaster Switch Track: the track switch module, its board, its 3D model and its firmware. ESP32, USB-C, two 18650 cells, four layers, 189 components, open hardware, version 1.0." width="100%">
+<img src="docs/en/banniere.png?v=5" alt="MicroCoaster Switch Track: the track switch module, its board, its 3D model and its firmware. ESP32, USB-C, two 18650 cells, four layers, 189 components, open hardware, version 1.0." width="100%">
 
 **The complete MicroCoaster track switch module:**<br>
 **its circuit board, its 3D model, its firmware.**
@@ -27,27 +27,29 @@ This repository holds the whole module, in three parts:
 <img src="docs/en/sections/s00.png" alt="00 Contents" width="100%">
 
 <p align="center">
-  <a href="#at-a-glance"><img src="docs/en/sommaire/01.png" alt="01 At a glance" width="31%"></a>
-  <a href="#how-it-works"><img src="docs/en/sommaire/02.png" alt="02 How it works" width="31%"></a>
-  <a href="#module-3d"><img src="docs/en/sommaire/03.png" alt="03 The module in 3D" width="31%"></a>
-  <a href="#tour"><img src="docs/en/sommaire/04.png" alt="04 A tour of the board" width="31%"></a>
-  <a href="#in-3d"><img src="docs/en/sommaire/05.png" alt="05 The board in 3D" width="31%"></a>
-  <a href="#power"><img src="docs/en/sommaire/06.png" alt="06 Power" width="31%"></a>
-  <a href="#charging"><img src="docs/en/sommaire/07.png" alt="07 Charging" width="31%"></a>
-  <a href="#layers"><img src="docs/en/sommaire/08.png" alt="08 Four layers" width="31%"></a>
-  <a href="#pinout"><img src="docs/en/sommaire/09.png" alt="09 Pinout" width="31%"></a>
-  <a href="#method"><img src="docs/en/sommaire/10.png" alt="10 Method" width="31%"></a>
-  <a href="#files"><img src="docs/en/sommaire/11.png" alt="11 Files" width="31%"></a>
-  <a href="#firmware"><img src="docs/en/sommaire/12.png" alt="12 Firmware" width="31%"></a>
-  <a href="#protocol"><img src="docs/en/sommaire/13.png" alt="13 Protocol" width="31%"></a>
-  <a href="#bringing-it-up"><img src="docs/en/sommaire/14.png" alt="14 Bringing it up" width="31%"></a>
-  <a href="#ecosystem"><img src="docs/en/sommaire/15.png" alt="15 Ecosystem and licences" width="31%"></a>
+  <a href="#module-3d"><img src="docs/en/sommaire/01.png" alt="01 The module in 3D" width="23%"></a>
+  <a href="#how-it-works"><img src="docs/en/sommaire/02.png" alt="02 How it works" width="23%"></a>
+  <a href="#board"><img src="docs/en/sommaire/03.png" alt="03 The board" width="23%"></a>
+  <a href="#power"><img src="docs/en/sommaire/04.png" alt="04 Power and charging" width="23%"></a>
+  <a href="#firmware"><img src="docs/en/sommaire/05.png" alt="05 Firmware" width="23%"></a>
+  <a href="#files"><img src="docs/en/sommaire/06.png" alt="06 Files" width="23%"></a>
+  <a href="#method"><img src="docs/en/sommaire/07.png" alt="07 Method" width="23%"></a>
+  <a href="#ecosystem"><img src="docs/en/sommaire/08.png" alt="08 Ecosystem and licences" width="23%"></a>
 </p>
 
-<a id="at-a-glance"></a>
-<img src="docs/en/sections/s01.png" alt="01 The board at a glance" width="100%">
+<a id="module-3d"></a>
+<img src="docs/en/sections/s01.png" alt="01 The module in 3D" width="100%">
 
-<img src="docs/en/schemas/en-bref.png" alt="Nine points. A motorised switch: a 6 V linear actuator moves the switch blade, the board feeds it one way or the other, up to 1.1 A. Three ways to control it: the on-board SWITCH button, two remote buttons, or the controller over Wi-Fi. Two train detectors: reed switch or 3 V Hall-effect sensor, on two terminals protected against wiring mistakes. Two cells, one charger: two 18650 cells in series under the board, recharged over USB-C, and the board keeps working while charging. Charging behind two locks: without firmware measuring each cell, the board does not charge. Protection in depth: fuses, reversed cell, overcharge, deep discharge, short circuit, temperature, balancing. Seven LEDs: power, charging, Wi-Fi, train, fault, left, right. 100 × 60 mm: four layers, 189 components, 87 part numbers, each with its LCSC number. Reviewed, not yet built: zero errors in the checks, 113 nets out of 113 identical between schematic and copper, no board powered yet." width="100%">
+The whole module is modelled in 3D with the real MicroCoaster parts: the rails, the supports and their joints, the ground plates, the train, and the switch block with its actuator. The v1.0 board sits in it exactly as designed, component by component.
+
+<img src="docs/en/schemas/module-3d.jpg" alt="Wide view of the 3D model: the layout on its ground plates, the switch with its catwalk in the middle, and the train at the top of the vertical spike held by its lattice of beams." width="100%">
+
+<img src="docs/en/schemas/plans-3d.jpg" alt="Four views of the 3D model: the train entering the switch, the train up the spike, a cutaway showing the board on its mount under the track, and a top view with the track removed, showing the board, the cable duct and the actuator and sensor cables." width="100%">
+
+The board sits under the track on a printed mount that clamps onto the two bars of the block's platform: four screws hold the board, the two cells hang underneath, and the LEDs and buttons face outwards. Two wires run from the actuator to the `ACTUATOR` terminal, and one cable runs from the train sensor, placed under the track right at the exit of the switch, to the `SENSOR 1` terminal.
+
+> [!NOTE]
+> The mount, the wiring and the place of the sensor are a proposal drawn in the model: they have not been printed or fitted on a real module yet.
 
 <a id="how-it-works"></a>
 <img src="docs/en/sections/s02.png" alt="02 How it works" width="100%">
@@ -60,31 +62,32 @@ The module decides nothing. It receives a position order, drives the actuator, c
 
 The actuator has its own limit switches: at the end of its travel, it cuts out by itself. So the board needs no position sensor. It measures the actuator current, and when that drops, it knows the blade has arrived.
 
-<a id="module-3d"></a>
-<img src="docs/en/sections/s03.png" alt="03 The module in 3D" width="100%">
-
-The whole module is modelled in 3D with the real MicroCoaster parts: the rails, the supports and their joints, the ground plates, the train, and the switch block with its actuator. The v1.0 board sits in it exactly as designed, component by component.
-
-<img src="docs/en/schemas/module-3d.jpg" alt="Wide view of the 3D model: the layout on its ground plates, the switch with its catwalk in the middle, and the train at the top of the vertical spike held by its lattice of beams." width="100%">
-
-<img src="docs/en/schemas/plans-3d.jpg" alt="Six close-ups of the 3D model: the train on the switch, the train, the train up the spike, the board and its lit LEDs, the board on its mount under the track, and the wires going from the actuator and the sensor to the board terminals." width="100%">
-
-The board sits under the track on a printed mount that clamps onto the two bars of the block's platform: four screws hold the board, the two cells hang underneath, and the LEDs and buttons face outwards. Two wires run from the actuator to the `ACTUATOR` terminal, and one cable runs from the train sensor, placed under the track right at the exit of the switch, to the `SENSOR 1` terminal.
-
-> [!NOTE]
-> The mount, the wiring and the place of the sensor are a proposal drawn in the model: they have not been printed or fitted on a real module yet.
-
-<a id="tour"></a>
-<img src="docs/en/sections/s04.png" alt="04 A tour of the board" width="100%">
+<a id="board"></a>
+<img src="docs/en/sections/s03.png" alt="03 The board" width="100%">
 
 The connectors all sit along the same edge, the buttons and LEDs along the opposite one, and the ESP32 antenna overhangs the board so the copper does not get in its way.
 
 <img src="docs/en/schemas/carte.png" alt="The board seen from above, with fifteen numbered markers. Along the top edge, left to right: 01 the USB-C socket, 02 the BUTTONS connector, 03 the two SENSOR terminals, 04 the ACTUATOR terminal. On the left: 06 the charger and 05 the ESP32 module. In the centre: 07 the input protection, 08 the source selector, 15 the BOOT and RESET buttons. On the right: 09 the H-bridge and 10 the balancers. At the bottom: 11 the 3.3 V regulator, 12 the row of seven LEDs, 13 the OFF/ON switch and 14 the SWITCH button." width="100%">
 
+<details>
+<summary><b>The fifteen markers, one by one</b></summary>
+
+<br>
+
 <img src="docs/en/schemas/reperes.png" alt="The key to the fifteen markers. 01 USB-C socket, USB1: the 5 V input, recharges the cells and programs the ESP32. 02 BUTTONS, J2: four contacts for two remote buttons, A and B. 03 SENSOR 1 and 2, J3 and J4: two train detectors, reed switch or 3 V Hall effect. 04 ACTUATOR, J1: output to the two-wire 6 V linear actuator. 05 ESP32, U1: control, measurements and Wi-Fi. 06 Charger, U101: BQ25886, boosts the USB 5 V to charge the two cells in series. 07 Input protection, F1, F2 and U7: fuses, transistors against a reversed cell, 2 A electronic fuse. 08 Source selector, U3: TPS2121, picks between USB and the cells by itself, with no dropout. 09 H-bridge, U10: DRV8876, feeds the actuator one way or the other and measures its current. 10 Balancers, U102 and U103: one per cell, diverts the charge current above 4.20 V. 11 3.3 V regulator, U4: TPS62130. 12 Seven LEDs: POWER, CHARGE, WIFI, TRAIN, ERR, LEFT and RIGHT. 13 OFF/ON, SW3: master switch. 14 SWITCH, SW4: local control of the switch. 15 BOOT and RESET, SW2 and SW1: not needed in normal use." width="100%">
 
-<a id="in-3d"></a>
-<img src="docs/en/sections/s05.png" alt="05 The board in 3D" width="100%">
+</details>
+
+<details>
+<summary><b>The board in nine points</b></summary>
+
+<br>
+
+<img src="docs/en/schemas/en-bref.png" alt="Nine points. A motorised switch: a 6 V linear actuator moves the switch blade, the board feeds it one way or the other, up to 1.1 A. Three ways to control it: the on-board SWITCH button, two remote buttons, or the controller over Wi-Fi. Two train detectors: reed switch or 3 V Hall-effect sensor, on two terminals protected against wiring mistakes. Two cells, one charger: two 18650 cells in series under the board, recharged over USB-C, and the board keeps working while charging. Charging behind two locks: without firmware measuring each cell, the board does not charge. Protection in depth: fuses, reversed cell, overcharge, deep discharge, short circuit, temperature, balancing. Seven LEDs: power, charging, Wi-Fi, train, fault, left, right. 100 × 60 mm: four layers, 189 components, 87 part numbers, each with its LCSC number. Reviewed, not yet built: zero errors in the checks, 113 nets out of 113 identical between schematic and copper, no board powered yet." width="100%">
+
+</details>
+
+### The board in 3D
 
 The board exists in three dimensions before it exists for real: every component is modelled in its place, at its size, with its height. The animation below turns that model around.
 
@@ -100,30 +103,7 @@ It served three purposes:
 
 To handle it yourself, download [`hardware/vue3d/SwitchTrack_3D.html`](hardware/vue3d/SwitchTrack_3D.html) and open it in a browser: it is a single file, with nothing to install. Its labels are in French.
 
-<a id="power"></a>
-<img src="docs/en/sections/s06.png" alt="06 Power" width="100%">
-
-Two sources, USB-C and the two cells, and a selector that goes from one to the other with no dropout. The board works while charging, and carries on when the cable is unplugged.
-
-<img src="docs/en/schemas/energie.svg" alt="Animation of the power flow, in three situations that follow one another. On USB: current goes from the USB-C socket to the TPS2121 selector, then to the BUS, which feeds the H-bridge and the actuator on one side, the 3.3 V regulator and the ESP32 on the other; the charger is powered but charging stays blocked. USB, charging enabled: the ESP32 has measured each cell and gives both enables, IO17 and IO2, and the BQ25886 charger charges the cells. On cells: current leaves the cells, goes through the protection then the selector, and the BUS follows the cell voltage, from 5 to 8.4 V." width="100%">
-
-Between the cells and the rest of the board, the protections follow one another: each covers a different failure, and none depends on the firmware.
-
-<img src="docs/en/schemas/protections.png" alt="Six protections. Overcharge and discharge: the HY2120 opens the negative lead of the cells on overcharge, deep discharge or short circuit. Balancing: one HY2213 per cell diverts current above 4.20 V. Reversed cell: the link only closes if each cell is the right way round. Temperature: a sensor between the two holders reduces then suspends charging. Fuses: 5 A, then resettable, then 2 A electronic, with a 2.2 A limit at the selector. Charge locks: no single component failure allows unmonitored charging." width="100%">
-
-<a id="charging"></a>
-<img src="docs/en/sections/s07.png" alt="07 Charging" width="100%">
-
-Charging two lithium cells in series without watching them is dangerous. So the board starts from the opposite assumption: **by default, it does not charge**. Two separate enables, given by running firmware, are needed for the charger to start.
-
-<img src="docs/en/schemas/verrou.png" alt="The two locks. IO17, CHG_EN, high: acts on the charger disable pin, through transistor Q7. IO2, CHG_EN2, high: acts on the temperature sensor input, through Q8 and Q9. Both go through an AND function: charging is enabled only if both are given, by running firmware that measures each cell. By default both are low and charging is blocked." width="100%">
-
-<img src="docs/en/schemas/charge.png" alt="The four states. IO17 low and IO2 low: charging blocked, the default state, ESP32 off, in reset, being uploaded to, or switch OFF. IO17 high and IO2 low: charging suspended, the charger believes it is out of temperature range and keeps its timers. IO17 low and IO2 high: charger stopped, its timers are reset. IO17 high and IO2 high: charging enabled, the only case where it starts." width="100%">
-
-The two locks do not act on the same part of the charger. If one of the transistors fails, or if an ESP32 pin gets stuck, the other lock still holds.
-
-<a id="layers"></a>
-<img src="docs/en/sections/s08.png" alt="08 Four layers" width="100%">
+### Four layers
 
 The board is a stack of four sheets of copper, 1.6 mm thick in total. Here is the real copper of each one, taken from the manufacturing files.
 
@@ -135,8 +115,10 @@ The board is a stack of four sheets of copper, 1.6 mm thick in total. Here is th
 - **Power has room.** The tracks carrying the actuator and cell current are 1 mm wide.
 - **The rest is fine.** 0.15 mm track and clearance at the tightest, 653 vias.
 
-<a id="pinout"></a>
-<img src="docs/en/sections/s09.png" alt="09 Pinout" width="100%">
+<details>
+<summary><b>ESP32 pinout</b></summary>
+
+<br>
 
 What the ESP32 drives, and what it reads. This is the reference map for writing the firmware.
 
@@ -144,45 +126,45 @@ What the ESP32 drives, and what it reads. This is the reference map for writing 
 
 The `POWER` and `CHARGE` LEDs do not go through the ESP32: they light up by themselves. Pin `IO12` must not be used.
 
-<a id="method"></a>
-<img src="docs/en/sections/s10.png" alt="10 Method" width="100%">
+</details>
 
-A board that is right rather than a board done fast. It was not drawn once and sent off: it was reviewed, fixed, then reviewed again.
+<a id="power"></a>
+<img src="docs/en/sections/s04.png" alt="04 Power and charging" width="100%">
 
-<img src="docs/en/schemas/methode.png" alt="Six steps. 01 Review the schematic: every circuit checked against its manufacturer's datasheet, then fixed in a copy of the project. 02 Decide: four layers, USB-C and two cells, on-board charger, master switch, every choice is made by the author. 03 Place and route: by scripts in EasyEDA Pro, with its router then tracks computed one by one. 04 Have it reviewed: two passes by ten independent reviewers, charging, pinouts, bill of materials, routing, thermal, mechanical. 05 Fix everything: one blocking issue, about ten serious, about twenty minor, all fixed then reviewed again. 06 Check the files: every net rebuilt from the Gerber copper, then compared with the schematic." width="100%">
+Two sources, USB-C and the two cells, and a selector that goes from one to the other with no dropout. The board works while charging, and carries on when the cable is unplugged.
 
-The result: zero errors in the schematic check, zero errors in the layout check, and 113 nets out of 113 identical between the schematic and the copper actually etched. The details are in the [design report](hardware/RAPPORT_SwitchTrack_v1.0.md) (in French).
+<img src="docs/en/schemas/energie.svg" alt="Animation of the power flow, in three situations that follow one another. On USB: current goes from the USB-C socket to the TPS2121 selector, then to the BUS, which feeds the H-bridge and the actuator on one side, the 3.3 V regulator and the ESP32 on the other; the charger is powered but charging stays blocked. USB, charging enabled: the ESP32 has measured each cell and gives both enables, IO17 and IO2, and the BQ25886 charger charges the cells. On cells: current leaves the cells, goes through the protection then the selector, and the BUS follows the cell voltage, from 5 to 8.4 V." width="100%">
 
-What this method does not replace: a board on the bench. As long as no unit has been built and measured, the board remains a board verified on paper. The [test sheet](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) (in French) says what to measure, in which order, at first power-up.
-
-<a id="files"></a>
-<img src="docs/en/sections/s11.png" alt="11 Files" width="100%">
-
-Everything needed to understand the board, modify it or have it made is in [`hardware/`](hardware/).
-
-- **The manual**: [`Manual_SwitchTrack_v1.0_EN.pdf`](hardware/Manual_SwitchTrack_v1.0_EN.pdf), and its French version [`Manuel_SwitchTrack_v1.0.pdf`](hardware/Manuel_SwitchTrack_v1.0.pdf).
-- **The schematic**: [`Schema_SwitchTrack_v1.0.pdf`](hardware/schema/Schema_SwitchTrack_v1.0.pdf), two pages, the board then the cells and their charger.
-- **Manufacturing**: in [`fabrication_v1/`](hardware/fabrication_v1/), the Gerber files, the bill of materials with LCSC numbers, the placement file, the netlist and the board drawing.
-- **The project**: [`MicroCoaster-SwitchTrack.eprj2`](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2), to open with EasyEDA Pro.
-- **The 3D view**: [`SwitchTrack_3D.html`](hardware/vue3d/SwitchTrack_3D.html), to download and open in a browser.
-- **Testing**: the [test sheet](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) and its [test sketch](hardware/tests/SwitchTrack_test/), for the first power-up.
-- **The report**: [`RAPPORT_SwitchTrack_v1.0.md`](hardware/RAPPORT_SwitchTrack_v1.0.md), every decision and every check.
+Between the cells and the rest of the board, the protections follow one another: each covers a different failure, and none depends on the firmware.
 
 <details>
-<summary><b>Having the board made</b></summary>
+<summary><b>The six protections</b></summary>
 
 <br>
 
-The files in `fabrication_v1/` are in the format JLCPCB expects: the Gerber archive for the bare board, the bill of materials (`BOM`) and the placement file (`CPL`) for component assembly. A 100 × 60 mm board, four layers, 1.6 mm.
+<img src="docs/en/schemas/protections.png" alt="Six protections. Overcharge and discharge: the HY2120 opens the negative lead of the cells on overcharge, deep discharge or short circuit. Balancing: one HY2213 per cell diverts current above 4.20 V. Reversed cell: the link only closes if each cell is the right way round. Temperature: a sensor between the two holders reduces then suspends charging. Fuses: 5 A, then resettable, then 2 A electronic, with a 2.2 A limit at the selector. Charge locks: no single component failure allows unmonitored charging." width="100%">
 
-Before confirming an order, compare the placement picture shown by the manufacturer with the board drawing: the orientation of every polarised component is checked at that moment, not afterwards.
+</details>
 
-The two 18650 cells and the actuator are not part of the order.
+### Charging
+
+Charging two lithium cells in series without watching them is dangerous. So the board starts from the opposite assumption: **by default, it does not charge**. Two separate enables, given by running firmware, are needed for the charger to start.
+
+<img src="docs/en/schemas/verrou.png" alt="The two locks. IO17, CHG_EN, high: acts on the charger disable pin, through transistor Q7. IO2, CHG_EN2, high: acts on the temperature sensor input, through Q8 and Q9. Both go through an AND function: charging is enabled only if both are given, by running firmware that measures each cell. By default both are low and charging is blocked." width="100%">
+
+The two locks do not act on the same part of the charger. If one of the transistors fails, or if an ESP32 pin gets stuck, the other lock still holds.
+
+<details>
+<summary><b>The four states of the two locks</b></summary>
+
+<br>
+
+<img src="docs/en/schemas/charge.png" alt="The four states. IO17 low and IO2 low: charging blocked, the default state, ESP32 off, in reset, being uploaded to, or switch OFF. IO17 high and IO2 low: charging suspended, the charger believes it is out of temperature range and keeps its timers. IO17 low and IO2 high: charger stopped, its timers are reset. IO17 high and IO2 high: charging enabled, the only case where it starts." width="100%">
 
 </details>
 
 <a id="firmware"></a>
-<img src="docs/en/sections/s12.png" alt="12 Firmware" width="100%">
+<img src="docs/en/sections/s05.png" alt="05 Firmware" width="100%">
 
 > [!NOTE]
 > The previous firmware (version 2.0.0, written for the earlier DRV8871 assembly) has been removed from this repository: it was not made for the v1.0 board and must not be uploaded to it. It remains in the history of the repository.
@@ -196,12 +178,23 @@ The firmware of the v1.0 board is **being written**. What it will do, seen from 
 
 The board also imposes six rules on it, which come straight from its electronics:
 
-<img src="docs/en/schemas/exigences.png" alt="Six requirements. At start-up: both charge enables low before anything else, and the watchdog enabled. Charging: only if each cell is at 3.0 V or more, stop at 4.20 V at rest, resume below 4.15 V, twelve hours at most. Moving: the bridge awake only during a move, and 6 V on average at most across the actuator. End of travel: actuator current below 50 mA for 50 ms, with a maximum duration per move. On cells: no move below 7.0 V in total. Fault: immediate stop and report if the bridge or the electronic fuse complains." width="100%">
-
 What does not change: the link to the controller and the messages exchanged. The next section describes that protocol, which the new firmware will keep.
 
-<a id="protocol"></a>
-<img src="docs/en/sections/s13.png" alt="13 Protocol" width="100%">
+<details>
+<summary><b>The six rules set by the board</b></summary>
+
+<br>
+
+<img src="docs/en/schemas/exigences.png" alt="Six requirements. At start-up: both charge enables low before anything else, and the watchdog enabled. Charging: only if each cell is at 3.0 V or more, stop at 4.20 V at rest, resume below 4.15 V, twelve hours at most. Moving: the bridge awake only during a move, and 6 V on average at most across the actuator. End of travel: actuator current below 50 mA for 50 ms, with a maximum duration per move. On cells: no move below 7.0 V in total. Fault: immediate stop and report if the bridge or the electronic fuse complains." width="100%">
+
+</details>
+
+### Protocol
+
+<details>
+<summary><b>The messages exchanged with the controller</b></summary>
+
+<br>
 
 The module authenticates on connection, then talks JSON, over WebSocket.
 
@@ -233,15 +226,53 @@ The module answers every command and sends periodic telemetry with its position 
 
 `SERVER_USE_SSL` chooses between `ws` and `wss`. On a local development network, `ws` is enough. In production, or as soon as the server is reachable beyond the home network, switch to `wss`: without encryption, the module's authentication secret travels in the clear.
 
-<a id="bringing-it-up"></a>
-<img src="docs/en/sections/s14.png" alt="14 Bringing it up" width="100%">
+</details>
+
+<a id="files"></a>
+<img src="docs/en/sections/s06.png" alt="06 Files" width="100%">
+
+Everything needed to understand the board, modify it or have it made is in [`hardware/`](hardware/).
+
+- **The manual**: [`Manual_SwitchTrack_v1.0_EN.pdf`](hardware/Manual_SwitchTrack_v1.0_EN.pdf), and its French version [`Manuel_SwitchTrack_v1.0.pdf`](hardware/Manuel_SwitchTrack_v1.0.pdf).
+- **The schematic**: [`Schema_SwitchTrack_v1.0.pdf`](hardware/schema/Schema_SwitchTrack_v1.0.pdf), two pages, the board then the cells and their charger.
+- **Manufacturing**: in [`fabrication_v1/`](hardware/fabrication_v1/), the Gerber files, the bill of materials with LCSC numbers, the placement file, the netlist and the board drawing.
+- **The project**: [`MicroCoaster-SwitchTrack.eprj2`](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2), to open with EasyEDA Pro.
+- **The 3D view**: [`SwitchTrack_3D.html`](hardware/vue3d/SwitchTrack_3D.html), to download and open in a browser.
+- **Testing**: the [test sheet](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) and its [test sketch](hardware/tests/SwitchTrack_test/), for the first power-up.
+- **The report**: [`RAPPORT_SwitchTrack_v1.0.md`](hardware/RAPPORT_SwitchTrack_v1.0.md), every decision and every check.
+
+<details>
+<summary><b>Having the board made</b></summary>
+
+<br>
+
+The files in `fabrication_v1/` are in the format JLCPCB expects: the Gerber archive for the bare board, the bill of materials (`BOM`) and the placement file (`CPL`) for component assembly. A 100 × 60 mm board, four layers, 1.6 mm.
+
+Before confirming an order, compare the placement picture shown by the manufacturer with the board drawing: the orientation of every polarised component is checked at that moment, not afterwards.
+
+The two 18650 cells and the actuator are not part of the order.
+
+</details>
+
+### Bringing it up
 
 This section will be written with the v1.0 firmware: first configuration, upload, and what the LEDs show.
 
 Until then, a freshly built board is brought up with the [test sheet](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) and its [test program](hardware/tests/SwitchTrack_test/), which check the board step by step before any firmware is loaded.
 
+<a id="method"></a>
+<img src="docs/en/sections/s07.png" alt="07 Method" width="100%">
+
+A board that is right rather than a board done fast. It was not drawn once and sent off: it was reviewed, fixed, then reviewed again.
+
+<img src="docs/en/schemas/methode.png" alt="Six steps. 01 Review the schematic: every circuit checked against its manufacturer's datasheet, then fixed in a copy of the project. 02 Decide: four layers, USB-C and two cells, on-board charger, master switch, every choice is made by the author. 03 Place and route: by scripts in EasyEDA Pro, with its router then tracks computed one by one. 04 Have it reviewed: two passes by ten independent reviewers, charging, pinouts, bill of materials, routing, thermal, mechanical. 05 Fix everything: one blocking issue, about ten serious, about twenty minor, all fixed then reviewed again. 06 Check the files: every net rebuilt from the Gerber copper, then compared with the schematic." width="100%">
+
+The result: zero errors in the schematic check, zero errors in the layout check, and 113 nets out of 113 identical between the schematic and the copper actually etched. The details are in the [design report](hardware/RAPPORT_SwitchTrack_v1.0.md) (in French).
+
+What this method does not replace: a board on the bench. As long as no unit has been built and measured, the board remains a board verified on paper. The [test sheet](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) (in French) says what to measure, in which order, at first power-up.
+
 <a id="ecosystem"></a>
-<img src="docs/en/sections/s15.png" alt="15 Ecosystem, licences and author" width="100%">
+<img src="docs/en/sections/s08.png" alt="08 Ecosystem and licences" width="100%">
 
 The common base for every module is the [WiFi Manager](https://github.com/Microcoaster/MicroCoaster_WifiManager/blob/main/README.en.md), the [LED bench](https://github.com/Microcoaster/ESP-32-led/blob/main/README.en.md) is its test version without the mechanics, and the driving is done from the [WebApp](https://github.com/Microcoaster/MicroCoasterWebApp/blob/main/README.en.md).
 

@@ -329,32 +329,25 @@ python -c "import sys,os;from PIL import Image;p=sys.argv[1];Image.open(p).conve
 
 # ====================================================== les appels
 galerie module-3d 1 2/1 "large|$(t "Le module sur son circuit : l'aiguillage, la voie déviée et le spike" 'The module on its layout: the switch, the diverging track and the spike')"
-galerie plans-3d 3 3/2 "aiguillage|$(t "Le train sur l'aiguillage" 'Train on the switch')" "train|$(t 'Le train' 'The train')" "spike|$(t 'Dans le spike' 'Up the spike')" \
-  "carte|$(t 'La carte et ses LED' 'The board and its LEDs')" "table|$(t 'La carte sur son support' 'The board on its mount')" "dessus|$(t 'Les câbles du vérin et du détecteur' 'Actuator and sensor wiring')"
+galerie plans-3d 2 3/2 "train|$(t "Le train s'engage sur l'aiguillage" 'The train enters the switch')" "spike|$(t 'Le train dans le spike' 'The train up the spike')" \
+  "coupe|$(t 'Vue en coupe : la carte sur son support' 'Cutaway: the board on its mount')" "dessus|$(t 'Voie retirée : la carte et son câblage' 'Track removed: the board and its wiring')"
 
 vues "dessus|$(t 'Dessus' 'Top')" "dessous|$(t 'Dessous, accus en place' 'Bottom, cells fitted')" "accus|$(t 'Les deux logements' 'The two holders')" "profil|$(t 'De profil' 'Side view')"
 
-TITRES_FR=("La carte en bref" "Le principe" "Le module en 3D" "Le tour de la carte" "La carte en 3D" "L'énergie" "La charge" "Quatre couches" "Le brochage" "La méthode" "Les fichiers" "Le logiciel" "Le protocole" "Mise en service" "Écosystème, licences et auteur")
-TITRES_EN=("The board at a glance" "How it works" "The module in 3D" "A tour of the board" "The board in 3D" "Power" "Charging" "Four layers" "Pinout" "Method" "Files" "Firmware" "Protocol" "Bringing it up" "Ecosystem, licences and author")
+TITRES_FR=("Le module en 3D" "Le principe" "La carte" "L'énergie et la charge" "Le firmware" "Les fichiers" "La méthode" "Écosystème, licences et auteur")
+TITRES_EN=("The module in 3D" "How it works" "The board" "Power and charging" "Firmware" "Files" "Method" "Ecosystem, licences and author")
 n=1
 for i in "${!TITRES_FR[@]}"; do bandeau "$(printf '%02d' $n)" "$(t "${TITRES_FR[$i]}" "${TITRES_EN[$i]}")"; n=$((n+1)); done
 bandeau "00" "$(t 'Sommaire' 'Contents')"
 
-tuile 01 auto_awesome "$(t 'La carte en bref' 'At a glance')"
+tuile 01 attractions "$(t 'Le module en 3D' 'The module in 3D')"
 tuile 02 alt_route "$(t 'Le principe' 'How it works')"
-tuile 03 attractions "$(t 'Le module en 3D' 'The module in 3D')"
-tuile 04 explore "$(t 'Le tour de la carte' 'A tour of the board')"
-tuile 05 view_in_ar "$(t 'La carte en 3D' 'The board in 3D')"
-tuile 06 bolt "$(t "L'énergie" 'Power')"
-tuile 07 battery_charging_full "$(t 'La charge' 'Charging')"
-tuile 08 layers "$(t 'Quatre couches' 'Four layers')"
-tuile 09 memory "$(t 'Le brochage' 'Pinout')"
-tuile 10 fact_check "$(t 'La méthode' 'Method')"
-tuile 11 folder_open "$(t 'Les fichiers' 'Files')"
-tuile 12 code "$(t 'Le logiciel' 'Firmware')"
-tuile 13 sync_alt "$(t 'Le protocole' 'Protocol')"
-tuile 14 rocket_launch "$(t 'Mise en service' 'Bringing it up')"
-tuile 15 gavel "$(t 'Écosystème et licences' 'Ecosystem and licences')"
+tuile 03 developer_board "$(t 'La carte' 'The board')"
+tuile 04 bolt "$(t "L'énergie et la charge" 'Power and charging')"
+tuile 05 code "$(t 'Le firmware' 'Firmware')"
+tuile 06 folder_open "$(t 'Les fichiers' 'Files')"
+tuile 07 fact_check "$(t 'La méthode' 'Method')"
+tuile 08 gavel "$(t 'Écosystème et licences' 'Ecosystem and licences')"
 
 grille en-bref 3 \
 "alt_route|$(t 'Un aiguillage motorisé' 'A motorised switch')|$(t "Un vérin linéaire 6 V déplace la voie mobile. La carte l'alimente dans un sens ou dans l'autre, jusqu'à 1,1 A." 'A 6 V linear actuator moves the switch blade. The board feeds it one way or the other, up to 1.1 A.')" \

@@ -48,7 +48,8 @@ void Link::begin(Settings &settings, CommandHandler onCommand) {
   state_ = connected ? LinkState::ServerLost : LinkState::Setup;
 
   mqtt.setCallback(onMessage);
-  mqtt.setKeepAlive(10);
+  // Le serveur déclare le module disparu après 1,5 fois ce délai, soit 6 s.
+  mqtt.setKeepAlive(4);
   mqtt.setSocketTimeout(3);
   mqtt.setBufferSize(1024);
 }
@@ -171,9 +172,18 @@ bool Link::publish(const char *subject, const String &json, bool retained) {
   return mqtt.publish((base_ + subject).c_str(), json.c_str(), retained);
 }
 
+void Link::goodbye() {
+  // Arrêt voulu : on le dit tout de suite, sans attendre que le serveur s'en aperçoive.
+  if (!mqtt.connected()) return;
+  mqtt.publish((base_ + "status").c_str(), "{\"online\":false}", true);
+  mqtt.loop();
+  delay(100);
+  mqtt.disconnect();
+}
+
 void Link::factoryReset() {
   Serial.println("[link] factory reset");
-  mqtt.disconnect();
+  goodbye();
   wm.resetSettings();
   Preferences p;
   p.begin("mc", false);

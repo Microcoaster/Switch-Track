@@ -36,7 +36,7 @@ Dans la WebApp, le module s'appelle par son nom, « Switch Track ».
 {"online": true, "type": "switch-track", "name": "Switch Track", "fw": "1.0.0-dev.1", "hw": "devkit", "ip": "192.168.1.42"}
 ```
 
-Si le module disparaît (coupure de courant, Wi-Fi perdu), **le serveur publie lui-même** `{"online": false}` au bout d'environ 15 secondes. Le module n'a rien à faire : il a déposé ce message à la connexion.
+Si le module disparaît (coupure de courant, Wi-Fi perdu), **le serveur publie lui-même** `{"online": false}` au bout d'environ 6 secondes. Pour un arrêt voulu (redémarrage, remise à zéro), le module l'annonce lui-même, tout de suite. Le module n'a rien à faire : il a déposé ce message à la connexion.
 
 ### `state`
 

@@ -127,7 +127,8 @@ void onCommand(const char *json, size_t len) {
     sendAck(id, "done");
   } else if (!strcmp(cmd, "restart")) {
     sendAck(id, "done");
-    delay(200);
+    delay(100);
+    link_.goodbye();
     ESP.restart();
   } else {
     sendAck(id, "rejected", "unknown_command");

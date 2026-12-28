@@ -29,6 +29,8 @@ class Link {
   JoinResult joinResult() const { return join_; }
   void setServer(const String &host, uint16_t port);
 
+  // Annonce « hors ligne » avant un arrêt voulu (redémarrage, remise à zéro).
+  void goodbye();
   // Efface le Wi-Fi et le serveur, puis redémarre en mode réglage.
   void factoryReset();
 

@@ -15,6 +15,8 @@ Like the other modules, it is configured on first boot through a captive portal,
 
 **Version 2.0.0**
 
+**Switch Track v1.0 board.** A new board has been designed for this module: ESP32, USB-C, two 18650 cells recharged by the board, linear actuator. Its [overview page](https://microcoaster.github.io/Switch-Track/) shows it in detail, with a 3D view, and its files are in [`hardware/`](hardware/). The firmware described below targets the previous assembly: it must not be uploaded as is to the v1.0 board, whose pins differ.
+
 <img src="docs/en/sections/s01.png" alt="01 How it works" width="100%">
 
 The module decides nothing. It receives a position order, drives the actuator, checks that the position is reached, and reports back. It is the controller that knows whether the track downstream is clear and whether the change is allowed.

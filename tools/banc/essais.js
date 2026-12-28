@@ -1,6 +1,6 @@
 // Essais du module sur un vrai ESP32, à travers le banc.
 //
-//   node essais.js <identifiant du module> [socle] [broches] [sequences] [detecteurs] [entretien] [maj]
+//   node essais.js <identifiant du module> [socle] [broches] [sequences] [detecteurs] [arret] [entretien] [maj]
 //
 // Sans nom de partie, tout est lancé sauf « maj ». Le banc doit tourner et le
 // module être en ligne, en programme « devkit » (les passages de train sont
@@ -9,7 +9,7 @@
 const mqtt = require('mqtt');
 const id = process.argv[2];
 if (!/^[A-Za-z0-9-]{1,40}$/.test(id || '')) { console.log('Usage : node essais.js <identifiant du module> [socle] [broches] [sequences] [detecteurs] [maj]'); process.exit(2); }
-const parties = process.argv.slice(3).length ? process.argv.slice(3) : ['socle', 'broches', 'sequences', 'detecteurs'];
+const parties = process.argv.slice(3).length ? process.argv.slice(3) : ['socle', 'broches', 'sequences', 'detecteurs', 'arret'];
 const BANC = process.env.BANC || 'http://127.0.0.1:8080';
 const c = mqtt.connect(process.env.MQTT || 'mqtt://127.0.0.1:1883'), b = `mc/v1/${id}/`;
 const t0 = Date.now(), vus = [], faits = [], acks = [];
@@ -156,6 +156,31 @@ async function broches() {
 // Bouton, Bluetooth, changement de Wi-Fi, oubli. Dure environ 4 minutes.
 // Le changement de Wi-Fi réussi et l'oubli d'un module en ligne ne sont pas
 // essayés ici : l'un demande le mot de passe du Wi-Fi, l'autre efface le module.
+async function arret() {
+  dit('=== ARRET D\'URGENCE');
+  await raz(); await ordre({ cmd: 'release_stop' }); await ordre({ cmd: 'set_position', position: 'left' }); await attend(300);
+  faits.length = 0;
+  verifie('arret accepte', await ordre({ cmd: 'stop' }) === 'done');
+  verifie('etat : arrete et verrouille', await jusqua(() => etat.stopped === true && etat.lock === 'stopped', 1500));
+  verifie('evenement emergency_stop', faits.includes('emergency_stop'));
+  verifie('ordre de voie refuse (stopped)', await ordre({ cmd: 'set_position', position: 'right' }) === 'rejected (stopped)');
+  verifie('second arret : sans effet, accepte', await ordre({ cmd: 'stop' }) === 'done' && faits.filter(f => f === 'emergency_stop').length === 1);
+  verifie('bouton court : la table ne bouge pas', (await ordre({ cmd: 'sim_button', ms: 150 }), await attend(700), etat.position === 'left' && !etat.moving));
+  await ordre({ cmd: 'restart' }); await attend(1500);
+  verifie('apres redemarrage : toujours arrete', await jusqua(() => statut.online === true && etat.stopped === true && etat.uptime < 20, 25000));
+  faits.length = 0;
+  verifie('rearmement accepte', await ordre({ cmd: 'release_stop' }) === 'done' && await jusqua(() => etat.stopped === false && etat.lock === 'none', 1500));
+  verifie('evenement stop_released', faits.includes('stop_released'));
+  verifie('la table repart', await ordre({ cmd: 'set_position', position: 'right' }) === 'done' && await jusqua(() => etat.position === 'right', 1500));
+  // Arrêt pendant un mouvement : la table s'arrête, sa position n'est plus connue.
+  const r = ordre({ cmd: 'set_position', position: 'left' });
+  await attend(250); await ordre({ cmd: 'stop' });
+  verifie('arret pendant un mouvement : l\'ordre echoue (stopped)', await r === 'failed (stopped)');
+  verifie('... position inconnue, plus de mouvement', await jusqua(() => etat.position === 'unknown' && etat.moving === false, 1500));
+  await ordre({ cmd: 'release_stop' });
+  verifie('... apres rearmement, un ordre recale la table', await ordre({ cmd: 'set_position', position: 'left' }) === 'done' && await jusqua(() => etat.position === 'left', 1500));
+}
+
 async function entretien() {
   dit('=== BOUTON, BLUETOOTH, WI-FI, OUBLI');
   await raz(); await ordre({ cmd: 'set_position', position: 'right' }); await attend(300);
@@ -337,7 +362,7 @@ async function maj() {
 c.on('connect', async () => {
   c.subscribe(b + '#'); await attend(700);
   if (!statut.online) { console.log(`Le module ${id} n'est pas en ligne sur ce banc.`); process.exit(2); }
-  const toutes = { socle, broches, sequences, detecteurs, entretien, maj };
+  const toutes = { socle, broches, sequences, detecteurs, arret, entretien, maj };
   for (const p of parties) { if (!toutes[p]) { console.log('Partie inconnue : ' + p); process.exit(2); } await toutes[p](); }
   console.log(`\n${total} verifications, ${ko} echec(s)`);
   process.exit(ko ? 1 : 0);

@@ -22,6 +22,7 @@ struct Settings {
     serverPort = p.getUShort("port", 1883);
     lastPosition = p.getUChar("pos", 0);
     lastRebootId = p.getString("rid", "");
+    stopped = p.getBool("stop", false);
     CircuitConfig c;
     c.mode = (CircuitMode)p.getUChar("cmode", 0);
     c.entry = p.getUChar("centry", c.entry);
@@ -88,6 +89,17 @@ struct Settings {
     Preferences p;
     p.begin("mc", false);
     p.putString("rid", id);
+    p.end();
+  }
+
+  // Arrêt d'urgence enclenché : retenu, pour qu'une coupure de courant ne le lève pas.
+  bool stopped = false;
+  void saveStopped(bool s) {
+    if (s == stopped) return;
+    stopped = s;
+    Preferences p;
+    p.begin("mc", false);
+    p.putBool("stop", s);
     p.end();
   }
 

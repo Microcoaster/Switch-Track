@@ -10,3 +10,7 @@ include/env.h
 
 # Banc d essai
 node_modules/
+
+# Pupitre : modèles 3D lourds, gardés hors du dépôt pour l'instant
+tools/pupitre/switch.glb
+tools/pupitre/carte.bin

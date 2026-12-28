@@ -52,7 +52,8 @@ Si le module disparaît (coupure de courant, Wi-Fi perdu), **le serveur publie l
 | `target` | `left`, `right` | Présent seulement pendant un mouvement. |
 | `train` | vrai / faux | Un train est sur l'aiguillage, ou vient d'y passer. |
 | `trainCount` | nombre | Passages comptés depuis l'allumage. |
-| `lock` | `none`, `train`, `sequence` | Pourquoi le module refuserait de bouger. |
+| `lock` | `none`, `train`, `sequence`, `stopped` | Pourquoi le module refuserait de bouger. |
+| `stopped` | `true`, `false` | Arrêt d'urgence enclenché. |
 | `sequence` | objet | Présent seulement pendant une séquence : `stage` (étape), `seen` (passages vus), `needed` (passages attendus avant de changer de voie). |
 | `rssi` | nombre négatif | Qualité du Wi-Fi (plus proche de 0 = meilleur). |
 | `uptime` | secondes | Temps depuis l'allumage. |
@@ -86,6 +87,8 @@ Le module répond en **deux temps** :
 | `set_position` | `position` : `left`, `right` ou `toggle` | Change de voie. |
 | `get_state` | | Fait republier `state`. |
 | `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence, un mouvement, ou tant qu'un train est sur l'aiguillage ; refusé (`bad_config`) si une valeur sort des limites ou n'a pas le bon type. Dans ce cas rien n'est changé. |
+| `stop` | | Arrêt d'urgence : coupe le vérin tout de suite, où que soit la table, puis refuse tout mouvement (ordre, bouton, séquence) jusqu'au réarmement. Accepté à tout moment, même pendant une mise à jour. Si la table bougeait, l'ordre en cours se termine par `failed` (`stopped`) et la position devient `unknown`. L'arrêt est retenu : une coupure de courant ne le lève pas. |
+| `release_stop` | | Réarme après un arrêt d'urgence. Sur le module, un appui de 2 à 5 s sur le bouton fait de même. |
 | `reset_sequence` | | « La voie est libre » : abandonne la séquence en cours, oublie le train que le module croyait sur l'aiguillage, passe outre un détecteur resté actif, et rend la main. C'est à l'utilisateur de s'assurer que la voie est vraiment libre. |
 | `update` | `url`, `size`, `sha256` | Installe un nouveau programme (voir « Les mises à jour »). |
 | `set_wifi` | `ssid`, `pass`, `code` | Change de Wi-Fi (voir « Changer de Wi-Fi, oublier un module »). |
@@ -100,6 +103,8 @@ Le module répond en **deux temps** :
 ```json
 {"event": "train_pass", "trainCount": 13, "uptime": 3610}
 ```
+
+L'arrêt d'urgence publie `emergency_stop`, et son réarmement `stop_released`. Un ordre de voie reçu entre les deux est refusé avec la raison `stopped`.
 
 Pendant une séquence, d'autres faits sont publiés de la même façon : `sequence_started`, `sequence_switched`, `sequence_done`, `sequence_timeout`, `sequence_failed`, `sequence_cancelled`.
 

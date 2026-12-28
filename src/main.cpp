@@ -115,7 +115,8 @@ void sendState(uint32_t now) {
   if (track.sequence().config().sensor2 == Sensor2Role::Zone) d["inside"] = track.sequence().inside();
   d["trainCount"] = track.trainCount();
   const Sequencer &s = track.sequence();
-  d["lock"] = s.inSequence() ? "sequence" : s.trainPresent() ? "train" : "none";
+  d["stopped"] = track.stopped();
+  d["lock"] = track.stopped() ? "stopped" : s.inSequence() ? "sequence" : s.trainPresent() ? "train" : "none";
   if (s.inSequence()) {
     JsonObject q = d["sequence"].to<JsonObject>();
     q["stage"] = stageName(s.stage());
@@ -223,6 +224,27 @@ bool codeOk(JsonDocument &d) {
 }
 
 // Le seul endroit où un ordre de mouvement est traité, d'où qu'il vienne.
+bool stopAbort = false;  // le mouvement en cours vient d'être coupé par un arrêt d'urgence
+
+void emergencyStop(const char *source) {
+  bool was = track.stopped();
+  if (track.moving()) stopAbort = true;
+  track.emergencyStop();
+  settings.saveStopped(true);
+  Serial.printf("[stop] emergency stop (%s)\n", source);
+  if (!was) sendEvent("emergency_stop");
+  stateDirty = true;
+}
+
+void releaseStop(const char *source) {
+  if (!track.stopped()) return;
+  track.releaseStop();
+  settings.saveStopped(false);
+  Serial.printf("[stop] released (%s)\n", source);
+  sendEvent("stop_released");
+  stateDirty = true;
+}
+
 void order(Position target, const String &id, const char *source) {
   uint32_t now = millis();
   MoveAnswer a = track.request(target, now);
@@ -244,6 +266,9 @@ void order(Position target, const String &id, const char *source) {
     case MoveAnswer::Sequence:
       sendAck(id, "rejected", "sequence");
       break;
+    case MoveAnswer::Stopped:
+      sendAck(id, "rejected", "stopped");
+      break;
   }
   stateDirty = true;
 }
@@ -264,11 +289,20 @@ void onCommand(const char *json, size_t len) {
     Serial.printf("[cmd] %s already handled, ignored\n", id.c_str());
     return;
   }
+  // L'arrêt d'urgence passe avant tout, même pendant une mise à jour.
+  if (!strcmp(cmd, "stop")) {
+    emergencyStop("server");
+    sendAck(id, "done");
+    return;
+  }
   if (update_.waiting || update_.running) {
     sendAck(id, "rejected", "updating");
     return;
   }
-  if (!strcmp(cmd, "set_position")) {
+  if (!strcmp(cmd, "release_stop")) {
+    releaseStop("server");
+    sendAck(id, "done");
+  } else if (!strcmp(cmd, "set_position")) {
     const char *p = d["position"] | "";
     if (!strcmp(p, "left")) order(Position::Left, id, "server");
     else if (!strcmp(p, "right")) order(Position::Right, id, "server");
@@ -437,7 +471,9 @@ void handleButton() {
       pairing.open(now);
     } else if (now - since > 2000) {
       // Appui de 2 à 5 s : « la voie est libre ». Abandonne la séquence et oublie le train.
+      // Sur place, le même geste réarme aussi un arrêt d'urgence.
       Serial.println("[button] track declared clear");
+      releaseStop("button");
       track.cancelSequence();
       stateDirty = true;
     } else if (now - since > 30) {
@@ -475,7 +511,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   settings.load();
   Serial.printf("\nMicroCoaster Switch Track %s\n  pairing code : %s\n  technical id  : %s\n", MC_FW_VERSION, settings.pairCodeSpaced().c_str(), settings.moduleId.c_str());
-  track.begin((Position)(settings.lastPosition <= 2 ? settings.lastPosition : 0), settings.circuit);
+  track.begin((Position)(settings.lastPosition <= 2 ? settings.lastPosition : 0), settings.circuit, settings.stopped);
   updater.begin();  // en premier : c'est lui qui surveille un nouveau programme
   link_.begin(settings, onCommand);
   pairing.begin(settings, link_);
@@ -531,7 +567,8 @@ void loop() {
   bool ok;
   if (track.takeMoveFinished(ok)) {
     settings.savePosition((uint8_t)track.position());
-    sendAck(pendingId, ok ? "done" : "failed", ok ? nullptr : "actuator");
+    sendAck(pendingId, ok ? "done" : "failed", ok ? nullptr : stopAbort ? "stopped" : "actuator");
+    stopAbort = false;
     pendingId = "";
     stateDirty = true;
   }

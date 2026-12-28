@@ -3,7 +3,7 @@
 Chaque comportement du module, avec l'essai qui le couvre. Trois niveaux :
 
 - **PC** : la logique de circuit seule, temps simulé (`test/test_circuit.cpp`, 249 vérifications). Tourne à chaque pull request.
-- **ESP32** : le vrai programme sur un ESP32 nu, à travers le banc (`tools/banc/essais.js`, 136 vérifications, dont 19 pour le Wi-Fi et le bouton et 7 pour la mise à jour). Le vérin est simulé (1,2 s par mouvement).
+- **ESP32** : le vrai programme sur un ESP32 nu, à travers le banc (`tools/banc/essais.js`, 149 vérifications, dont 19 pour le Wi-Fi et le bouton et 7 pour la mise à jour). Le vérin est simulé (1,2 s par mouvement).
 - **Non essayé** : dit clairement, avec la raison.
 
 Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la carte v1.0.
@@ -75,6 +75,7 @@ Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la c
 | Coupé : ses impulsions sont ignorées | oui | oui, sur la broche |
 | De chaque côté : entrée, sortie, sens, verrou tant que le train est dessus | oui | oui |
 | De chaque côté : demi-tour ; train jamais ressorti (`train_stuck`, verrou gardé) | oui | oui |
+| Arrêt d'urgence : ordres refusés, mouvement coupé (position inconnue), gardé après redémarrage, réarmement | | oui |
 | Second détecteur sur une seule voie : utilisé quand la table est sur cette voie, ignoré sinon (pas de faux « train bloqué ») | oui | oui |
 | De chaque côté : sortie manquée puis second train : reste verrouillé | oui | |
 | De chaque côté : train qui traverse juste quand l'attente expire ; entrée pendant le dégagement | oui | |

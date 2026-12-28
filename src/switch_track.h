@@ -6,13 +6,13 @@
 #include "circuit.h"
 
 enum class Position : uint8_t { Unknown = 0, Left = 1, Right = 2 };
-enum class MoveAnswer : uint8_t { Accepted, AlreadyThere, Busy, TrainPresent, Sequence };
+enum class MoveAnswer : uint8_t { Accepted, AlreadyThere, Busy, TrainPresent, Sequence, Stopped };
 
 const char *positionName(Position p);
 
 class SwitchTrack {
  public:
-  void begin(Position remembered, const CircuitConfig &circuit);
+  void begin(Position remembered, const CircuitConfig &circuit, bool stopped = false);
   void loop(uint32_t now);
 
   // Demande un changement de voie. Répond tout de suite ; l'arrivée est
@@ -23,6 +23,12 @@ class SwitchTrack {
   Position position() const { return position_; }
   Position target() const { return target_; }
   bool moving() const { return moving_; }
+
+  // Arrêt d'urgence : coupe le vérin tout de suite, où que soit la table, et
+  // refuse tout mouvement (ordre, bouton ou séquence) jusqu'au réarmement.
+  void emergencyStop();
+  void releaseStop();
+  bool stopped() const { return stopped_; }
   bool trainPresent() const { return seq_.trainPresent(); }
   uint32_t trainCount() const { return seq_.count(); }
 
@@ -55,6 +61,7 @@ class SwitchTrack {
   Position position_ = Position::Unknown;
   Position target_ = Position::Unknown;
   bool moving_ = false;
+  bool stopped_ = false;
   uint32_t moveStart_ = 0;
   bool finished_ = false, finishedOk_ = false, started_ = false;
   void finish(bool ok);

@@ -23,7 +23,8 @@ const char *positionName(Position p) {
   }
 }
 
-void SwitchTrack::begin(Position remembered, const CircuitConfig &circuit) {
+void SwitchTrack::begin(Position remembered, const CircuitConfig &circuit, bool stopped) {
+  stopped_ = stopped;
   seq_.configure(circuit);
   pinMode(PIN_SENSOR[0], INPUT_PULLUP);
   pinMode(PIN_SENSOR[1], INPUT_PULLUP);
@@ -35,6 +36,7 @@ void SwitchTrack::begin(Position remembered, const CircuitConfig &circuit) {
 }
 
 MoveAnswer SwitchTrack::request(Position target, uint32_t now) {
+  if (stopped_) return MoveAnswer::Stopped;
   if (moving_) return MoveAnswer::Busy;
   // Pendant une séquence, même « déjà en position » est refusé : la table va bouger seule.
   if (seq_.inSequence()) return MoveAnswer::Sequence;
@@ -42,6 +44,19 @@ MoveAnswer SwitchTrack::request(Position target, uint32_t now) {
   if (seq_.trainPresent()) return MoveAnswer::TrainPresent;
   start(target, now);
   return MoveAnswer::Accepted;
+}
+
+void SwitchTrack::emergencyStop() {
+  stopped_ = true;
+  // La table s'arrête là où elle est : sa position n'est plus connue.
+  if (moving_) finish(false);
+  changed_ = true;
+}
+
+void SwitchTrack::releaseStop() {
+  if (!stopped_) return;
+  stopped_ = false;
+  changed_ = true;
 }
 
 void SwitchTrack::start(Position target, uint32_t now) {
@@ -149,7 +164,7 @@ void SwitchTrack::loop(uint32_t now) {
   seq_.tick(now, (uint8_t)position_, moving_, raw);
   uint8_t wanted;
   if (seq_.takeMove(wanted)) {
-    if (moving_ || wanted == (uint8_t)position_) seq_.moveFailed();
+    if (stopped_ || moving_ || wanted == (uint8_t)position_) seq_.moveFailed();
     else start((Position)wanted, now);
   }
   if (seq_.inside() != lastInside_ || seq_.trainPresent() != lastTrain_ || seq_.stage() != lastStage_ || seq_.seen() != lastSeen_) {
@@ -164,6 +179,11 @@ void SwitchTrack::loop(uint32_t now) {
   if (moving_ && (int32_t)(now - moveStart_) >= (int32_t)MOVE_MS) finish(true);
 
   bool blink = (now / 150) % 2;
+  if (stopped_) {  // arrêt d'urgence : les deux voyants clignotent ensemble
+    digitalWrite(PIN_LED_LEFT, blink);
+    digitalWrite(PIN_LED_RIGHT, blink);
+    return;
+  }
   digitalWrite(PIN_LED_LEFT, moving_ ? (target_ == Position::Left && blink) : position_ == Position::Left);
   digitalWrite(PIN_LED_RIGHT, moving_ ? (target_ == Position::Right && blink) : position_ == Position::Right);
 }

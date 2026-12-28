@@ -157,6 +157,18 @@ let numero = 0;
           res.end(String(e.message));
         }
       });
+    } else if (req.method === 'GET' && (req.url.startsWith('/pupitre') || req.url.startsWith('/three/'))) {
+      // Le pupitre et sa maquette 3D : des fichiers servis tels quels, sans sortir de leur dossier.
+      if (req.url === '/pupitre') { res.writeHead(302, { Location: '/pupitre/' }); return res.end(); }
+      const trois = req.url.startsWith('/three/');
+      const base = trois ? path.join(__dirname, 'node_modules', 'three') : path.join(__dirname, '..', 'pupitre');
+      let rel = decodeURIComponent(req.url.split('?')[0].slice(trois ? 7 : 9)) || 'index.html';
+      const fichier = path.join(base, rel);
+      if (!fichier.startsWith(base + path.sep) || !fs.existsSync(fichier) || !fs.statSync(fichier).isFile()) { res.writeHead(404); return res.end('introuvable'); }
+      const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream' };
+      const lourd = /\.(glb|bin|ttf|woff2)$/.test(fichier) || trois;
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(fichier)] || 'application/octet-stream', 'Content-Length': fs.statSync(fichier).size, 'Cache-Control': lourd ? 'max-age=86400' : 'no-store' });
+      fs.createReadStream(fichier).pipe(res);
     } else if (req.url === '/' || req.url === '/index.html') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(fs.readFileSync(path.join(__dirname, 'page.html')));

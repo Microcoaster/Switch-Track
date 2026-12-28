@@ -77,3 +77,7 @@ Sur la carte du module, « Type de circuit » ouvre les réglages : manuel, ou a
 Le banc propose aux modules le programme compilé sur ce PC (`pio run`). Quand sa version diffère de celle d'un module, un bouton « Installer » apparaît sur sa carte. Le module télécharge, vérifie, redémarre, puis confirme la nouvelle version ; s'il n'y arrive pas, il revient seul à l'ancienne.
 
 Les messages échangés sont décrits dans [docs/protocole.md](../../docs/protocole.md).
+
+## Le pupitre
+
+Le même serveur sert aussi le pupitre du module, avec sa maquette 3D en direct : `http://localhost:8080/pupitre/`. Voir `tools/pupitre/README.md`.

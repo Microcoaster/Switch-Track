@@ -1,0 +1,196 @@
+// MicroCoaster Switch Track : premier jalon du firmware.
+//
+// Ce programme tourne sur un ESP32 nu. Il fait tout ce qui ne dépend pas de la
+// carte : réglage du Wi-Fi, liaison avec le serveur, ordres, comptes rendus.
+// Le changement de voie et le détecteur sont simulés (voir switch_track.cpp).
+//
+//   Bouton BOOT (IO0)  appui court : change de voie, comme le bouton SWITCH
+//                      appui de 5 s : efface les réglages, retour au mode réglage
+//   LED bleue (IO2)    clignote lent : mode réglage, connecte-toi à « MicroCoaster-SwitchTrack-XXXX »
+//                      clignote vite : Wi-Fi ou serveur absent
+//                      fixe          : relié au serveur
+//
+// Les messages échangés sont décrits dans docs/protocole.md.
+#include <Arduino.h>
+#include <ArduinoJson.h>
+#include "config.h"
+#include "link.h"
+#include "switch_track.h"
+
+namespace {
+const int PIN_BUTTON = 0;
+const int PIN_LED = 2;
+const uint32_t STATE_EVERY_MS = 30000;
+
+Settings settings;
+Link link_;
+SwitchTrack track;
+
+String pendingId;        // numéro de l'ordre en cours, pour le compte rendu d'arrivée
+uint32_t lastState = 0;
+bool stateDirty = true;
+
+void sendAck(const String &id, const char *status, const char *reason = nullptr) {
+  if (id.isEmpty()) return;
+  JsonDocument d;
+  d["id"] = id;
+  d["status"] = status;
+  if (reason) d["reason"] = reason;
+  d["position"] = positionName(track.position());
+  String out;
+  serializeJson(d, out);
+  link_.publish("ack", out);
+}
+
+void sendEvent(const char *name) {
+  JsonDocument d;
+  d["event"] = name;
+  d["trainCount"] = track.trainCount();
+  d["uptime"] = millis() / 1000;
+  String out;
+  serializeJson(d, out);
+  link_.publish("event", out);
+}
+
+void sendStatus() {
+  JsonDocument d;
+  d["online"] = true;
+  d["type"] = "switch-track";
+  d["name"] = "Switch Track";
+  d["fw"] = MC_FW_VERSION;
+  d["hw"] = "devkit";
+  d["ip"] = WiFi.localIP().toString();
+  String out;
+  serializeJson(d, out);
+  link_.publish("status", out, true);
+}
+
+void sendState(uint32_t now) {
+  JsonDocument d;
+  d["position"] = positionName(track.position());
+  d["moving"] = track.moving();
+  if (track.moving()) d["target"] = positionName(track.target());
+  d["train"] = track.trainPresent();
+  d["trainCount"] = track.trainCount();
+  d["lock"] = track.trainPresent() ? "train" : "none";
+  d["rssi"] = WiFi.RSSI();
+  d["uptime"] = now / 1000;
+  String out;
+  serializeJson(d, out);
+  if (link_.publish("state", out, true)) {
+    lastState = now;
+    stateDirty = false;
+  }
+}
+
+// Le seul endroit où un ordre de mouvement est traité, d'où qu'il vienne.
+void order(Position target, const String &id, const char *source) {
+  uint32_t now = millis();
+  MoveAnswer a = track.request(target, now);
+  Serial.printf("[order] %s -> %s : %d\n", source, positionName(target), (int)a);
+  switch (a) {
+    case MoveAnswer::Accepted:
+      pendingId = id;
+      sendAck(id, "accepted");
+      break;
+    case MoveAnswer::AlreadyThere:
+      sendAck(id, "done");
+      break;
+    case MoveAnswer::Busy:
+      sendAck(id, "rejected", "moving");
+      break;
+    case MoveAnswer::TrainPresent:
+      sendAck(id, "rejected", "train");
+      break;
+  }
+  stateDirty = true;
+}
+
+void onCommand(const char *json, size_t len) {
+  JsonDocument d;
+  if (deserializeJson(d, json, len)) {
+    Serial.println("[cmd] unreadable message ignored");
+    return;
+  }
+  String id = d["id"] | "";
+  const char *cmd = d["cmd"] | "";
+  if (!strcmp(cmd, "set_position")) {
+    const char *p = d["position"] | "";
+    if (!strcmp(p, "left")) order(Position::Left, id, "server");
+    else if (!strcmp(p, "right")) order(Position::Right, id, "server");
+    else if (!strcmp(p, "toggle")) order(track.toggleTarget(), id, "server");
+    else sendAck(id, "rejected", "bad_position");
+  } else if (!strcmp(cmd, "get_state")) {
+    stateDirty = true;
+    sendAck(id, "done");
+  } else if (!strcmp(cmd, "restart")) {
+    sendAck(id, "done");
+    delay(200);
+    ESP.restart();
+  } else {
+    sendAck(id, "rejected", "unknown_command");
+  }
+}
+
+void handleButton(uint32_t now) {
+  static bool last = false, longDone = false;
+  static uint32_t since = 0;
+  bool down = digitalRead(PIN_BUTTON) == LOW;
+  if (down && !last) {
+    since = now;
+    longDone = false;
+  }
+  if (down && !longDone && now - since > 5000) {
+    longDone = true;
+    link_.factoryReset();
+  }
+  if (!down && last && !longDone && now - since > 30) order(track.toggleTarget(), "", "button");
+  last = down;
+}
+
+void handleLed(uint32_t now) {
+  bool on;
+  switch (link_.state()) {
+    case LinkState::Online: on = true; break;
+    case LinkState::Setup: on = (now / 800) % 2; break;
+    default: on = (now / 150) % 2; break;
+  }
+  digitalWrite(PIN_LED, on);
+}
+}  // namespace
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_BUTTON, INPUT_PULLUP);
+  pinMode(PIN_LED, OUTPUT);
+  WiFi.mode(WIFI_STA);
+  settings.load();
+  Serial.printf("\nMicroCoaster Switch Track %s\n  pairing code : %s\n  technical id  : %s\n", MC_FW_VERSION, settings.pairCodeSpaced().c_str(), settings.moduleId.c_str());
+  track.begin((Position)settings.lastPosition);
+  link_.begin(settings, onCommand);
+}
+
+void loop() {
+  uint32_t now = millis();
+  link_.loop(now);
+  track.loop(now);
+  handleButton(now);
+  handleLed(now);
+
+  bool ok;
+  if (track.takeMoveFinished(ok)) {
+    settings.savePosition((uint8_t)track.position());
+    sendAck(pendingId, ok ? "done" : "failed", ok ? nullptr : "actuator");
+    pendingId = "";
+    stateDirty = true;
+  }
+  if (track.takeTrainPass()) sendEvent("train_pass");
+  if (track.takeTrainChanged()) stateDirty = true;
+
+  if (link_.takeJustConnected()) {
+    sendStatus();
+    stateDirty = true;
+  }
+  if (link_.online() && (stateDirty || now - lastState > STATE_EVERY_MS)) sendState(now);
+  delay(2);
+}

@@ -1,8 +1,8 @@
 name: Build
 
-# Compile le firmware à chaque pull request. Le dépôt ne versionne pas
-# include/env.h : le workflow le génère à partir de l'exemple, avec des
-# valeurs factices. On vérifie que le code compile, pas qu'il se connecte.
+# Compile le firmware à chaque pull request. Aucun secret n'est écrit dans le
+# programme : le Wi-Fi et le serveur se règlent sur le module lui-même.
+# On vérifie que le code compile, pas qu'il se connecte.
 on:
   push:
     branches: [main, develop]
@@ -32,20 +32,6 @@ jobs:
         if: steps.fw.outputs.present == 'true'
         run: pip install --upgrade platformio
 
-      - name: Générer un env.h de compilation
-        if: steps.fw.outputs.present == 'true'
-        run: |
-          set -e
-          cp include/env.h.example include/env.h
-          sed -i 's|<mot de passe du portail, 8 caracteres minimum>|motdepassecompilation|' include/env.h
-          sed -i 's|<secret du module>|secretdecompilation|' include/env.h
-
       - name: Compiler le firmware
         if: steps.fw.outputs.present == 'true'
         run: pio run
-
-      # Le firmware peut tenir en flash pendant que le portail déborde de
-      # son système de fichiers. Les deux images se vérifient séparément.
-      - name: Construire l'image du système de fichiers
-        if: steps.fw.outputs.present == 'true'
-        run: pio run -t buildfs

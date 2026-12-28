@@ -1,0 +1,108 @@
+# Comment un module parle au système
+
+Version 1 du protocole MicroCoaster. Il vaut pour tous les modules (aiguillage, lift, launch, fumée, audio) ; seuls le contenu de `state` et la liste des ordres changent d'un module à l'autre.
+
+> [!NOTE]
+> Premier jalon. Ce document décrit ce que fait le programme de ce dépôt aujourd'hui, sur un ESP32 nu. Ce qui n'est pas encore fait est listé à la fin.
+
+## Le principe
+
+- Le module se connecte en **Wi-Fi** à un **serveur de messages MQTT**. La WebApp s'y connecte aussi.
+- Chaque message est un petit texte **JSON**, publié sur un **sujet**. Qui s'abonne à un sujet reçoit ses messages.
+- Le module ne dépend jamais de la liaison : sans Wi-Fi ou sans serveur, ses boutons marchent et il se reconnecte seul.
+
+Chaque module a deux numéros :
+
+- un **code d'appairage** de huit chiffres, du genre `1234 5678`, tiré au hasard à son premier démarrage. C'est le seul que voit l'utilisateur : il sert à confirmer « c'est bien ce module-là » quand on l'ajoute à son compte. Il ne circule jamais dans les messages ;
+- un **identifiant technique** tiré de son adresse matérielle, par exemple `MC-ST-A1B2C3`. Il range les messages, personne n'a à le taper. Tous les sujets du module commencent par `mc/v1/<identifiant>/`.
+
+Dans la WebApp, le module s'appelle par son nom, « Switch Track ».
+
+## Les sujets
+
+| Sujet | Sens | Gardé en mémoire par le serveur | Rôle |
+|---|---|---|---|
+| `status` | module → système | oui | Le module est-il là, quel type, quelle version. |
+| `state` | module → système | oui | Son état complet, à chaque changement et toutes les 30 s. |
+| `cmd` | système → module | non | Un ordre. |
+| `ack` | module → système | non | La réponse à un ordre. |
+| `event` | module → système | non | Un fait ponctuel : un train est passé. |
+
+« Gardé en mémoire » : le serveur conserve le dernier message et le donne tout de suite à quiconque s'abonne. La WebApp affiche donc l'état d'un module dès son ouverture, sans attendre.
+
+### `status`
+
+```json
+{"online": true, "type": "switch-track", "name": "Switch Track", "fw": "1.0.0-dev.1", "hw": "devkit", "ip": "192.168.1.42"}
+```
+
+Si le module disparaît (coupure de courant, Wi-Fi perdu), **le serveur publie lui-même** `{"online": false}` au bout d'environ 15 secondes. Le module n'a rien à faire : il a déposé ce message à la connexion.
+
+### `state`
+
+```json
+{"position": "left", "moving": false, "train": false, "trainCount": 12, "lock": "none", "rssi": -58, "uptime": 3605}
+```
+
+| Champ | Valeurs | Sens |
+|---|---|---|
+| `position` | `left`, `right`, `unknown` | Voie en place. `left` = voie directe, `right` = voie déviée. |
+| `moving` | vrai / faux | La table est en train de bouger. |
+| `target` | `left`, `right` | Présent seulement pendant un mouvement. |
+| `train` | vrai / faux | Un train est sur l'aiguillage. |
+| `trainCount` | nombre | Passages comptés depuis l'allumage. |
+| `lock` | `none`, `train` | Pourquoi le module refuserait de bouger. |
+| `rssi` | nombre négatif | Qualité du Wi-Fi (plus proche de 0 = meilleur). |
+| `uptime` | secondes | Temps depuis l'allumage. |
+
+### `cmd` et `ack`
+
+Chaque ordre porte un **numéro `id`** choisi par celui qui l'envoie. La réponse reprend ce numéro : on sait toujours à quel ordre elle correspond.
+
+```json
+{"id": "a41", "cmd": "set_position", "position": "right"}
+```
+
+Le module répond en **deux temps** :
+
+```json
+{"id": "a41", "status": "accepted", "position": "left"}
+{"id": "a41", "status": "done", "position": "right"}
+```
+
+| `status` | Sens |
+|---|---|
+| `accepted` | Ordre reçu, le mouvement commence. |
+| `done` | Terminé. Arrive seul si le module était déjà dans la position demandée. |
+| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `moving` (un mouvement est en cours), `bad_position`, `unknown_command`. |
+| `failed` | Le mouvement a commencé mais n'a pas abouti, avec `reason`. |
+
+| Ordre | Champs | Effet |
+|---|---|---|
+| `set_position` | `position` : `left`, `right` ou `toggle` | Change de voie. |
+| `get_state` | | Fait republier `state`. |
+| `restart` | | Redémarre le module. |
+
+### `event`
+
+```json
+{"event": "train_pass", "trainCount": 13, "uptime": 3610}
+```
+
+## La mise en route
+
+1. Module neuf : il crée un Wi-Fi `MicroCoaster-SwitchTrack-5678` (les quatre derniers chiffres de son code). On s'y connecte, une page s'ouvre et affiche le code d'appairage.
+2. On y choisit son Wi-Fi et on donne l'adresse du serveur.
+3. Le module redémarre sur ce Wi-Fi et se connecte au serveur.
+
+Un appui de 5 secondes sur le bouton efface ces réglages.
+
+## Ce qui n'est pas encore fait
+
+- **Liaison chiffrée.** Les messages passent en clair : à n'utiliser que sur le réseau de la maison pour l'instant.
+- **Contrôle du code d'appairage** par le serveur, et rattachement du module à un compte. Le banc d'essai accepte tout le monde.
+- **Mise en route par Bluetooth** depuis la WebApp, avec le code d'appairage. Seul le Wi-Fi de réglage existe.
+- **Mises à jour à distance.**
+- **Types de circuit** (aiguillage simple, aller-retour dans le spike, swing launch) et comptage des passages.
+- **Liaison directe entre modules**, pour le panneau de contrôle et les sécurités.
+- **La carte v1.0** : vérin, accus, charge. Le mouvement est simulé.

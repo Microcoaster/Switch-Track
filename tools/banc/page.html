@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroCoaster · banc d'essai</title>
+<style>
+  :root { --fond:#0d1117; --carte:#161b22; --trait:#30363d; --texte:#f0f3f6; --doux:#9aa4b1; --ok:#3fb950; --alerte:#f0883e; --ko:#f85149; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--texte); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  header { padding:28px 24px 8px; max-width:980px; margin:auto; }
+  h1 { font-size:22px; letter-spacing:.14em; text-transform:uppercase; margin:0; }
+  header p { color:var(--doux); margin:6px 0 0; }
+  main { max-width:980px; margin:auto; padding:16px 24px 48px; display:grid; gap:16px; }
+  .vide { border:1px dashed var(--trait); border-radius:10px; padding:28px; color:var(--doux); text-align:center; }
+  .module { background:var(--carte); border:1px solid var(--trait); border-radius:10px; padding:20px; }
+  .tete { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .nom { font:600 18px system-ui, sans-serif; }
+  .tech { font:12px ui-monospace, Consolas, monospace; color:var(--doux); }
+  .pastille { font:600 11px ui-monospace, Consolas, monospace; letter-spacing:.1em; text-transform:uppercase; padding:3px 9px; border-radius:99px; border:1px solid var(--trait); color:var(--doux); }
+  .pastille.on { color:var(--ok); border-color:var(--ok); }
+  .pastille.off { color:var(--ko); border-color:var(--ko); }
+  .pastille.train { color:var(--alerte); border-color:var(--alerte); }
+  .info { color:var(--doux); font-size:13px; margin-left:auto; }
+  .voie { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 14px; }
+  .voie div { border:1px solid var(--trait); border-radius:8px; padding:14px; text-align:center; color:var(--doux); transition:.2s; }
+  .voie div b { display:block; font-size:18px; letter-spacing:.12em; color:inherit; }
+  .voie div.ici { border-color:var(--texte); color:var(--texte); background:#1f2630; }
+  .voie div.vers { border-color:var(--alerte); color:var(--alerte); animation:cligne .5s infinite alternate; }
+  @keyframes cligne { to { opacity:.45; } }
+  .boutons { display:flex; gap:8px; flex-wrap:wrap; }
+  button { background:var(--texte); color:var(--fond); border:0; border-radius:7px; padding:9px 16px; font:600 14px inherit; cursor:pointer; }
+  button.second { background:transparent; color:var(--texte); border:1px solid var(--trait); }
+  button:disabled { opacity:.35; cursor:not-allowed; }
+  .chiffres { display:flex; gap:22px; flex-wrap:wrap; margin-top:14px; color:var(--doux); font-size:13px; }
+  .chiffres b { color:var(--texte); font-weight:600; }
+  .journal { margin-top:14px; border-top:1px solid var(--trait); padding-top:10px; font:12px/1.6 ui-monospace, Consolas, monospace; color:var(--doux); max-height:150px; overflow:auto; }
+  .journal .ko { color:var(--ko); } .journal .bon { color:var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <h1>MicroCoaster · banc d'essai</h1>
+  <p>Les modules reliés à ce PC apparaissent ici tout seuls.</p>
+</header>
+<main id="liste"><div class="vide" id="vide">Aucun module pour l'instant. Allume ton ESP32, ou lance le faux module.</div></main>
+<script>
+const modules = {};
+const liste = document.getElementById('liste');
+const RAISONS = { train: 'un train est sur l\'aiguillage', moving: 'un mouvement est déjà en cours', bad_position: 'position inconnue', unknown_command: 'ordre inconnu' };
+
+function carte(id) {
+  if (modules[id]) return modules[id];
+  document.getElementById('vide')?.remove();
+  const el = document.createElement('section');
+  el.className = 'module';
+  el.innerHTML = `
+    <div class="tete"><span class="nom"></span><span class="tech"></span><span class="pastille ligne">hors ligne</span><span class="pastille train" hidden>train</span><span class="info"></span></div>
+    <div class="voie"><div data-p="left"><b>LEFT</b>voie directe</div><div data-p="right"><b>RIGHT</b>voie déviée</div></div>
+    <div class="boutons"><button data-o="left">Gauche</button><button data-o="right">Droite</button><button class="second" data-o="toggle">Basculer</button></div>
+    <div class="chiffres"><span>Passages <b class="passages">0</b></span><span>Wi-Fi <b class="rssi">–</b></span><span>Allumé depuis <b class="duree">–</b></span></div>
+    <div class="journal"></div>`;
+  el.querySelector('.nom').textContent = 'Module';
+  el.querySelector('.tech').textContent = id;
+  el.querySelectorAll('button').forEach(b => b.onclick = () => ordre(id, b.dataset.o));
+  liste.append(el);
+  return modules[id] = { el, status: null, state: null };
+}
+
+function note(id, texte, classe) {
+  const j = carte(id).el.querySelector('.journal');
+  const l = document.createElement('div');
+  if (classe) l.className = classe;
+  l.textContent = new Date().toLocaleTimeString() + '  ' + texte;
+  j.prepend(l);
+  while (j.children.length > 40) j.lastChild.remove();
+}
+
+function duree(s) { return s < 60 ? s + ' s' : s < 3600 ? Math.floor(s / 60) + ' min' : Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min'; }
+
+function dessine(id) {
+  const m = carte(id), el = m.el, s = m.state || {}, enLigne = !!(m.status && m.status.online);
+  const p = el.querySelector('.ligne');
+  p.textContent = enLigne ? 'en ligne' : 'hors ligne';
+  p.className = 'pastille ligne ' + (enLigne ? 'on' : 'off');
+  el.querySelector('.pastille.train').hidden = !(enLigne && s.train);
+  if (m.status && m.status.name) el.querySelector('.nom').textContent = m.status.name;
+  el.querySelector('.info').textContent = m.status && m.status.online ? `${m.status.type} · ${m.status.fw} · ${m.status.ip}` : '';
+  el.querySelectorAll('.voie div').forEach(d => {
+    d.className = s.moving && s.target === d.dataset.p ? 'vers' : !s.moving && s.position === d.dataset.p ? 'ici' : '';
+  });
+  el.querySelectorAll('button').forEach(b => b.disabled = !enLigne);
+  el.querySelector('.passages').textContent = s.trainCount ?? 0;
+  el.querySelector('.rssi').textContent = s.rssi != null ? s.rssi + ' dBm' : '–';
+  el.querySelector('.duree').textContent = s.uptime != null ? duree(s.uptime) : '–';
+}
+
+function recu({ id, sujet, contenu }) {
+  const m = carte(id);
+  if (sujet === 'status') { const avant = m.status && m.status.online; m.status = contenu; if (avant !== contenu.online) note(id, contenu.online ? 'module relié' : 'module disparu', contenu.online ? 'bon' : 'ko'); }
+  if (sujet === 'state') m.state = contenu;
+  if (sujet === 'cmd') note(id, `ordre ${contenu.id} envoyé : ${contenu.position || contenu.cmd}`);
+  if (sujet === 'ack') note(id, `ordre ${contenu.id} : ` + ({ accepted: 'reçu, le mouvement commence', done: 'terminé, position ' + contenu.position, rejected: 'refusé, ' + (RAISONS[contenu.reason] || contenu.reason), failed: 'échec, ' + contenu.reason }[contenu.status] || contenu.status), contenu.status === 'done' ? 'bon' : contenu.status === 'accepted' ? '' : 'ko');
+  if (sujet === 'event' && contenu.event === 'train_pass') note(id, 'un train est passé (n° ' + contenu.trainCount + ')');
+  dessine(id);
+}
+
+function ordre(id, position) {
+  fetch('/ordre', { method: 'POST', body: JSON.stringify({ id, ordre: { cmd: 'set_position', position } }) }).catch(() => note(id, 'le banc ne répond pas', 'ko'));
+}
+
+const flux = new EventSource('/flux');
+flux.onmessage = e => {
+  const m = JSON.parse(e.data);
+  if (m.depart) { for (const [id, v] of Object.entries(m.depart)) { Object.assign(carte(id), { status: v.status, state: v.state }); dessine(id); } return; }
+  recu(m);
+};
+</script>
+</body>
+</html>

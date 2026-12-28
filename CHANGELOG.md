@@ -4,6 +4,7 @@ Tous les changements notables de ce projet sont consignés ici.
 
 ## [Unreleased]
 
+- Firmware, premier jalon : réglage du Wi-Fi sur le module, liaison MQTT, ordres avec compte rendu en deux temps, code d'appairage à huit chiffres. Tourne sur un ESP32 nu, mouvement simulé. Protocole décrit dans `docs/protocole.md`, banc d'essai dans `tools/banc/`.
 - Retrait du programme 2.0.0 (montage DRV8871) : il ne convient pas à la carte v1.0. Le firmware v1.0 est en cours d'écriture.
 - Page du dépôt refaite autour du module : film et plans 3D, planches techniques de la carte v1.0, comportement prévu du firmware.
 - Maquette 3D : support de carte sous la voie, câblage du vérin et du détecteur, détecteur encastré dans la voie de sortie.

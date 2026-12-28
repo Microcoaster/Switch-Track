@@ -7,3 +7,6 @@
 # Fichiers sensibles à ne pas versionner
 .env
 include/env.h
+
+# Banc d essai
+node_modules/

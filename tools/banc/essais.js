@@ -1,6 +1,6 @@
 // Essais du module sur un vrai ESP32, à travers le banc.
 //
-//   node essais.js <identifiant du module> [socle] [broches] [sequences] [detecteurs] [maj]
+//   node essais.js <identifiant du module> [socle] [broches] [sequences] [detecteurs] [entretien] [maj]
 //
 // Sans nom de partie, tout est lancé sauf « maj ». Le banc doit tourner et le
 // module être en ligne, en programme « devkit » (les passages de train sont
@@ -37,6 +37,9 @@ c.on('message', (t, p) => {
 });
 // Remet le module dans un état connu : plus de séquence, plus de train, réglages manuels.
 const raz = async () => { await jusqua(() => !etat.moving, 3000); await ordre({ cmd: 'reset_sequence' }); await jusqua(() => !etat.moving, 3000); const r = await ordre(MANUEL); if (r !== 'done') dit('!! remise a zero : ' + r); await attend(300); };
+// Un ordre passé par le banc, qui y joint le code d'appairage du module.
+const parBanc = async o => { const r = await (await fetch(BANC + '/ordre', { method: 'POST', body: JSON.stringify({ id, ordre: o }) })).json(); return r.envoye.id; };
+const reponse = (i, statuts, ms) => jusqua(() => acks.some(a => a.id === i && statuts.includes(a.status)), ms).then(() => { const a = acks.filter(x => x.id === i).pop(); return a ? a.status + (a.reason ? ' (' + a.reason + ')' : '') : 'sans reponse'; });
 const MANUEL = { cmd: 'set_config', mode: 'manual', entry: 'right', before: 1, after: 1, returnHome: true, sensor2: 'off', clearMs: 2000, minGapMs: 400, timeoutS: 30, pairMs: 1000 };
 
 async function socle() {
@@ -148,6 +151,51 @@ async function broches() {
   await attend(4500);
   verifie('detecteur relache : pas de passage en plus, rien de verrouille', etat.train === false);
   await ordre(MANUEL); await ordre({ cmd: 'set_position', position: 'right' });
+}
+
+// Bouton, Bluetooth, changement de Wi-Fi, oubli. Dure environ 4 minutes.
+// Le changement de Wi-Fi réussi et l'oubli d'un module en ligne ne sont pas
+// essayés ici : l'un demande le mot de passe du Wi-Fi, l'autre efface le module.
+async function entretien() {
+  dit('=== BOUTON, BLUETOOTH, WI-FI, OUBLI');
+  await raz(); await ordre({ cmd: 'set_position', position: 'right' }); await attend(300);
+  await ordre({ cmd: 'sim_button', ms: 300 });
+  verifie('appui court : la table change de voie', await jusqua(() => etat.position === 'left' && !etat.moving, 3000));
+  await ordre({ ...MANUEL, mode: 'auto', before: 2, entry: 'any' }); await det(1); await attend(300); faits.length = 0;
+  await ordre({ cmd: 'sim_button', ms: 3000 });
+  verifie('appui de 3 s : « voie libre », la sequence est abandonnee', await jusqua(() => faits.includes('sequence_cancelled') && etat.lock === 'none', 5000));
+  verifie('... et la table n\'a pas bouge', etat.position === 'left');
+  await raz(); faits.length = 0;
+  await ordre({ cmd: 'sim_button', ms: 6000 });
+  verifie('appui de 6 s : le Bluetooth se rallume', await jusqua(() => faits.includes('setup_open'), 9000));
+  verifie('... sans rien effacer : toujours en ligne, reglages gardes', statut.online === true && conf.mode === 'manual' && etat.position === 'left');
+  verifie('appui de 9 s refuse a distance (celui de 10 s efface tout)', await ordre({ cmd: 'sim_button', ms: 9000 }) === 'rejected (bad_request)');
+  const ouvert = Date.now();
+  acks.length = 0;
+  verifie('changement de Wi-Fi sans code : refuse', await ordre({ cmd: 'set_wifi', ssid: 'MC-essai-absent' }) === 'rejected (code)');
+  verifie('changement de Wi-Fi avec un faux code : refuse', await ordre({ cmd: 'set_wifi', ssid: 'MC-essai-absent', code: '00000000' }) === 'rejected (code)');
+  verifie('oubli sans code : refuse', await ordre({ cmd: 'forget' }) === 'rejected (code)');
+  verifie('oubli avec un faux code : refuse, module toujours la', await ordre({ cmd: 'forget', code: '00000000' }) === 'rejected (code)' && statut.online === true);
+  verifie('changement de Wi-Fi sans nom de reseau : refuse', await reponse(await parBanc({ cmd: 'set_wifi', ssid: '' }), ['rejected'], 3000) === 'rejected (bad_request)');
+  await det(1);
+  verifie('changement de Wi-Fi refuse avec un train sur l\'aiguillage', await reponse(await parBanc({ cmd: 'set_wifi', ssid: 'MC-essai-absent' }), ['rejected'], 3000) === 'rejected (busy)');
+  await raz();
+  // Un Wi-Fi qui n'existe pas : le module doit revenir seul à l'ancien.
+  const w0 = Date.now(), w = await parBanc({ cmd: 'set_wifi', ssid: 'MC-essai-absent', pass: '' });
+  verifie('Wi-Fi inexistant : ordre accepte, le module quitte son Wi-Fi', await reponse(w, ['accepted'], 3000) === 'accepted' && await jusqua(() => statut.online === false, 8000));
+  verifie('... il revient seul a l\'ancien en ' + (await jusqua(() => statut.online === true, 70000) ? Math.round((Date.now() - w0) / 1000) : '?') + ' s', statut.online === true);
+  verifie('... et dit que le changement a echoue', await reponse(w, ['failed', 'done'], 5000) === 'failed (wifi)');
+  verifie('... reglages et position intacts, ordres acceptes', conf.mode === 'manual' && etat.position === 'left' && await ordre({ cmd: 'set_position', position: 'right' }) === 'done');
+  // Oubli d'un module éteint : ses traces disparaissent du serveur.
+  const faux = 'MC-ST-ESSAI-OUBLI';
+  await new Promise(r => c.publish(`mc/v1/${faux}/status`, '{"online":false}', { retain: true, qos: 1 }, r));
+  await fetch(BANC + '/oublier', { method: 'POST', body: JSON.stringify({ id: faux }) }); await attend(500);
+  const reste = await new Promise(r => { const c2 = mqtt.connect(process.env.MQTT || 'mqtt://127.0.0.1:1883'); let vu = false; c2.on('message', (t, p) => { if (p.length) vu = true; }); c2.on('connect', () => { c2.subscribe(`mc/v1/${faux}/#`); setTimeout(() => { c2.end(); r(vu); }, 800); }); });
+  verifie('module eteint oublie : plus aucune trace sur le serveur', reste === false);
+  faits.length = 0;
+  verifie('le Bluetooth s\'eteint seul 2 minutes apres (' + (await jusqua(() => faits.includes('setup_closed'), Math.max(1000, 200000 - (Date.now() - ouvert))) ? Math.round((Date.now() - ouvert) / 1000) : '?') + ' s)', faits.includes('setup_closed'));
+  verifie('ordre pris en compte vite une fois le Bluetooth eteint', await (async () => { await attend(1000); acks.length = 0; const d0 = Date.now(); await ordre({ cmd: 'set_position', position: 'toggle' }); const a = acks.find(x => x.status === 'accepted'); return a && a.t - d0 < 300; })());
+  await raz(); await ordre({ cmd: 'set_position', position: 'right' });
 }
 
 async function sequences() {
@@ -271,7 +319,7 @@ async function maj() {
 c.on('connect', async () => {
   c.subscribe(b + '#'); await attend(700);
   if (!statut.online) { console.log(`Le module ${id} n'est pas en ligne sur ce banc.`); process.exit(2); }
-  const toutes = { socle, broches, sequences, detecteurs, maj };
+  const toutes = { socle, broches, sequences, detecteurs, entretien, maj };
   for (const p of parties) { if (!toutes[p]) { console.log('Partie inconnue : ' + p); process.exit(2); } await toutes[p](); }
   console.log(`\n${total} verifications, ${ko} echec(s)`);
   process.exit(ko ? 1 : 0);

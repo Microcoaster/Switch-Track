@@ -10,6 +10,7 @@
 
 enum class LinkState : uint8_t { Setup, WifiLost, ServerLost, Online };
 enum class JoinResult : uint8_t { None, Pending, Ok, BadPassword, NotFound, Timeout };
+enum class WifiChange : uint8_t { None, Trying, Reverting, Ok, Failed };
 
 class Link {
  public:
@@ -30,6 +31,12 @@ class Link {
   void joinWifi(const String &ssid, const String &password, uint32_t now);
   JoinResult joinResult() const { return join_; }
   void setServer(const String &host, uint16_t port);
+  // Change de Wi-Fi à distance. Si le module ne retrouve pas son serveur par le
+  // nouveau Wi-Fi en 30 secondes, il revient à l'ancien : on ne le perd pas.
+  void changeWifi(const String &ssid, const String &password, uint32_t now);
+  bool changingWifi() const { return change_ == WifiChange::Trying || change_ == WifiChange::Reverting; }
+  // Rend une seule fois Ok ou Failed, une fois le module de nouveau relié.
+  WifiChange takeWifiChange();
 
   // Annonce « hors ligne » avant un arrêt voulu (redémarrage, remise à zéro).
   void goodbye();
@@ -49,5 +56,8 @@ class Link {
   uint32_t nextTry_ = 0, retryDelay_ = 1000;
   String ssid_, pass_;      // le Wi-Fi connu du module
   uint32_t wifiTry_ = 0;
+  WifiChange change_ = WifiChange::None;
+  String prevSsid_, prevPass_;
+  uint32_t changeStart_ = 0;
   String base_;
 };

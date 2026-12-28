@@ -47,7 +47,7 @@ Sur l'ESP32 :
 
 | Élément | Rôle |
 |---|---|
-| Bouton `BOOT` | Appui court : change de voie. Appui de 5 secondes : efface les réglages. |
+| Bouton `BOOT` | Appui court : change de voie. 5 à 10 secondes : rallume le Bluetooth 2 minutes, pour changer de Wi-Fi. 10 secondes : efface les réglages. |
 | LED bleue | Clignote lentement : attend ses réglages. Clignote vite : Wi-Fi ou serveur absent. Fixe : relié. |
 | Broche `14` reliée à `GND` | Le détecteur 1 voit le train. |
 | Broche `5` reliée à `GND` | Le détecteur 2 voit le train. |
@@ -63,6 +63,10 @@ node essais.js MC-ST-XXXXXX
 ```
 
 Le programme envoie des ordres au module et vérifie chaque réponse : messages, réglages, redémarrage, séquences, second détecteur, et les vraies broches des détecteurs (la broche se met elle-même à la masse, sans fil). Ajouter `maj` pour essayer aussi la mise à jour à distance. Le détail de ce qui est couvert est dans [`docs/essais.md`](../../docs/essais.md).
+
+## Wi-Fi et module
+
+Sur la carte du module, « Wi-Fi et module » permet de lui donner un autre Wi-Fi (il revient seul à l'ancien si le nouveau ne marche pas) et de l'oublier. Le banc joint lui-même le code d'appairage du module, qu'il a reçu quand le module s'est relié.
 
 ## Types de circuit
 

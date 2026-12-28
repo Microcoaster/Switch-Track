@@ -6,7 +6,8 @@
 //
 //   Bouton BOOT (IO0)  appui court : change de voie, comme le bouton SWITCH
 //                      appui de 2 à 5 s : « la voie est libre », rend la main après un blocage
-//                      appui de 5 s : efface les réglages, retour au mode réglage
+//                      appui de 5 à 10 s : rallume le Bluetooth 2 minutes, pour changer de Wi-Fi
+//                      appui de 10 s : efface les réglages, retour au mode réglage
 //   LED bleue (IO2)    clignote lent : mode réglage, connecte-toi à « MicroCoaster-SwitchTrack-XXXX »
 //                      clignote vite : Wi-Fi ou serveur absent
 //                      fixe          : relié au serveur
@@ -19,6 +20,8 @@
 #include "pairing.h"
 #include "switch_track.h"
 #include "updater.h"
+#include <Ticker.h>
+#include <driver/gpio.h>
 
 namespace {
 const int PIN_BUTTON = 0;
@@ -44,6 +47,8 @@ struct {
   String id;
   const char *status = nullptr, *reason = nullptr;
 } lateAck;
+String wifiChangeId;      // ordre de changement de Wi-Fi en attente de son résultat
+uint32_t heldMs = 0;      // durée de l'appui en cours sur le bouton, pour le voyant
 uint32_t simBlockMs = 0;  // ESP32 nu : durée pendant laquelle faire semblant d'être occupé
 
 // Les derniers ordres traités. Un ordre déjà vu (renvoi du serveur, message
@@ -201,6 +206,14 @@ const char *applyConfig(JsonDocument &d) {
   return nullptr;
 }
 
+// Les ordres qui touchent à l'identité du module (son Wi-Fi, tout effacer)
+// exigent son code d'appairage, celui de l'étiquette.
+bool codeOk(JsonDocument &d) {
+  String code = d["code"] | "";
+  code.replace(" ", "");
+  return code.length() && code == settings.pairCode;
+}
+
 // Le seul endroit où un ordre de mouvement est traité, d'où qu'il vienne.
 void order(Position target, const String &id, const char *source) {
   uint32_t now = millis();
@@ -291,6 +304,52 @@ void onCommand(const char *json, size_t len) {
       update_.size = d["size"] | 0;
       update_.waiting = true;
     }
+  } else if (!strcmp(cmd, "set_wifi")) {
+    String ssid = d["ssid"] | "", pass = d["pass"] | "";
+    if (!codeOk(d)) {
+      sendAck(id, "rejected", "code");
+    } else if (id.isEmpty() || ssid.isEmpty() || ssid.length() > 32 || pass.length() > 64) {
+      sendAck(id, "rejected", "bad_request");
+    } else if (track.busy() || updater.onTrial() || link_.changingWifi()) {
+      sendAck(id, "rejected", "busy");
+    } else {
+      // Le résultat (done, ou failed si le module a dû revenir à l'ancien Wi-Fi)
+      // part quand le module est de nouveau relié.
+      sendAck(id, "accepted");
+      wifiChangeId = id;
+      link_.changeWifi(ssid, pass, millis());
+    }
+  } else if (!strcmp(cmd, "forget")) {
+    // Efface le Wi-Fi, le serveur et les réglages, comme l'appui de 10 s sur le bouton.
+    if (!codeOk(d)) {
+      sendAck(id, "rejected", "code");
+    } else if (id.isEmpty() || settings.lastRebootId == id) {
+      Serial.println("[cmd] forget without a new id, ignored");
+    } else if (track.busy() || updater.onTrial()) {
+      sendAck(id, "rejected", "busy");
+    } else {
+      settings.saveRebootId(id);
+      sendAck(id, "done");
+      delay(100);
+      link_.factoryReset();
+    }
+#ifdef MC_BOARD_DEVKIT
+  } else if (!strcmp(cmd, "sim_button")) {
+    // Appuie sur le bouton sans le toucher : la broche se met elle-même à la masse.
+    // Limité à 8 s : l'appui de 10 s, qui efface tout, ne se déclenche pas à distance.
+    uint32_t ms = d["ms"] | 200;
+    if (ms > 8000) {
+      sendAck(id, "rejected", "bad_request");
+    } else {
+      static Ticker down, up;
+      down.once_ms(50, +[](int pin) {
+        gpio_set_level((gpio_num_t)pin, 0);
+        gpio_set_direction((gpio_num_t)pin, GPIO_MODE_INPUT_OUTPUT_OD);
+      }, PIN_BUTTON);
+      up.once_ms(50 + ms, +[](int pin) { gpio_set_direction((gpio_num_t)pin, GPIO_MODE_INPUT); }, PIN_BUTTON);
+      sendAck(id, "done");
+    }
+#endif
   } else if (!strcmp(cmd, "restart")) {
     // Un redémarrage exige un numéro d'ordre jamais vu : un message rejoué ne
     // peut pas faire redémarrer le module en boucle.
@@ -358,12 +417,17 @@ void handleButton() {
     since = now;
     longDone = false;
   }
-  if (down && !longDone && now - since > 5000) {
+  heldMs = down && !longDone ? now - since : 0;
+  if (down && !longDone && now - since > 10000) {
     longDone = true;
     link_.factoryReset();
   }
   if (!down && last && !longDone) {
-    if (now - since > 2000) {
+    if (now - since > 5000) {
+      // Appui de 5 à 10 s : rallume le Bluetooth pour refaire la mise en route, sans rien effacer.
+      Serial.println("[button] setup mode for 2 minutes");
+      pairing.open(now);
+    } else if (now - since > 2000) {
       // Appui de 2 à 5 s : « la voie est libre ». Abandonne la séquence et oublie le train.
       Serial.println("[button] track declared clear");
       track.cancelSequence();
@@ -377,6 +441,16 @@ void handleButton() {
 
 void handleLed(uint32_t now) {
   bool on;
+  // Pendant un appui long, le voyant dit quand relâcher : éteint de 2 à 5 s
+  // (voie libre), scintille de 5 à 10 s (mise en route), puis tout s'efface.
+  if (heldMs > 5000) {
+    digitalWrite(PIN_LED, (now / 60) % 2);
+    return;
+  }
+  if (heldMs > 2000) {
+    digitalWrite(PIN_LED, LOW);
+    return;
+  }
   switch (link_.state()) {
     case LinkState::Online: on = true; break;
     case LinkState::Setup: on = (now / 800) % 2; break;
@@ -407,6 +481,22 @@ void loop() {
   pairing.loop(now);
   updater.loop(now, link_.online());
   if (update_.waiting && link_.online()) runUpdate();
+  switch (link_.takeWifiChange()) {
+    case WifiChange::Ok:
+      lateAck.id = wifiChangeId;
+      lateAck.status = "done";
+      lateAck.reason = nullptr;
+      wifiChangeId = "";
+      break;
+    case WifiChange::Failed:
+      lateAck.id = wifiChangeId;
+      lateAck.status = "failed";
+      lateAck.reason = "wifi";
+      wifiChangeId = "";
+      break;
+    default: break;
+  }
+  if (pairing.takeChanged()) sendEvent(pairing.active() ? "setup_open" : "setup_closed");
   if (lateAck.status && link_.online() && sendAck(lateAck.id, lateAck.status, lateAck.reason)) lateAck.status = nullptr;
 #ifdef MC_BOARD_DEVKIT
   if (simBlockMs) {

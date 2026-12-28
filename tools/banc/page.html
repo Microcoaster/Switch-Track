@@ -119,6 +119,8 @@ const ETAPES = {
   returning: () => 'La table revient en position d\'entrée',
 };
 const FAITS = {
+  setup_open: ['Bluetooth allumé : le module peut recevoir un nouveau Wi-Fi par « Ajouter un module »', ''], setup_closed: ['Bluetooth éteint', ''],
+  sensor_stuck: ['un détecteur reste actif : un train est arrêté dessus, ou il est en panne', 'ko'],
   sequence_started: ['séquence : un train est arrivé', ''], sequence_switched: ['séquence : voie changée, le train peut repartir', ''],
   sequence_done: ['séquence terminée', 'bon'], sequence_timeout: ['séquence abandonnée : le train n\'est pas repassé à temps', 'ko'],
   train_turned_back: ['le train est ressorti par où il était entré', ''], train_stuck: ['le train est entré sur l\'aiguillage et n\'en ressort pas : le module reste verrouillé', 'ko'],
@@ -126,8 +128,8 @@ const FAITS = {
   sensor_missing: ['un seul des deux détecteurs a vu le train : vérifie l\'autre', 'ko'],
   sequence_failed: ['séquence abandonnée : le changement de voie a échoué', 'ko'], sequence_cancelled: ['séquence abandonnée sur demande', 'ko'],
 };
-const ECHECS = { download: 'téléchargement interrompu', checksum: 'fichier abîmé, refusé', size: 'taille inattendue', no_space: 'pas assez de place', flash: 'écriture impossible', bad_request: 'demande incomplète' };
-const RAISONS = { updating: 'une mise à jour est en cours', sequence: 'une séquence est en cours', busy: 'le module est occupé', bad_config: 'réglage refusé', train: 'un train est sur l\'aiguillage', moving: 'un mouvement est déjà en cours', bad_position: 'position inconnue', unknown_command: 'ordre inconnu' };
+const ECHECS = { wifi: 'le nouveau Wi-Fi n\'a pas marché, le module est revenu à l\'ancien', download: 'téléchargement interrompu', checksum: 'fichier abîmé, refusé', size: 'taille inattendue', no_space: 'pas assez de place', flash: 'écriture impossible', bad_request: 'demande incomplète' };
+const RAISONS = { code: 'code d\'appairage manquant ou faux', bad_request: 'demande incomplète', updating: 'une mise à jour est en cours', sequence: 'une séquence est en cours', busy: 'le module est occupé', bad_config: 'réglage refusé', train: 'un train est sur l\'aiguillage', moving: 'un mouvement est déjà en cours', bad_position: 'position inconnue', unknown_command: 'ordre inconnu' };
 
 function carte(id) {
   if (modules[id]) return modules[id];
@@ -154,6 +156,16 @@ function carte(id) {
         <div class="boutons"><button class="r-ok">Appliquer</button><button class="second r-sim">Simuler le détecteur 1</button><button class="second r-sim2">Simuler le détecteur 2</button><button class="second r-reset">Abandonner la séquence</button></div>
       </div>
     </details>
+    <details class="circuit entretien"><summary>Wi-Fi et module</summary>
+      <div class="reglages">
+        <p class="aide">Changer de Wi-Fi : le module essaie le nouveau réseau. S'il n'y retrouve pas ce serveur en 30 secondes, il revient tout seul à l'ancien.</p>
+        <label>Nom du nouveau Wi-Fi <input type="text" class="w-ssid" maxlength="32" autocomplete="off"></label>
+        <label>Mot de passe <input type="password" class="w-pass" maxlength="64" autocomplete="new-password"></label>
+        <div class="boutons"><button class="w-ok">Changer de Wi-Fi</button></div>
+        <p class="aide w-aide"></p>
+        <div class="boutons"><button class="second w-oublie">Oublier ce module</button></div>
+      </div>
+    </details>
     <div class="journal"></div>`;
   el.querySelector('.nom').textContent = 'Module';
   el.querySelector('.tech').textContent = id;
@@ -178,6 +190,28 @@ function carte(id) {
   q('.r-sim').onclick = () => envoiOrdre(id, { cmd: 'sim_pass', sensor: 1 });
   q('.r-sim2').onclick = () => envoiOrdre(id, { cmd: 'sim_pass', sensor: 2 });
   q('.r-reset').onclick = () => envoiOrdre(id, { cmd: 'reset_sequence' });
+  q('.w-ok').onclick = () => {
+    const ssid = q('.w-ssid').value.trim();
+    if (!ssid) return note(id, 'donne le nom du nouveau Wi-Fi', 'ko');
+    envoiOrdre(id, { cmd: 'set_wifi', ssid, pass: q('.w-pass').value });
+    q('.w-pass').value = '';
+    note(id, `le module essaie le Wi-Fi « ${ssid} » : il sera hors ligne quelques secondes`);
+  };
+  // Deux clics pour confirmer : le premier arme le bouton pendant 5 secondes.
+  let arme = 0;
+  q('.w-oublie').onclick = () => {
+    const b = q('.w-oublie');
+    if (Date.now() > arme) {
+      arme = Date.now() + 5000;
+      b.dataset.arme = '1';
+      b.textContent = 'Cliquer encore pour confirmer';
+      setTimeout(() => { if (b.dataset.arme) { delete b.dataset.arme; dessine(id); } }, 5000);
+      return;
+    }
+    arme = 0;
+    delete b.dataset.arme;
+    fetch('/oublier', { method: 'POST', body: JSON.stringify({ id }) }).catch(() => note(id, 'le banc ne répond pas', 'ko'));
+  };
   liste.append(el);
   return modules[id] = { el, status: null, state: null, config: null, maj: '' };
 }
@@ -204,7 +238,8 @@ function dessine(id) {
   el.querySelectorAll('.voie div').forEach(d => {
     d.className = s.moving && s.target === d.dataset.p ? 'vers' : !s.moving && s.position === d.dataset.p ? 'ici' : '';
   });
-  el.querySelectorAll('button').forEach(b => b.disabled = !enLigne);
+  // Hors ligne, tout est grisé sauf « Supprimer de la page ».
+  el.querySelectorAll('button').forEach(b => b.disabled = !enLigne && !b.classList.contains('w-oublie'));
   const seq = el.querySelector('.sequence');
   seq.hidden = !(enLigne && s.sequence);
   if (s.sequence) seq.textContent = (ETAPES[s.sequence.stage] || (() => s.sequence.stage))(s.sequence);
@@ -215,6 +250,12 @@ function dessine(id) {
   el.querySelector('.r-sim').hidden = !(m.status && m.status.hw === 'devkit');
   el.querySelector('.r-sim2').hidden = el.querySelector('.r-sim').hidden || !m.config || m.config.sensor2 === 'off';
   el.querySelector('.r-reset').hidden = !(s.sequence || s.inside);
+  // En ligne : on le remet à zéro et on le retire. Hors ligne : on le retire seulement.
+  if (!el.querySelector('.w-oublie').dataset.arme) el.querySelector('.w-oublie').textContent = enLigne ? 'Oublier ce module' : 'Supprimer de la page';
+  el.querySelector('.w-aide').textContent = enLigne
+    ? 'Oublier ce module : il efface son Wi-Fi et ses réglages, puis disparaît de cette page. Il faudra refaire sa mise en route. Son code d\'appairage ne change pas.'
+    : 'Ce module est hors ligne. Tu peux le supprimer de cette page : rien n\'est effacé dans le module, il reviendra dans la liste s\'il se rallume et retrouve son Wi-Fi.';
+  el.querySelectorAll('.w-ssid, .w-pass, .w-ok').forEach(x => x.disabled = !enLigne);
   el.querySelector('.r-reset').textContent = s.sequence ? 'Abandonner la séquence' : 'Déclarer la voie libre';
   el.querySelector('.pastille.train').textContent = s.inside ? 'train sur l\'aiguillage' : 'train';
   el.querySelector('.passages').textContent = s.trainCount ?? 0;
@@ -383,6 +424,7 @@ const flux = new EventSource('/flux');
 flux.onmessage = e => {
   const m = JSON.parse(e.data);
   if (m.depart) { for (const [id, v] of Object.entries(m.depart)) { Object.assign(carte(id), { status: v.status, state: v.state }); if (v.config) reglages(id, v.config); dessine(id); } return; }
+  if (m.oublie) { modules[m.oublie]?.el.remove(); delete modules[m.oublie]; return; }
   recu(m);
 };
 </script>

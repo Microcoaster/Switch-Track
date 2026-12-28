@@ -13,13 +13,19 @@ class Pairing {
   void begin(Settings &settings, Link &link);
   void loop(uint32_t now);
   bool active() const { return active_; }
+  // Rallume le Bluetooth pour 2 minutes, sans rien effacer (geste sur le bouton).
+  void open(uint32_t now);
+  // Vrai une seule fois à chaque allumage ou extinction du Bluetooth.
+  bool takeChanged();
 
  private:
   void handle(const String &json, uint32_t now);
   void say(const String &json);
   Settings *settings_ = nullptr;
   Link *link_ = nullptr;
-  bool active_ = false;
+  void start();
+  bool active_ = false, changed_ = false;
+  uint32_t keepUntil_ = 0;   // 0 = pas de fenêtre ouverte à la main
   uint32_t onlineSince_ = 0;
   bool scanning_ = false;
   bool watchingJoin_ = false, watchingServer_ = false;

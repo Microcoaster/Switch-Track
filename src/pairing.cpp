@@ -40,7 +40,27 @@ void Pairing::begin(Settings &settings, Link &link) {
   settings_ = &settings;
   link_ = &link;
   lock = xSemaphoreCreateMutex();
+  start();
+}
 
+void Pairing::open(uint32_t now) {
+  keepUntil_ = (now + 120000) | 1;
+  onlineSince_ = 0;
+  changed_ = true;  // annoncé même s'il était déjà allumé : la fenêtre de 2 minutes repart
+  if (active_) return;
+  // Le Wi-Fi doit pouvoir se reposer pour partager l'antenne avec le Bluetooth.
+  WiFi.setSleep(true);
+  start();
+}
+
+bool Pairing::takeChanged() {
+  bool c = changed_;
+  changed_ = false;
+  return c;
+}
+
+void Pairing::start() {
+  Settings &settings = *settings_;
   String name = "Switch Track " + settings.pairCode.substring(4);
   NimBLEDevice::init(name.c_str());
   NimBLEDevice::setMTU(247);
@@ -67,6 +87,7 @@ void Pairing::begin(Settings &settings, Link &link) {
   adv->setScanResponse(true);
   adv->start();
   active_ = true;
+  changed_ = true;
   Serial.printf("[pairing] bluetooth ready as '%s'\n", name.c_str());
 }
 
@@ -116,11 +137,13 @@ void Pairing::loop(uint32_t now) {
   // Il revient au prochain démarrage si le module n'est pas relié.
   if (!link_->online()) onlineSince_ = 0;
   else if (!onlineSince_) onlineSince_ = now | 1;
-  if (onlineSince_ && (int32_t)(now - onlineSince_) > 30000 && !watchingJoin_ && !watchingServer_ && !scanning_ &&
+  if (keepUntil_ && (int32_t)(now - keepUntil_) >= 0) keepUntil_ = 0;
+  if (!keepUntil_ && onlineSince_ && (int32_t)(now - onlineSince_) > 30000 && !watchingJoin_ && !watchingServer_ && !scanning_ &&
       bleServer->getConnectedCount() == 0) {
     NimBLEDevice::deinit(true);
     tx = nullptr;
     active_ = false;
+    changed_ = true;
     WiFi.setSleep(false);
     Serial.println("[pairing] bluetooth off, wifi fully awake");
     return;

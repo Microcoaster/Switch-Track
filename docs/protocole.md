@@ -78,7 +78,7 @@ Le module répond en **deux temps** :
 |---|---|
 | `accepted` | Ordre reçu, le mouvement commence. |
 | `done` | Terminé. Arrive seul si le module était déjà dans la position demandée. |
-| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `sequence` (une séquence est en cours), `moving` (un mouvement est en cours), `updating` (une mise à jour est en cours), `busy` (mouvement, séquence ou train en cours, ou programme à l'essai), `bad_position`, `bad_config`, `bad_request`, `unknown_command`. |
+| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `sequence` (une séquence est en cours), `moving` (un mouvement est en cours), `updating` (une mise à jour est en cours), `busy` (mouvement, séquence ou train en cours, ou programme à l'essai), `bad_position`, `bad_config`, `bad_request`, `code` (code d'appairage manquant ou faux), `unknown_command`. |
 | `failed` | Le mouvement a commencé mais n'a pas abouti, avec `reason`. |
 
 | Ordre | Champs | Effet |
@@ -88,8 +88,11 @@ Le module répond en **deux temps** :
 | `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence, un mouvement, ou tant qu'un train est sur l'aiguillage ; refusé (`bad_config`) si une valeur sort des limites ou n'a pas le bon type. Dans ce cas rien n'est changé. |
 | `reset_sequence` | | « La voie est libre » : abandonne la séquence en cours, oublie le train que le module croyait sur l'aiguillage, passe outre un détecteur resté actif, et rend la main. C'est à l'utilisateur de s'assurer que la voie est vraiment libre. |
 | `update` | `url`, `size`, `sha256` | Installe un nouveau programme (voir « Les mises à jour »). |
+| `set_wifi` | `ssid`, `pass`, `code` | Change de Wi-Fi (voir « Changer de Wi-Fi, oublier un module »). |
+| `forget` | `code` | Efface le Wi-Fi, le serveur et les réglages, puis redémarre en mode réglage. Exige un `id`. |
 | `restart` | | Redémarre le module. Exige un `id` ; refusé (`busy`) pendant un mouvement, une séquence, ou avec un train sur l'aiguillage. |
 | `sim_pass` | `sensor` : 1 ou 2 | ESP32 nu seulement : fait comme si ce détecteur voyait le train. |
+| `sim_button` | `ms`, 8000 au plus | ESP32 nu seulement : appuie sur le bouton pendant `ms`. L'appui de 10 s, qui efface tout, ne peut pas être simulé. |
 | `sim_wire` | `sensor`, `lowMs`, `afterMs`, `blockMs` | ESP32 nu seulement : la broche du détecteur se met elle-même à la masse pendant `lowMs`, comme avec un fil. `blockMs` occupe le programme pendant ce temps. Sert aux essais. |
 
 ### `event`
@@ -252,9 +255,42 @@ Toute demande porte le code d'appairage. Sans le bon code, le module répond `{"
 
 ### En secours
 
-Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi crée un réseau `MicroCoaster-SwitchTrack-5678` avec une page de réglage. Un appui de 5 secondes sur le bouton efface les réglages.
+Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi crée un réseau `MicroCoaster-SwitchTrack-5678` avec une page de réglage. Un appui de 10 secondes sur le bouton efface les réglages.
 
-Un module qui connaît déjà un Wi-Fi ne retourne jamais seul en mode réglage : si ce Wi-Fi est absent (box pas encore rallumée après une coupure), il réessaie toutes les 15 secondes, sans limite. Pour lui donner un autre Wi-Fi, on refait la mise en route par Bluetooth, ou on efface ses réglages avec le bouton.
+Un module qui connaît déjà un Wi-Fi ne retourne jamais seul en mode réglage : si ce Wi-Fi est absent (box pas encore rallumée après une coupure), il réessaie toutes les 15 secondes, sans limite. Pour lui donner un autre Wi-Fi, voir « Changer de Wi-Fi, oublier un module ».
+
+## Changer de Wi-Fi, oublier un module
+
+Ces deux ordres touchent à l'identité du module : ils exigent son **code d'appairage** (`code`), celui de l'étiquette. Sans lui, ou avec un faux, le module répond `rejected` (`code`). Les deux sont refusés (`busy`) pendant un mouvement, une séquence, ou avec un train sur l'aiguillage.
+
+**Changer de Wi-Fi à distance**
+
+```json
+{"id": "w3", "cmd": "set_wifi", "ssid": "NouvelleBox", "pass": "…", "code": "12345678"}
+```
+
+1. Le module répond `accepted`, annonce qu'il part (`status` hors ligne), et rejoint le nouveau Wi-Fi.
+2. S'il retrouve le serveur par ce Wi-Fi, il répond `done` : le nouveau Wi-Fi est gardé.
+3. Sinon, au bout de 30 secondes, il **revient à l'ancien Wi-Fi** et répond `failed` (`wifi`). On ne perd pas un module pour une faute de frappe dans le mot de passe.
+
+Le serveur doit donc être joignable depuis le nouveau Wi-Fi. Pour emmener un module ailleurs, on passe par le Bluetooth (ci-dessous).
+
+**Changer de Wi-Fi sur place, par Bluetooth**
+
+Un appui de 5 à 10 secondes sur le bouton rallume le Bluetooth pour 2 minutes, sans rien effacer (fait `setup_open`, puis `setup_closed`). On refait alors « Ajouter un module » : le module reçoit son nouveau Wi-Fi et, si besoin, une nouvelle adresse de serveur. Tant que le module n'est relié à aucun serveur, le Bluetooth reste allumé de lui-même.
+
+**Oublier un module**
+
+`forget` fait la même chose que l'appui de 10 secondes : le module efface son Wi-Fi, l'adresse du serveur, sa position et ses réglages de circuit, puis redémarre en mode réglage. Son code d'appairage est gardé. C'est au serveur d'effacer de son côté les derniers messages du module (`status`, `state`, `config`, publiés « retenus »), en publiant un message vide et retenu sur chacun.
+
+**Le bouton, en résumé**
+
+| Appui | Voyant pendant l'appui | Effet |
+|---|---|---|
+| Court | | Change de voie. |
+| 2 à 5 s | éteint | « La voie est libre ». |
+| 5 à 10 s | scintille | Rallume le Bluetooth 2 minutes. |
+| 10 s | | Efface tout. |
 
 ## Ce que le module retient
 
@@ -271,7 +307,7 @@ Si le courant est coupé **pendant** un mouvement, la position est `unknown` au 
 - **Liaison chiffrée.** Les messages passent en clair : à n'utiliser que sur le réseau de la maison pour l'instant.
 - **Contrôle du code d'appairage** par le serveur, et rattachement du module à un compte. Le banc d'essai accepte tout le monde.
 - **Code QR** sur le module, pour ne même pas taper le code : la page le lirait dans l'adresse (`?code=`), c'est prévu côté page.
-- **Le mot de passe du Wi-Fi circule en clair dans le Bluetooth**, protégé seulement par la courte portée et le code. À chiffrer avant toute vente.
+- **Le mot de passe du Wi-Fi circule en clair**, dans le Bluetooth comme dans l'ordre `set_wifi`, protégé seulement par la courte portée ou le réseau de la maison, et par le code. À chiffrer avant toute vente.
 - **Mises à jour signées.** L'empreinte protège d'un fichier abîmé, pas d'un fichier malveillant : quiconque peut publier sur le serveur peut faire installer un programme. À signer, et à télécharger en liaison chiffrée, avant toute vente.
 - **Séquence après un train en retard, côté d'arrivée libre** (`entry: any`) : si le train revient après l'abandon de la séquence, une nouvelle séquence part de la position où la table est restée.
 - **Ordre différé** : « change de voie dès que le train est passé », pour les timelines.

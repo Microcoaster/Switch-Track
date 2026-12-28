@@ -101,6 +101,20 @@ void Link::loop(uint32_t now) {
     Serial.printf("[link] server saved: %s:%u\n", settings_->serverHost.c_str(), settings_->serverPort);
   }
 
+  // Changement de Wi-Fi à l'essai : sans serveur au bout de 30 s, retour à l'ancien.
+  if (change_ == WifiChange::Trying && now - changeStart_ > 30000) {
+    Serial.println("[link] new wifi did not work, back to the previous one");
+    change_ = WifiChange::Reverting;
+    ssid_ = prevSsid_;
+    pass_ = prevPass_;
+    mqtt.disconnect();
+    WiFi.persistent(true);
+    WiFi.disconnect();
+    WiFi.begin(ssid_.c_str(), pass_.c_str());
+    wifiTry_ = now;
+    state_ = LinkState::WifiLost;
+  }
+
   if (join_ == JoinResult::Pending) {
     uint8_t r = lastReason;
     if (WiFi.status() == WL_CONNECTED) join_ = JoinResult::Ok;
@@ -186,6 +200,8 @@ void Link::connectServer(uint32_t now) {
     return;
   }
   retryDelay_ = 1000;
+  if (change_ == WifiChange::Trying) change_ = WifiChange::Ok;
+  else if (change_ == WifiChange::Reverting) change_ = WifiChange::Failed;
   if (host != settings_->serverHost) {
     settings_->serverHost = host;
     settings_->saveServer();
@@ -221,6 +237,31 @@ void Link::joinWifi(const String &ssid, const String &password, uint32_t now) {
   join_ = JoinResult::Pending;
   joinStart_ = now;
   state_ = LinkState::WifiLost;
+}
+
+void Link::changeWifi(const String &ssid, const String &password, uint32_t now) {
+  Serial.printf("[link] trying wifi '%s'\n", ssid.c_str());
+  goodbye();
+  prevSsid_ = ssid_;
+  prevPass_ = pass_;
+  ssid_ = ssid;
+  pass_ = password;
+  change_ = WifiChange::Trying;
+  changeStart_ = now;
+  join_ = JoinResult::None;
+  WiFi.persistent(true);
+  WiFi.disconnect();
+  WiFi.begin(ssid_.c_str(), pass_.c_str());
+  wifiTry_ = now;
+  state_ = LinkState::WifiLost;
+}
+
+WifiChange Link::takeWifiChange() {
+  if (change_ != WifiChange::Ok && change_ != WifiChange::Failed) return WifiChange::None;
+  WifiChange c = change_;
+  change_ = WifiChange::None;
+  prevPass_ = "";
+  return c;
 }
 
 void Link::setServer(const String &host, uint16_t port) {

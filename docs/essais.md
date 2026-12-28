@@ -3,7 +3,7 @@
 Chaque comportement du module, avec l'essai qui le couvre. Trois niveaux :
 
 - **PC** : la logique de circuit seule, temps simulé (`test/test_circuit.cpp`, 234 vérifications). Tourne à chaque pull request.
-- **ESP32** : le vrai programme sur un ESP32 nu, à travers le banc (`tools/banc/essais.js`, 110 vérifications dont 7 pour la mise à jour). Le vérin est simulé (1,2 s par mouvement).
+- **ESP32** : le vrai programme sur un ESP32 nu, à travers le banc (`tools/banc/essais.js`, 129 vérifications, dont 19 pour le Wi-Fi et le bouton et 7 pour la mise à jour). Le vérin est simulé (1,2 s par mouvement).
 - **Non essayé** : dit clairement, avec la raison.
 
 Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la carte v1.0.
@@ -23,7 +23,7 @@ Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la c
 | Ordre reçu deux fois : traité une seule fois | | oui |
 | Redémarrage sans numéro, ou rejoué avec le même numéro : ignoré | | oui |
 | Redémarrage refusé avec un train sur l'aiguillage | | oui |
-| Bouton : appui court, 2 à 5 s, 5 s | | à la main (appui court seulement) |
+| Bouton : appui court, 2 à 5 s, 5 à 10 s | | oui, bouton actionné à distance |
 | Appui « à l'aveugle » pendant que le programme est occupé : ignoré | | non, lu dans le code seulement |
 
 ## Réglages
@@ -96,6 +96,19 @@ Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la c
 | Serveur coupé puis revenu : le module se relie seul | à la main (banc relancé plusieurs fois) |
 | Wi-Fi coupé puis revenu ; box absente à l'allumage ; box remplacée | **non essayé** : il faudrait couper le Wi-Fi de la maison |
 | Module allumé plus de 25 jours, puis serveur relancé | **non essayé**, corrigé à la lecture du code |
+
+## Wi-Fi, Bluetooth, oubli
+
+| Comportement | Essai |
+|---|---|
+| Appui court, appui de 3 s (« voie libre »), appui de 6 s (Bluetooth rallumé sans rien effacer) | ESP32, bouton actionné à distance |
+| Bluetooth éteint seul 2 minutes après, ordres de nouveau rapides | ESP32 |
+| Changement de Wi-Fi ou oubli sans code, ou avec un faux code : refusés | ESP32 |
+| Changement de Wi-Fi refusé avec un train sur l'aiguillage | ESP32 |
+| Wi-Fi inexistant : le module revient seul à l'ancien et le dit, réglages intacts | ESP32 |
+| Module éteint oublié : plus aucune trace sur le serveur | ESP32 |
+| Changement de Wi-Fi réussi | **non essayé** par le programme d'essai : il faut le mot de passe du Wi-Fi |
+| Oubli d'un module en ligne ; appui de 10 s | **non essayé** par le programme d'essai : cela efface le module |
 
 ## Mise à jour à distance
 

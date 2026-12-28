@@ -25,6 +25,8 @@ const MQTT_PORT = Number(process.env.MQTT_PORT || 1883);
 const WEB_PORT = Number(process.env.WEB_PORT || 8080);
 
 const modules = {};   // identifiant -> { status, state, journal }
+const codes = {};     // identifiant -> code d'appairage, donné par le module quand il se relie
+const aOublier = new Set();
 const pages = new Set();
 
 function diffuse(message) {
@@ -43,6 +45,21 @@ async function main() {
   const aedes = creeAedes({ heartbeatInterval: 5000 });
   net.createServer(aedes.handle).listen(MQTT_PORT);
 
+  // Le module se présente avec son code d'appairage. Le banc accepte tout le
+  // monde, mais retient ce code : il le joint aux ordres qui l'exigent.
+  aedes.authenticate = (client, utilisateur, motDePasse, suite) => {
+    if (motDePasse) codes[client.id] = motDePasse.toString();
+    suite(null, true);
+  };
+  // Efface du serveur les derniers messages d'un module, et le retire des pages.
+  const efface = id => {
+    aOublier.delete(id);
+    for (const sujet of ['status', 'state', 'config']) aedes.publish({ topic: `mc/v1/${id}/${sujet}`, payload: '', retain: true, qos: 1 }, () => {});
+    delete modules[id];
+    diffuse({ oublie: id });
+  };
+  aedes.on('clientDisconnect', client => { if (aOublier.has(client.id)) setTimeout(() => efface(client.id), 500); });
+
   aedes.on('publish', packet => {
     const m = /^mc\/v1\/([^/]+)\/(status|state|config|ack|event|cmd)$/.exec(packet.topic);
     if (!m) return;
@@ -53,6 +70,8 @@ async function main() {
     if (sujet === 'status') mod.status = contenu;
     if (sujet === 'state') mod.state = contenu;
     if (sujet === 'config') mod.config = contenu;
+    // Le mot de passe du Wi-Fi et le code ne sont jamais renvoyés vers les pages.
+    if (sujet === 'cmd') contenu = { ...contenu, ...(contenu.pass !== undefined && { pass: '•••' }), ...(contenu.code !== undefined && { code: '•••' }) };
     diffuse({ id, sujet, contenu, heure: Date.now() });
   });
 
@@ -73,12 +92,38 @@ let numero = 0;
           const { id, ordre } = JSON.parse(corps);
           if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) throw new Error('identifiant');
           const message = { id: `b${lancement}-${++numero}`, ...ordre };
+          if (['set_wifi', 'forget'].includes(message.cmd) && !message.code) message.code = codes[id];
           aedes.publish({ topic: `mc/v1/${id}/cmd`, payload: JSON.stringify(message), qos: 1 }, () => {});
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ envoye: message }));
         } catch (e) {
           res.writeHead(400);
           res.end('ordre illisible');
+        }
+      });
+    } else if (req.url === '/oublier' && req.method === 'POST') {
+      // Oublie un module : s'il est en ligne, il efface ses réglages ; dans tous
+      // les cas ses traces sont retirées du serveur et des pages.
+      let corps = '';
+      req.on('data', c => { corps += c; if (corps.length > 2000) req.destroy(); });
+      req.on('end', () => {
+        try {
+          const { id } = JSON.parse(corps);
+          if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) throw new Error('identifiant');
+          const enLigne = !!aedes.clients[id];
+          if (enLigne) {
+            aOublier.add(id);
+            aedes.publish({ topic: `mc/v1/${id}/cmd`, payload: JSON.stringify({ id: `b${lancement}-${++numero}`, cmd: 'forget', code: codes[id] }), qos: 1 }, () => {});
+            // S'il refuse (occupé), on n'efface rien : la page affichera son refus.
+            setTimeout(() => aOublier.delete(id), 8000);
+          } else {
+            efface(id);
+          }
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ enLigne }));
+        } catch (e) {
+          res.writeHead(400);
+          res.end(String(e.message));
         }
       });
     } else if (req.url === '/infos') {

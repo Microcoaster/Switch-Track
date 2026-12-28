@@ -44,7 +44,27 @@ void Link::begin(Settings &settings, CommandHandler onCommand) {
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { lastReason = info.wifi_sta_disconnected.reason; },
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   apName_ = "MicroCoaster-SwitchTrack-" + settings.pairCode.substring(4);
-  bool connected = wm.autoConnect(apName_.c_str());
+  // Retour rapide : le module a retenu le canal et la borne de son dernier Wi-Fi
+  // et s'y présente directement. Une tentative qui cale est relancée au bout
+  // d'une seconde plutôt qu'attendue : mesuré sur ESP32, la suivante passe vite.
+  // Si rien ne marche (box changée de canal, signal absent), méthode normale.
+  bool connected = false;
+  {
+    Preferences p;
+    p.begin("mc", true);
+    uint8_t channel = p.getUChar("ch", 0), bssid[6];
+    bool known = channel && p.getBytes("bssid", bssid, 6) == 6;
+    p.end();
+    String ssid = wm.getWiFiSSID(true), pass = wm.getWiFiPass(true);
+    for (int attempt = 1; known && ssid.length() && !connected && attempt <= 3; attempt++) {
+      WiFi.begin(ssid.c_str(), pass.c_str(), channel, bssid, true);
+      for (uint32_t t = millis(); WiFi.status() != WL_CONNECTED && millis() - t < 1000;) delay(5);
+      connected = WiFi.status() == WL_CONNECTED;
+      Serial.printf("[link] fast wifi, attempt %d : %s\n", attempt, connected ? "ok" : "no");
+      if (!connected) WiFi.disconnect();
+    }
+  }
+  if (!connected) connected = wm.autoConnect(apName_.c_str());
   state_ = connected ? LinkState::ServerLost : LinkState::Setup;
 
   mqtt.setCallback(onMessage);
@@ -133,6 +153,18 @@ void Link::connectServer(uint32_t now) {
     settings_->serverHost = host;
     settings_->saveServer();
   }
+  {
+    // Retient le canal et la borne pour le prochain démarrage.
+    Preferences p;
+    p.begin("mc", false);
+    uint8_t old[6] = {0};
+    p.getBytes("bssid", old, 6);
+    if (p.getUChar("ch", 0) != WiFi.channel() || memcmp(old, WiFi.BSSID(), 6)) {
+      p.putUChar("ch", WiFi.channel());
+      p.putBytes("bssid", WiFi.BSSID(), 6);
+    }
+    p.end();
+  }
   mqtt.subscribe((base_ + "cmd").c_str(), 1);
   state_ = LinkState::Online;
   justConnected_ = true;
@@ -190,6 +222,8 @@ void Link::factoryReset() {
   p.remove("host");
   p.remove("port");
   p.remove("pos");
+  p.remove("ch");
+  p.remove("bssid");
   p.end();   // le code d'appairage est gardé : c'est celui de l'étiquette
   delay(300);
   ESP.restart();

@@ -12,6 +12,8 @@ struct Bench {
   uint32_t now;
   uint8_t position;
   bool moving = false, failNextMove = false;
+  bool held = false;         // un détecteur reste actif (aimant arrêté dessus)
+  bool neverArrives = false; // la table part mais n'arrive jamais
   uint8_t target = 0;
   uint32_t moveStart = 0;
   int moves = 0;
@@ -21,8 +23,8 @@ struct Bench {
 
   void step(uint32_t ms) {
     for (uint32_t end = now + ms;; now += 5) {
-      if (moving && (int32_t)(now - moveStart) >= 1200) { moving = false; position = target; }
-      seq.tick(now, position, moving, false);
+      if (moving && !neverArrives && (int32_t)(now - moveStart) >= 1200) { moving = false; position = target; }
+      seq.tick(now, position, moving, held);
       uint8_t t;
       if (seq.takeMove(t)) {
         if (failNextMove) { failNextMove = false; seq.moveFailed(); }
@@ -36,8 +38,8 @@ struct Bench {
       if ((int32_t)(now - end) >= 0) break;
     }
   }
-  bool pass() { bool c = seq.pass(now); step(0); return c; }
-  void pulse(uint8_t sensor) { seq.pulse(sensor, now); step(0); }
+  bool pass() { seq.observe(position, moving); bool c = seq.pass(now); step(0); return c; }
+  void pulse(uint8_t sensor) { seq.observe(position, moving); seq.pulse(sensor, now); step(0); }
   // Un ordre manuel : accepté seulement si rien ne l'interdit.
   bool manual(uint8_t t) {
     if (moving || seq.locked()) return false;
@@ -348,6 +350,273 @@ static void wraparound() {
   c.step(600); CHECK(!c.seq.locked());
 }
 
+static void longIdle() {
+  printf("Un mois sans train\n");
+  Bench b(automatic(1), 2);
+  b.pass(); b.step(40000);                   // un passage, la séquence s'éteint
+  b.events.clear();
+  b.now += 2200000000u;                      // plus de 25 jours sans rien
+  b.step(10);
+  CHECK(b.pass());                           // le train suivant compte bien
+  CHECK(b.seq.locked() && b.seq.count() == 2);
+
+  Bench c(with2(Sensor2Role::Release, automatic(1)), 2);
+  c.pulse(2); c.now += 2200000000u; c.step(10);
+  c.pulse(1); c.step(3400); c.pulse(2); c.step(1400);
+  CHECK(c.position == 2 && c.moves == 2);    // le détecteur de sortie aussi
+}
+
+static void heldSensor() {
+  printf("Detecteur qui reste actif\n");
+  Bench b(CircuitConfig(), 1);
+  b.held = true; b.pass(); b.step(20000);
+  CHECK(b.seq.locked() && !b.manual(2) && b.events.empty());   // aimant arrêté dessus : verrouillé
+  b.step(11000);
+  CHECK(b.events == "sensor_stuck ");        // signalé après le délai
+  b.step(60000); CHECK(b.seq.locked() && b.events == "sensor_stuck ");
+  b.seq.cancel(); b.step(100);               // « la voie est libre » : on passe outre
+  CHECK(!b.seq.locked() && b.manual(2));
+  b.step(1300);
+  b.held = false; b.step(100); b.held = true; b.step(100);     // relâché puis de nouveau actif
+  CHECK(b.seq.locked());                     // le passe-droit ne vaut qu'une fois
+  b.held = false; b.step(1900); CHECK(b.seq.locked());
+  b.step(200); CHECK(!b.seq.locked());
+
+  Bench c(CircuitConfig(), 1);               // actif dès l'allumage, sans impulsion
+  c.held = true; c.step(100);
+  CHECK(c.seq.locked());
+
+  Bench d(automatic(1), 2);                  // pendant une séquence : la table attend
+  d.pass(); d.held = true; d.step(10000);
+  CHECK(d.moves == 0 && d.seq.stage() == Stage::Clearing);
+  d.held = false; d.step(1900); CHECK(d.moves == 0);
+  d.step(200); CHECK(d.moves == 1);
+  d.step(1300); d.pass(); d.held = true; d.step(8000);
+  CHECK(d.moves == 1 && d.seq.stage() == Stage::Homing);       // pareil avant le retour
+  d.held = false; d.step(2200); CHECK(d.moves == 2);
+
+  Bench e(automatic(2), 2);                  // un train arrêté sur le détecteur n'est pas « perdu »
+  e.pass(); e.held = true; e.step(40000);
+  CHECK(e.seq.inSequence());
+  e.held = false; e.step(33000);
+  CHECK(!e.seq.inSequence());
+}
+
+static void pulsesWhileMoving() {
+  printf("Passages pendant que la table bouge\n");
+  Bench b(automatic(1), 2);
+  b.pass(); b.step(2100); CHECK(b.moving);
+  b.pass(); b.step(1300);                    // pendant le changement de voie
+  CHECK(b.position == 1 && b.seq.stage() == Stage::Leaving && b.seq.count() == 2);
+  b.step(3000); b.pass(); b.step(2100); CHECK(b.moving && b.seq.stage() == Stage::Returning);
+  b.pass(); b.step(1300);                    // pendant le retour
+  CHECK(b.position == 2 && b.events == "started switched done " && b.seq.count() == 4);
+  CHECK(b.seq.locked()); b.step(2100); CHECK(!b.seq.locked());
+
+  Bench c(automatic(1), 2);                  // train qui arrive pendant un mouvement manuel
+  c.step(3000); CHECK(c.manual(1)); c.step(300);
+  c.pass();
+  CHECK(!c.seq.inSequence() && c.seq.locked());   // compté, mais aucune séquence
+  c.step(4000); CHECK(c.moves == 0 && c.position == 1);
+}
+
+static void cancelEverywhere() {
+  printf("Abandon a chaque etape\n");
+  { Bench b(automatic(1), 2); b.pass(); b.step(500);           // Clearing
+    b.seq.cancel(); b.step(5000);
+    CHECK(b.moves == 0 && !b.seq.locked() && b.events == "started cancelled "); }
+  { Bench b(automatic(1), 2); b.pass(); b.step(2500);          // Switching : la table finit son mouvement
+    b.seq.cancel(); b.step(2000);
+    CHECK(b.position == 1 && !b.seq.inSequence() && b.events == "started cancelled "); }
+  { Bench b(automatic(1), 2); b.pass(); b.step(4000);          // Leaving
+    b.seq.cancel(); b.step(100); CHECK(!b.seq.locked() && b.manual(2)); }
+  { Bench b(automatic(1), 2); b.pass(); b.step(4000); b.pass(); b.step(500);   // Homing
+    b.seq.cancel(); b.step(5000);
+    CHECK(b.moves == 1 && b.position == 1 && b.events == "started switched cancelled "); }
+  { Bench b(automatic(1), 2); b.pass(); b.step(4000); b.pass(); b.step(2500);  // Returning
+    b.seq.cancel(); b.step(2000);
+    CHECK(b.position == 2 && !b.seq.inSequence() && b.events == "started switched cancelled "); }
+  { Bench b(automatic(3), 2); b.pass(); b.step(1000);          // nouveaux réglages pendant une séquence
+    b.seq.configure(automatic(2)); b.step(0);
+    CHECK(!b.seq.inSequence() && b.events == "started cancelled ");
+    CHECK(b.seq.locked());                   // mais le train vu à l'instant garde le verrou
+    b.step(2100); CHECK(!b.seq.locked()); }
+  { Bench b(CircuitConfig(), 1); b.seq.cancel(); b.step(0);    // rien à abandonner : rien à dire
+    CHECK(b.events.empty()); }
+}
+
+static void moveTrouble() {
+  printf("Table qui n'arrive pas\n");
+  Bench b(automatic(1), 2);
+  b.pass(); b.step(4000); b.pass();
+  b.failNextMove = true; b.step(2500);       // le retour est refusé
+  CHECK(!b.seq.inSequence() && b.position == 1 && b.events == "started switched failed ");
+
+  Bench c(automatic(1), 2);
+  c.neverArrives = true;
+  c.pass(); c.step(16000);
+  CHECK(c.seq.inSequence());
+  c.step(1500);                              // 15 s après la demande : échec, la main est rendue
+  CHECK(!c.seq.inSequence() && c.events == "started failed ");
+
+  Bench d(automatic(1), 2);
+  d.pass(); d.step(4000); d.pass(); d.neverArrives = true; d.step(18000);
+  CHECK(!d.seq.inSequence() && d.events == "started switched failed ");
+}
+
+static void zoneHard() {
+  printf("Deux cotes : cas difficiles\n");
+  // Le train revient et traverse juste au moment où l'attente expire.
+  Bench b(with2(Sensor2Role::Zone, automatic(1)), 2);
+  b.pulse(1); b.step(500); b.pulse(2); b.step(3400);
+  CHECK(b.seq.stage() == Stage::Leaving);
+  b.step(28000); b.pulse(2); b.step(4000);   // entré à 28 s, toujours dessus à 32 s
+  CHECK(b.seq.inSequence() && b.moves == 1);
+  b.pulse(1); b.step(3400);
+  CHECK(b.position == 2 && b.events == "started switched done ");
+
+  // Sortie manquée, puis un second train : on ne déverrouille pas.
+  Bench c(with2(Sensor2Role::Zone), 1);
+  c.pulse(1); c.step(31000); CHECK(c.events == "train_stuck ");
+  c.pulse(1); c.step(5000);
+  CHECK(c.seq.inside() && c.seq.locked() && c.events == "train_stuck ");
+  c.step(26000); CHECK(c.events == "train_stuck train_stuck ");   // redit après un nouveau délai
+  c.pulse(2); c.step(2100);
+  CHECK(!c.seq.locked() && c.seq.count() == 1);
+
+  // Séquence complète en arrivant par le détecteur 2.
+  Bench d(with2(Sensor2Role::Zone, automatic(1)), 2);
+  d.pulse(2); d.step(400); d.pulse(1); d.step(3400);
+  d.pulse(1); d.step(400); d.pulse(2); d.step(3400);
+  CHECK(d.position == 2 && d.events == "started switched done " && d.passes == "bf");
+
+  // Un train entre pendant l'attente de dégagement : la table ne bouge pas sous lui.
+  Bench e(with2(Sensor2Role::Zone, automatic(1)), 2);
+  e.pulse(1); e.step(400); e.pulse(2); e.step(1500);
+  e.pulse(2); e.step(9000);
+  CHECK(e.moves == 0 && e.seq.stage() == Stage::Clearing);
+  e.pulse(1); e.step(2200); CHECK(e.moves == 1);
+
+  // Demi-tour pendant l'attente du retour : pas un passage.
+  Bench f(with2(Sensor2Role::Zone, automatic(1)), 2);
+  f.pulse(1); f.step(400); f.pulse(2); f.step(3400);
+  f.pulse(2); f.step(1000); f.pulse(2); f.step(3000);
+  CHECK(f.seq.stage() == Stage::Leaving && f.moves == 1 && f.events == "started switched train_turned_back ");
+
+  // Abandon avec le train encore dessus, qui sort ensuite : le module se reverrouille, c'est voulu.
+  Bench g(with2(Sensor2Role::Zone), 1);
+  g.pulse(1); g.step(1000); g.seq.cancel(); g.step(100);
+  CHECK(!g.seq.locked());
+  g.pulse(2); CHECK(g.seq.inside() && g.seq.locked());
+
+  // Blocage signalé même quand le compteur de temps repasse par zéro.
+  Bench h(with2(Sensor2Role::Zone), 1, 0xFFFFFFFFu - 10000);
+  h.pulse(1); h.step(29000); CHECK(h.events.empty());
+  h.step(1100); CHECK(h.events == "train_stuck " && h.seq.locked());
+}
+
+static void directionHard() {
+  printf("Cote a cote : cas difficiles\n");
+  Bench b(with2(Sensor2Role::Direction, automatic(1)), 2);     // séquence complète, deux détecteurs
+  b.pulse(1); b.step(60); b.pulse(2); b.step(3400);
+  CHECK(b.position == 1);
+  b.pulse(2); b.step(60); b.pulse(1); b.step(3400);
+  CHECK(b.position == 2 && b.events == "started switched done " && b.passes == "fb");
+
+  Bench c(with2(Sensor2Role::Direction, automatic(2)), 2);     // train lent : un seul passage
+  c.pulse(1); c.step(1200); c.pulse(2); c.step(1500);
+  CHECK(c.seq.count() == 1 && c.seq.seen() == 1 && c.moves == 0);
+  c.step(3000); c.pulse(2); c.step(1200); c.pulse(1); c.step(1500);
+  CHECK(c.seq.count() == 2);
+
+  CircuitConfig k = with2(Sensor2Role::Direction);             // train vu à moitié : verrouillé
+  k.pairMs = 5000; k.clearMs = 500;
+  Bench d(k, 1);
+  d.pulse(1); d.step(3000);
+  CHECK(d.seq.locked() && !d.manual(2));
+  d.step(2100); CHECK(d.seq.count() == 1 && d.seq.locked());
+  d.step(600); CHECK(!d.seq.locked());
+
+  Bench e(with2(Sensor2Role::Direction), 1, 0xFFFFFFFFu - 400);  // paire à cheval sur le zéro
+  e.pulse(1); e.step(1100);
+  CHECK(e.seq.count() == 1 && e.events == "sensor_missing ");
+}
+
+static void releaseHard() {
+  printf("Detecteur de sortie : cas difficiles\n");
+  Bench b(with2(Sensor2Role::Release, automatic(1)), 2);       // train rapide : sortie vue avant la fin du changement
+  b.pulse(1); b.step(2500); CHECK(b.moving);
+  b.pulse(2); b.step(1000);
+  CHECK(b.position == 1 && b.moves == 2);    // arrivée, et déjà repartie : la sortie était vue
+  b.step(1500);
+  CHECK(b.position == 2 && b.events == "started train_released switched done ");
+
+  Bench c(with2(Sensor2Role::Release, automatic(1, 0)), 2);    // « 0 passage ensuite » : on attend quand même la sortie
+  c.pulse(1); c.step(3400);
+  CHECK(c.seq.waitingRelease());
+  c.pulse(2); c.step(1400);
+  CHECK(c.position == 2 && c.events == "started switched train_released done ");
+
+  CircuitConfig k = with2(Sensor2Role::Release, automatic(1)); // sans retour : la sortie termine la séquence
+  k.returnHome = false;
+  Bench d(k, 2);
+  d.pulse(1); d.step(3400); d.pulse(2); d.step(2100);
+  CHECK(d.position == 1 && d.moves == 1 && !d.seq.inSequence() && d.events == "started switched train_released done ");
+
+  Bench e(with2(Sensor2Role::Release, automatic(1)), 2);       // aimant arrêté sur la sortie : n'empêche rien
+  e.pulse(2); e.step(100); e.pulse(1); e.step(3400);
+  CHECK(e.position == 1);
+}
+
+static void entries() {
+  printf("Cote d'arrivee\n");
+  CircuitConfig k = automatic(1); k.entry = 1;                 // séquence seulement depuis LEFT
+  Bench b(k, 2);
+  b.pass(); b.step(4000); CHECK(b.moves == 0 && !b.seq.inSequence());
+  CHECK(b.manual(1)); b.step(1300);
+  b.pass(); b.step(3400); CHECK(b.position == 2 && b.seq.stage() == Stage::Leaving);
+
+  CircuitConfig a = automatic(1); a.entry = 0;                 // côté libre, train en retard
+  Bench c(a, 2);
+  c.pass(); c.step(3400); c.step(31000);
+  CHECK(c.position == 1 && c.events == "started switched timeout ");
+  c.events.clear();
+  c.pass(); c.step(3400);                    // il repart de la position où la table est restée
+  CHECK(c.position == 2 && c.events == "started switched ");
+}
+
+static void queues() {
+  printf("Files de messages\n");
+  Sequencer s;
+  CircuitConfig k = with2(Sensor2Role::Release);
+  s.configure(k);
+  for (uint32_t t = 1000; t < 20000; t += 1000) s.pulse(2, t);   // 19 faits sans jamais les lire
+  int n = 0;
+  while (s.takeEvent() != SeqEvent::None) n++;
+  CHECK(n == 6);                             // la file garde les 6 premiers, sans déborder
+  s.pulse(2, 30000);
+  CHECK(s.takeEvent() == SeqEvent::Released && s.takeEvent() == SeqEvent::None);
+
+  Sequencer p;
+  p.configure(CircuitConfig());
+  p.pulse(1, 1000); p.pulse(1, 2000); p.pulse(1, 3000);
+  Direction d; n = 0;
+  while (p.takePass(d)) n++;
+  CHECK(n == 3 && p.count() == 3);           // aucun passage perdu entre deux lectures
+  p.pulse(3, 4000); p.pulse(0, 5000);
+  CHECK(p.count() == 3);                     // numéro de détecteur inconnu : ignoré
+}
+
+static void longChatter() {
+  printf("Rebonds qui durent\n");
+  Bench b(CircuitConfig(), 1);
+  b.pass();
+  for (int i = 0; i < 30; i++) { b.step(100); b.pass(); }      // 3 s de rebonds
+  CHECK(b.seq.count() == 1 && b.seq.locked());
+  b.step(1900); CHECK(b.seq.locked());       // le verrou court depuis le dernier rebond
+  b.step(200); CHECK(!b.seq.locked());
+}
+
 static void limits() {
   printf("Réglages refusés\n");
   CircuitConfig c;
@@ -358,14 +627,25 @@ static void limits() {
   c.clearMs = 100; CHECK(!c.valid()); c.clearMs = 2000;
   c.timeoutS = 2; CHECK(!c.valid()); c.timeoutS = 30;
   c.pairMs = 50; CHECK(!c.valid()); c.pairMs = 1000;
-  c.sensor2 = (Sensor2Role)4; CHECK(!c.valid());
+  c.sensor2 = (Sensor2Role)4; CHECK(!c.valid()); c.sensor2 = Sensor2Role::Off;
+  c.clearMs = 299; CHECK(!c.valid()); c.clearMs = 300; c.minGapMs = 300; CHECK(c.valid());
+  c.clearMs = 15000; CHECK(c.valid()); c.clearMs = 15001; CHECK(!c.valid()); c.clearMs = 2000;
+  c.minGapMs = 49; CHECK(!c.valid()); c.minGapMs = 50; CHECK(c.valid());
+  c.minGapMs = 5000; CHECK(!c.valid());      // plus long que le dégagement : refusé
+  c.clearMs = 5000; CHECK(c.valid()); c.minGapMs = 5001; CHECK(!c.valid()); c.minGapMs = 400; c.clearMs = 2000;
+  c.timeoutS = 4; CHECK(!c.valid()); c.timeoutS = 5; CHECK(c.valid()); c.timeoutS = 600; CHECK(c.valid()); c.timeoutS = 601; CHECK(!c.valid()); c.timeoutS = 30;
+  c.pairMs = 99; CHECK(!c.valid()); c.pairMs = 100; CHECK(c.valid()); c.pairMs = 5000; CHECK(c.valid()); c.pairMs = 5001; CHECK(!c.valid()); c.pairMs = 1000;
+  c.before = 1; CHECK(c.valid()); c.before = 9; CHECK(c.valid()); c.after = 9; CHECK(c.valid());
+  c.mode = (CircuitMode)7; CHECK(!c.valid());
 }
 
 int main() {
   classic(); rollback(); rollbackNoReturn(); wrongSide(); swing(); spikeBehind(); alternate();
   secondSensorOff(); zone(); zoneTurnedBack(); zoneStuck(); zoneSequence(); direction(); directionOneSensorDead(); release();
   bounce();
-  latePass(); timeouts(); failAndCancel(); wraparound(); limits();
+  latePass(); timeouts(); failAndCancel(); wraparound();
+  longIdle(); heldSensor(); pulsesWhileMoving(); cancelEverywhere(); moveTrouble();
+  zoneHard(); directionHard(); releaseHard(); entries(); queues(); longChatter(); limits();
   printf("\n%d verifications, %d echec(s)\n", checks, failures);
   return failures ? 1 : 0;
 }

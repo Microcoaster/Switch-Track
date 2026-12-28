@@ -1,5 +1,9 @@
 #include "circuit.h"
 
+namespace {
+const int32_t MOVE_MAX_MS = 15000;  // un changement de voie plus long est un échec
+}
+
 const char *circuitModeName(CircuitMode m) {
   return m == CircuitMode::Auto ? "auto" : "manual";
 }
@@ -36,12 +40,16 @@ const char *seqEventName(SeqEvent e) {
     case SeqEvent::Stuck: return "train_stuck";
     case SeqEvent::SensorMissing: return "sensor_missing";
     case SeqEvent::Released: return "train_released";
+    case SeqEvent::SensorStuck: return "sensor_stuck";
     default: return "";
   }
 }
 
 void Sequencer::configure(const CircuitConfig &c) {
-  cancel();
+  inside_ = 0;
+  half_ = 0;
+  absorb_ = 0;
+  if (inSequence()) stop(SeqEvent::Cancelled);
   cfg_ = c;
 }
 
@@ -79,11 +87,15 @@ void Sequencer::moveFailed() {
 void Sequencer::cancel() {
   inside_ = 0;
   half_ = 0;
+  absorb_ = 0;
+  present_ = false;
+  override_ = true;
   if (inSequence()) stop(SeqEvent::Cancelled);
 }
 
-// Toutes les comparaisons de temps sont signées : elles restent justes quand
-// le compteur de millisecondes repasse par zéro (tous les 49 jours).
+// Les échéances proches se comparent en signé : c'est juste quand le compteur
+// de millisecondes repasse par zéro (tous les 49 jours). L'anti-rebond, lui,
+// mesure un âge qui peut dépasser 24 jours : il se calcule en non signé.
 bool Sequencer::expired(uint32_t now) const {
   return (int32_t)(now - waitFrom_) >= (int32_t)(cfg_.timeoutS * 1000UL);
 }
@@ -108,16 +120,20 @@ void Sequencer::pulse(uint8_t sensor, uint32_t now) {
   if (sensor == 2 && cfg_.sensor2 == Sensor2Role::Release) {
     // Le détecteur de sortie est loin de l'aiguillage : il ne dit rien sur la
     // présence d'un train dessus. Il termine seulement l'attente du départ.
-    if (anyPulse_[i] && (int32_t)(now - lastPulse_[i]) < (int32_t)cfg_.minGapMs) return;
+    if (anyPulse_[i] && (uint32_t)(now - lastPulse_[i]) < cfg_.minGapMs) return;
     anyPulse_[i] = true;
     lastPulse_[i] = now;
     push(SeqEvent::Released);
     if (stage_ == Stage::Leaving) stage_ = Stage::Homing;
+    // Train rapide : il atteint la sortie avant la fin du changement de voie.
+    else if (stage_ == Stage::Clearing || stage_ == Stage::Switching) released_ = true;
     return;
   }
   // Anti-rebond : une impulsion trop proche de la précédente, sur le même
   // détecteur, ne compte pas. Elle prouve seulement que le train est encore là.
-  if (anyPulse_[i] && (int32_t)(now - lastPulse_[i]) < (int32_t)cfg_.minGapMs) {
+  if (anyPulse_[i] && (uint32_t)(now - lastPulse_[i]) < cfg_.minGapMs) {
+    lastPulse_[i] = now;  // le délai repart du dernier rebond
+    present_ = true;
     clearAt_ = now + cfg_.clearMs;
     return;
   }
@@ -140,12 +156,22 @@ void Sequencer::pulse(uint8_t sensor, uint32_t now) {
         Direction d = inside_ == 1 ? Direction::Forward : Direction::Backward;
         inside_ = 0;       // il est sorti de l'autre côté : une traversée
         countPass(now, d);
+      } else if (stuckSaid_) {
+        // Le train précédent n'a jamais été vu ressortir. Impossible de savoir
+        // s'il recule ou si un autre train arrive : on reste verrouillé.
+        insideSince_ = now;
+        stuckSaid_ = false;
       } else {
         inside_ = 0;       // il est ressorti par où il était entré : pas une traversée
         push(SeqEvent::TurnedBack);
       }
       break;
     case Sensor2Role::Direction:
+      if (absorb_ == sensor && (int32_t)(now - absorbUntil_) < 0) {
+        absorb_ = 0;  // train lent : la seconde moitié d'un passage déjà compté
+        break;
+      }
+      absorb_ = 0;
       if (!half_) {
         half_ = sensor;
         halfAt_ = now;
@@ -180,6 +206,7 @@ void Sequencer::countPass(uint32_t now, Direction d) {
         home_ = position_;
         seen_ = 1;
         left_ = 0;
+        released_ = false;
         push(SeqEvent::Started);
         stage_ = seen_ >= cfg_.passesBeforeSwitch() ? Stage::Clearing : Stage::Counting;
       }
@@ -203,14 +230,35 @@ void Sequencer::countPass(uint32_t now, Direction d) {
 void Sequencer::tick(uint32_t now, uint8_t position, bool moving, bool sensorActive) {
   position_ = position;
   moving_ = moving;
-  if (sensorActive) clearAt_ = now + cfg_.clearMs;
+
+  // Un détecteur resté actif garde le verrou. Au-delà de timeoutS, le module
+  // le signale ; l'utilisateur peut passer outre avec cancel().
+  if (!sensorActive) {
+    activeSince_ = 0;
+    activeSaid_ = false;
+    override_ = false;
+  } else {
+    if (!activeSince_) activeSince_ = now | 1;
+    if (!activeSaid_ && (int32_t)(now - activeSince_) >= (int32_t)(cfg_.timeoutS * 1000UL)) {
+      activeSaid_ = true;
+      push(SeqEvent::SensorStuck);
+    }
+  }
+  bool active = sensorActive && !override_;
+  if (active) {
+    present_ = true;
+    clearAt_ = now + cfg_.clearMs;
+  }
 
   // Direction : le second détecteur n'a rien vu à temps. Le passage compte quand même.
   if (half_ && (int32_t)(now - halfAt_) >= (int32_t)cfg_.pairMs) {
+    absorb_ = 3 - half_;
+    absorbUntil_ = now + cfg_.clearMs;
     half_ = 0;
     push(SeqEvent::SensorMissing);
     countPass(now, Direction::Unknown);
   }
+  if (half_) clearAt_ = now + cfg_.clearMs;  // train vu à moitié : il est là
   // Zone : tant que le train est entre les deux détecteurs, il est sur l'aiguillage.
   if (inside_) {
     clearAt_ = now + cfg_.clearMs;
@@ -219,31 +267,35 @@ void Sequencer::tick(uint32_t now, uint8_t position, bool moving, bool sensorAct
       push(SeqEvent::Stuck);
     }
   }
-  if (present_ && !sensorActive && !inside_ && (int32_t)(now - clearAt_) >= 0) present_ = false;
+  if (present_ && !active && !inside_ && !half_ && (int32_t)(now - clearAt_) >= 0) present_ = false;
 
   switch (stage_) {
     case Stage::Idle:
       break;
     case Stage::Counting:
     case Stage::Leaving:
-      if (expired(now)) stop(SeqEvent::Timeout);
+      // Pas d'abandon tant qu'un train est sur l'aiguillage : il va passer.
+      if (!present_ && !half_ && expired(now)) stop(SeqEvent::Timeout);
       break;
     case Stage::Clearing:
       if (!present_) {
         wantMove_ = true;
         moveTarget_ = away();
+        moveAskedAt_ = now;
         stage_ = Stage::Switching;
       }
       break;
     case Stage::Switching:
       if (!wantMove_ && !moving && position == away()) {
         push(SeqEvent::Switched);
-        if (cfg_.after == 0) {
+        if (cfg_.after == 0 && cfg_.sensor2 != Sensor2Role::Release) {
           stop(SeqEvent::Done);  // rien à attendre : la table reste sur la nouvelle voie
         } else {
           waitFrom_ = now;  // l'attente du passage suivant commence maintenant
-          stage_ = Stage::Leaving;
+          stage_ = released_ ? Stage::Homing : Stage::Leaving;
         }
+      } else if ((int32_t)(now - moveAskedAt_) >= MOVE_MAX_MS) {
+        stop(SeqEvent::MoveFailed);  // la table n'est jamais arrivée
       }
       break;
     case Stage::Homing:
@@ -251,6 +303,7 @@ void Sequencer::tick(uint32_t now, uint8_t position, bool moving, bool sensorAct
         if (cfg_.returnHome) {
           wantMove_ = true;
           moveTarget_ = home_;
+          moveAskedAt_ = now;
           stage_ = Stage::Returning;
         } else {
           stop(SeqEvent::Done);
@@ -259,6 +312,7 @@ void Sequencer::tick(uint32_t now, uint8_t position, bool moving, bool sensorAct
       break;
     case Stage::Returning:
       if (!wantMove_ && !moving && position == home_) stop(SeqEvent::Done);
+      else if ((int32_t)(now - moveAskedAt_) >= MOVE_MAX_MS) stop(SeqEvent::MoveFailed);
       break;
   }
 }

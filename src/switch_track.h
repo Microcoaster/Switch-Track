@@ -29,10 +29,20 @@ class SwitchTrack {
   // La logique de circuit : ce que le module fait seul quand un train passe.
   const Sequencer &sequence() const { return seq_; }
   void setCircuit(const CircuitConfig &c) { seq_.configure(c); }
+  // Vrai tant qu'un changement de réglages ou un redémarrage serait dangereux.
+  bool busy() const { return moving_ || seq_.locked(); }
   void cancelSequence() { seq_.cancel(); }
   SeqEvent takeSequenceEvent() { return seq_.takeEvent(); }
   // Fait comme si le détecteur venait de voir un train (essais sans détecteur).
-  void simulatePulse(uint8_t sensor, uint32_t now) { seq_.pulse(sensor, now); }
+  void simulatePulse(uint8_t sensor, uint32_t now) {
+    seq_.observe((uint8_t)position_, moving_);
+    seq_.pulse(sensor, now);
+  }
+  // ESP32 nu : fait lire « actif » à la broche d'un détecteur, comme un fil
+  // relié à la masse, `afterMs` plus tard et pendant `lowMs`. Essaie la vraie entrée.
+  void simulateWire(uint8_t sensor, uint32_t afterMs, uint32_t lowMs);
+  // Vrai une seule fois au départ de chaque mouvement.
+  bool takeMoveStarted();
 
   // Vrai une seule fois après la fin d'un mouvement ; ok dit s'il a réussi.
   bool takeMoveFinished(bool &ok);
@@ -46,7 +56,9 @@ class SwitchTrack {
   Position target_ = Position::Unknown;
   bool moving_ = false;
   uint32_t moveStart_ = 0;
-  bool finished_ = false, finishedOk_ = false;
+  bool finished_ = false, finishedOk_ = false, started_ = false;
+  void finish(bool ok);
+  void attachSensors();
 
   void start(Position target, uint32_t now);
 
@@ -56,6 +68,8 @@ class SwitchTrack {
   bool lastTrain_ = false;
   Stage lastStage_ = Stage::Idle;
   uint8_t lastSeen_ = 0;
-  bool sensorLast_[2] = {false, false};
-  uint32_t sensorSince_[2] = {0, 0};
+  // État filtré de chaque détecteur, reconstruit à partir des fronts datés.
+  bool low_[2] = {false, false}, pulsed_[2] = {false, false};
+  uint32_t lowSince_[2] = {0, 0};
+  void edge(uint8_t i, bool low, uint32_t at);
 };

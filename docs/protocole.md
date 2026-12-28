@@ -50,7 +50,7 @@ Si le module disparaît (coupure de courant, Wi-Fi perdu), **le serveur publie l
 | `position` | `left`, `right`, `unknown` | Voie en place. `left` = voie directe, `right` = voie déviée. |
 | `moving` | vrai / faux | La table est en train de bouger. |
 | `target` | `left`, `right` | Présent seulement pendant un mouvement. |
-| `train` | vrai / faux | Un train est sur l'aiguillage. |
+| `train` | vrai / faux | Un train est sur l'aiguillage, ou vient d'y passer. |
 | `trainCount` | nombre | Passages comptés depuis l'allumage. |
 | `lock` | `none`, `train`, `sequence` | Pourquoi le module refuserait de bouger. |
 | `sequence` | objet | Présent seulement pendant une séquence : `stage` (étape), `seen` (passages vus), `needed` (passages attendus avant de changer de voie). |
@@ -60,6 +60,8 @@ Si le module disparaît (coupure de courant, Wi-Fi perdu), **le serveur publie l
 ### `cmd` et `ack`
 
 Chaque ordre porte un **numéro `id`** choisi par celui qui l'envoie. La réponse reprend ce numéro : on sait toujours à quel ordre elle correspond.
+
+Ce numéro ne doit **jamais resservir** (40 caractères au plus). Le module retient les derniers numéros traités et ignore, sans répondre, un ordre qu'il a déjà vu : un message renvoyé deux fois par le réseau, ou publié « retenu » par erreur, n'est pas exécuté deux fois. Un ordre ne se publie jamais en « retenu ». Un message de plus de 1024 octets est ignoré.
 
 ```json
 {"id": "a41", "cmd": "set_position", "position": "right"}
@@ -76,18 +78,19 @@ Le module répond en **deux temps** :
 |---|---|
 | `accepted` | Ordre reçu, le mouvement commence. |
 | `done` | Terminé. Arrive seul si le module était déjà dans la position demandée. |
-| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `sequence` (une séquence est en cours), `moving` (un mouvement est en cours), `updating` (une mise à jour est en cours), `busy`, `bad_position`, `bad_config`, `unknown_command`. |
+| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `sequence` (une séquence est en cours), `moving` (un mouvement est en cours), `updating` (une mise à jour est en cours), `busy` (mouvement, séquence ou train en cours, ou programme à l'essai), `bad_position`, `bad_config`, `bad_request`, `unknown_command`. |
 | `failed` | Le mouvement a commencé mais n'a pas abouti, avec `reason`. |
 
 | Ordre | Champs | Effet |
 |---|---|---|
 | `set_position` | `position` : `left`, `right` ou `toggle` | Change de voie. |
 | `get_state` | | Fait republier `state`. |
-| `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence ou un mouvement, et (`bad_config`) si une valeur sort des limites. |
-| `reset_sequence` | | Abandonne la séquence en cours, oublie le train que le module croyait sur l'aiguillage, et rend la main. |
+| `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence, un mouvement, ou tant qu'un train est sur l'aiguillage ; refusé (`bad_config`) si une valeur sort des limites ou n'a pas le bon type. Dans ce cas rien n'est changé. |
+| `reset_sequence` | | « La voie est libre » : abandonne la séquence en cours, oublie le train que le module croyait sur l'aiguillage, passe outre un détecteur resté actif, et rend la main. C'est à l'utilisateur de s'assurer que la voie est vraiment libre. |
 | `update` | `url`, `size`, `sha256` | Installe un nouveau programme (voir « Les mises à jour »). |
-| `restart` | | Redémarre le module. |
+| `restart` | | Redémarre le module. Exige un `id` ; refusé (`busy`) pendant un mouvement, une séquence, ou avec un train sur l'aiguillage. |
 | `sim_pass` | `sensor` : 1 ou 2 | ESP32 nu seulement : fait comme si ce détecteur voyait le train. |
+| `sim_wire` | `sensor`, `lowMs`, `afterMs`, `blockMs` | ESP32 nu seulement : la broche du détecteur se met elle-même à la masse pendant `lowMs`, comme avec un fil. `blockMs` occupe le programme pendant ce temps. Sert aux essais. |
 
 ### `event`
 
@@ -134,6 +137,8 @@ La carte a deux entrées de détecteur. Le premier est à l'aiguillage. Le rôle
 
 Le sens est donné dans `train_pass` : `"direction": "forward"` du détecteur 1 vers le 2, `"backward"` dans l'autre sens.
 
+Un détecteur qui reste actif (train arrêté dessus) garde le module verrouillé. Au bout de `timeoutS`, le module publie `sensor_stuck` ; `reset_sequence` permet de passer outre.
+
 Faits publiés en plus : `train_turned_back` (`zone` : le train est ressorti par où il était entré, ce n'est pas un passage), `train_stuck` (`zone` : entré depuis `timeoutS` et toujours pas ressorti ; le module reste verrouillé), `train_released` (`release`), `sensor_missing` (`direction`).
 
 Avec `zone`, un train entré et jamais vu ressortir verrouille le module sans limite de temps : c'est voulu. On rend la main avec l'ordre `reset_sequence`, ou sur le module par un appui de 2 à 5 secondes sur le bouton.
@@ -175,7 +180,7 @@ Les réglages, tels que publiés sur `config` et acceptés par `set_config` :
 | `after` | 0 à 9 | Passages attendus ensuite sur la nouvelle voie. À 0, la séquence s'arrête au changement de voie. |
 | `returnHome` | vrai / faux | Revenir en position de départ à la fin. |
 | `clearMs` | 300 à 15000 | Temps laissé au train pour dégager après un passage. |
-| `minGapMs` | 50 à 5000 | Écart minimal entre deux passages. |
+| `minGapMs` | 50 à 5000, sans dépasser `clearMs` | Écart minimal entre deux passages. |
 | `timeoutS` | 5 à 600 | Attente maximale du passage suivant. |
 | `sensor2` | `off`, `zone`, `direction`, `release` | Emplacement et rôle du second détecteur. |
 | `pairMs` | 100 à 5000 | `direction` : délai maximal entre les deux détecteurs. |
@@ -197,7 +202,9 @@ Le programme du module se remplace à distance, sans câble.
 2. Il calcule l'empreinte SHA-256 de ce qu'il a reçu. Si elle ne correspond pas, il répond `failed` (`checksum`) et garde son programme.
 3. Sinon il répond `done` et redémarre sur le nouveau programme, écrit **à côté** de l'ancien.
 4. Le nouveau programme est **à l'essai** : `status` porte `"trial": true`. Il n'est confirmé qu'après être resté relié au serveur 10 secondes ; le module publie alors `update_done`.
-5. S'il plante, ou s'il n'est pas relié au bout de 90 secondes, le module redémarre sur l'ancien programme, resté intact, et publie `update_rolled_back`.
+5. S'il plante, s'il se fige, ou s'il n'est toujours pas relié au bout de 90 secondes, le module redémarre sur l'ancien programme, resté intact, et publie `update_rolled_back`.
+
+Une mise à jour exige un `id`. Elle est refusée (`busy`) pendant un mouvement, une séquence, avec un train sur l'aiguillage, ou tant que le programme en place est à l'essai. Le téléchargement est abandonné s'il n'avance plus pendant 15 secondes, et de toute façon au bout de 3 minutes.
 
 | `reason` d'un `failed` | Sens |
 |---|---|
@@ -247,6 +254,18 @@ Toute demande porte le code d'appairage. Sans le bon code, le module répond `{"
 
 Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi crée un réseau `MicroCoaster-SwitchTrack-5678` avec une page de réglage. Un appui de 5 secondes sur le bouton efface les réglages.
 
+Un module qui connaît déjà un Wi-Fi ne retourne jamais seul en mode réglage : si ce Wi-Fi est absent (box pas encore rallumée après une coupure), il réessaie toutes les 15 secondes, sans limite. Pour lui donner un autre Wi-Fi, on refait la mise en route par Bluetooth, ou on efface ses réglages avec le bouton.
+
+## Ce que le module retient
+
+| Gardé après une coupure de courant | Oublié |
+|---|---|
+| Wi-Fi, adresse du serveur, code d'appairage | Compteur de passages |
+| Réglages du circuit | Séquence en cours |
+| Position de la table | Train présent sur l'aiguillage |
+
+Si le courant est coupé **pendant** un mouvement, la position est `unknown` au rallumage : le module ne lance aucune séquence tant qu'un ordre ne l'a pas remis dans une position connue.
+
 ## Ce qui n'est pas encore fait
 
 - **Liaison chiffrée.** Les messages passent en clair : à n'utiliser que sur le réseau de la maison pour l'instant.
@@ -254,6 +273,7 @@ Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi c
 - **Code QR** sur le module, pour ne même pas taper le code : la page le lirait dans l'adresse (`?code=`), c'est prévu côté page.
 - **Le mot de passe du Wi-Fi circule en clair dans le Bluetooth**, protégé seulement par la courte portée et le code. À chiffrer avant toute vente.
 - **Mises à jour signées.** L'empreinte protège d'un fichier abîmé, pas d'un fichier malveillant : quiconque peut publier sur le serveur peut faire installer un programme. À signer, et à télécharger en liaison chiffrée, avant toute vente.
+- **Séquence après un train en retard, côté d'arrivée libre** (`entry: any`) : si le train revient après l'abandon de la séquence, une nouvelle séquence part de la position où la table est restée.
 - **Ordre différé** : « change de voie dès que le train est passé », pour les timelines.
 - **Sens de passage dans la séquence** : le sens est mesuré et publié, mais la séquence ne s'en sert pas encore pour refuser un passage dans le mauvais sens.
 - **Liaison directe entre modules**, pour le panneau de contrôle et les sécurités.

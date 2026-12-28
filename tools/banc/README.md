@@ -54,6 +54,16 @@ Sur l'ESP32 :
 | Bouton `BOOT`, 2 à 5 secondes | « La voie est libre » : rend la main après un blocage. |
 | Broches `26` et `27` | Voyants `LEFT` et `RIGHT`, si l'on branche deux LED (facultatif). |
 
+## Essais automatiques
+
+Banc lancé et module en ligne :
+
+```
+node essais.js MC-ST-XXXXXX
+```
+
+Le programme envoie des ordres au module et vérifie chaque réponse : messages, réglages, redémarrage, séquences, second détecteur, et les vraies broches des détecteurs (la broche se met elle-même à la masse, sans fil). Ajouter `maj` pour essayer aussi la mise à jour à distance. Le détail de ce qui est couvert est dans [`docs/essais.md`](../../docs/essais.md).
+
 ## Types de circuit
 
 Sur la carte du module, « Type de circuit » ouvre les réglages : manuel, ou automatique avec le nombre de passages avant et après le changement de voie. La page dit en clair ce que le module fera. Avec un ESP32 nu, le bouton « Simuler un passage » remplace le détecteur. Le faux module, lui, reste en manuel.

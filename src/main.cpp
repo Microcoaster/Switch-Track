@@ -39,13 +39,32 @@ struct {
 } update_;
 
 String pendingId;        // numéro de l'ordre en cours, pour le compte rendu d'arrivée
+// Compte rendu d'une mise à jour qui n'a pas pu partir (liaison coupée) : envoyé au retour.
+struct {
+  String id;
+  const char *status = nullptr, *reason = nullptr;
+} lateAck;
+uint32_t simBlockMs = 0;  // ESP32 nu : durée pendant laquelle faire semblant d'être occupé
+
+// Les derniers ordres traités. Un ordre déjà vu (renvoi du serveur, message
+// « retenu » par erreur) n'est pas exécuté une seconde fois.
+String seenIds[8];
+uint8_t seenNext = 0;
+bool alreadySeen(const String &id) {
+  if (id.isEmpty()) return false;
+  for (const String &s : seenIds)
+    if (s == id) return true;
+  seenIds[seenNext] = id;
+  seenNext = (seenNext + 1) % 8;
+  return false;
+}
 uint32_t lastState = 0;
 const char *pendingOutcome = nullptr;   // résultat de la dernière mise à jour, à annoncer une fois relié
 bool stateDirty = true;
 bool configDirty = true;
 
-void sendAck(const String &id, const char *status, const char *reason = nullptr) {
-  if (id.isEmpty()) return;
+bool sendAck(const String &id, const char *status, const char *reason = nullptr) {
+  if (id.isEmpty()) return true;
   JsonDocument d;
   d["id"] = id;
   d["status"] = status;
@@ -53,7 +72,7 @@ void sendAck(const String &id, const char *status, const char *reason = nullptr)
   d["position"] = positionName(track.position());
   String out;
   serializeJson(d, out);
-  link_.publish("ack", out);
+  return link_.publish("ack", out);
 }
 
 void sendEvent(const char *name, int percent = -1, Direction direction = Direction::Unknown) {
@@ -131,8 +150,16 @@ void sendConfig() {
 // Change les réglages du circuit. Seuls les champs présents sont modifiés.
 // Rend la raison du refus, ou nullptr si tout est bon.
 const char *applyConfig(JsonDocument &d) {
-  if (track.sequence().inSequence() || track.moving()) return "busy";
+  // Jamais pendant un mouvement, une séquence, ou avec un train sur l'aiguillage :
+  // changer les réglages ferait oublier ce train.
+  if (track.busy()) return "busy";
   CircuitConfig c = track.sequence().config();
+  // Un champ présent mais du mauvais type est une erreur, pas un champ ignoré.
+  for (const char *k : {"mode", "entry", "sensor2"})
+    if (!d[k].isNull() && !d[k].is<const char *>()) return "bad_config";
+  if (!d["returnHome"].isNull() && !d["returnHome"].is<bool>()) return "bad_config";
+  for (const char *k : {"before", "after", "clearMs", "minGapMs", "timeoutS", "pairMs"})
+    if (!d[k].isNull() && !d[k].is<long>()) return "bad_config";
   if (d["mode"].is<const char *>()) {
     const char *m = d["mode"];
     if (!strcmp(m, "manual")) c.mode = CircuitMode::Manual;
@@ -208,6 +235,14 @@ void onCommand(const char *json, size_t len) {
   }
   String id = d["id"] | "";
   const char *cmd = d["cmd"] | "";
+  if (id.length() > 40) {
+    Serial.println("[cmd] id too long, message ignored");
+    return;
+  }
+  if (alreadySeen(id)) {
+    Serial.printf("[cmd] %s already handled, ignored\n", id.c_str());
+    return;
+  }
   if (update_.waiting || update_.running) {
     sendAck(id, "rejected", "updating");
     return;
@@ -232,9 +267,22 @@ void onCommand(const char *json, size_t len) {
     // Sur un ESP32 nu seulement : remplace le fil sur la broche du détecteur.
     track.simulatePulse(d["sensor"] | 1, millis());
     sendAck(id, "done");
+  } else if (!strcmp(cmd, "sim_wire")) {
+    // Fait lire « actif » à la vraie broche du détecteur, et peut occuper le
+    // programme pendant ce temps, comme le ferait un réseau lent.
+    uint32_t lowMs = d["lowMs"] | 60, afterMs = d["afterMs"] | 0, blockMs = d["blockMs"] | 0;
+    if (lowMs > 60000 || afterMs > 60000 || blockMs > 4000) {
+      sendAck(id, "rejected", "bad_request");
+    } else {
+      track.simulateWire(d["sensor"] | 1, afterMs, lowMs);
+      simBlockMs = blockMs;
+      sendAck(id, "done");
+    }
 #endif
   } else if (!strcmp(cmd, "update")) {
-    if (track.moving() || track.sequence().locked()) {
+    if (id.isEmpty() || settings.lastRebootId == id) {
+      Serial.println("[cmd] update without a new id, ignored");
+    } else if (track.busy() || updater.onTrial()) {
       sendAck(id, "rejected", "busy");
     } else {
       update_.id = id;
@@ -244,6 +292,19 @@ void onCommand(const char *json, size_t len) {
       update_.waiting = true;
     }
   } else if (!strcmp(cmd, "restart")) {
+    // Un redémarrage exige un numéro d'ordre jamais vu : un message rejoué ne
+    // peut pas faire redémarrer le module en boucle.
+    if (id.isEmpty() || settings.lastRebootId == id) {
+      Serial.println("[cmd] restart without a new id, ignored");
+      return;
+    }
+    // Pas pendant un mouvement ni avec un train sur l'aiguillage (le module
+    // l'oublierait), ni avant qu'un nouveau programme soit confirmé.
+    if (track.busy() || updater.onTrial()) {
+      sendAck(id, "rejected", "busy");
+      return;
+    }
+    settings.saveRebootId(id);
     sendAck(id, "done");
     delay(100);
     link_.goodbye();
@@ -264,19 +325,35 @@ void runUpdate() {
       [](int percent) { sendEvent("update_progress", percent); });
   update_.running = false;
   if (why) {
-    sendAck(update_.id, "failed", why);
+    // Si la liaison est tombée pendant l'essai, la réponse part à son retour.
+    if (!sendAck(update_.id, "failed", why)) {
+      lateAck.id = update_.id;
+      lateAck.status = "failed";
+      lateAck.reason = why;
+    }
     return;
   }
+  settings.saveRebootId(update_.id);
   sendAck(update_.id, "done");
   delay(100);
   link_.goodbye();
   ESP.restart();
 }
 
-void handleButton(uint32_t now) {
+void handleButton() {
   static bool last = false, longDone = false;
-  static uint32_t since = 0;
+  static uint32_t since = 0, lastLook = 0;
+  uint32_t now = millis();
   bool down = digitalRead(PIN_BUTTON) == LOW;
+  // Le programme vient d'être occupé ailleurs : la durée de cet appui n'est
+  // pas connue. On l'ignore plutôt que de le prendre pour un appui long.
+  bool blind = now - lastLook > 250;
+  lastLook = now;
+  if (blind && (down || last)) {
+    longDone = true;
+    last = down;
+    return;
+  }
   if (down && !last) {
     since = now;
     longDone = false;
@@ -316,10 +393,10 @@ void setup() {
   WiFi.mode(WIFI_STA);
   settings.load();
   Serial.printf("\nMicroCoaster Switch Track %s\n  pairing code : %s\n  technical id  : %s\n", MC_FW_VERSION, settings.pairCodeSpaced().c_str(), settings.moduleId.c_str());
-  track.begin((Position)settings.lastPosition, settings.circuit);
+  track.begin((Position)(settings.lastPosition <= 2 ? settings.lastPosition : 0), settings.circuit);
+  updater.begin();  // en premier : c'est lui qui surveille un nouveau programme
   link_.begin(settings, onCommand);
   pairing.begin(settings, link_);
-  updater.begin();
 }
 
 void loop() {
@@ -330,15 +407,28 @@ void loop() {
   pairing.loop(now);
   updater.loop(now, link_.online());
   if (update_.waiting && link_.online()) runUpdate();
+  if (lateAck.status && link_.online() && sendAck(lateAck.id, lateAck.status, lateAck.reason)) lateAck.status = nullptr;
+#ifdef MC_BOARD_DEVKIT
+  if (simBlockMs) {
+    uint32_t ms = simBlockMs;
+    simBlockMs = 0;
+    delay(ms);
+  }
+#endif
   switch (updater.takeOutcome()) {
     case UpdateOutcome::Done: pendingOutcome = "update_done"; break;
     case UpdateOutcome::RolledBack: pendingOutcome = "update_rolled_back"; break;
     default: break;
   }
 
+  now = millis();  // la liaison a pu prendre du temps
   track.loop(now);
-  handleButton(now);
+  handleButton();
   handleLed(now);
+
+  // Au départ d'un mouvement, la position retenue devient « inconnue » : si le
+  // courant est coupé en route, le module ne croira pas être resté en place.
+  if (track.takeMoveStarted()) settings.savePosition(0);
 
   bool ok;
   if (track.takeMoveFinished(ok)) {
@@ -347,7 +437,10 @@ void loop() {
     pendingId = "";
     stateDirty = true;
   }
-  for (Direction dir; track.takeTrainPass(dir);) sendEvent("train_pass", -1, dir);
+  for (Direction dir; track.takeTrainPass(dir);) {
+    sendEvent("train_pass", -1, dir);
+    stateDirty = true;  // le compteur de passages a changé
+  }
   for (SeqEvent e; (e = track.takeSequenceEvent()) != SeqEvent::None;) {
     Serial.printf("[circuit] %s\n", seqEventName(e));
     sendEvent(seqEventName(e));

@@ -69,6 +69,7 @@ struct CircuitConfig {
   bool valid() const {
     return (uint8_t)mode <= 1 && entry <= 2 && before >= 1 && before <= 9 && after <= 9 &&
            clearMs >= 300 && clearMs <= 15000 && minGapMs >= 50 && minGapMs <= 5000 &&
+           minGapMs <= clearMs &&   // sinon un rebond pourrait arriver après la fin du verrou
            timeoutS >= 5 && timeoutS <= 600 && (uint8_t)sensor2 <= 3 && pairMs >= 100 && pairMs <= 5000;
   }
   // Passages attendus avant de changer de voie ; 0 = le module ne bouge jamais seul.
@@ -91,6 +92,7 @@ enum class SeqEvent : uint8_t {
   Stuck,          // Zone : le train est entré et n'est pas ressorti à temps
   SensorMissing,  // Direction : un seul des deux détecteurs a vu le train
   Released,       // Release : le détecteur de sortie a vu le train partir
+  SensorStuck,    // un détecteur reste actif depuis longtemps (aimant posé dessus, fil à la masse)
 };
 
 const char *circuitModeName(CircuitMode m);
@@ -111,12 +113,15 @@ class Sequencer {
   bool pass(uint32_t now);
   // Vrai une seule fois par passage compté, avec son sens.
   bool takePass(Direction &direction);
+  // L'état réel de l'aiguillage, à donner avant les impulsions du tour de boucle.
+  void observe(uint8_t position, bool moving) { position_ = position; moving_ = moving; }
   // À appeler à chaque tour de boucle, avec l'état réel de l'aiguillage.
   void tick(uint32_t now, uint8_t position, bool moving, bool sensorActive);
   // Le mouvement demandé par takeMove() a été refusé ou a échoué.
   void moveFailed();
-  // Abandon demandé par l'utilisateur : arrête la séquence et oublie le train
-  // que le module croyait sur l'aiguillage.
+  // « La voie est libre », dit par l'utilisateur : arrête la séquence, oublie le
+  // train que le module croyait sur l'aiguillage, et ignore un détecteur resté
+  // actif jusqu'à ce qu'il se relâche.
   void cancel();
 
   // Vrai une seule fois quand la logique veut changer de voie.
@@ -164,6 +169,12 @@ class Sequencer {
   bool stuckSaid_ = false;
   uint8_t half_ = 0;          // Direction : détecteur qui a vu le train en premier, 0 si aucun
   uint32_t halfAt_ = 0;
+  uint8_t absorb_ = 0;        // Direction : détecteur dont une impulsion tardive est attendue
+  uint32_t absorbUntil_ = 0;
+  bool released_ = false;     // Release : sortie vue avant la fin du changement de voie
+  uint32_t activeSince_ = 0;  // détecteur resté actif : depuis quand
+  bool activeSaid_ = false, override_ = false;
+  uint32_t moveAskedAt_ = 0;
   Direction lastDirection_ = Direction::Unknown;
   uint8_t passesPending_ = 0;
   uint32_t waitFrom_ = 0;     // début de l'attente du passage suivant

@@ -21,6 +21,7 @@ struct Settings {
     serverHost = p.getString("host", "");
     serverPort = p.getUShort("port", 1883);
     lastPosition = p.getUChar("pos", 0);
+    lastRebootId = p.getString("rid", "");
     CircuitConfig c;
     c.mode = (CircuitMode)p.getUChar("cmode", 0);
     c.entry = p.getUChar("centry", c.entry);
@@ -77,6 +78,16 @@ struct Settings {
 
   // Le code tel qu'on le lit : « 1234 5678 ».
   String pairCodeSpaced() const { return pairCode.substring(0, 4) + " " + pairCode.substring(4); }
+
+  // Numéro du dernier ordre qui a fait redémarrer le module.
+  String lastRebootId;
+  void saveRebootId(const String &id) {
+    lastRebootId = id;
+    Preferences p;
+    p.begin("mc", false);
+    p.putString("rid", id);
+    p.end();
+  }
 
   void savePosition(uint8_t pos) {
     if (pos == lastPosition) return;

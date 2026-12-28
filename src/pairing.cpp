@@ -95,7 +95,9 @@ void Pairing::handle(const String &json, uint32_t now) {
     String ssid = d["ssid"] | "";
     if (ssid.isEmpty()) return say("{\"err\":\"ssid\"}");
     String host = d["host"] | "";
-    if (!host.isEmpty()) link_->setServer(host, d["port"] | 1883);
+    long port = d["port"] | 1883L;
+    if (host.length() > 200 || port < 1 || port > 65535) return say("{\"err\":\"server\"}");
+    if (!host.isEmpty()) link_->setServer(host, (uint16_t)port);
     link_->joinWifi(ssid, d["pass"] | "", now);
     watchingJoin_ = true;
     watchingServer_ = false;

@@ -1,6 +1,8 @@
 // La liaison du module : Wi-Fi, puis serveur de messages (MQTT).
-// Elle ne bloque jamais le reste du programme : si le Wi-Fi ou le serveur
-// disparaît, les boutons continuent de marcher et la liaison se refait seule.
+// Si le Wi-Fi ou le serveur disparaît, le module continue de marcher seul et
+// la liaison se refait d'elle-même, sans limite de temps. Un essai de
+// connexion au serveur peut occuper le programme jusqu'à 3 secondes : c'est
+// pourquoi les détecteurs sont lus par interruption (voir switch_track.cpp).
 #pragma once
 #include <Arduino.h>
 #include <functional>
@@ -45,5 +47,7 @@ class Link {
   String apName_;
   uint8_t hostIndex_ = 0;   // plusieurs adresses possibles : on les essaie tour à tour
   uint32_t nextTry_ = 0, retryDelay_ = 1000;
+  String ssid_, pass_;      // le Wi-Fi connu du module
+  uint32_t wifiTry_ = 0;
   String base_;
 };

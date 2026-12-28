@@ -56,7 +56,9 @@ async function main() {
     diffuse({ id, sujet, contenu, heure: Date.now() });
   });
 
-  let numero = 0;
+  // Chaque ordre porte un numéro jamais réutilisé : le module ignore un numéro déjà vu.
+const lancement = Date.now().toString(36);
+let numero = 0;
   http.createServer((req, res) => {
     if (req.url === '/flux') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
@@ -70,7 +72,7 @@ async function main() {
         try {
           const { id, ordre } = JSON.parse(corps);
           if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) throw new Error('identifiant');
-          const message = { id: `b${++numero}`, ...ordre };
+          const message = { id: `b${lancement}-${++numero}`, ...ordre };
           aedes.publish({ topic: `mc/v1/${id}/cmd`, payload: JSON.stringify(message), qos: 1 }, () => {});
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ envoye: message }));
@@ -101,7 +103,7 @@ async function main() {
           // L'adresse de ce PC telle que le module la voit : celle de sa propre liaison.
           const vue = aedes.clients[id]?.conn?.localAddress?.replace(/^::ffff:/, '') || adressesLocales()[0];
           // « abime » : essai volontaire avec une fausse empreinte, que le module doit refuser.
-          const message = { id: `b${++numero}`, cmd: 'update', url: `http://${vue}:${WEB_PORT}/firmware.bin`, size: f.size, sha256: abime ? '0'.repeat(64) : f.sha256, version: f.version };
+          const message = { id: `b${lancement}-${++numero}`, cmd: 'update', url: `http://${vue}:${WEB_PORT}/firmware.bin`, size: f.size, sha256: abime ? '0'.repeat(64) : f.sha256, version: f.version };
           aedes.publish({ topic: `mc/v1/${id}/cmd`, payload: JSON.stringify(message), qos: 1 }, () => {});
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ envoye: message }));

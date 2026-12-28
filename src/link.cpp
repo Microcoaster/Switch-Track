@@ -55,17 +55,33 @@ void Link::begin(Settings &settings, CommandHandler onCommand) {
     uint8_t channel = p.getUChar("ch", 0), bssid[6];
     bool known = channel && p.getBytes("bssid", bssid, 6) == 6;
     p.end();
-    String ssid = wm.getWiFiSSID(true), pass = wm.getWiFiPass(true);
-    for (int attempt = 1; known && ssid.length() && !connected && attempt <= 3; attempt++) {
-      WiFi.begin(ssid.c_str(), pass.c_str(), channel, bssid, true);
+    ssid_ = wm.getWiFiSSID(true);
+    pass_ = wm.getWiFiPass(true);
+    // Le canal et la borne imposés ne valent que pour cet essai : ils ne sont
+    // pas écrits dans la mémoire du Wi-Fi, qui garde seulement nom et mot de passe.
+    WiFi.persistent(false);
+    for (int attempt = 1; known && ssid_.length() && !connected && attempt <= 3; attempt++) {
+      WiFi.begin(ssid_.c_str(), pass_.c_str(), channel, bssid, true);
       for (uint32_t t = millis(); WiFi.status() != WL_CONNECTED && millis() - t < 1000;) delay(5);
       connected = WiFi.status() == WL_CONNECTED;
       Serial.printf("[link] fast wifi, attempt %d : %s\n", attempt, connected ? "ok" : "no");
       if (!connected) WiFi.disconnect();
     }
   }
-  if (!connected) connected = wm.autoConnect(apName_.c_str());
-  state_ = connected ? LinkState::ServerLost : LinkState::Setup;
+  if (connected) {
+    state_ = LinkState::ServerLost;
+  } else if (ssid_.length()) {
+    // Le module connaît un Wi-Fi mais ne le trouve pas (box pas encore
+    // rallumée après une coupure de courant, par exemple). Il ne retourne pas
+    // en mode réglage : il réessaie sans fin, voir loop().
+    WiFi.begin(ssid_.c_str(), pass_.c_str());
+    wifiTry_ = millis();
+    state_ = LinkState::WifiLost;
+  } else {
+    // Aucun Wi-Fi connu : mode réglage.
+    WiFi.persistent(true);
+    state_ = wm.autoConnect(apName_.c_str()) ? LinkState::ServerLost : LinkState::Setup;
+  }
 
   mqtt.setCallback(onMessage);
   // Le serveur déclare le module disparu après 1,5 fois ce délai, soit 6 s.
@@ -89,22 +105,38 @@ void Link::loop(uint32_t now) {
     uint8_t r = lastReason;
     if (WiFi.status() == WL_CONNECTED) join_ = JoinResult::Ok;
     else if (r == 201) join_ = JoinResult::NotFound;
-    else if (r == 2 || r == 15 || r == 202 || r == 204) join_ = JoinResult::BadPassword;
+    else if (r == 15 || r == 202 || r == 204) join_ = JoinResult::BadPassword;
     else if (now - joinStart_ > 20000) join_ = JoinResult::Timeout;
     if (join_ != JoinResult::Pending && join_ != JoinResult::Ok) {
       // Échec : on oublie ce Wi-Fi et on rouvre le mode réglage.
       WiFi.disconnect(true, true);
+      ssid_ = "";
+      pass_ = "";
       wm.startConfigPortal(apName_.c_str());
       state_ = LinkState::Setup;
     }
   }
 
   if (WiFi.status() != WL_CONNECTED) {
-    if (state_ != LinkState::Setup || !wm.getConfigPortalActive()) {
-      if (state_ == LinkState::Online) mqtt.disconnect();
-      state_ = wm.getConfigPortalActive() ? LinkState::Setup : LinkState::WifiLost;
+    if (state_ == LinkState::Online) mqtt.disconnect();
+    if (wm.getConfigPortalActive()) {
+      state_ = LinkState::Setup;
+    } else {
+      state_ = LinkState::WifiLost;
+      // Wi-Fi connu mais absent : nouvel essai toutes les 15 s, sans borne ni
+      // canal imposés (la box a pu être remplacée par une autre du même nom).
+      if (join_ != JoinResult::Pending && ssid_.length() && now - wifiTry_ > 15000) {
+        wifiTry_ = now;
+        Serial.println("[link] wifi still absent, trying again");
+        WiFi.disconnect();
+        WiFi.begin(ssid_.c_str(), pass_.c_str());
+      }
     }
     return;
+  }
+  if (ssid_.isEmpty()) {  // Wi-Fi donné par la page de réglage : on le retient pour les nouveaux essais
+    ssid_ = WiFi.SSID();
+    pass_ = WiFi.psk();
   }
 
   if (mqtt.connected()) {
@@ -112,7 +144,12 @@ void Link::loop(uint32_t now) {
     state_ = LinkState::Online;
     return;
   }
-  if (state_ == LinkState::Online) Serial.println("[link] server lost");
+  if (state_ != LinkState::ServerLost) {
+    // La liaison vient de tomber, ou le Wi-Fi de revenir : nouvel essai tout de suite.
+    if (state_ == LinkState::Online) Serial.println("[link] server lost");
+    nextTry_ = now;
+    retryDelay_ = 1000;
+  }
   state_ = LinkState::ServerLost;
   if ((int32_t)(now - nextTry_) >= 0) connectServer(now);
 }
@@ -177,6 +214,9 @@ void Link::joinWifi(const String &ssid, const String &password, uint32_t now) {
   mqtt.disconnect();
   WiFi.mode(WIFI_STA);
   lastReason = 0;
+  WiFi.persistent(true);  // ce Wi-Fi-là est à retenir
+  ssid_ = ssid;
+  pass_ = password;
   WiFi.begin(ssid.c_str(), password.c_str());
   join_ = JoinResult::Pending;
   joinStart_ = now;
@@ -189,7 +229,7 @@ void Link::setServer(const String &host, uint16_t port) {
   settings_->saveServer();
   mqtt.disconnect();
   hostIndex_ = 0;
-  nextTry_ = 0;
+  nextTry_ = millis();
   retryDelay_ = 1000;
 }
 

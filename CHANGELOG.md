@@ -7,6 +7,7 @@ Tous les changements notables de ce projet sont consignés ici.
 - Firmware, premier jalon : réglage du Wi-Fi sur le module, liaison MQTT, ordres avec compte rendu en deux temps, code d'appairage à huit chiffres, mise en route par Bluetooth sans adresse à taper. Tourne sur un ESP32 nu, mouvement simulé. Protocole décrit dans `docs/protocole.md`, banc d'essai dans `tools/banc/`.
 - Firmware : comptage des passages et mode automatique (passage puis marche arrière, spike derrière le train, va-et-vient, alternance), réglables à distance et gardés dans le module. Logique essayée sur PC (`test/`) et sur ESP32.
 - Firmware : second détecteur, au rôle réglable selon son emplacement (après l'aiguillage, collé au premier, ou en sortie après un top hat).
+- Firmware : revue complète. Détecteurs lus par interruption (aucun train perdu quand le réseau occupe le programme), réglages et redémarrage refusés avec un train sur l'aiguillage, détecteur resté actif signalé, ordres rejoués ignorés, Wi-Fi connu réessayé sans fin, programme à l'essai renvoyé aussi s'il se fige. Tableau des essais dans `docs/essais.md`.
 - Firmware : mise à jour à distance avec empreinte vérifiée, période d'essai et retour automatique à l'ancienne version (essayé sur ESP32).
 - Firmware : ordre pris en compte en 20 ms, module disparu vu en 4 à 6 s, retour en ligne en 2 s (mesures sur ESP32).
 - Retrait du programme 2.0.0 (montage DRV8871) : il ne convient pas à la carte v1.0. Le firmware v1.0 est en cours d'écriture.

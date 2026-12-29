@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglages · MicroCoaster</title>
+<script>if(new URLSearchParams(location.search).get('demo')!=='1')location.replace(location.pathname+'?demo=1&cas=calme'+location.hash)</script>
+</head>
+<body>
+<a href="boitiers.html">Le circuit</a>
+<script type="module">// D:/Documents/EasyEDA-Pro/projects/Microcoaster_claude/github/Switch-Track/tools/poste/reglages.js
+var section = /\/module$/.test(location.hash) ? "/module" : "/sequence";
+var id = location.hash.match(/MC-[A-Z]{2}-[0-9A-F]{6}/)?.[0];
+location.replace("boitier.html" + location.search + (id ? "#/" + id + section : ""));
+</script></body>
+</html>

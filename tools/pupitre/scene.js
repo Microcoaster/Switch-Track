@@ -283,7 +283,7 @@ new GLTFLoader().load(new URL('switch.glb',import.meta.url).href,gl=>{const root
       const ZD=96.5,XD=267.2;
       // les trois fils sortent du flanc arrière de l'auge et pendent en courbe jusqu'au bornier SENSOR 1, dans l'ordre : ils ne se croisent pas.
       for(const [d,lx,c] of [[-1.1,54.7,'#d9b21c'],[0,58.2,'#b11919'],[1.1,61.7,'#18181a']]){
-        fil([[TX(lx),CY+62,ZW],[TX(lx),YB,ZW]],.5,c,2.2,[[XD+d,409.4,ZD],[XD+d,448+d,ZD-4],[TX(lx),447-d,ZW+1.5]]);embout(TX(lx),.75)}
+        fil([[TX(lx),CY+62,ZW],[TX(lx),YB,ZW]],.5,c,2.2,[[XD+d,409.4,ZD],[XD+d,438+d,ZD-22],[TX(lx)+3,460-d,ZW-11]]);embout(TX(lx),.75)}
       wb(XD-1.9,XD+1.9,407.6,409.4,ZD-1.6,ZD+1.6);                                                              // la sortie de fils du capteur, au flanc arrière de l'auge
       {const bb=new T.Box3(),sz=new T.Vector3();sc.traverse(o=>{if(o.isMesh){bb.setFromObject(o);bb.getSize(sz);if(sz.length()<25&&bb.min.x>100&&bb.max.x<300&&bb.min.y>466&&bb.min.z>20&&bb.max.z<120)o.visible=false}})}   // une petite pièce du modèle flottait seule, hors du bloc
       sc.traverse(o=>{if(o.isMesh){let p=o;while(p){if(p.name&&p.name.startsWith('Part5^LA')){o.visible=false;break}p=p.parent}}});   // le bout de nappe du modèle est remplacé par les deux vrais fils

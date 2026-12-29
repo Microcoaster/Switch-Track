@@ -1,5 +1,5 @@
 // Brochage de la CARTE Switch Track v1.0. Le seul endroit où il est écrit.
-// Source : hardware/fabrication_v1/Netlist_SwitchTrack_v1.0.net.
+// Source : hardware/fabrication/Netlist_SwitchTrack_v1.0.net.
 // Ne jamais utiliser : IO12 (démarrage), IO6 à IO11 (mémoire), Serial2 et la
 // PSRAM (elles prennent IO16 et IO17).
 #pragma once

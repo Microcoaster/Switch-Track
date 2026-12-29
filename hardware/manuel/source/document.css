@@ -26,6 +26,7 @@ b { font-weight: 650; }
 a { color: inherit; text-decoration: underline; text-decoration-color: #aaa; text-underline-offset: .18em; text-decoration-thickness: .4pt; }
 code { font: 450 .88em var(--code); white-space: nowrap; }
 pre { margin: 0 0 4mm; padding: 3mm 4mm; background: var(--fond); font: 400 8pt/1.55 var(--code); white-space: pre-wrap; break-inside: avoid; }
+p:has(+ pre) { break-after: avoid; }
 .saut { break-after: page; }
 
 /* ───── titres ───── */

@@ -74,14 +74,14 @@ VOYANTS = [
     ("CHARGE", ("rouge", "red"), ("le chargeur", "the charger"), ("Fixe : charge en cours. Clignote ou éteinte : charge non autorisée, finie, ou défaut (accu absent, température, durée).", "Steady: charging. Blinking or off: charge not allowed, finished, or a fault (missing cell, temperature, time-out).")),
     ("WIFI", ("verte", "green"), ("l'ESP32, IO22", "the ESP32, IO22"), ("La liaison avec le serveur.", "The link to the server.")),
     ("TRAIN", ("blanche", "white"), ("l'ESP32, IO23", "the ESP32, IO23"), ("Le passage d'un train.", "A train passing.")),
-    ("ERR", ("rouge", "red"), ("l'ESP32, IO15", "the ESP32, IO15"), ("Un défaut : accus ou vérin.", "A fault: cells or actuator.")),
+    ("ERR", ("rouge", "red"), ("l'ESP32, IO15", "the ESP32, IO15"), ("Un défaut : vérin, accus ou charge.", "A fault: actuator, cells or charging.")),
     ("LEFT", ("verte", "green"), ("l'ESP32, IO13", "the ESP32, IO13"), ("La table est à gauche, voie directe.", "The table is on the left, straight track.")),
     ("RIGHT", ("jaune", "yellow"), ("l'ESP32, IO33", "the ESP32, IO33"), ("La table est à droite, voie déviée.", "The table is on the right, diverging track.")),
 ]
 
 COMMANDES = [
     ("OFF / ON", "SW3", ("Interrupteur général. Sur OFF, le 3,3 V est coupé : l'ESP32 est arrêté, l'ordinateur ne voit pas la carte et aucune charge n'est possible.", "Main switch. On OFF the 3.3 V rail is cut: the ESP32 is stopped, the computer cannot see the board and no charging is possible.")),
-    ("SWITCH", "SW4", ("Change de voie sur place. Lu sur IO4.", "Changes track on the spot. Read on IO4.")),
+    ("SWITCH", "SW4", ("Change de voie sur place. Appuis longs : réarmer, Bluetooth, tout effacer. Lu sur IO4.", "Changes track on the spot. Long presses: re-arm, Bluetooth, erase everything. Read on IO4.")),
     ("BOOT", "SW2", ("Maintenu au démarrage, il met l'ESP32 en programmation. Inutile en temps normal : l'ordinateur le fait seul.", "Held at start-up, it puts the ESP32 in programming mode. Rarely needed: the computer does it by itself.")),
     ("RESET", "SW1", ("Redémarre l'ESP32.", "Restarts the ESP32.")),
 ]

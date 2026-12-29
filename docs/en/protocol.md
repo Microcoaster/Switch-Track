@@ -2,12 +2,16 @@
 
 *French version: [protocole.md](../protocole.md).*
 
-How a module talks to the system: its messages, its commands, its first setup, its updates. This is version 1 of the protocol, the one spoken by the `1.0.0-dev.12` program in this repository.
+How a module talks to the system: its messages, its commands, its first setup, its updates. This is version 1 of the protocol, the one spoken by the `1.0.0-dev.13` program in this repository.
 
 The envelope is the same for every MicroCoaster module: topics, answers, pairing, Wi-Fi, updates. The content of `state` and `config`, and some of the commands, are specific to the track switch.
 
+Two programs speak it: `devkit`, for a bare ESP32, and `carte-v1`, for the v1.0 board. Whatever exists only on the v1.0 board is marked as such. A server that ignores these fields still works with it.
+
 > [!NOTE]
-> The messages shown here were recorded, not written from memory. They come from the real module program (`src/`), compiled for a PC and connected to the server in this repository. Wi-Fi, Bluetooth and the writing of an update are simulated there. Network names, addresses and codes are examples.
+> The messages shown here were recorded, not written from memory. They come from the real bare ESP32 program (`src/`, version `1.0.0-dev.12`), compiled for a PC and connected to the server in this repository. Wi-Fi, Bluetooth and the writing of an update are simulated there. Network names, addresses and codes are examples.
+>
+> Only the messages specific to the v1.0 board are not recorded: they are written from the code, with example values. That board has never been built; its program has only run on a PC, against a simulated board.
 
 **Contents**: [The principle](#the-principle) · [The topics](#the-topics) · [The commands](#the-commands) · [Refusals and failures](#refusals-and-failures) · [The events](#the-events) · [The emergency stop](#the-emergency-stop) · [Train passes](#train-passes) · [First setup](#first-setup) · [Changing Wi-Fi, forgetting a module](#changing-wi-fi-forgetting-a-module) · [Updates](#updates) · [The server in this repository](#the-server-in-this-repository) · [Limits](#limits)
 
@@ -56,7 +60,7 @@ The module subscribes to its `cmd` at QoS 1, and the server publishes there at Q
 | `name` | text | Its original name. |
 | `fw` | text | The version of its program. |
 | `trial` | boolean | Present, as `true`, only while the program is on trial after an [update](#updates). |
-| `hw` | text | The board: `devkit` for a bare ESP32. |
+| `hw` | text | The board: `devkit` for a bare ESP32, `v1.0` for the v1.0 board. |
 | `ip` | text | Its address on the network. |
 
 An absent module comes down to this:
@@ -86,10 +90,61 @@ An absent module comes down to this:
 | `lock` | `none`, `train`, `sequence`, `stopped` | What keeps the table from moving. |
 | `waitingFirstPass` | boolean | Present, as `true`, only in automatic mode after a re-arm: the next pass will not start a sequence ([why](#the-emergency-stop)). |
 | `sequence` | object | Present only during a [sequence](#the-automatic-sequence). |
+| `fault` | text | The [last actuator fault](#refusals-and-failures). Absent when there is none, so always absent on a bare ESP32. |
+| `power`, `actuator` | objects | v1.0 board only: [the power supply](#power-the-v10-board) and [the actuator](#actuator-the-v10-board). |
 | `rssi` | integer, dBm | Wi-Fi strength. Closer to 0 is better. |
 | `uptime` | integer, seconds | Time since power-up. |
 
-The position is `unknown` at the very first start-up, after an emergency stop in the middle of a move, and if the power is cut during a move. It stays so until the next completed move.
+The position is `unknown` at the very first start-up, after an emergency stop in the middle of a move, after a failed move, and if the power is cut during a move. It stays so until the next completed move.
+
+#### `power`, the v1.0 board
+
+```json
+{"source": "usb", "battery": "ok", "level": 62, "cells": [3.84, 3.86], "charge": "charging"}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `source` | `usb`, `battery` | What powers the board. |
+| `battery` | text | `ok`; `low`: to be recharged; `too_low`: no more moves on the cells; `critical`: about to go to sleep; `unknown`: not measured yet; `absent`; `bad`: a damaged cell. |
+| `level` | integer, 0 to 100 | The level, from the weaker cell. It is an estimate. Absent when unknown. |
+| `cells` | two numbers, in volts | The lower cell, then the upper one. Present only with measured cells. |
+| `unbalanced` | boolean | Present, as `true`, only when the two cells differ too much. |
+| `calibrated` | boolean | Present, as `false`, only while the reading is not [calibrated](#the-commands-of-the-v10-board). Charging then stays forbidden. |
+| `charge` | text | `off`: no USB; `checking`: reading before the charge; `testing`: test of the two locks; `charging`; `paused`: for the time of a move; `full`; `blocked`: forbidden; `waiting`: the charger does not charge, new attempt 5 min later; `fault`: stopped until USB is plugged in again; `waking`: waking the cell protection. |
+| `chargeReason` | text | Why it is not charging (next table). Absent otherwise. |
+
+| `chargeReason` | Meaning |
+|---|---|
+| `stopped` | Emergency stop engaged. |
+| `updating` | Update in progress. |
+| `not_calibrated` | The cell reading is not calibrated. |
+| `no_battery` | No cells, or their protection is open. |
+| `cell_low` | A cell below 3.00 V. |
+| `cell_bad` | A damaged cell. |
+| `efuse` | The electronic fuse has cut off. |
+| `interlock` | One of the two charge locks does not work. **Unplug USB.** |
+| `timeout` | Twelve hours of charging reached. |
+| `suspended` | The charger stopped by itself, because of the temperature for example. |
+| `not_charging` | The charger does not start or stays silent. |
+
+#### `actuator`, the v1.0 board
+
+The actuator thresholds, and where they come from.
+
+```json
+{"tune": "done", "runMs": 1240, "startMa": 740, "peakMa": 270, "meanMa": 140, "source": "battery", "riseMa": 185, "endMa": 70, "stallPct": 70, "minTravelMs": 600, "maxRunMs": 4220}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `tune` | text | `none`: never tuned, safe values; `running`: [self-tuning](#self-tuning-of-the-actuator) in progress; `done`: set from the measurements; `refused`: inconsistent measurements, safe values; `manual`: set by `set_actuator`. |
+| `tuneReason` | text | Why the last self-tuning did not succeed. Forgotten at restart. |
+| `runMs`, `startMa`, `peakMa`, `meanMa`, `source` | | With `done` only, what was measured: length of a stroke, current with the motor stopped, peak, average current, supply. `meanMa` at 0: too small to be measured. |
+| `riseMa` | integer, mA | Above it, current flows: the actuator is there. |
+| `endMa` | integer, mA | Below it, it may have arrived: the program checks. |
+| `stallPct` | integer, % | Share of the starting current above which the actuator is considered stalled. |
+| `minTravelMs`, `maxRunMs` | integers, ms | A shorter, or longer, stroke is a fault. |
 
 ### `config`
 
@@ -119,6 +174,7 @@ A command that takes time gets two answers: the agreement, then the result.
 | `id` | text | The number of the command. |
 | `status` | `accepted`, `done`, `rejected`, `failed` | Started, finished, refused, or started then failed. |
 | `reason` | text | Present only with `rejected` and `failed`: [the reason](#refusals-and-failures). |
+| `detail` | text | v1.0 board, with a failed move: [what happened to the actuator](#refusals-and-failures). |
 | `position` | `left`, `right`, `unknown` | The track at the time of the answer. |
 
 The rules of the number:
@@ -152,6 +208,39 @@ Three commands exist only on a bare ESP32 (`hw`: `devkit`). They are for testing
 | `sim_pass` | `sensor`: 1 or 2 (1 by default) | Acts as if this detector saw the train. |
 | `sim_wire` | `sensor`; `lowMs` (60 by default) and `afterMs`, 60000 at most; `blockMs`, 4000 at most | The detector pin pulls itself to ground for `lowMs`, after `afterMs`. `blockMs` keeps the program busy meanwhile. |
 | `sim_button` | `ms`: 200 by default, 8000 at most | Presses the button for `ms`. The 10 s press, which erases everything, cannot be simulated. |
+
+### The commands of the v1.0 board
+
+They all require the pairing code, in `code`. A bare ESP32 answers `unknown_command`. The pages offer none of them; they are sent [by hand](../../tools/banc/README.md#envoyer-un-ordre-à-la-main) (in French).
+
+| Command | Fields | Effect |
+|---|---|---|
+| `tune_actuator` | | Starts the [self-tuning](#self-tuning-of-the-actuator). **The table moves: the track must be clear.** |
+| `set_actuator` | `riseMa`, `endMa`, `stallPct`, `stallMs`, `minTravelMs`, `maxRunMs`, `invert` | Sets the actuator by hand. `invert` swaps left and right; changing it makes the position `unknown`. |
+| `calibrate` | `vbat`, `mid`, in volts | Calibrates the cell reading, with the two voltages read by multimeter on the `VBAT` and `MID` points. |
+| `wake_battery` | | Wakes the cell protection after a cut-off, with a 2 s charging pulse. Only once each time USB is plugged in. `done` says the pulse is starting; the result is read in `power`. |
+
+```text
+> {"id":"v1","cmd":"calibrate","vbat":7.62,"mid":3.81,"code":"12345678"}
+< {"id":"v1","status":"done","position":"left"}
+> {"id":"v2","cmd":"tune_actuator","code":"12345678"}
+< {"id":"v2","status":"accepted","position":"left"}
+< {"id":"v2","status":"done","position":"left"}
+> {"id":"v3","cmd":"set_position","position":"right"}
+< {"id":"v3","status":"accepted","position":"left"}
+< {"id":"v3","status":"failed","reason":"actuator","detail":"stalled","position":"unknown"}
+```
+
+### Self-tuning of the actuator
+
+The v1.0 board program measures the connected actuator and works out its thresholds. The table goes left, makes two round trips, then comes back to the side it started from: five or six moves, about half a minute.
+
+- **It starts by itself once**, 15 s after power-up, as long as nothing is stored, and in manual mode only: in automatic mode, a train could arrive without warning. If it fails for a reason outside the actuator (actuator unplugged, train, emergency stop, weak cells), it is tried again at the next power-up.
+- **Refused** if a train is there, during an emergency stop, a sequence or a move, or if the supply does not allow it.
+- **Abandoned** if one of these conditions appears on the way. The emergency stop cuts the actuator at once. A train lets the current move finish, then nothing moves any more: a table left halfway would be worse. The previous thresholds are kept.
+- **Inconsistent measurements**: the module goes back to the safe values, and does not start again by itself.
+
+Meanwhile, every command is refused (`tuning`), except `stop` and `get_state`. The safe values and the calculations come from a [simulated actuator](actuator-simulation.md).
 
 ### One example per command
 
@@ -260,18 +349,34 @@ A **refused** command (`rejected`) changed nothing.
 | `train` | A train is on the switch. | `set_position` |
 | `busy` | A move, a sequence or a train is in progress. Also, for the commands marked with an asterisk, a program still on trial. | `set_config`, `restart`\*, `update`\*, `set_wifi`\*, `forget`\* |
 | `updating` | An update is in progress. | All, except `stop` |
-| `code` | Pairing code missing or wrong. | `set_wifi`, `forget` |
+| `code` | Pairing code missing or wrong. | `set_wifi`, `forget`, and the four commands of the v1.0 board |
 | `bad_position` | Neither `left`, nor `right`, nor `toggle`. | `set_position` |
 | `bad_config` | A value is out of range or has the wrong type. No setting is changed. | `set_config` |
 | `bad_request` | A field is missing or exceeds its limit. | `set_wifi`, `sim_wire`, `sim_button` |
-| `unknown_command` | The command does not exist. | |
+| `unknown_command` | The command does not exist, or not on this board. | |
+
+The v1.0 board adds these:
+
+| `reason` | Meaning | Commands concerned |
+|---|---|---|
+| `tuning` | Self-tuning in progress. | All, except `stop` and `get_state` |
+| `battery_low` | Cells too weak to move. On USB, the table moves anyway. | `set_position`, `tune_actuator` |
+| `battery_fault` | The board runs on its cells but does not see them: the reading has failed. | `set_position`, `tune_actuator` |
+| `busy` | Cells not measured yet (first second), or not at rest. | `set_position`, `tune_actuator`, `calibrate` |
+| `stopped`, `train`, `sequence`, `moving` | As above. | `tune_actuator` |
+| `bad_request` | Voltage missing or impossible, or more than 8% off: the fault is then on the board. | `calibrate` |
+| `no_battery` | No cells to measure. | `calibrate` |
+| `not_needed`, `already_tried`, `moving`, `stopped` | Nothing to wake, already tried since USB was plugged in, move in progress, emergency stop. | `wake_battery` |
+| `bad_config`, `busy` | Impossible setting, or module busy. | `set_actuator` |
 
 A **failed** command (`failed`) had started.
 
 | `reason` | Meaning | Command |
 |---|---|---|
 | `stopped` | An emergency stop cut the move. | `set_position` |
-| `actuator` | The table did not arrive. Reason reserved for the actuator of the v1.0 board: the simulated move of a bare ESP32 always succeeds. | `set_position` |
+| `actuator` | The table did not arrive; `detail` says why. v1.0 board only: the simulated move of a bare ESP32 always succeeds. | `set_position` |
+| `stopped`, `train`, `sequence`, `battery_low`, `battery_fault`, `busy` | Self-tuning abandoned on the way. The previous thresholds are kept. | `tune_actuator` |
+| `current_range`, `overload`, `duration_range`, `unsteady`, `source_changed`, or an actuator fault | Inconsistent measurements: [the exact conditions](actuator-simulation.md#self-tuning). | `tune_actuator` |
 | `wifi` | The new Wi-Fi did not lead to the server; the module went back to the old one. | `set_wifi` |
 | `bad_request` | Address, size or fingerprint missing or malformed. | `update` |
 | `download` | Download refused or interrupted. | `update` |
@@ -279,6 +384,22 @@ A **failed** command (`failed`) had started.
 | `checksum` | The fingerprint does not match. | `update` |
 | `no_space` | The program is too large. | `update` |
 | `flash` | Writing failed. | `update` |
+| `board` | The program belongs to another board. | `update` |
+
+The actuator faults, on the v1.0 board. They are read in `detail`, then in `fault` of `state`. The position becomes `unknown`.
+
+| `detail` | Meaning |
+|---|---|
+| `no_current` | No current, in either direction: actuator unplugged. |
+| `wire_lost` | The same finding in the middle of a stroke: a wire has just come off. |
+| `stalled` | Stalled: too much current, for too long. |
+| `timeout` | Stroke too long. |
+| `too_fast` | At the end stop far too early for a full stroke. |
+| `driver` | The actuator bridge reports a fault. |
+| `efuse` | The electronic fuse has cut off. |
+| `low_supply` | Cells too weak under load. |
+| `current_sense` | The current reading does not work. |
+| `watchdog` | The program froze; the guard cut the actuator. |
 
 ## The events
 
@@ -286,7 +407,7 @@ A **failed** command (`failed`) had started.
 {"event": "train_pass", "direction": "forward", "trainCount": 9, "uptime": 41}
 ```
 
-Every event carries `event`, `trainCount` and `uptime`. Two fields are added in some cases: `direction` and `percent`.
+Every event carries `event`, `trainCount` and `uptime`. Two fields are added when relevant, `direction` and `percent`, and others on the v1.0 board.
 
 | `event` | What happened |
 |---|---|
@@ -308,11 +429,25 @@ Every event carries `event`, `trainCount` and `uptime`. Two fields are added in 
 | `update_done` | The new program is confirmed. |
 | `update_rolled_back` | The module went back to the old program. |
 
+On the v1.0 board only:
+
+| `event` | What happened | Extra fields |
+|---|---|---|
+| `move_report` | A move is over, successful or not. Used to follow the health of the actuator. | `ok`, `fault`, `runMs`, `startMa`, `peakMa`, `meanMa`, `checks` (checks on the way, 1 normally), `source` |
+| `actuator_fault` | The actuator has a fault. | `fault` |
+| `actuator_tuned` | Self-tuning succeeded. | |
+| `actuator_tune_failed` | Self-tuning failed. | `reason` |
+| `battery_low` | The cells dropped by one step. | `battery` |
+| `battery_critical` | Cells almost empty: the module goes to sleep. Only USB wakes it. | |
+| `charge_done` | Charge finished. | |
+| `charge_fault` | Charge stopped on a fault. | `reason` |
+| `efuse_fault` | The electronic fuse has cut off. | |
+
 ## The emergency stop
 
 `stop` acts at once, even during an update.
 
-1. The move is cut, wherever the table is. The position becomes `unknown` if it was moving.
+1. The move is cut, wherever the table is. The position becomes `unknown` if it was moving. On the v1.0 board, the charge is cut too.
 2. The running sequence is abandoned.
 3. A train that is present **keeps the lock**. The `clearMs` delay does not run during the stop; it starts again at the re-arm.
 4. Nothing moves any more until the re-arm: no command, no button, no sequence. Passes are still counted and published.
@@ -518,12 +653,16 @@ A module that knows a Wi-Fi never goes back to setup mode on its own. If that Wi
 
 ### The button
 
+It is `BOOT` on a bare ESP32, `SWITCH` on the v1.0 board.
+
 | Press | Light during the press | Effect |
 |---|---|---|
 | Short | | Changes track. |
 | 2 to 5 s | off | Emergency stop engaged: re-arms, and nothing else. Otherwise: "the track is clear". |
 | 5 to 10 s | flickers | Turns Bluetooth back on for 2 minutes. |
 | 10 s | | Erases everything. |
+
+A button already pressed at power-up does nothing until it is released. The v1.0 board also has two external buttons: `A` asks for the left track, `B` for the right one. A long press on them does nothing.
 
 ### What the module remembers
 
@@ -532,6 +671,9 @@ A module that knows a Wi-Fi never goes back to setup mode on its own. If that Wi
 | Wi-Fi, server address, pairing code | Pass counter |
 | Settings, emergency stop | Running sequence |
 | Position of the table | Train present on the switch |
+| v1.0 board: cell calibration, actuator thresholds | Reason of the last failed self-tuning |
+
+The calibration and the actuator thresholds belong to the hardware: they stay even after `forget` or a 10 s erase.
 
 ## Updates
 
@@ -556,6 +698,8 @@ The program of the module is replaced over the network, without a cable.
 {"online":true,"type":"switch-track","name":"Switch Track","fw":"1.0.0-dev.12","trial":true,"hw":"devkit","ip":"192.168.1.42"}
 {"event":"update_done","trainCount":0,"uptime":10}
 ```
+
+**One program per board.** The v1.0 board program contains a tag, checked after the fingerprint. The v1.0 board refuses any program without it (`failed`, reason `board`). The bare ESP32 refuses the v1.0 board program, but accepts older programs, which have no tag. This protects against a mistake, not against a malicious person, and does not apply to an upload over the cable.
 
 The download is abandoned if it makes no progress for 15 s, and in any case after 3 min.
 
@@ -582,9 +726,9 @@ The pages receive everything through an event stream (`GET /flux`) and make requ
 | `POST /module/wifi` | `id`, `ssid`, `pass`, `code` | `{"id":"<number>"}` |
 | `POST /oublier` | `id`, `code` | `{"enLigne":true,"id":"<number>"}` |
 | `POST /module/retirer` | `id` | `{"retire":"MC-ST-A1B2C3"}`. Module that is off only, no code. Nothing is erased in the module. |
-| `POST /maj` | `id` | `{"id":"<number>"}`. The address and the fingerprint come from the server. |
+| `POST /maj` | `id` | `{"id":"<number>"}`. The address and the fingerprint come from the server, which picks the program from the `hw` of the module: `/firmware.bin` for a bare ESP32, `/firmware-v1.0.bin` for the v1.0 board. |
 | `GET /module/connus` | | `{"max":200,"modules":[{"id":"MC-ST-A1B2C3","nom":"","enLigne":false}]}` |
-| `GET /infos` | | The addresses of the server, the MQTT port and the program on offer. |
+| `GET /infos` | | The addresses of the server, the MQTT port and the program on offer for bare ESP32s. |
 
 `/ordre` accepts `stop`, `release_stop`, `reset_sequence`, `get_state`, `set_position`, `set_config`, and `sim_pass` on a bare ESP32. The server rebuilds the command with the known fields only and chooses its number. It accepts five commands per second and per module, one of them a change of settings. **`stop` is never slowed down.**
 
@@ -594,7 +738,7 @@ A refusal is an HTTP code and a word: `{"erreur": "hors_ligne"}`.
 |---|---|---|
 | 400 | `json`, `identifiant`, `ordre`, `valeur`, `nom`, `code`, `adresse` | The request is malformed or the command is not allowed. |
 | 403 | `origine`, `local`, `code`, `simulation` | Another site, another computer, wrong code, or simulation on a module that is not a bare ESP32. |
-| 404 | `inconnu`, `programme`, `introuvable` | Unknown module, program or page. |
+| 404 | `inconnu`, `programme`, `introuvable` | Unknown module, no program for this board, unknown page. |
 | 405, 413, 415, 421 | `methode`, `taille`, `type`, `hote` | Wrong method, body of more than 2048 bytes, something other than JSON, unexpected server name. |
 | 409 | `hors_ligne`, `en_ligne` | The module is absent, or on the contrary connected. |
 | 429 | `debit`, `bloque` | Too many requests, or too many wrong codes. |
@@ -612,6 +756,8 @@ This protocol is made for a home network.
 - **The code has eight digits.** At ten attempts every 5 minutes, trying them all would take about 95 years. Before version `1.0.0-dev.12`, the last four were visible in the Bluetooth name: the code of a module set up with an older version has to be changed, by erasing its whole memory over the cable, then removing it from the server.
 - **The direction of the train is measured, not used.** A sequence does not refuse a pass in the wrong direction.
 - **Two passes of the same train** more than `clearMs` apart count as two trains.
-- **The v1.0 board is not driven.** The program runs on a bare ESP32 and simulates the move in 1.2 s. The actuator, the cells and charging are not part of this protocol.
+- **A bare ESP32 simulates the move**: 1.2 s, always successful. It says nothing about a real actuator.
+- **The thresholds of the v1.0 board come from a simulation.** Currents, durations and voltages are to be checked on the board: [first tests of the program](board-tests-v1.md).
+- **The pages do not show what is specific to the v1.0 board.** The module publishes its cells, its charge and its thresholds; neither the station nor the bench page displays them. For a refusal such as `battery_low`, the station gives a general message, and the bench page the raw word. The rest is read on `http://localhost:8080/flux`, which gives every message as is.
 
 What was tested, and how: [tests.md](tests.md).

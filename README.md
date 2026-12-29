@@ -13,7 +13,7 @@
 Un petit vérin électrique fait glisser une portion de voie de 30 mm, et le train part tout droit ou prend l'autre branche. Une carte ESP32 commande le mouvement, surveille les trains et répond à une page web ouverte sur un ordinateur de la maison.
 
 <p align="center"><img src="docs/anim/bascule.webp" alt="La table glisse d'un côté à l'autre et change la voie alignée avec les rails" width="100%"></p>
-<p align="center"><em>Figure 2. La table coulisse de <code>LEFT</code> à <code>RIGHT</code> puis revient, poussée par la tige du vérin. Un changement de voie dure ici 1,2 s, la durée simulée par le firmware.</em></p>
+<p align="center"><em>Figure 2. La table coulisse de <code>LEFT</code> à <code>RIGHT</code> puis revient, poussée par la tige du vérin. Un changement de voie dure ici 1,2 s, la durée que simule le programme de l'ESP32 nu.</em></p>
 
 | En bref | |
 |---|---|
@@ -209,8 +209,12 @@ Charger deux accus lithium en série sans surveiller chacun d'eux est dangereux.
 </picture>
 <p align="center"><em>Figure 23. Le déroulement d'une charge, accu par accu. Le programme mesure chaque accu et n'autorise la charge qu'à partir de 3,00 V. Elle dure 5 à 6 h, 12 h au plus, s'arrête à 4,20 V au repos et reprend sous 4,15 V. Séquence calculée, axe du temps pas à l'échelle.</em></p>
 
+Le programme de la carte, `carte-v1`, applique ces règles. Avant la première charge, il exige que la mesure des accus soit étalonnée au multimètre. À chaque branchement de l'USB, il essaie les deux autorisations l'une après l'autre : si un blocage laisse passer du courant, il n'autorise rien. Il coupe la charge pendant un mouvement, un arrêt d'urgence ou une mise à jour.
+
+Quand les accus faiblissent, le module prévient sous 7,2 V, refuse de bouger sous 7,0 V, puis se met en veille vers 6,6 V. Seul l'USB le réveille.
+
 > [!IMPORTANT]
-> Le firmware de ce dépôt ne gère pas la charge. Le schéma montre deux choses : ce que la carte garantit seule (rien ne charge sans les deux autorisations), et les règles qu'un programme de charge doit appliquer. Ces règles sont détaillées dans le [rapport de conception](hardware/RAPPORT_SwitchTrack_v1.0.md#ce-que-le-logiciel-doit-respecter).
+> Cette charge n'a été essayée que sur PC, avec des accus et un chargeur **simulés**. La première vraie charge se fait sous surveillance, multimètre en main, en suivant les [premiers essais du programme](docs/essais-carte-v1.md#5-la-charge).
 
 ## Prises, voyants et boutons
 
@@ -269,18 +273,18 @@ Le bord opposé porte sept voyants, l'interrupteur général et le bouton `SWITC
 |---|---|---|---|
 | `POWER` | blanc | la carte est alimentée | |
 | `CHARGE` | rouge | charge en cours | charge non autorisée, ou défaut |
-| `WIFI` | vert | relié au serveur | liaison recherchée |
+| `WIFI` | vert | relié au serveur | lentement : attend sa mise en route ; vite : Wi-Fi ou serveur absent |
 | `TRAIN` | blanc | train détecté | |
-| `ERR` | rouge | défaut des accus ou du vérin | |
+| `ERR` | rouge | défaut du vérin, des accus ou de la charge | un éclair toutes les 2 s : accus faibles |
 | `LEFT` | vert | voie directe en place | la table y va |
 | `RIGHT` | jaune | voie déviée en place | la table y va |
 
-`POWER` et `CHARGE` sont commandés par le circuit. Les cinq autres le sont par l'ESP32 ; le tableau donne le rôle prévu pour chacun.
+`POWER` et `CHARGE` sont commandés par le circuit. Les cinq autres le sont par le programme `carte-v1`. Pendant un arrêt d'urgence, `LEFT` et `RIGHT` clignotent ensemble.
 
 | Commande | Effet |
 |---|---|
 | `OFF` / `ON` | Allume ou éteint la carte. Sur `OFF`, elle ne charge pas et ne se programme pas. |
-| `SWITCH` | Demande un changement de voie. |
+| `SWITCH` | Appui court : change de voie. Les appuis longs sont ceux du bouton de l'ESP32 nu : [le bouton](#le-firmware). |
 | `RESET` | Redémarre l'ESP32. |
 | `BOOT` | Tenu pendant un redémarrage, il ouvre le mode de programmation. Il n'efface rien. |
 
@@ -345,7 +349,7 @@ Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son r
 | Accu du haut, `BT1` | total − accu du bas | 7,76 − 3,80 = 3,96 V |
 | Courant du vérin | V(`IO36`) ÷ 2,2 | 1,10 V → 0,50 A |
 
-La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte doit être étalonnée une fois au multimètre : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut.
+La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte doit être étalonnée une fois au multimètre, avec l'ordre [`calibrate`](docs/protocole.md#les-ordres-de-la-carte-v10) : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut, et le programme refuse de charger.
 
 | Broche | À éviter |
 |---|---|
@@ -359,18 +363,32 @@ La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte
 
 Un ESP32 surveille les détecteurs, change la voie et parle à un serveur sur le réseau de la maison. **Le module décide, le serveur demande** : un ordre peut être refusé, et la réponse dit toujours pourquoi. Sans Wi-Fi, le bouton, les détecteurs, les séquences et le verrou marchent quand même ; le module se reconnecte seul.
 
-La version `1.0.0-dev.12` vise un **ESP32 nu**, une simple carte de développement. Le mouvement de la table y est simulé : il dure 1,2 s et réussit toujours.
+La version `1.0.0-dev.13` donne **deux programmes**, faits des mêmes sources.
+
+| Programme | Pour | Le mouvement |
+|---|---|---|
+| `devkit` | Un ESP32 nu, une simple carte de développement | Simulé : il dure 1,2 s et réussit toujours. |
+| `carte-v1` | La carte v1.0 | Le vrai vérin, avec les accus et la charge. |
+
+Le programme `carte-v1` n'a jamais tourné sur une carte. Sa logique est essayée sur PC, contre une carte, un vérin et des accus **simulés**.
 
 > [!CAUTION]
-> **Ne pas téléverser ce firmware sur la carte v1.0.** Trois broches qui allument de simples voyants sur un ESP32 nu commandent autre chose sur la carte.
->
-> | Broche | ESP32 nu | Carte v1.0 |
-> |---|---|---|
-> | `IO2` | LED bleue | Seconde autorisation de charge des accus |
-> | `IO26` | Voyant `LEFT` | Commande du vérin |
-> | `IO27` | Voyant `RIGHT` | Réveil du pont en H |
->
-> Relié au serveur, il laisserait `IO2` à 1 et lèverait l'un des deux verrous de charge. Pendant un arrêt d'urgence, il ferait clignoter `IO26` et `IO27` ensemble : le vérin bougerait par à-coups au moment où il doit s'arrêter. Le seul programme fait pour la carte est son [programme de test](hardware/tests/SwitchTrack_test/SwitchTrack_test.ino).
+> **Chaque carte a son programme** : `-e devkit` pour un ESP32 nu, `-e carte-v1` pour la carte. Ne jamais mettre celui de l'ESP32 nu sur la carte : il annoncerait des mouvements que le vérin ne fait pas, et ne surveillerait pas les accus.
+
+Deux garde-fous limitent les conséquences d'une erreur. La compilation s'arrête si un voyant ou un bouton est placé sur une broche du vérin ou de la charge. Par le réseau, la carte v1.0 refuse un programme qui n'est pas le sien ; le câble, lui, ne vérifie rien.
+
+### Comment la carte sent son vérin
+
+Le vérin n'a que deux fils, et aucun capteur de position. Le programme le suit par son **courant**.
+
+- **L'arrivée est vérifiée.** Au bout de sa course, le vérin se coupe seul et le courant tombe à zéro. Un fil coupé donnerait la même chose. Le programme envoie donc deux impulsions très courtes, une dans chaque sens : arrivé, le vérin ne répond que dans l'autre sens ; débranché, il ne répond dans aucun.
+- **Les défauts arrêtent le mouvement** : table bloquée, fil coupé, course trop longue ou trop courte, accus trop faibles, puce en défaut. La position devient `unknown`, et la réponse dit pourquoi.
+- **L'auto-réglage adapte les seuils au vrai vérin.** À la première mise en service, 15 s après l'allumage et en mode manuel, la table fait seule cinq ou six mouvements, en une demi-minute. Le programme mesure le courant et la durée, puis en tire ses seuils. Si les mesures ne se ressemblent pas, il garde les valeurs de départ et le dit. L'ordre `tune_actuator` le relance.
+
+Les valeurs de départ viennent d'un **modèle calculé**, d'après des fiches de vendeurs : [le vérin simulé](docs/verin-simulation.md).
+
+> [!WARNING]
+> L'auto-réglage fait bouger la table sans qu'on le demande. Tant qu'il n'est pas fait, la voie doit être libre à chaque allumage.
 
 ### Comment la table décide de bouger
 
@@ -412,19 +430,27 @@ En mode automatique, un passage déclenche la séquence : compter, attendre que
 Il faut Python et [PlatformIO](https://platformio.org). Depuis la racine du dépôt :
 
 ```sh
-pio run                      # compile
-pio run -t upload            # téléverse dans un ESP32 nu
-pio device monitor           # lit le port série : le code du module s'y affiche au démarrage
+pio run -e devkit -e carte-v1       # compile les deux programmes
+pio run -e devkit -t upload         # téléverse dans un ESP32 nu
+pio run -e carte-v1 -t upload       # téléverse dans la carte v1.0
+pio device monitor                  # lit le port série : le code du module s'y affiche au démarrage
 ```
 
-La logique de circuit ne dépend pas de l'ESP32. Elle s'essaie sur un PC, avec n'importe quel compilateur C++ :
+La logique ne dépend pas de l'ESP32. Elle s'essaie sur un PC : la première commande joue aussi la carte v1.0 simulée ; la seconde ne demande qu'un compilateur C++.
 
 ```sh
+pio test -e native                  # 134 essais de la carte simulée, 355 vérifications du circuit
+
 g++ -std=c++17 -Wall -Wextra -o test_circuit test/test_circuit.cpp src/circuit.cpp
-./test_circuit               # 355 vérifications
+./test_circuit                      # les 355 vérifications seules
 ```
 
-Le programme compilé occupe 61,6 % de l'emplacement qui lui est réservé et 18,5 % de la mémoire vive. À chaque pull request, GitHub refait ces essais et la compilation.
+| Programme | Place prise dans son emplacement | Mémoire vive |
+|---|---|---|
+| `devkit` | 61,7 % | 18,5 % |
+| `carte-v1` | 37,3 % | 18,7 % |
+
+À chaque pull request, GitHub refait ces essais et les deux compilations.
 
 <details>
 <summary><b>Les fichiers de <code>src/</code></b></summary>
@@ -440,28 +466,42 @@ Le programme compilé occupe 61,6 % de l'emplacement qui lui est réservé et 1
 | `pairing.cpp` | Mise en route par Bluetooth. | oui |
 | `updater.cpp` | Mise à jour par le réseau, essai, retour en arrière. | oui |
 | `circuit.cpp` | La logique de circuit : passages, séquence, verrou. | non |
-| `switch_track.cpp` | L'aiguillage : détecteurs, mouvement, arrêt d'urgence, voyants. | non |
+| `switch_track.cpp` | L'aiguillage : ordres, mouvement, train présent, arrêt d'urgence. | non |
+| `button.h`, `lights.h` | Les gestes du bouton, ce que montrent les voyants. | en partie |
+| `sensors.cpp` | Les deux détecteurs, lus par interruption. | non |
+| `board.h`, `board_devkit.h`, `board_v1.h`, `pin_rules.h` | Les broches de chaque carte, et la règle qui protège celles du vérin et de la charge. | non |
+| `image_tag.h` | L'étiquette qui dit à quelle carte va un programme. | oui |
+| `mover.h` | Ce qui déplace la table : le vrai vérin, ou le mouvement simulé. | non |
+| `actuator.cpp`, `current_sense.h`, `tuner.cpp` | Carte v1.0 : le vérin, la mesure de son courant, l'auto-réglage. | non |
+| `battery.cpp`, `charger.cpp` | Carte v1.0 : les accus et leur charge. | non |
+| `power.cpp`, `power_v1.cpp` | Carte v1.0 : les règles qui lient vérin, accus et charge, puis les broches et les gardes. | non |
 
 </details>
 
 <details>
-<summary><b>Le bouton et les broches de l'ESP32 nu</b></summary>
+<summary><b>Le bouton, et les broches de l'ESP32 nu</b></summary>
 
 <br>
 
-| Appui sur `BOOT` | Effet |
+Le bouton est `BOOT` sur un ESP32 nu, `SWITCH` sur la carte v1.0. La LED bleue, ou le voyant `WIFI`, s'éteint à 2 s et scintille à 5 s : c'est le moment de relâcher.
+
+| Appui | Effet |
 |---|---|
 | Court | Change de voie. |
 | 2 à 5 s | Réarme après un arrêt d'urgence. Sinon, déclare la voie libre. |
 | 5 à 10 s | Rallume le Bluetooth 2 minutes, pour changer de Wi-Fi. |
-| 10 s | Efface les réglages. Le code du module est gardé. |
+| 10 s | Efface les réglages. Le code du module est gardé, ainsi que l'étalonnage des accus et les seuils du vérin. |
+
+Sur la carte v1.0, les boutons externes `A` et `B` demandent la voie de gauche et celle de droite.
+
+Les broches de l'ESP32 nu :
 
 | Broche | Rôle |
 |---|---|
 | `IO0` | Bouton `BOOT` |
 | `IO2` | LED bleue. Clignote lentement : attend ses réglages. Vite : Wi-Fi ou serveur absent. Fixe : relié. |
 | `IO14`, `IO5` | Détecteurs 1 et 2, actifs quand ils sont reliés à la masse |
-| `IO26`, `IO27` | Voyants `LEFT` et `RIGHT`, facultatifs |
+| `IO13`, `IO33` | Voyants `LEFT` et `RIGHT`, facultatifs, les mêmes broches que sur la carte v1.0 |
 
 </details>
 
@@ -515,7 +555,7 @@ Exemple suivi de bout en bout dans une copie du dépôt : `reset_count`, un ord
 
 Le socle (Wi-Fi, messages, mise en route, mises à jour) sert à tous les modules MicroCoaster. Un nouveau module change la mécanique, pas la liaison.
 
-1. **Partir de `src/`.** Garder `guard.h`, `link`, `pairing`, `updater` et l'essentiel de `config.h`. Remplacer `switch_track` et `circuit` par la mécanique du nouveau module.
+1. **Partir de `src/`.** Garder `guard.h`, `link`, `pairing`, `updater`, `image_tag.h` et l'essentiel de `config.h`. Remplacer `switch_track` et `circuit` par la mécanique du nouveau module. Une autre carte demande son fichier `board_….h` et sa cible dans `platformio.ini`.
 2. **Lui donner un préfixe de deux lettres** dans `config.h` : `MC-ST-…` devient `MC-XX-…`. Le serveur accepte tout préfixe de deux majuscules.
 3. **Dire ce qu'il est** : `type` et `name` dans `sendStatus()` (`main.cpp`), `type`, `name` et nom Bluetooth dans `pairing.cpp`, nom du réseau de réglage dans `link.cpp`.
 4. **Choisir ce que contient `state`.** Garder `stopped`, `lock`, `rssi` et `uptime` : les pages s'en servent.
@@ -629,7 +669,7 @@ Le même serveur donne aussi le [banc d'essai](tools/banc/README.md), qui montre
 ```sh
 node tools/poste/regles.test.js     # 28 essais : ce que la page affiche
 node tools/poste/gestes.test.js     # 12 essais : maintenir, arrêter
-node tools/banc/securite.js         # 306 vérifications du serveur
+node tools/banc/securite.js         # 309 vérifications du serveur
 ```
 
 ## Le protocole
@@ -678,8 +718,8 @@ L'utilisateur final n'a pas à programmer la carte. Les protections sont d'abord
 | **Se faire passer pour un module** | Chaque module a un code à huit chiffres. Le serveur n'en garde qu'une empreinte et bloque après dix codes faux. |
 | **Écrire à un module** | Un module ne publie que sur ses propres sujets. Seul le serveur envoie des ordres, reconstruits champ par champ. |
 | **Changer son Wi-Fi, l'effacer** | Le module exige son code. En Bluetooth, dix codes faux le bloquent 5 minutes. |
-| **Remplacer son programme par le réseau** | La mise à jour part du serveur. Le module vérifie son empreinte SHA-256, l'essaie 10 s, et revient à l'ancien programme si elle échoue. |
-| **Charger les accus** | Rien ne charge sans deux autorisations distinctes. C'est le circuit qui l'impose. |
+| **Remplacer son programme par le réseau** | La mise à jour part du serveur. Le module vérifie son empreinte SHA-256, l'essaie 10 s, et revient à l'ancien programme si elle échoue. Il refuse aussi le programme d'une autre carte : cela évite une erreur, pas une malveillance. |
+| **Charger les accus** | Rien ne charge sans deux autorisations distinctes. C'est le circuit qui l'impose. Étalonner, régler ou réveiller cette partie exige le code du module. |
 
 Les limites sont connues. Rien n'est chiffré : le code et le mot de passe du Wi-Fi passent en clair, et ce protocole est fait pour le réseau d'une maison. L'empreinte d'une mise à jour protège d'un fichier abîmé, pas d'un fichier malveillant, car elle n'est pas signée. Enfin, le port USB reste ouvert : qui a la carte en main peut y mettre un autre programme.
 
@@ -704,9 +744,11 @@ Ils sont réalisables sur cette carte. Ils grillent aussi des fusibles internes 
    ```
 
 3. **Contrôler le placement avant de payer.** Comparer l'image du fabricant avec le [plan de la carte](hardware/fabrication/PCB_SwitchTrack_v1.0.pdf) : c'est là que se vérifie le sens de chaque pièce polarisée.
-4. **Mettre la carte en service** avec la [fiche de mise en service](hardware/FICHE_TESTS_SwitchTrack_v1.0.md), aussi [à imprimer](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf), et son [programme de test](hardware/tests/SwitchTrack_test/SwitchTrack_test.ino). Elle commence sans accus ni vérin, et va du moins risqué au plus risqué.
-5. **Monter la carte sous la voie** et câbler le vérin et le détecteur, comme dans [Le mécanisme et le montage](#le-mécanisme-et-le-montage). Le support est défini par la maquette, dans [`tools/pupitre/maquette.js`](tools/pupitre/maquette.js) ; le dépôt ne contient pas de fichier d'impression.
-6. **Essayer le logiciel sur un ESP32 nu**, ou sans matériel, avec les commandes de [L'application web](#lapplication-web).
+4. **Mettre la carte en service** avec la [fiche de mise en service](hardware/FICHE_TESTS_SwitchTrack_v1.0.md), aussi [à imprimer](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf), et son [programme de test](hardware/tests/SwitchTrack_test/SwitchTrack_test.ino). Elle commence sans accus ni vérin, et va du moins risqué au plus risqué. Ce programme de test ne fait rien tout seul : il sert à vérifier la carte, pas à la faire marcher.
+5. **Charger le vrai programme**, `carte-v1`, une fois toute la fiche réussie, et suivre les [premiers essais du programme](docs/essais-carte-v1.md) : les gardes d'abord, puis l'étalonnage des accus, le vérin et la charge.
+6. **Monter la carte sous la voie** et câbler le vérin et le détecteur, comme dans [Le mécanisme et le montage](#le-mécanisme-et-le-montage). Le support est défini par la maquette, dans [`tools/pupitre/maquette.js`](tools/pupitre/maquette.js) ; le dépôt ne contient pas de fichier d'impression.
+
+Pour essayer le logiciel sans la carte, un ESP32 nu avec le programme `devkit` suffit, ou aucun matériel : voir [L'application web](#lapplication-web).
 
 > [!WARNING]
 > Ne jamais relier les points de test `B-` et `MID` : ce serait mettre un accu en court-circuit, sans fusible entre les deux.
@@ -716,8 +758,8 @@ Ils sont réalisables sur cette carte. Ils grillent aussi des fusibles internes 
 ```text
 Switch-Track/
 ├── src/                  le firmware de l'ESP32
-├── test/                 ses essais sur PC
-├── platformio.ini        sa compilation
+├── test/                 ses essais sur PC, avec la carte v1.0 simulée
+├── platformio.ini        ses deux programmes, devkit et carte-v1
 ├── tools/
 │   ├── banc/             le serveur, le banc d'essai et le module simulé
 │   ├── poste/            les pages de conduite : les boîtiers
@@ -733,6 +775,8 @@ Switch-Track/
 ├── docs/
 │   ├── protocole.md      les messages, les ordres, la mise en route
 │   ├── essais.md         ce qui est essayé, et ce qui ne l'est pas
+│   ├── essais-carte-v1.md   les premiers essais du programme sur la carte
+│   ├── verin-simulation.md  le vérin simulé et les seuils qui en sortent
 │   ├── img/  anim/       les images et les animations
 │   ├── en/               les documents et les schémas en anglais
 │   └── tools/            ce qui fabrique toutes les images
@@ -746,6 +790,8 @@ Switch-Track/
 | Comprendre un choix de conception | [Le rapport de conception](hardware/RAPPORT_SwitchTrack_v1.0.md) |
 | Écrire un client ou un nouveau module | [docs/protocole.md](docs/protocole.md) |
 | Savoir ce qui a été essayé | [docs/essais.md](docs/essais.md) |
+| Mettre le programme sur la carte | [docs/essais-carte-v1.md](docs/essais-carte-v1.md) |
+| Comprendre les seuils du vérin | [docs/verin-simulation.md](docs/verin-simulation.md) |
 | Régler le serveur, conduire | [tools/banc](tools/banc/README.md) et [tools/poste](tools/poste/README.md) |
 
 ## Refaire les images
@@ -764,9 +810,9 @@ python docs/tools/tout.py
 |---|---|
 | **Carte v1.0** | Conçue, relue et contrôlée par logiciel. **Elle n'a jamais été fabriquée** : ses tensions, ses courants et ses durées sont calculés, aucun n'est mesuré. Elle garde le nom v1.0 jusqu'à sa première fabrication, quelles que soient les retouches. |
 | **Support et câblage** | Modélisés en 3D. Le support n'a jamais été imprimé. |
-| **Firmware** | Tourne sur un ESP32 nu. Le mouvement du vérin est simulé ; le vérin, les accus et la charge de la carte ne sont pas pilotés. |
+| **Firmware** | `devkit` tourne sur un ESP32 nu, mouvement simulé. `carte-v1` pilote le vérin, les accus et la charge, mais n'a tourné que sur PC, contre une carte simulée. |
 | **Serveur et pages** | Fonctionnent sur un PC, avec un ESP32 nu ou un module simulé. |
-| **Essais** | 355 vérifications de la logique et 306 du serveur sur PC, 140 du firmware sur un ESP32 nu. Aucun essai avec la carte, un vérin, un détecteur ou un train. Le détail est dans [docs/essais.md](docs/essais.md). |
+| **Essais** | Sur PC : 355 vérifications du circuit, 134 essais de la carte v1.0 simulée, 309 vérifications du serveur. Sur un ESP32 nu : 140 vérifications, avec la version `1.0.0-dev.12`. Aucun essai avec la carte, un vérin, un détecteur ou un train. Le détail est dans [docs/essais.md](docs/essais.md). |
 
 Toutes les vues du module et de la carte sont des images de synthèse.
 

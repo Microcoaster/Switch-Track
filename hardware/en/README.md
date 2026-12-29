@@ -58,18 +58,12 @@ The two 18650 cells are not included. Use two of the same model, **without built
 
 - **Follow the test sheet at the first power-up.** It starts without cells or actuator. Never connect the `B+`, `MID` and `B-` points together: they are wired to the cells with no fuse.
 - **Charging is locked by default.** The board only charges its cells if a program allows it through two signals at once, IO17 and IO2.
-- **Only one program is made for this board: the [test program](../tests/).** It does not supervise charging over time. The board's final program does not exist; the [manual](../manuel/Manual_SwitchTrack_v1.0_EN.pdf), section 16, says what it will have to respect.
+- **Two programs are made for this board, one after the other.**
+  1. The [test program](../tests/), for the first power-up. It checks the board part by part, does nothing by itself, and does not supervise charging over time.
+  2. The real program, `carte-v1`, once the whole sheet has passed. It drives the actuator, watches the cells and manages charging. It is built at the root of the repository: `pio run -e carte-v1 -t upload`. It has only run on a PC, against a simulated board: follow its [first tests](../../docs/en/board-tests-v1.md).
 
 > [!CAUTION]
-> **Do not upload the program of the repository (`src/`) to this board.** It is made for a bare ESP32, where three pins light simple LEDs. On the board, the same pins drive something else:
->
-> | Pin | Bare ESP32 | v1.0 board | What the program would do |
-> |---|---|---|---|
-> | IO2 | Blue LED | Second charge permission | Once connected to the server, it leaves it at 1: one of the two charge locks is lifted. |
-> | IO26 | `LEFT` light | Input 2 of the actuator bridge | It sets it to 1, table on the left. |
-> | IO27 | `RIGHT` light | Wakes the actuator bridge | It sets it to 1, table on the right. |
->
-> During an emergency stop, it blinks IO26 and IO27 **together**: the bridge would wake up and the actuator would be powered in bursts, without the 6 V limit.
+> **Never put the bare ESP32 program (`-e devkit`) on this board.** It would announce moves the actuator does not make, and would not watch the cells. Over the network, `carte-v1` refuses it; over the cable, nothing stops it.
 
 ## Licence
 

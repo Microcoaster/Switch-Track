@@ -1,0 +1,102 @@
+# First tests of the program on the v1.0 board
+
+*French version: [essais-carte-v1.md](../essais-carte-v1.md).*
+
+To be done **after** the [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md), board by board, with every part passed. The sheet uses a test program, which powers the board part by part. Here, the real program, `carte-v1`, is loaded in its place, and you check that it uses the board well.
+
+> [!IMPORTANT]
+> The board has never been built. Everything below is a **proposed** procedure, never followed. The thresholds of the program come from a [simulation](actuator-simulation.md), not from measurements.
+
+**What has no automatic test.** The rules (actuator, cells, charging, self-tuning) are tested on a PC. The file `src/power_v1.cpp` is not: it talks directly to the ESP32. It contains the cut-off of the outputs through the registers, the 500 ms guard, the watchdog, the current reading on two ranges and the sleep mode. As long as part 2 below has not been done, **nothing proves that these guards work**.
+
+Rules: always charge under supervision, on a surface that does not burn. Keep the power switch of the board within reach: a stop sent over the network can get lost. If a step fails: stop, write it down, do not go on to the next one.
+
+Commands are sent with `tools/banc/ordre.js` ([how to use it](../../tools/banc/README.md#envoyer-un-ordre-à-la-main), in French). On Windows, type them in Git Bash. The fields quoted (`power`, `actuator`, `fault`…) are not shown in the pages: read them on `http://localhost:8080/flux`, with the server running. Their meaning is in [the protocol](protocol.md).
+
+## 1. Without cells or actuator, on USB
+
+| Action | Expected |
+|---|---|
+| `pio run -e carte-v1 -t upload` (never `-e devkit`) | The serial port shows `(v1.0)` and the pairing code: write it down |
+| Do the first setup, open `/flux` | `hw`: `v1.0`, `power.source`: `usb`, `battery`: `absent`, charge `blocked` |
+| Wait 15 seconds after power-up | Self-tuning tries and gives up: `actuator_tune_failed`, `no_current`. Normal, the actuator is not there |
+| Ask for a change of track | `failed`, `no_current`, `position`: `unknown`. Nothing gets hot |
+| Oscilloscope or multimeter on the ACTUATOR terminal, during a restart and an upload | 0 V, no spike |
+
+## 2. The guards, actuator unplugged
+
+To be done **before** connecting the actuator. In its place, on the ACTUATOR terminal, a resistor of **47 ohms, 2 W or more**. It lets about 100 mA through: the program believes it sees a stalled motor, and powers the bridge for half a second. It can get hot. Oscilloscope on ACTUATOR, serial port open.
+
+Two test programs cause a fault on purpose, 0.3 seconds after the start of a move. In PowerShell:
+
+```
+$env:MC_EXTRA_FLAGS="-DMC_TEST_CRASH_MS=300"; pio run -e carte-v1 -t upload
+$env:MC_EXTRA_FLAGS="-DMC_TEST_HANG_MS=300";  pio run -e carte-v1 -t upload
+Remove-Item Env:MC_EXTRA_FLAGS;               pio run -e carte-v1 -t upload
+```
+
+| Action | Expected |
+|---|---|
+| Normal program, a `left` command | Voltage on ACTUATOR for about half a second, then `stalled` |
+| **Deliberate crash** (first program), a `left` command | The voltage drops to 0 at the moment of the crash, even before the message on the serial port. The ESP32 restarts, nothing starts again: 0 V |
+| **Frozen task** (second program), a `left` command | The voltage drops to 0 at most 0.6 seconds after the freeze. The ESP32 restarts by itself after about 30 seconds. 0 V all along |
+| RESET button during a move (normal program) | 0 V at once, and at restart |
+
+With the test programs, self-tuning also starts 15 seconds after power-up: send the command before, or let self-tuning cause the fault itself.
+
+**Put the normal program back** (third line) before going on. If the voltage does not drop to 0 in any one of these cases, do not connect the actuator.
+
+## 3. Calibrate the cell reading
+
+Cells in place, between 3.6 and 3.9 V, USB plugged in, no move for 10 seconds. Measure **VBAT** and **MID** with a multimeter (black on GND), then, with these values:
+
+```
+CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3.81}'
+```
+
+Expected: `done`, and `power.cells` equal to the multimeter within 0.02 V. Beyond 8% of difference, the program refuses: the fault is on the board. **Charging stays forbidden before this step.**
+
+## 4. The actuator
+
+Actuator connected, nothing in its travel, track clear.
+
+1. A `left` command, a `right` command. If left and right are swapped: `{"cmd":"set_actuator","invert":true}`.
+2. Actuator mounted on the switch: `{"cmd":"tune_actuator"}`. Expected: five or six moves, then `done`. `state.actuator` gives the measurements and the thresholds.
+3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the [simulated figures](actuator-simulation.md#figures-over-1875-actuators-drawn-at-random). Check `startMa` with an ammeter, table blocked for a short moment. **This is the first real measurement of the project**: write it down.
+4. Twenty strokes in each direction, on USB, on full cells, then on almost empty cells. Expected: always `ok`, `checks` at 1.
+5. Cause each fault, once. Each time the actuator stops and the position becomes `unknown`:
+
+| Action | Expected |
+|---|---|
+| Actuator unplugged before the command | `no_current` |
+| A wire disconnected in the middle of a stroke | `wire_lost`, never `done` |
+| Table blocked by a wooden wedge | `stalled` in less than a second |
+| Emergency stop in the middle of a stroke | Stops at once |
+| Self-tuning with a train on the detector | Refused, `train`, nothing moves |
+| Emergency stop during self-tuning | Stops at once, `failed`, `stopped`, previous settings kept |
+
+## 5. Charging
+
+Only after part 3. With a multimeter during the whole first cycle.
+
+| Action | Expected |
+|---|---|
+| Plug in USB, emergency stop released | `checking`, `testing` (test of the two locks), then `charging`, CHARGE LED steady |
+| Ask for a move during the charge | The charge is cut first, then resumes |
+| Unplug and plug USB back in | The charge stops, then starts again by itself |
+| Let it finish | `full`, no cell above 4.20 V on the multimeter (4.25 V: unplug everything) |
+| Drain to the warning, then to sleep | `battery_low` near 7.2 V, moves refused near 7.0 V, sleep near 6.6 V |
+| Module asleep: press SWITCH, then plug in USB | The button does **nothing**. Only USB wakes it |
+
+The charge stops after twelve hours. This count survives a cable unplugged for less than ten minutes and a restart of the program. **Known limit**: the RESET button and a cut of the cells set it back to zero. Do not use them to prolong a charge that never ends; the voltage limit stays active in every case.
+
+After the test of the two locks, the charger indicator stays monitored: if it shows a charge the program did not allow, the state becomes `fault`, `interlock`. The program can then no longer cut anything itself: **unplug USB**.
+
+## 6. The rest
+
+| Action | Expected |
+|---|---|
+| Turn off the switch in the middle of a stroke | When it comes back, `position`: `unknown`, nothing moves |
+| Remote update from the bench page, with both programs compiled | The v1.0 board program is offered, installed, confirmed |
+
+Copy the measurements into `test/pc/verin.h`, run the tests again, and mark the values "measured" in [actuator-simulation.md](actuator-simulation.md).

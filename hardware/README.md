@@ -58,18 +58,12 @@ Les deux accus 18650 ne sont pas fournis. Il en faut deux du même modèle, **sa
 
 - **Suivre la fiche de tests à la première mise sous tension.** Elle commence sans accus et sans vérin. Ne jamais relier entre eux les points `B+`, `MID` et `B-` : ils sont branchés aux accus sans fusible.
 - **La charge est bloquée par défaut.** La carte ne charge ses accus que si un programme l'autorise par deux commandes à la fois, IO17 et IO2.
-- **Un seul programme est fait pour cette carte : le [programme de test](tests/).** Il ne surveille pas la charge dans la durée. Le programme définitif de la carte n'existe pas ; le [manuel](manuel/Manuel_SwitchTrack_v1.0.pdf), section 16, dit ce qu'il devra respecter.
+- **Deux programmes sont faits pour cette carte, l'un après l'autre.**
+  1. Le [programme de test](tests/), pour la première mise sous tension. Il vérifie la carte partie par partie, ne fait rien tout seul, et ne surveille pas la charge dans la durée.
+  2. Le vrai programme, `carte-v1`, une fois toute la fiche réussie. Il pilote le vérin, surveille les accus et gère la charge. Il se compile à la racine du dépôt : `pio run -e carte-v1 -t upload`. Il n'a tourné que sur PC, contre une carte simulée : suivre ses [premiers essais](../docs/essais-carte-v1.md).
 
 > [!CAUTION]
-> **Ne pas téléverser le programme du dépôt (`src/`) sur cette carte.** Il est fait pour un ESP32 nu, où trois broches allument de simples voyants. Sur la carte, les mêmes broches commandent autre chose :
->
-> | Broche | ESP32 nu | Carte v1.0 | Ce que le programme y ferait |
-> |---|---|---|---|
-> | IO2 | LED bleue | Seconde autorisation de charge | Relié au serveur, il la laisse à 1 : l'un des deux verrous de charge est levé. |
-> | IO26 | Voyant `LEFT` | Entrée 2 du pont du vérin | Il la met à 1, table à gauche. |
-> | IO27 | Voyant `RIGHT` | Réveil du pont du vérin | Il la met à 1, table à droite. |
->
-> Pendant un arrêt d'urgence, il fait clignoter IO26 et IO27 **ensemble** : le pont serait réveillé et le vérin alimenté par à-coups, sans la limite de 6 V.
+> **Ne jamais mettre sur cette carte le programme de l'ESP32 nu (`-e devkit`).** Il annoncerait des mouvements que le vérin ne fait pas, et ne surveillerait pas les accus. Par le réseau, `carte-v1` le refuse ; par le câble, rien ne l'arrête.
 
 ## Licence
 

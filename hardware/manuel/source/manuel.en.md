@@ -8,7 +8,7 @@ pied: MicroCoaster Switch Track v1.0, manual
 <img class="logo" src="{{logo-blanc}}" alt="MicroCoaster">
 <h1>Switch Track</h1>
 <p class="sous">Manual: build, wire, program and operate the motorised track switch</p>
-<dl><div><dt>Board</dt><dd>v1.0</dd></div><div><dt>Program</dt><dd>1.0.0-dev.12</dd></div><div><dt>Edition</dt><dd>B, 29 December 2026</dd></div><div><dt>Hardware licence</dt><dd>CERN-OHL-S v2</dd></div></dl>
+<dl><div><dt>Board</dt><dd>v1.0</dd></div><div><dt>Program</dt><dd>1.0.0-dev.13</dd></div><div><dt>Edition</dt><dd>B, 29 December 2026</dd></div><div><dt>Hardware licence</dt><dd>CERN-OHL-S v2</dd></div></dl>
 </div>
 </section>
 !fin
@@ -71,25 +71,18 @@ A detector, at the bottom of the track, sees the magnet glued under the train go
 > [!IMPORTANT]
 > **The v1.0 board has never been manufactured, and its support has never been printed.** The voltages, currents and times in this manual are design values, taken from the schematic and the datasheets, not measurements. The views of the module are computer renders.
 
-There are two programs, for two different pieces of hardware. The rest of the manual always says which one it means.
+The repository contains three programs. The rest of the manual always says which one it means.
 
-| | The v1.0 board | A bare ESP32 |
-|---|---|---|
-| **What it is** | The board in this repository, with its cells and its actuator | A small off-the-shelf board, "ESP32 Dev Module" |
-| **Its program** | `SwitchTrack_test`, in `hardware/tests` | The module firmware, in `src` |
-| **What you can do** | Check a new board: voltages, LEDs, buttons, detectors, charging, actuator | Everything else: Bluetooth, Wi-Fi, operating pages, automatic mode; the table movement is simulated |
-| **In this manual** | Sections [[service]] and [[programme-carte]] | Sections [[firmware]] to [[conduire]] |
+| Program | For | What it does | In this manual |
+|---|---|---|---|
+| **Test program** `SwitchTrack_test` | A new v1.0 board | Checks the board part by part: voltages, LEDs, buttons, charging, actuator. Does nothing by itself. | Section [[service]] |
+| **Firmware** `carte-v1` | The v1.0 board, once checked | The whole module: actuator, cells, charging, trains, Bluetooth, Wi-Fi, operating pages. | Sections [[firmware]] to [[conduire]] |
+| **Firmware** `devkit` | A bare ESP32, a small off-the-shelf board, "ESP32 Dev Module" | The same without the board's electronics: the table movement is simulated. | Sections [[firmware]] to [[conduire]] |
+
+The `carte-v1` firmware has only run on a PC, against a **simulated** board, actuator and cells.
 
 > [!CAUTION]
-> **Never upload the firmware from `src` to the v1.0 board.** Three pins that light simple LEDs on a bare ESP32 drive something else on the board:
->
-> | Pin | Bare ESP32 | v1.0 board |
-> |---|---|---|
-> | IO2 | Blue LED | Second permission to charge the cells |
-> | IO26 | `LEFT` light | Actuator drive |
-> | IO27 | `RIGHT` light | Wakes the bridge that powers the actuator |
->
-> Once connected to the server, it would lift one of the two charge locks. During an emergency stop, it would blink IO26 and IO27 together: the actuator would jerk at the very moment everything must stop.
+> **Each board has its own firmware. Never put `devkit` on the v1.0 board**: it would announce moves the actuator does not make, and would not watch the cells.
 
 # Safety {#securite}
 
@@ -107,12 +100,12 @@ There are two programs, for two different pieces of hardware. The rest of the ma
 
 - Nothing metallic under the board: the cell holders are underneath.
 - Cells in place: no more ohmmeter, and never one probe tip on two test points at once.
-- Never leave the board charging unattended. The test program does not supervise charging over time.
+- Do not leave the board charging unattended. The test program does not supervise charging over time; the firmware does, but has only been tested in simulation.
 - The `ACTUATOR` terminal outputs up to 8.4 V and 1.1 A. Connect only the actuator to it, and never connect the actuator to `SENSOR`.
 
 **The module**
 
-- Keep fingers, wires and the train clear of the table while it moves.
+- Keep fingers, wires and the train clear of the table while it moves. At the first start-up, it moves by itself to tune itself (section [[auto-reglage]]).
 - A stop sent over the network can be lost. To stop for certain: cut the power.
 - This board is a hobby prototype. It has not been through any electrical safety or electromagnetic compatibility test.
 
@@ -146,7 +139,7 @@ External buttons, optional: two simple contact buttons and a 4-way JST XH connec
 | Multimeter | Commissioning the board. |
 | USB-C cable **that carries data** | Programming. A charge-only cable will not do. |
 | Bench power supply, if possible | The first power-up, limited to 0.5 A. |
-| Computer | The Arduino IDE for the board; Python and Node.js for the firmware and the pages. |
+| Computer | The Arduino IDE for the test program; Python and Node.js for the firmware and the pages. |
 | Bare ESP32, "ESP32 Dev Module" | Trying the firmware and the pages without the board. |
 
 ## Getting the files {#fichiers}
@@ -306,7 +299,7 @@ The `OFF` / `ON` switch cuts the ESP32 and the output of the cells. On `OFF`, th
 2. Power switch on `OFF`, USB unplugged.
 3. Fit the cells following the marks. Connectors at the top, seen from above: the + of `BT1` is on the antenna side, the + of `BT2` on the opposite side.
 
-**The board may stay off on cells right after this.** Its protection waits for a charging current before it closes. Plug in the USB, set the switch to `ON`, and wake the protection with the `W` key of the test program (section [[service]]).
+**The board may stay off on cells right after this.** Its protection waits for a charging current before it closes. Plug in the USB, set the switch to `ON`, and wake the protection with the `W` key of the test program (section [[service]]), or with the `wake_battery` command of the firmware (section [[etalonner]]).
 
 ## Charging {#charger}
 
@@ -328,7 +321,15 @@ Rules to follow:
 - Use a 2 A source: charging draws up to 0.93 A. A weak USB port may give up.
 - Allow 5 to 6 hours for a full charge, by calculation.
 - Charge between 2 and 45 °C. The charger stops by itself outside this range.
-- The test program only runs a 10-second trial. It does not replace a charger: recharge the cells in a shop-bought charger as long as the board has no program that conducts the charge.
+- The test program only runs a 10-second trial. It does not replace a charger.
+
+**With the `carte-v1` firmware**, charging runs by itself, with USB plugged in and the switch on `ON`. The cell reading must first be calibrated (section [[etalonner]]).
+
+- It tests both permissions at every plug-in, then charges if each cell is at 3.00 V or more.
+- It stops when a cell reaches 4.20 V at rest, and after 12 hours in any case.
+- It cuts the charge during a move, an emergency stop or an update.
+
+**On cells**, it gives a warning below 7.2 V in total, no longer moves below 7.0 V, then goes to sleep near 6.6 V. Only USB wakes it: the button does nothing.
 
 # Buttons and LEDs {#commandes}
 
@@ -340,18 +341,27 @@ Rules to follow:
 
 !tableau voyants
 
-`POWER` and `CHARGE` do not depend on any program. The other five LEDs only mean what the ESP32 program makes them mean: the table gives the use they are marked for. The test program lights them one by one.
+`POWER` and `CHARGE` do not depend on any program. The other five LEDs are driven by the `carte-v1` firmware:
+
+| LED | Steady | Blinking |
+|---|---|---|
+| `WIFI` | Connected to the server. | Slowly: waiting to be set up. Fast: no Wi-Fi or no server. |
+| `TRAIN` | A train is on the switch. | |
+| `ERR` | Actuator, cell or charging fault. | One flash every 2 s: weak cells. |
+| `LEFT`, `RIGHT` | This track is in line. | The table is on its way there. Both together: emergency stop. |
+
+The `SWITCH` button has the same presses, short and long, as `BOOT` on a bare ESP32 (next table); it is the `WIFI` LED that goes off, then flickers. The external buttons ask for the left track (`A`) and the right one (`B`).
 
 ## On a bare ESP32 {#commandes-esp32}
 
-The firmware uses the only button and the only LED of an off-the-shelf ESP32. Its `BOOT` button stands in for the `SWITCH` button.
+The `devkit` firmware uses the only button and the only LED of an off-the-shelf ESP32. Its `BOOT` button stands in for the `SWITCH` button.
 
 | Press on `BOOT` | Blue LED while pressed | Effect |
 |---|---|---|
 | Short | | Changes track. |
 | 2 to 5 s | off | After an emergency stop: re-arms, and nothing else. Otherwise: declares the track clear. |
 | 5 to 10 s | flickers | Turns Bluetooth back on for 2 minutes, without erasing anything. |
-| 10 s | | Erases everything: Wi-Fi, server and settings. The module keeps its code. |
+| 10 s | | Erases everything: Wi-Fi, server and settings. The module keeps its code; on the v1.0 board, its calibration and actuator thresholds too. |
 
 | Blue LED (IO2) | Meaning |
 |---|---|
@@ -359,14 +369,14 @@ The firmware uses the only button and the only LED of an off-the-shelf ESP32. It
 | Blinks fast | The Wi-Fi or the server is missing. |
 | Steady | It is connected to the server. |
 
-Two optional LEDs, each with its 330 Ω resistor to ground, show the track: IO26 for `LEFT`, IO27 for `RIGHT`. The one for the target track blinks during the move. Both blink together during an emergency stop.
+Two optional LEDs, each with its 330 Ω resistor to ground, show the track: IO13 for `LEFT`, IO33 for `RIGHT`. The one for the target track blinks during the move. Both blink together during an emergency stop.
 
 # Commissioning the board {#service}
 
 A new board is checked **in the order of the commissioning sheet**, one sheet per board. A printable version, with boxes to fill in, is available: [Commissioning_sheet_SwitchTrack_v1.0_EN.pdf](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf). Allow about 45 minutes, as an estimate.
 
 > [!WARNING]
-> The **only** program to load on the v1.0 board is the test program, `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`. Not the firmware from `src`.
+> For the whole sheet, the board carries the **test program**, `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`. The firmware comes afterwards, once every part has passed (section [[firmware]]).
 
 ## Loading the test program {#charger-test}
 
@@ -418,7 +428,7 @@ Each point is a round pad with its name printed next to it. Exact values and pos
 
 # Installing the firmware {#firmware}
 
-On a **bare ESP32** only. It does everything the module does, except the board's electronics: the change of track is simulated, takes 1.2 s and always succeeds.
+The firmware goes on a **bare ESP32**, to try it, or on the **v1.0 board** that has passed its whole sheet. On a bare ESP32, the change of track is simulated: it takes 1.2 s and always succeeds.
 
 1. Install [Python](https://www.python.org/downloads/), then PlatformIO:
 
@@ -426,26 +436,61 @@ On a **bare ESP32** only. It does everything the module does, except the board's
 pip install platformio
 ```
 
-2. Plug in the ESP32 and run these commands from the root of the repository:
+2. Plug in the ESP32 or the board through USB, and run **the** command that matches it, from the root of the repository:
 
 ```
-python -m platformio run                 # build
-python -m platformio run -t upload       # upload
-python -m platformio device monitor      # show the serial port
+python -m platformio run -e devkit -t upload       # a bare ESP32
+python -m platformio run -e carte-v1 -t upload     # the v1.0 board
 ```
 
-3. Press the ESP32 reset button and note what appears:
+3. Open the serial port, press the reset button and note what appears:
 
 ```
-MicroCoaster Switch Track 1.0.0-dev.12
+python -m platformio device monitor
+```
+
+```
+MicroCoaster Switch Track 1.0.0-dev.13 (v1.0)
   pairing code : 1234 5678
   technical id  : MC-ST-A1B2C3
 ```
+
+On the v1.0 board, the first line ends with `(v1.0)`. On a bare ESP32, there is nothing after the version.
 
 > [!IMPORTANT]
 > **The eight-digit code is the key to the module.** It is drawn at random on the first start, and asked for to pair the module, change its Wi-Fi or erase it. It only appears here: write it on a label stuck to the module. This is the "code de l'étiquette" (code on the label) that the pages mention.
 
 To simulate a train, connect IO14 to `GND` for a moment: detector 1 sees it pass. IO5 does the same for detector 2.
+
+## On the v1.0 board: the first tests {#premiers-essais}
+
+Before trusting the `carte-v1` firmware with the actuator and the cells, follow [docs/en/board-tests-v1.md](docs/en/board-tests-v1.md), in order: without cells or actuator, then the guards, the calibration, the actuator and charging.
+
+The following commands have no button in the pages. They are sent from `tools/banc`, with the server started by `npm run start:essais` (section [[serveur]]). `CODE` is the module code. On Windows, type them in Git Bash: PowerShell removes the quotes.
+
+## Calibrating the cell reading {#etalonner}
+
+Once per board, cells between 3.6 and 3.9 V, USB plugged in, actuator still. Measure `VBAT` and `MID` with a multimeter, then give both values, in volts:
+
+```
+CODE=12345678 node ordre.js MC-ST-A1B2C3 '{"cmd":"calibrate","vbat":7.62,"mid":3.81}'
+```
+
+**Without calibration, the firmware does not charge.** Beyond 8% of difference, it refuses: the fault is on the board.
+
+If the cell protection stays open with USB plugged in, the `{"cmd":"wake_battery"}` command wakes it. It only works once per plug-in.
+
+## Tuning the actuator {#auto-reglage}
+
+> [!WARNING]
+> **The table moves by itself.** Fifteen seconds after power-up, in manual mode, as long as the actuator has never been tuned. The track must be clear.
+
+The actuator has no position sensor: the firmware follows it through its current. It makes five or six moves, in half a minute, measures the current and the duration, then works out its thresholds. Before that, it uses cautious values, taken from a [simulated actuator](docs/en/actuator-simulation.md).
+
+| To | Command |
+|---|---|
+| Start again, after a change of actuator or assembly | `{"cmd":"tune_actuator"}` |
+| Swap left and right, without touching the wires | `{"cmd":"set_actuator","invert":true}` |
 
 # Starting the server {#serveur}
 
@@ -558,7 +603,7 @@ The latch, on the right of the control box, opens the door on the settings. Noth
 
 ## Updating a module {#maj}
 
-The server offers the program built on the same computer. After `python -m platformio run`, a module with another version shows `INSTALLER` (install) in its `MODULE` panel. It downloads the program, checks it, restarts, tries it for 10 seconds, then keeps it. If that fails, it goes back to the old one by itself.
+The server offers each module the program of its board, built on the same computer. After `python -m platformio run -e devkit -e carte-v1`, a module with another version shows `INSTALLER` (install) in its `MODULE` panel. It downloads the program, checks it, restarts, tries it for 10 seconds, then keeps it. If that fails, it goes back to the old one by itself. Over the network, the v1.0 board refuses the program of a bare ESP32; over the cable, nothing checks it.
 
 !figure fig-boitier-module | docs/img/interface/boitier-module.png | Door open, `MODULE` panel: the link to the server, the name, the Wi-Fi, updating and removal.
 
@@ -570,12 +615,15 @@ The server offers the program built on the same computer. After `python -m platf
 |---|---|---|
 | The computer sees no serial port | Power switch on `OFF`, cable without data, missing driver | Switch to `ON`, change the cable, install the "CP210x" driver from Silicon Labs. |
 | The upload does not start | Automatic programming mode failed | Hold `BOOT` during "Connecting…". |
-| Nothing lights up on cells | Protection open after fitting the cells, or cells too low | USB plugged in, `W` key of the test program. Cells at 3.5 V each at least. |
-| `CHARGE` blinks, USB plugged in | Charging not allowed | Normal without a program that allows it. |
+| Nothing lights up on cells | Protection open after fitting the cells, or cells too low | USB plugged in, `W` key of the test program or `wake_battery` command. Cells at 3.5 V each at least. |
+| `CHARGE` blinks, USB plugged in | Charging not allowed | Normal with the test program. With the firmware: calibrate the cell reading, then check the emergency stop and the voltage of each cell. |
+| The module goes off on cells and the button does nothing | Cells almost empty: it has gone to sleep | Plug in USB. |
+| `ERR` steady | Actuator, cell or charging fault | With the server running, open `http://localhost:8080/flux`: `fault`, `power` and `actuator` give the cause there. Their meaning is in the [protocol](docs/en/protocol.md). |
+| A move fails, position unknown | Actuator unplugged, wire cut or table blocked | Check the terminal and the travel, then ask for a track again. |
 | `CHARGE` stays **steady** without permission | A charge lock has failed | Unplug the USB, remove the cells, stop using the board. |
 | The board restarts while charging | USB port too weak | Use a 2 A source. |
 | "Defaut signale par le pilote du verin" (actuator driver fault) | `BUS` too low during the move | Measure `BUS`, change the USB port or cable. |
-| The table moves the wrong way | Actuator wires crossed | Swap them on `ACTUATOR`. |
+| The table moves the wrong way | Actuator wires crossed | Swap them on `ACTUATOR`, or send the `invert` command. |
 | "Courant presque nul" (almost no current) | Actuator unplugged, or already at the end of its travel | Try the other direction, then check the terminal. |
 | A detector sees nothing | Sensor made for 5 V, magnet too far or upside down | Use a sensor that works from 2.7 V; flip the magnet or bring it closer. |
 
@@ -662,7 +710,7 @@ The full list, with LCSC part numbers, is in [the BOM](hardware/fabrication/BOM_
 
 # Writing a program for the board {#programme-carte}
 
-What the hardware requires from anyone programming the v1.0 board. The test program applies part of it; it does not conduct a full charge.
+What the hardware requires from anyone programming the v1.0 board. The `carte-v1` firmware applies these rules; it serves as an example, in `src`. The test program only applies part of them.
 
 ## At start-up {#prog-demarrage}
 
@@ -674,7 +722,8 @@ What the hardware requires from anyone programming the v1.0 board. The test prog
 
 - IO27 at 1 only during a move. Use PWM on IO25 or IO26 to stay at 6 V on average.
 - During the PWM off-time, brake (both inputs at 1) rather than coast: the bridge does not measure the current while coasting.
-- End of travel: the current rises, then falls. Start from a threshold of 100 mA, **to be adjusted on the real actuator**, held for 50 ms: below about 68 mA, the ESP32 reading is not reliable. If the current never rises, the actuator is unplugged or already at the end of its travel.
+- End of travel: the current rises, then falls. **A zero current does not prove the arrival**: a cut wire gives the same thing. `carte-v1` checks with two 8 ms pulses, motor stopped: once arrived, the actuator only lets current through the other way.
+- An actuator of this kind may draw only 40 to 80 mA with no load, according to the data sheets. The wide measuring range of the ESP32 sees nothing below 65 mA; a finer range goes down to 35 mA. `carte-v1` starts from 80 mA for "current flows" and 50 mA for "may have arrived", two thresholds **taken from a simulation**, then tunes them on the real actuator (section [[auto-reglage]]).
 - Always set a maximum time. On cells, do not start a move below 7.0 V in total.
 - IO34 or IO16 at 0: stop at once.
 
@@ -689,7 +738,7 @@ What the hardware requires from anyone programming the v1.0 board. The test prog
 - At every plug-in, test both locks: with IO17 alone, the IO21 signal blinks; with IO2 alone, it stays at 1.
 
 > [!WARNING]
-> Two cases need a test on a real board before being automated: charging while the cell protection is open, because readings are then not reliable, and recharging a cell between 2.5 and 3.0 V. Until then, every charge stays supervised.
+> Two cases need a test on a real board before being automated: charging while the cell protection is open, because readings are then not reliable, and recharging a cell between 2.5 and 3.0 V. `carte-v1` only wakes the protection on command, and never charges below 3.00 V.
 
 ## Locking the board {#prog-verrou}
 
@@ -707,7 +756,8 @@ The ESP32 can refuse a program that is not signed (secure boot), encrypt its mem
 | Holes and pads | Nothing within 0.25 mm of a non-plated hole, nothing under the heads of the M3 screws. |
 | Manufacturing files | The same 189 parts in the BOM, the placement and the netlist. |
 | Test program | Builds without errors for the ESP32. It has not run on any board. |
-| Firmware | Tested on a PC and on a bare ESP32: [docs/en/tests.md](docs/en/tests.md). |
+| `devkit` firmware | Tested on a PC and on a bare ESP32: [docs/en/tests.md](docs/en/tests.md). |
+| `carte-v1` firmware | 134 tests passed on a PC, against a simulated board, actuator and cells. It has not run on any board. |
 
 ## Known limits {#limites-connues}
 
@@ -716,6 +766,7 @@ The ESP32 can refuse a program that is not signed (secure boot), encrypt its mem
 | The ESP32 antenna points towards the actuator | The Wi-Fi range inside the assembled module has to be measured. |
 | The temperature sensor sits between the cells, without touching them | It measures the air. A dab of thermal paste improves the reading. |
 | On USB, the actuator only gets about 4.8 V | It is slower, and the H-bridge, which needs 4.5 V, has only 0.3 V of margin. |
+| The actuator thresholds come from a simulation | They are to be checked on a real actuator, like the currents and the durations. |
 | A detector sees a magnet pass, not a train standing | A train stopped between two detectors is invisible. |
 | The network is neither encrypted nor protected by an account | Keep it on the home network. |
 
@@ -731,6 +782,8 @@ The ESP32 can refuse a program that is not signed (secure boot), encrypt its mem
 | [3D view of the board](hardware/vue3d/SwitchTrack_3D.html) | To download and open in a browser. |
 | [Protocol](docs/en/protocol.md) | Every message between a module and the server. |
 | [Tests](docs/en/tests.md) | What is tested, and what is not. |
+| [First tests of the firmware](docs/en/board-tests-v1.md) | What to check on the v1.0 board, in order. |
+| [Simulated actuator](docs/en/actuator-simulation.md) | Where the actuator thresholds come from. |
 | [Server](tools/banc/README.md), in French | Its settings, its ports, its tests. |
 
 ## Board revisions {#revisions}
@@ -744,7 +797,7 @@ The board keeps the name **v1.0** until it is first manufactured.
 | Edition | Date | Contents |
 |---|---|---|
 | A | 27 December 2026 | Description of the board. |
-| B | 29 December 2026 | Mounting, wiring, programs, operating pages, troubleshooting. Board up to date. |
+| B | 29 December 2026 | Mounting, wiring, programs, operating pages, troubleshooting. Board up to date. `carte-v1` firmware: charging, calibration, self-tuning. |
 
 ## Licences {#licences}
 

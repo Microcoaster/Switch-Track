@@ -1,22 +1,24 @@
-# Premiers essais du firmware sur la carte v1.0
+# Premiers essais du programme sur la carte v1.0
 
-À faire **après** la [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md), carte par carte, toutes parties réussies.
+*Version anglaise : [board-tests-v1.md](en/board-tests-v1.md).*
+
+À faire **après** la [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md), carte par carte, toutes parties réussies. La fiche emploie un programme de test, qui met la carte sous tension partie par partie. Ici, on charge à sa place le vrai programme, `carte-v1`, et on vérifie qu'il s'en sert bien.
 
 > [!IMPORTANT]
-> Aucune carte n'a encore été fabriquée. Tout ce qui suit est une procédure **proposée**. Les seuils du programme viennent d'une [simulation](verin-simulation.md), pas de mesures.
+> La carte n'a jamais été fabriquée. Tout ce qui suit est une procédure **proposée**, jamais suivie. Les seuils du programme viennent d'une [simulation](verin-simulation.md), pas de mesures.
 
 **Ce qui n'a aucun essai automatique.** Les règles (vérin, accus, charge, auto-réglage) sont essayées sur PC. Le fichier `src/power_v1.cpp`, lui, ne l'est pas : il parle directement à l'ESP32. Il contient la coupure des sorties par les registres, la garde de 500 ms, le chien de garde, la mesure du courant sur deux plages et la veille. Tant que la partie 2 ci-dessous n'est pas faite, **rien ne prouve que ces gardes marchent**.
 
 Règles : charge toujours sous surveillance, sur une surface qui ne brûle pas. Interrupteur de la carte à portée de main : l'arrêt envoyé par le réseau peut se perdre. Une étape échoue : on s'arrête, on note, on ne passe pas à la suivante.
 
-Les ordres s'envoient avec `tools/banc/ordre.js` ([mode d'emploi](../tools/banc/README.md)).
+Les ordres s'envoient avec `tools/banc/ordre.js` ([mode d'emploi](../tools/banc/README.md#envoyer-un-ordre-à-la-main)). Sous Windows, les taper dans Git Bash. Les champs cités (`power`, `actuator`, `fault`…) ne s'affichent pas dans les pages : les lire sur `http://localhost:8080/flux`, serveur lancé. Leur sens est dans [le protocole](protocole.md).
 
 ## 1. Sans accus ni vérin, sur USB
 
 | Geste | Attendu |
 |---|---|
 | `pio run -e carte-v1 -t upload` (jamais `-e devkit`) | Le port série affiche `(v1.0)` et le code d'appairage : le noter |
-| Mettre en route, ouvrir le banc | `hw` : `v1.0`, `power.source` : `usb`, `battery` : `absent`, charge `blocked` |
+| Mettre en route, ouvrir `/flux` | `hw` : `v1.0`, `power.source` : `usb`, `battery` : `absent`, charge `blocked` |
 | Attendre 15 secondes après l'allumage | L'auto-réglage essaie et abandonne : `actuator_tune_failed`, `no_current`. Normal, le vérin n'est pas là |
 | Demander un changement de voie | `failed`, `no_current`, `position` : `unknown`. Rien ne chauffe |
 | Oscilloscope ou multimètre sur le bornier ACTUATOR, pendant un redémarrage et un téléversement | 0 V, sans à-coup |
@@ -95,6 +97,6 @@ Après l'essai des deux blocages, le témoin du chargeur reste surveillé : s'il
 | Geste | Attendu |
 |---|---|
 | Couper l'interrupteur en pleine course | Au retour, `position` : `unknown`, rien ne bouge |
-| Mise à jour à distance depuis le banc | Le programme de la carte v1.0 est proposé, installé, confirmé |
+| Mise à jour à distance depuis le banc, les deux programmes compilés | Le programme de la carte v1.0 est proposé, installé, confirmé |
 
 Reporter les mesures dans `test/pc/verin.h`, relancer les essais, et marquer les valeurs « mesurées » dans [`verin-simulation.md`](verin-simulation.md).

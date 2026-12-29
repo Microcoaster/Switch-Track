@@ -13,7 +13,7 @@
 A small electric actuator slides a section of track by 30 mm, and the train goes straight on or takes the other branch. An ESP32 board drives the move, watches the trains and answers a web page open on a computer at home.
 
 <p align="center"><img src="docs/anim/bascule.webp" alt="The table slides from one side to the other and changes the track in line with the rails" width="100%"></p>
-<p align="center"><em>Figure 2. The table slides from <code>LEFT</code> to <code>RIGHT</code> and back, driven by the actuator rod. One track change takes 1.2 s here, the duration simulated by the firmware.</em></p>
+<p align="center"><em>Figure 2. The table slides from <code>LEFT</code> to <code>RIGHT</code> and back, driven by the actuator rod. One track change takes 1.2 s here, the duration simulated by the bare ESP32 program.</em></p>
 
 | In short | |
 |---|---|
@@ -209,8 +209,12 @@ Charging two lithium cells in series without watching each of them is dangerous.
 </picture>
 <p align="center"><em>Figure 23. How a charge runs, cell by cell. The program measures each cell and only allows charging from 3.00 V up. It takes 5 to 6 h, 12 h at most, stops at 4.20 V at rest and resumes below 4.15 V. Calculated sequence, time axis not to scale.</em></p>
 
+The board's own program, `carte-v1`, applies these rules. Before the first charge, it requires the cell reading to be calibrated with a multimeter. Each time USB is plugged in, it tries the two permissions one after the other: if a lock lets current through, it allows nothing. It cuts the charge during a move, an emergency stop or an update.
+
+When the cells run low, the module gives a warning below 7.2 V, refuses to move below 7.0 V, then goes to sleep near 6.6 V. Only USB wakes it.
+
 > [!IMPORTANT]
-> The firmware in this repository does not manage charging. The diagram shows two things: what the board guarantees by itself (nothing charges without both permissions), and the rules a charging program must apply. These rules are detailed in the [design report](hardware/RAPPORT_SwitchTrack_v1.0.md#ce-que-le-logiciel-doit-respecter) (in French).
+> This charging has only been tested on a PC, with **simulated** cells and charger. The first real charge is done under supervision, multimeter in hand, following the [first tests of the program](docs/en/board-tests-v1.md#5-charging).
 
 ## Connectors, LEDs and buttons
 
@@ -269,18 +273,18 @@ The opposite edge carries seven LEDs, the main switch and the `SWITCH` button:
 |---|---|---|---|
 | `POWER` | white | the board is powered | |
 | `CHARGE` | red | charging | charge not allowed, or fault |
-| `WIFI` | green | connected to the server | looking for the connection |
+| `WIFI` | green | connected to the server | slowly: waiting for its first setup; fast: no Wi-Fi or no server |
 | `TRAIN` | white | train detected | |
-| `ERR` | red | cell or actuator fault | |
+| `ERR` | red | actuator, cell or charging fault | one flash every 2 s: weak cells |
 | `LEFT` | green | straight track in line | the table is on its way |
 | `RIGHT` | yellow | diverging track in line | the table is on its way |
 
-`POWER` and `CHARGE` are driven by the circuit. The other five are driven by the ESP32; the table gives the role intended for each.
+`POWER` and `CHARGE` are driven by the circuit. The other five are driven by the `carte-v1` program. During an emergency stop, `LEFT` and `RIGHT` blink together.
 
 | Control | Effect |
 |---|---|
 | `OFF` / `ON` | Turns the board on or off. On `OFF`, it does not charge and cannot be programmed. |
-| `SWITCH` | Asks for a track change. |
+| `SWITCH` | Short press: changes track. Long presses are those of the bare ESP32 button: [the button](#the-firmware). |
 | `RESET` | Restarts the ESP32. |
 | `BOOT` | Held during a restart, it opens the programming mode. It erases nothing. |
 
@@ -345,7 +349,7 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
 | Upper cell, `BT1` | total − lower cell | 7.76 − 3.80 = 3.96 V |
 | Actuator current | V(`IO36`) ÷ 2.2 | 1.10 V → 0.50 A |
 
-Read the cell voltages with the charge stopped and the actuator at rest. Each board must be calibrated once with a multimeter: without that, the error can reach 0.3 V on the upper cell.
+Read the cell voltages with the charge stopped and the actuator at rest. Each board must be calibrated once with a multimeter, using the [`calibrate`](docs/en/protocol.md#the-commands-of-the-v10-board) command: without that, the error can reach 0.3 V on the upper cell, and the program refuses to charge.
 
 | Pin | What to avoid |
 |---|---|
@@ -359,18 +363,32 @@ Read the cell voltages with the charge stopped and the actuator at rest. Each bo
 
 An ESP32 watches the detectors, changes the track and talks to a server on the home network. **The module decides, the server asks**: a command can be refused, and the answer always says why. Without Wi-Fi, the button, the detectors, the sequences and the lock keep working; the module reconnects on its own.
 
-Version `1.0.0-dev.12` targets a **bare ESP32**, a plain development kit. The move of the table is simulated there: it takes 1.2 s and always succeeds.
+Version `1.0.0-dev.13` gives **two programs**, made from the same sources.
+
+| Program | For | The move |
+|---|---|---|
+| `devkit` | A bare ESP32, a plain development kit | Simulated: it takes 1.2 s and always succeeds. |
+| `carte-v1` | The v1.0 board | The real actuator, with the cells and charging. |
+
+The `carte-v1` program has never run on a board. Its logic is tested on a PC, against a **simulated** board, actuator and cells.
 
 > [!CAUTION]
-> **Do not flash this firmware onto the v1.0 board.** Three pins that light simple LEDs on a bare ESP32 drive something else on the board.
->
-> | Pin | Bare ESP32 | v1.0 board |
-> |---|---|---|
-> | `IO2` | Blue LED | Second permission to charge the cells |
-> | `IO26` | `LEFT` light | Actuator drive |
-> | `IO27` | `RIGHT` light | Wakes the H-bridge |
->
-> Once connected to the server, it would leave `IO2` at 1 and lift one of the two charge locks. During an emergency stop, it would blink `IO26` and `IO27` together: the actuator would jerk at the very moment it must stop. The only program made for the board is its [test program](hardware/tests/SwitchTrack_test/SwitchTrack_test.ino).
+> **Each board has its own program**: `-e devkit` for a bare ESP32, `-e carte-v1` for the board. Never put the bare ESP32 program on the board: it would announce moves the actuator does not make, and would not watch the cells.
+
+Two safeguards limit the consequences of a mistake. The build stops if a light or a button is placed on an actuator or charging pin. Over the network, the v1.0 board refuses a program that is not its own; the cable checks nothing.
+
+### How the board senses its actuator
+
+The actuator has only two wires, and no position sensor. The program follows it through its **current**.
+
+- **The arrival is checked.** At the end of its travel, the actuator cuts itself off and the current drops to zero. A cut wire would give the same thing. So the program sends two very short pulses, one each way: once arrived, the actuator only answers the other way; unplugged, it answers neither.
+- **Faults stop the move**: table blocked, wire cut, stroke too long or too short, cells too weak, chip fault. The position becomes `unknown`, and the answer says why.
+- **Self-tuning adapts the thresholds to the real actuator.** At the first start-up, 15 s after power-up and in manual mode, the table makes five or six moves by itself, in half a minute. The program measures the current and the duration, then works out its thresholds. If the measurements do not agree, it keeps the starting values and says so. The `tune_actuator` command runs it again.
+
+The starting values come from a **computed model**, based on seller data sheets: [the simulated actuator](docs/en/actuator-simulation.md).
+
+> [!WARNING]
+> Self-tuning moves the table without being asked. Until it is done, the track must be clear at every power-up.
 
 ### How the table decides to move
 
@@ -412,19 +430,27 @@ In automatic mode, a pass starts the sequence: count, wait for the track to clea
 Python and [PlatformIO](https://platformio.org) are needed. From the root of the repository:
 
 ```sh
-pio run                      # builds
-pio run -t upload            # flashes a bare ESP32
-pio device monitor           # reads the serial port: the module code is shown there at start-up
+pio run -e devkit -e carte-v1       # builds both programs
+pio run -e devkit -t upload         # flashes a bare ESP32
+pio run -e carte-v1 -t upload       # flashes the v1.0 board
+pio device monitor                  # reads the serial port: the module code is shown there at start-up
 ```
 
-The circuit logic does not depend on the ESP32. It is tested on a PC, with any C++ compiler:
+The logic does not depend on the ESP32. It is tested on a PC: the first command also plays the simulated v1.0 board; the second only needs a C++ compiler.
 
 ```sh
+pio test -e native                  # 134 tests of the simulated board, 355 checks of the circuit
+
 g++ -std=c++17 -Wall -Wextra -o test_circuit test/test_circuit.cpp src/circuit.cpp
-./test_circuit               # 355 checks
+./test_circuit                      # the 355 checks alone
 ```
 
-The built program takes 61.6% of the slot reserved for it and 18.5% of the RAM. On every pull request, GitHub runs these tests and the build again.
+| Program | Room taken in its slot | RAM |
+|---|---|---|
+| `devkit` | 61.7% | 18.5% |
+| `carte-v1` | 37.3% | 18.7% |
+
+On every pull request, GitHub runs these tests and both builds again.
 
 <details>
 <summary><b>The files of <code>src/</code></b></summary>
@@ -440,28 +466,42 @@ The built program takes 61.6% of the slot reserved for it and 18.5% of the RAM. 
 | `pairing.cpp` | First setup over Bluetooth. | yes |
 | `updater.cpp` | Update over the network, trial, rollback. | yes |
 | `circuit.cpp` | The circuit logic: passes, sequence, lock. | no |
-| `switch_track.cpp` | The switch: detectors, move, emergency stop, lights. | no |
+| `switch_track.cpp` | The switch: commands, move, train present, emergency stop. | no |
+| `button.h`, `lights.h` | The gestures of the button, what the lights show. | partly |
+| `sensors.cpp` | The two detectors, read by interrupt. | no |
+| `board.h`, `board_devkit.h`, `board_v1.h`, `pin_rules.h` | The pins of each board, and the rule that protects those of the actuator and charging. | no |
+| `image_tag.h` | The tag that says which board a program is for. | yes |
+| `mover.h` | What moves the table: the real actuator, or the simulated move. | no |
+| `actuator.cpp`, `current_sense.h`, `tuner.cpp` | v1.0 board: the actuator, the reading of its current, self-tuning. | no |
+| `battery.cpp`, `charger.cpp` | v1.0 board: the cells and their charge. | no |
+| `power.cpp`, `power_v1.cpp` | v1.0 board: the rules that link actuator, cells and charge, then the pins and the guards. | no |
 
 </details>
 
 <details>
-<summary><b>The button and the pins of the bare ESP32</b></summary>
+<summary><b>The button, and the pins of the bare ESP32</b></summary>
 
 <br>
 
-| Press on `BOOT` | Effect |
+The button is `BOOT` on a bare ESP32, `SWITCH` on the v1.0 board. The blue LED, or the `WIFI` light, goes off at 2 s and flickers at 5 s: that is when to release.
+
+| Press | Effect |
 |---|---|
 | Short | Changes track. |
 | 2 to 5 s | Resets after an emergency stop. Otherwise, declares the track clear. |
 | 5 to 10 s | Turns Bluetooth back on for 2 minutes, to change the Wi-Fi. |
-| 10 s | Erases the settings. The module code is kept. |
+| 10 s | Erases the settings. The module code is kept, and so are the cell calibration and the actuator thresholds. |
+
+On the v1.0 board, the external buttons `A` and `B` ask for the left track and the right one.
+
+The pins of the bare ESP32:
 
 | Pin | Role |
 |---|---|
 | `IO0` | `BOOT` button |
 | `IO2` | Blue LED. Slow blink: waiting for its settings. Fast: no Wi-Fi or no server. Steady: connected. |
 | `IO14`, `IO5` | Detectors 1 and 2, active when connected to ground |
-| `IO26`, `IO27` | `LEFT` and `RIGHT` lights, optional |
+| `IO13`, `IO33` | `LEFT` and `RIGHT` lights, optional, the same pins as on the v1.0 board |
 
 </details>
 
@@ -515,7 +555,7 @@ An example followed end to end in a copy of the repository: `reset_count`, a com
 
 The common base (Wi-Fi, messages, first setup, updates) serves every MicroCoaster module. A new module changes the mechanics, not the link.
 
-1. **Start from `src/`.** Keep `guard.h`, `link`, `pairing`, `updater` and most of `config.h`. Replace `switch_track` and `circuit` with the mechanics of the new module.
+1. **Start from `src/`.** Keep `guard.h`, `link`, `pairing`, `updater`, `image_tag.h` and most of `config.h`. Replace `switch_track` and `circuit` with the mechanics of the new module. Another board needs its own `board_….h` file and its target in `platformio.ini`.
 2. **Give it a two-letter prefix** in `config.h`: `MC-ST-…` becomes `MC-XX-…`. The server accepts any prefix of two capital letters.
 3. **Say what it is**: `type` and `name` in `sendStatus()` (`main.cpp`), `type`, `name` and Bluetooth name in `pairing.cpp`, name of the setup network in `link.cpp`.
 4. **Choose what `state` contains.** Keep `stopped`, `lock`, `rssi` and `uptime`: the pages use them.
@@ -629,7 +669,7 @@ The same server also provides the [test bench](tools/banc/README.md), which show
 ```sh
 node tools/poste/regles.test.js     # 28 tests: what the page shows
 node tools/poste/gestes.test.js     # 12 tests: holding, stopping
-node tools/banc/securite.js         # 306 checks of the server
+node tools/banc/securite.js         # 309 checks of the server
 ```
 
 ## The protocol
@@ -678,8 +718,8 @@ The end user is not meant to program the board. Protections come first in the so
 | **Posing as a module** | Each module has an eight-digit code. The server keeps only a fingerprint of it and blocks after ten wrong codes. |
 | **Writing to a module** | A module only publishes on its own topics. Only the server sends commands, rebuilt field by field. |
 | **Changing its Wi-Fi, erasing it** | The module demands its code. Over Bluetooth, ten wrong codes block it for 5 minutes. |
-| **Replacing its program over the network** | The update comes from the server. The module checks its SHA-256 fingerprint, tries it for 10 s, and goes back to the old program if it fails. |
-| **Charging the cells** | Nothing charges without two separate permissions. The circuit itself enforces it. |
+| **Replacing its program over the network** | The update comes from the server. The module checks its SHA-256 fingerprint, tries it for 10 s, and goes back to the old program if it fails. It also refuses the program of another board: this prevents a mistake, not malice. |
+| **Charging the cells** | Nothing charges without two separate permissions. The circuit itself enforces it. Calibrating, setting or waking this part requires the module code. |
 
 The limits are known. Nothing is encrypted: the code and the Wi-Fi password travel in clear, and this protocol is made for a home network. The fingerprint of an update protects against a damaged file, not a malicious one, because it is not signed. Finally, the USB port stays open: whoever holds the board can put another program on it.
 
@@ -704,9 +744,11 @@ They are feasible on this board. They also burn fuses inside the ESP32, with no 
    ```
 
 3. **Check the placement before paying.** Compare the manufacturer's picture with the [board drawing](hardware/fabrication/PCB_SwitchTrack_v1.0.pdf): this is where the direction of every polarised part is checked.
-4. **Commission the board** with the [commissioning sheet](hardware/en/TEST_SHEET_SwitchTrack_v1.0.md), also [for printing](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf), and its [test program](hardware/tests/SwitchTrack_test/SwitchTrack_test.ino). It starts without cells or actuator, and goes from the least to the most risky step.
-5. **Fit the board under the track** and wire the actuator and the detector, as in [The mechanism and its assembly](#the-mechanism-and-its-assembly). The support is defined by the 3D model, in [`tools/pupitre/maquette.js`](tools/pupitre/maquette.js); the repository contains no file for printing it.
-6. **Try the software on a bare ESP32**, or without hardware, with the commands in [The web app](#the-web-app).
+4. **Commission the board** with the [commissioning sheet](hardware/en/TEST_SHEET_SwitchTrack_v1.0.md), also [for printing](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf), and its [test program](hardware/tests/SwitchTrack_test/SwitchTrack_test.ino). It starts without cells or actuator, and goes from the least to the most risky step. This test program does nothing by itself: it serves to check the board, not to run it.
+5. **Load the real program**, `carte-v1`, once the whole sheet has passed, and follow the [first tests of the program](docs/en/board-tests-v1.md): the guards first, then the calibration of the cells, the actuator and charging.
+6. **Fit the board under the track** and wire the actuator and the detector, as in [The mechanism and its assembly](#the-mechanism-and-its-assembly). The support is defined by the 3D model, in [`tools/pupitre/maquette.js`](tools/pupitre/maquette.js); the repository contains no file for printing it.
+
+To try the software without the board, a bare ESP32 with the `devkit` program is enough, or no hardware at all: see [The web app](#the-web-app).
 
 > [!WARNING]
 > Never connect the test points `B-` and `MID` together: that would short-circuit a cell, with no fuse in between.
@@ -716,8 +758,8 @@ They are feasible on this board. They also burn fuses inside the ESP32, with no 
 ```text
 Switch-Track/
 ├── src/                  the ESP32 firmware
-├── test/                 its tests on a PC
-├── platformio.ini        its build
+├── test/                 its tests on a PC, with the simulated v1.0 board
+├── platformio.ini        its two programs, devkit and carte-v1
 ├── tools/
 │   ├── banc/             the server, the test bench and the simulated module
 │   ├── poste/            the driving pages: the operator boxes
@@ -733,6 +775,8 @@ Switch-Track/
 ├── docs/
 │   ├── protocole.md      the messages, the commands, the first setup
 │   ├── essais.md         what is tested, and what is not
+│   ├── essais-carte-v1.md   the first tests of the program on the board
+│   ├── verin-simulation.md  the simulated actuator and the thresholds it gives
 │   ├── img/  anim/       the pictures and the animations
 │   ├── en/               the documents and the diagrams in English
 │   └── tools/            what makes every picture
@@ -746,6 +790,8 @@ Switch-Track/
 | Understand a design choice | [The design report](hardware/RAPPORT_SwitchTrack_v1.0.md) (in French) |
 | Write a client or a new module | [docs/en/protocol.md](docs/en/protocol.md) |
 | Know what has been tested | [docs/en/tests.md](docs/en/tests.md) |
+| Put the program on the board | [docs/en/board-tests-v1.md](docs/en/board-tests-v1.md) |
+| Understand the actuator thresholds | [docs/en/actuator-simulation.md](docs/en/actuator-simulation.md) |
 | Set up the server, drive | [tools/banc](tools/banc/README.md) and [tools/poste](tools/poste/README.md) (in French) |
 
 ## Making the pictures again
@@ -764,9 +810,9 @@ python docs/tools/tout.py
 |---|---|
 | **v1.0 board** | Designed, reviewed and checked by software. **It has never been manufactured**: its voltages, currents and durations are calculated, none is measured. It keeps the name v1.0 until it is first manufactured, whatever the touch-ups. |
 | **Support and wiring** | Modelled in 3D. The support has never been printed. |
-| **Firmware** | Runs on a bare ESP32. The actuator move is simulated; the board's actuator, cells and charging are not driven. |
+| **Firmware** | `devkit` runs on a bare ESP32, with a simulated move. `carte-v1` drives the actuator, the cells and charging, but has only run on a PC, against a simulated board. |
 | **Server and pages** | Work on a PC, with a bare ESP32 or a simulated module. |
-| **Tests** | 355 checks of the logic and 306 of the server on a PC, 140 of the firmware on a bare ESP32. No test with the board, an actuator, a detector or a train. The details are in [docs/en/tests.md](docs/en/tests.md). |
+| **Tests** | On a PC: 355 checks of the circuit, 134 tests of the simulated v1.0 board, 309 checks of the server. On a bare ESP32: 140 checks, with version `1.0.0-dev.12`. No test with the board, an actuator, a detector or a train. The details are in [docs/en/tests.md](docs/en/tests.md). |
 
 All the views of the module and of the board are computer renders.
 

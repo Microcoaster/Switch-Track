@@ -113,7 +113,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 - ◆ : broche lue par l'ESP32 à la mise sous tension.
 - IO34, IO35, IO36 et IO39 n'ont pas de résistance interne : tout est sur la carte.
 - IO6 à IO11 servent à la mémoire du module et n'en sortent pas.
-- Le firmware du dossier `src` ne suit pas ce brochage : il vise un ESP32 nu et **ne doit pas être téléversé sur cette carte**.
+- Deux programmes suivent ce brochage : le programme de test et le firmware `carte-v1`. Le firmware `devkit` vise un ESP32 nu : **ne pas le mettre sur cette carte**.
 
 !html
 </div><div>
@@ -150,7 +150,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 
 !tableau voyants
 
-`POWER` et `CHARGE` ne dépendent d'aucun programme. Les cinq autres sont allumées par l'ESP32, à 0 ; le tableau dit l'usage pour lequel elles sont gravées.
+`POWER` et `CHARGE` ne dépendent d'aucun programme. Les cinq autres sont allumées par l'ESP32, à 0 ; le tableau dit ce qu'elles montrent avec le firmware `carte-v1`.
 
 !html
 </div></div>

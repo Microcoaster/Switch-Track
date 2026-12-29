@@ -5,21 +5,22 @@
 Each behaviour of the module, with the test that covers it.
 
 > [!IMPORTANT]
-> Nothing here has been tested with the v1.0 board, a real actuator, a real detector or a real train. The board has never been built. The "ESP32" tests run on a bare ESP32, where the move of the table is simulated.
+> Nothing here has been tested with the v1.0 board, a real actuator, a real detector or a real train. The board has never been built: its program runs on a PC, against a **simulated** board, actuator and cells. The "ESP32" tests run on a bare ESP32, where the move of the table is simulated.
 
 ## The test suites
 
 | Suite | What it tests | Result | To run it again |
 |---|---|---|---|
 | **Circuit logic** | Sequences, detectors, emergency stop and sorting of commands, on a PC, with simulated time. | 355 checks, 0 failures. Run again at each pull request. | [test/](../../test/README.md) (in French) |
-| **Server** | Rights, wrong codes, damaged messages, rate limits. No hardware. | 306 checks, 0 failures. | `node tools/banc/securite.js` |
+| **Simulated v1.0 board** | The `carte-v1` program on a PC: actuator, self-tuning, cells, charging, pins, buttons, lights. | 134 tests passed, on `1.0.0-dev.13`. Run again at each pull request. | `pio test -e native` |
+| **Server** | Rights, wrong codes, damaged messages, rate limits. No hardware. | 309 checks, 0 failures. | `node tools/banc/securite.js` |
 | **Station rules** | What the page shows depending on the state of the modules. | 28 tests passed. | `node tools/poste/regles.test.js` |
 | **Station gestures** | Hold, stop, by keyboard and by touch. | 12 tests passed. | `node tools/poste/gestes.test.js` |
 | **ESP32, main suite** | The real program on a bare ESP32, through the server. | 140 checks, 0 failures, on `1.0.0-dev.12`. | [tools/banc](../../tools/banc/README.md#essayer-un-esp32) (in French) |
 | **ESP32, maintenance** | Button, Bluetooth, Wi-Fi, forgetting a module. | 19 checks, 0 failures, on `1.0.0-dev.10`. | same |
 | **ESP32, update** | An update over the network. | 7 checks, 0 failures, on `1.0.0-dev.10`. | same |
 
-In the tables below, **PC** means the circuit logic and **ESP32** the last three suites. An empty cell means: not covered by that suite.
+In the tables below, **PC** means the circuit logic and **ESP32** the last three suites. An empty cell means: not covered by that suite. The ESP32 suites have not been run again with `1.0.0-dev.13`.
 
 ## Commands and messages
 
@@ -133,13 +134,39 @@ In the tables below, **PC** means the circuit logic and **ESP32** the last three
 | Commands during the download: refused | ESP32 |
 | Program that never connects: back to the old one in 90 s | ESP32, once |
 
+## The v1.0 board, simulated
+
+The real driver code runs on a PC against a computed actuator. Nothing is measured: currents and durations come from seller data sheets, with wide margins ([the model and its figures](actuator-simulation.md)).
+
+| Behaviour | Test |
+|---|---|
+| Arrival recognised in both directions, on USB and on cells; a hundred round trips in a row | simulated |
+| 250 different actuators, cold, hot, from 4.55 V to 8.4 V: arrival, stall, cut wire, actuator unplugged | simulated |
+| Wire cut in the middle of a stroke: never announced as an arrival | simulated |
+| Table stuck at the start: cut off in 0.58 to 0.63 s | simulated |
+| Never more than 6 V on average on the actuator, even on full cells | simulated |
+| Bridge fault, electronic fuse, failed current reading: stop | simulated |
+| Emergency stop in the middle of a move: bridge at rest before the next program cycle | simulated |
+| Self-tuning on 72 actuators, then 615 moves in other conditions | simulated |
+| Self-tuning with a train, a stop or a sequence: nothing moves | simulated |
+| Full charge: no cell above 4.20 V at rest, then stop | simulated |
+| Bridge and charge never active together, over 200 random scenarios | simulated |
+| Failed charge lock: seen before the first charge, or later through the indicator | simulated |
+| Weak cells: warning, move refused, then sleep | simulated |
+| Bare ESP32 program put on the board by mistake: no output on the actuator, charging locked | simulated |
+| Update: never the program of another board | simulated |
+
+`src/power_v1.cpp` has **no automatic test**: it talks directly to the ESP32. It contains the cut-off of the outputs, the 500 ms guard, the watchdog and the sleep mode. It is checked on the board, with the [first tests of the program](board-tests-v1.md).
+
 ## Never tested
 
 | What | Why |
 |---|---|
-| **The v1.0 board**: power, charging, actuator, lights, inputs | It has never been built. Its schematic and layout are checked by software and reviewed. The [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md) describes its bring-up. |
+| **The v1.0 board**: power, charging, actuator, lights, inputs | It has never been built. Its schematic and layout are checked by software and reviewed. The [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md) describes its bring-up, then the [first tests of the program](board-tests-v1.md) take over. |
+| **The `carte-v1` program on an ESP32** | It compiles, and its logic is tested on a PC. It has run on no board. |
 | **The test program of the board** | It compiles. It has run on no board. |
-| **The actuator**: end of travel by current, 1.1 A limit, stop on fault | It is not driven by the current program. |
+| **A real actuator**: currents, durations, 1.1 A limit, stop on fault | Everything is simulated. The starting thresholds are to be compared with the real actuator. |
+| **Real cells**: reading, charging, sleep | Everything is simulated. |
 | **A real train, a real detector** | Passes are simulated, or made by the detector pin pulled to ground. |
 | **The printed support** | It has never been printed. |
 | Wi-Fi cut then restored, router absent at power-up, router replaced | The Wi-Fi in use would have had to be cut. |
@@ -148,4 +175,4 @@ In the tables below, **PC** means the circuit logic and **ESP32** the last three
 | Program crashing or freezing after an update | A broken program has to be installed on purpose. |
 | Download dragging on, power cut while writing | No test written. |
 | Module on for more than 25 days, then server restarted | Too long; fixed by reading the code. |
-| Button pressed while the program is busy | Read in the code only. |
+| Button pressed while the program is busy | The press is ignored: tested on a PC only. |

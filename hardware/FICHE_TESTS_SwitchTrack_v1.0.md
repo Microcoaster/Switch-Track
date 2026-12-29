@@ -38,7 +38,7 @@ L'ordre va du moins risqué au plus risqué : la carte seule, puis l'USB, puis l
 - Touche `x` du moniteur série : arrête tout.
 
 > [!CAUTION]
-> Le seul programme à charger sur cette carte est [SwitchTrack_test.ino](tests/SwitchTrack_test/SwitchTrack_test.ino). Le firmware du dépôt (`src/`) est fait pour un ESP32 nu : il lèverait un des deux blocages de charge et pourrait actionner le vérin. Le détail est dans le [guide du dossier](README.md#à-savoir-avant-de-sen-servir).
+> Pendant toute la fiche, un seul programme : [SwitchTrack_test.ino](tests/SwitchTrack_test/SwitchTrack_test.ino). Le vrai programme de la carte, `carte-v1`, vient [après](#après-cette-fiche). Celui de l'ESP32 nu, `devkit`, ne va jamais sur la carte : il ne surveille ni le vérin ni les accus.
 
 ## Matériel
 
@@ -167,7 +167,7 @@ Une valeur qui reste proche de 0 Ω est un court-circuit : ne pas brancher la ca
 
 Tant que la protection est coupée, avant 4.5, les mesures par rapport à GND paraissent fausses : VBAT vers 0, MID négatif. Seules les mesures de 4.2 comptent.
 
-Ces valeurs serviront à étalonner le programme définitif de la carte :
+Noter les deux écarts. Le vrai programme les corrigera, avec deux nouvelles mesures aux mêmes points ; au-delà de 8 %, il refuse, et le défaut est sur la carte.
 
 | Point | Multimètre | Affiché |
 |---|---|---|
@@ -237,10 +237,21 @@ Avant de commencer, mesurer **BUS** : environ 4,8 V. Relevé : ____ V. En dessou
 - **Sur USB, le vérin ne reçoit qu'environ 4,8 V** : il est plus lent que sur accus.
 - **Sens inversé** : échanger les deux fils du vérin sur le bornier.
 
+## Après cette fiche
+
+Toutes les parties sont bonnes : retirer les accus, débrancher le vérin, puis charger le vrai programme depuis la racine du dépôt, avec [PlatformIO](https://platformio.org) :
+
+```sh
+pio run -e carte-v1 -t upload
+```
+
+Suivre alors les [premiers essais du programme](../docs/essais-carte-v1.md). Ils vérifient ses gardes avant de rebrancher le vérin, étalonnent la mesure des accus, règlent le vérin, puis surveillent une première charge complète.
+
 ## Ce que cette fiche ne vérifie pas
 
-- La charge complète jusqu'à 4,2 V par accu, l'équilibrage, l'arrêt en fin de charge et les coupures de sécurité (accu trop bas, trop chaud). Il faut pour cela un programme qui surveille la charge, et plusieurs heures sous surveillance.
+- La charge complète jusqu'à 4,2 V par accu, l'équilibrage, l'arrêt en fin de charge et les coupures de sécurité (accu trop bas, trop chaud). Cela se fait avec le vrai programme, en plusieurs heures et sous surveillance.
 - Le vérin sur accus, avec la limitation à 6 V : le moniteur série ne marche pas sans USB.
+- Les gardes du vrai programme : coupure du vérin s'il plante ou se fige.
 - Le Wi-Fi et sa portée.
 - L'autonomie et la consommation à l'arrêt.
 - Les protections contre les erreurs de branchement : elles ne se provoquent pas volontairement.

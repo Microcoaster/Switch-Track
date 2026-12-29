@@ -38,7 +38,7 @@ The order goes from the least to the most risky: the board alone, then USB, then
 - `x` key in the serial monitor: stops everything.
 
 > [!CAUTION]
-> The only program to load on this board is [SwitchTrack_test.ino](../tests/SwitchTrack_test/SwitchTrack_test.ino). The firmware of the repository (`src/`) is made for a bare ESP32: it would lift one of the two charge locks and could drive the actuator. Details are in the [folder guide](README.md#before-using-it).
+> For the whole sheet, a single program: [SwitchTrack_test.ino](../tests/SwitchTrack_test/SwitchTrack_test.ino). The board's real program, `carte-v1`, comes [afterwards](#after-this-sheet). The bare ESP32 program, `devkit`, never goes on the board: it watches neither the actuator nor the cells.
 
 ## Equipment
 
@@ -167,7 +167,7 @@ A value that stays close to 0 Ω is a short: do not power the board.
 
 As long as the protection is open, before 4.5, readings against GND look wrong: VBAT near 0, MID negative. Only the readings of 4.2 count.
 
-These values will be used to calibrate the board's final program:
+Note both differences. The real program will correct them, with two new readings on the same points; beyond 8%, it refuses, and the fault is on the board.
 
 | Point | Multimeter | Displayed |
 |---|---|---|
@@ -237,10 +237,21 @@ Before starting, measure **BUS**: about 4.8 V. Reading: ____ V. Below that, chan
 - **On USB, the actuator only gets about 4.8 V**: it is slower than on cells.
 - **Wrong direction**: swap the two actuator wires on the terminal.
 
+## After this sheet
+
+Every part is good: remove the cells, disconnect the actuator, then load the real program from the root of the repository, with [PlatformIO](https://platformio.org):
+
+```sh
+pio run -e carte-v1 -t upload
+```
+
+Then follow the [first tests of the program](../../docs/en/board-tests-v1.md). They check its guards before the actuator is connected again, calibrate the cell reading, tune the actuator, then supervise a first full charge.
+
 ## What this sheet does not check
 
-- A full charge up to 4.2 V per cell, balancing, the end of the charge and the safety cut-offs (cell too low, too hot). That takes a program that supervises the charge, and several hours under supervision.
+- A full charge up to 4.2 V per cell, balancing, the end of the charge and the safety cut-offs (cell too low, too hot). This is done with the real program, over several hours and under supervision.
 - The actuator on cells, limited to 6 V: the serial monitor does not work without USB.
+- The guards of the real program: actuator cut off if it crashes or freezes.
 - The Wi-Fi and its range.
 - The battery life and the drain when switched off.
 - The protections against wiring mistakes: they are not triggered on purpose.

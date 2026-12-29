@@ -148,7 +148,11 @@ Serveur en mode essais, sur cet ordinateur :
 CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"tune_actuator"}'
 ```
 
-`CODE` est le code d'appairage du module. C'est ainsi que se demandent les ordres de la carte v1.0 qui n'ont pas de bouton dans les pages : auto-réglage et réglage du vérin, étalonnage, réveil des accus. Ils sont décrits dans [le protocole](../../docs/protocole.md#les-ordres-de-la-carte-v10).
+`CODE` est le code d'appairage du module. C'est ainsi que se demandent les ordres de la carte v1.0 qui n'ont pas de bouton dans les pages : auto-réglage et réglage du vérin, étalonnage, réveil des accus. Sous Windows, taper cette ligne dans **Git Bash** : PowerShell enlève les guillemets de l'ordre, et `ordre.js` ne le comprend plus.
+
+Ils sont décrits dans [le protocole](../../docs/protocole.md#les-ordres-de-la-carte-v10).
+
+Ce que ces ordres changent (accus, charge, seuils du vérin) ne s'affiche pas dans les pages. L'adresse `http://localhost:8080/flux`, ouverte dans un navigateur, donne tous les messages tels quels.
 
 Ce qui est couvert, et ce qui ne l'est pas : [docs/essais.md](../../docs/essais.md).
 

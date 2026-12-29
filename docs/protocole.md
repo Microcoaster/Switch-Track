@@ -2,12 +2,16 @@
 
 *Version anglaise : [protocol.md](en/protocol.md).*
 
-Comment un module parle au système : ses messages, ses ordres, sa mise en route, ses mises à jour. C'est la version 1 du protocole, celle du programme `1.0.0-dev.12` de ce dépôt.
+Comment un module parle au système : ses messages, ses ordres, sa mise en route, ses mises à jour. C'est la version 1 du protocole, celle du programme `1.0.0-dev.13` de ce dépôt.
 
 L'enveloppe est la même pour tous les modules MicroCoaster : les sujets, les réponses, l'appairage, le Wi-Fi, les mises à jour. Le contenu de `state` et de `config`, et une partie des ordres, sont propres à l'aiguillage.
 
+Deux programmes le parlent : `devkit`, pour un ESP32 nu, et `carte-v1`, pour la carte v1.0. Ce qui n'existe que sur la carte v1.0 est signalé. Un serveur qui ignore ces champs marche quand même avec elle.
+
 > [!NOTE]
-> Les messages montrés ici ont été relevés, pas écrits de tête. Ils viennent du vrai programme du module (`src/`), compilé pour un PC et relié au serveur du dépôt. Le Wi-Fi, le Bluetooth et l'écriture d'une mise à jour y sont simulés. Les noms de réseau, les adresses et les codes sont des exemples.
+> Les messages montrés ici ont été relevés, pas écrits de tête. Ils viennent du vrai programme de l'ESP32 nu (`src/`, version `1.0.0-dev.12`), compilé pour un PC et relié au serveur du dépôt. Le Wi-Fi, le Bluetooth et l'écriture d'une mise à jour y sont simulés. Les noms de réseau, les adresses et les codes sont des exemples.
+>
+> Seuls les messages propres à la carte v1.0 ne sont pas relevés : ils sont composés d'après le code, avec des valeurs d'exemple. Cette carte n'a jamais été fabriquée ; son programme n'a tourné que sur PC, contre une carte simulée.
 
 **Sommaire** : [Le principe](#le-principe) · [Les sujets](#les-sujets) · [Les ordres](#les-ordres) · [Les refus et les échecs](#les-refus-et-les-échecs) · [Les faits](#les-faits) · [L'arrêt d'urgence](#larrêt-durgence) · [Les passages de train](#les-passages-de-train) · [La mise en route](#la-mise-en-route) · [Changer de Wi-Fi, oublier un module](#changer-de-wi-fi-oublier-un-module) · [Les mises à jour](#les-mises-à-jour) · [Le serveur du dépôt](#le-serveur-du-dépôt) · [Les limites](#les-limites)
 
@@ -56,7 +60,7 @@ Le module s'abonne à son `cmd` en QoS 1, et le serveur y publie en QoS 1. Un or
 | `name` | texte | Son nom d'origine. |
 | `fw` | texte | La version de son programme. |
 | `trial` | booléen | Présent, à `true`, seulement tant que le programme est à l'essai après une [mise à jour](#les-mises-à-jour). |
-| `hw` | texte | La carte : `devkit` pour un ESP32 nu. |
+| `hw` | texte | La carte : `devkit` pour un ESP32 nu, `v1.0` pour la carte v1.0. |
 | `ip` | texte | Son adresse sur le réseau. |
 
 Un module absent se réduit à ceci :
@@ -86,10 +90,61 @@ Un module absent se réduit à ceci :
 | `lock` | `none`, `train`, `sequence`, `stopped` | Ce qui empêche la table de bouger. |
 | `waitingFirstPass` | booléen | Présent, à `true`, seulement en mode automatique après un réarmement : le prochain passage ne lancera pas de séquence ([pourquoi](#larrêt-durgence)). |
 | `sequence` | objet | Présent seulement pendant une [séquence](#la-séquence-automatique). |
+| `fault` | texte | Le [dernier défaut du vérin](#les-refus-et-les-échecs). Absent s'il n'y en a pas, donc toujours absent sur un ESP32 nu. |
+| `power`, `actuator` | objets | Carte v1.0 seulement : [l'alimentation](#power-la-carte-v10) et [le vérin](#actuator-la-carte-v10). |
 | `rssi` | entier, dBm | La force du Wi-Fi. Plus proche de 0, c'est mieux. |
 | `uptime` | entier, secondes | Le temps écoulé depuis l'allumage. |
 
-La position est `unknown` au tout premier démarrage, après un arrêt d'urgence en plein mouvement, et si le courant est coupé pendant un mouvement. Elle le reste jusqu'au prochain mouvement terminé.
+La position est `unknown` au tout premier démarrage, après un arrêt d'urgence en plein mouvement, après un mouvement raté, et si le courant est coupé pendant un mouvement. Elle le reste jusqu'au prochain mouvement terminé.
+
+#### `power`, la carte v1.0
+
+```json
+{"source": "usb", "battery": "ok", "level": 62, "cells": [3.84, 3.86], "charge": "charging"}
+```
+
+| Champ | Type | Sens |
+|---|---|---|
+| `source` | `usb`, `battery` | Ce qui alimente la carte. |
+| `battery` | texte | `ok` ; `low` : à recharger ; `too_low` : plus de mouvement sur accus ; `critical` : mise en veille imminente ; `unknown` : pas encore mesurés ; `absent` ; `bad` : un accu abîmé. |
+| `level` | entier, 0 à 100 | Le niveau, d'après l'accu le plus faible. C'est une estimation. Absent s'il n'est pas connu. |
+| `cells` | deux nombres, en volts | L'accu du bas, puis celui du haut. Présent seulement avec des accus mesurés. |
+| `unbalanced` | booléen | Présent, à `true`, seulement si les deux accus sont trop différents. |
+| `calibrated` | booléen | Présent, à `false`, seulement tant que la mesure n'est pas [étalonnée](#les-ordres-de-la-carte-v10). La charge reste alors interdite. |
+| `charge` | texte | `off` : pas d'USB ; `checking` : mesure avant la charge ; `testing` : essai des deux blocages ; `charging` ; `paused` : le temps d'un mouvement ; `full` ; `blocked` : interdite ; `waiting` : le chargeur ne charge pas, nouvel essai 5 min plus tard ; `fault` : arrêtée jusqu'au prochain branchement ; `waking` : réveil de la protection des accus. |
+| `chargeReason` | texte | Pourquoi elle ne charge pas (tableau suivant). Absent sinon. |
+
+| `chargeReason` | Sens |
+|---|---|
+| `stopped` | Arrêt d'urgence enclenché. |
+| `updating` | Mise à jour en cours. |
+| `not_calibrated` | La mesure des accus n'est pas étalonnée. |
+| `no_battery` | Pas d'accus, ou leur protection est coupée. |
+| `cell_low` | Un accu sous 3,00 V. |
+| `cell_bad` | Un accu abîmé. |
+| `efuse` | Le fusible électronique a coupé. |
+| `interlock` | Un des deux blocages de charge ne marche pas. **Débrancher l'USB.** |
+| `timeout` | Douze heures de charge atteintes. |
+| `suspended` | Le chargeur s'est arrêté de lui-même, à cause de la température par exemple. |
+| `not_charging` | Le chargeur ne démarre pas ou reste muet. |
+
+#### `actuator`, la carte v1.0
+
+Les seuils du vérin, et d'où ils viennent.
+
+```json
+{"tune": "done", "runMs": 1240, "startMa": 740, "peakMa": 270, "meanMa": 140, "source": "battery", "riseMa": 185, "endMa": 70, "stallPct": 70, "minTravelMs": 600, "maxRunMs": 4220}
+```
+
+| Champ | Type | Sens |
+|---|---|---|
+| `tune` | texte | `none` : jamais réglé, valeurs sûres ; `running` : [auto-réglage](#lauto-réglage-du-vérin) en cours ; `done` : réglé d'après les mesures ; `refused` : mesures incohérentes, valeurs sûres ; `manual` : réglé par `set_actuator`. |
+| `tuneReason` | texte | Pourquoi le dernier auto-réglage n'a pas abouti. Oublié au redémarrage. |
+| `runMs`, `startMa`, `peakMa`, `meanMa`, `source` | | Avec `done` seulement, ce qui a été mesuré : durée d'une course, courant moteur arrêté, pic, courant moyen, alimentation. `meanMa` à 0 : trop faible pour être mesuré. |
+| `riseMa` | entier, mA | Au-dessus, le courant passe : le vérin est là. |
+| `endMa` | entier, mA | En dessous, il est peut-être arrivé : le programme vérifie. |
+| `stallPct` | entier, % | Part du courant de départ au-dessus de laquelle le vérin est jugé bloqué. |
+| `minTravelMs`, `maxRunMs` | entiers, ms | Une course plus courte, ou plus longue, est un défaut. |
 
 ### `config`
 
@@ -119,6 +174,7 @@ Un ordre qui prend du temps reçoit deux réponses : l'accord, puis le résultat
 | `id` | texte | Le numéro de l'ordre. |
 | `status` | `accepted`, `done`, `rejected`, `failed` | Commencé, terminé, refusé, ou commencé puis raté. |
 | `reason` | texte | Présent seulement avec `rejected` et `failed` : [la raison](#les-refus-et-les-échecs). |
+| `detail` | texte | Carte v1.0, avec un mouvement raté : [ce qui est arrivé au vérin](#les-refus-et-les-échecs). |
 | `position` | `left`, `right`, `unknown` | La voie au moment de la réponse. |
 
 Les règles du numéro :
@@ -152,6 +208,39 @@ Trois ordres n'existent que sur un ESP32 nu (`hw` : `devkit`). Ils servent aux e
 | `sim_pass` | `sensor` : 1 ou 2 (1 par défaut) | Fait comme si ce détecteur voyait le train. |
 | `sim_wire` | `sensor` ; `lowMs` (60 par défaut) et `afterMs`, 60000 au plus ; `blockMs`, 4000 au plus | La broche du détecteur se met elle-même à la masse pendant `lowMs`, après `afterMs`. `blockMs` occupe le programme pendant ce temps. |
 | `sim_button` | `ms` : 200 par défaut, 8000 au plus | Appuie sur le bouton pendant `ms`. L'appui de 10 s, qui efface tout, ne se simule pas. |
+
+### Les ordres de la carte v1.0
+
+Tous exigent le code d'appairage, dans `code`. Un ESP32 nu répond `unknown_command`. Aucun n'est offert par les pages ; ils s'envoient [à la main](../tools/banc/README.md#envoyer-un-ordre-à-la-main).
+
+| Ordre | Champs | Effet |
+|---|---|---|
+| `tune_actuator` | | Lance [l'auto-réglage](#lauto-réglage-du-vérin). **La table bouge : la voie doit être libre.** |
+| `set_actuator` | `riseMa`, `endMa`, `stallPct`, `stallMs`, `minTravelMs`, `maxRunMs`, `invert` | Règle le vérin à la main. `invert` échange gauche et droite ; en changer rend la position `unknown`. |
+| `calibrate` | `vbat`, `mid`, en volts | Étalonne la mesure des accus, avec les deux tensions lues au multimètre sur les points `VBAT` et `MID`. |
+| `wake_battery` | | Réveille la protection des accus après une coupure, par une impulsion de charge de 2 s. Une seule fois par branchement de l'USB. `done` dit que l'impulsion part ; le résultat se lit dans `power`. |
+
+```text
+> {"id":"v1","cmd":"calibrate","vbat":7.62,"mid":3.81,"code":"12345678"}
+< {"id":"v1","status":"done","position":"left"}
+> {"id":"v2","cmd":"tune_actuator","code":"12345678"}
+< {"id":"v2","status":"accepted","position":"left"}
+< {"id":"v2","status":"done","position":"left"}
+> {"id":"v3","cmd":"set_position","position":"right"}
+< {"id":"v3","status":"accepted","position":"left"}
+< {"id":"v3","status":"failed","reason":"actuator","detail":"stalled","position":"unknown"}
+```
+
+### L'auto-réglage du vérin
+
+Le programme de la carte v1.0 mesure le vérin branché et en tire ses seuils. La table va à gauche, fait deux allers-retours, puis revient du côté d'où elle est partie : cinq ou six mouvements, une demi-minute environ.
+
+- **Il part seul une fois**, 15 s après l'allumage, tant que rien n'est enregistré, et en mode manuel seulement : en automatique, un train pourrait arriver sans prévenir. S'il n'aboutit pas pour une raison extérieure au vérin (vérin débranché, train, arrêt d'urgence, accus faibles), il est retenté à l'allumage suivant.
+- **Refusé** si un train est là, pendant un arrêt d'urgence, une séquence ou un mouvement, ou si l'alimentation ne le permet pas.
+- **Abandonné** si l'une de ces conditions apparaît en route. L'arrêt d'urgence coupe le vérin aussitôt. Un train laisse finir le mouvement commencé, puis plus rien ne bouge : une table laissée à mi-course serait pire. Les seuils d'avant sont gardés.
+- **Mesures incohérentes** : le module revient aux valeurs sûres, et ne recommence pas de lui-même.
+
+Pendant ce temps, tous les ordres sont refusés (`tuning`), sauf `stop` et `get_state`. Les valeurs sûres et les calculs viennent d'un [vérin simulé](verin-simulation.md).
 
 ### Un exemple pour chaque ordre
 
@@ -260,18 +349,34 @@ Un ordre **refusé** (`rejected`) n'a rien changé.
 | `train` | Un train est sur l'aiguillage. | `set_position` |
 | `busy` | Mouvement, séquence ou train en cours. Aussi, pour les ordres marqués d'un astérisque, un programme encore à l'essai. | `set_config`, `restart`\*, `update`\*, `set_wifi`\*, `forget`\* |
 | `updating` | Une mise à jour est en cours. | Tous, sauf `stop` |
-| `code` | Code d'appairage absent ou faux. | `set_wifi`, `forget` |
+| `code` | Code d'appairage absent ou faux. | `set_wifi`, `forget`, et les quatre ordres de la carte v1.0 |
 | `bad_position` | Ni `left`, ni `right`, ni `toggle`. | `set_position` |
 | `bad_config` | Une valeur sort des limites ou n'a pas le bon type. Aucun réglage n'est changé. | `set_config` |
 | `bad_request` | Un champ manque ou dépasse la limite. | `set_wifi`, `sim_wire`, `sim_button` |
-| `unknown_command` | L'ordre n'existe pas. | |
+| `unknown_command` | L'ordre n'existe pas, ou pas sur cette carte. | |
+
+S'y ajoutent, sur la carte v1.0 :
+
+| `reason` | Sens | Ordres concernés |
+|---|---|---|
+| `tuning` | Un auto-réglage est en cours. | Tous, sauf `stop` et `get_state` |
+| `battery_low` | Accus trop faibles pour bouger. Sur USB, la table bouge quand même. | `set_position`, `tune_actuator` |
+| `battery_fault` | La carte marche sur ses accus mais ne les voit pas : la mesure est en panne. | `set_position`, `tune_actuator` |
+| `busy` | Accus pas encore mesurés (première seconde), ou pas au repos. | `set_position`, `tune_actuator`, `calibrate` |
+| `stopped`, `train`, `sequence`, `moving` | Comme ci-dessus. | `tune_actuator` |
+| `bad_request` | Tension absente ou impossible, ou plus de 8 % d'écart : le défaut est alors sur la carte. | `calibrate` |
+| `no_battery` | Pas d'accus à mesurer. | `calibrate` |
+| `not_needed`, `already_tried`, `moving`, `stopped` | Rien à réveiller, déjà essayé pour ce branchement, mouvement en cours, arrêt d'urgence. | `wake_battery` |
+| `bad_config`, `busy` | Réglage impossible, ou module occupé. | `set_actuator` |
 
 Un ordre **raté** (`failed`) avait commencé.
 
 | `reason` | Sens | Ordre |
 |---|---|---|
 | `stopped` | Un arrêt d'urgence a coupé le mouvement. | `set_position` |
-| `actuator` | La table n'est pas arrivée. Raison réservée au vérin de la carte v1.0 : le mouvement simulé d'un ESP32 nu réussit toujours. | `set_position` |
+| `actuator` | La table n'est pas arrivée ; `detail` dit pourquoi. Carte v1.0 seulement : le mouvement simulé d'un ESP32 nu réussit toujours. | `set_position` |
+| `stopped`, `train`, `sequence`, `battery_low`, `battery_fault`, `busy` | Auto-réglage abandonné en route. Les seuils d'avant sont gardés. | `tune_actuator` |
+| `current_range`, `overload`, `duration_range`, `unsteady`, `source_changed`, ou un défaut du vérin | Mesures incohérentes : [les conditions exactes](verin-simulation.md#lauto-réglage). | `tune_actuator` |
 | `wifi` | Le nouveau Wi-Fi n'a pas mené au serveur ; le module est revenu à l'ancien. | `set_wifi` |
 | `bad_request` | Adresse, taille ou empreinte absente ou mal formée. | `update` |
 | `download` | Téléchargement refusé ou interrompu. | `update` |
@@ -279,6 +384,22 @@ Un ordre **raté** (`failed`) avait commencé.
 | `checksum` | L'empreinte ne correspond pas. | `update` |
 | `no_space` | Le programme est trop gros. | `update` |
 | `flash` | L'écriture a échoué. | `update` |
+| `board` | Le programme est celui d'une autre carte. | `update` |
+
+Les défauts du vérin, sur la carte v1.0. Ils se lisent dans `detail`, puis dans `fault` de `state`. La position devient `unknown`.
+
+| `detail` | Sens |
+|---|---|
+| `no_current` | Aucun courant, dans aucun sens : vérin débranché. |
+| `wire_lost` | Le même constat en pleine course : un fil vient de lâcher. |
+| `stalled` | Bloqué : trop de courant, trop longtemps. |
+| `timeout` | Course trop longue. |
+| `too_fast` | En butée bien trop tôt pour une course entière. |
+| `driver` | Le pont du vérin signale un défaut. |
+| `efuse` | Le fusible électronique a coupé. |
+| `low_supply` | Accus trop faibles pendant l'effort. |
+| `current_sense` | La mesure du courant ne marche pas. |
+| `watchdog` | Le programme s'est figé ; la garde a coupé le vérin. |
 
 ## Les faits
 
@@ -286,7 +407,7 @@ Un ordre **raté** (`failed`) avait commencé.
 {"event": "train_pass", "direction": "forward", "trainCount": 9, "uptime": 41}
 ```
 
-Chaque fait porte `event`, `trainCount` et `uptime`. Deux champs s'ajoutent selon le cas : `direction` et `percent`.
+Chaque fait porte `event`, `trainCount` et `uptime`. Deux champs s'ajoutent selon le cas, `direction` et `percent`, et d'autres sur la carte v1.0.
 
 | `event` | Ce qui s'est passé |
 |---|---|
@@ -308,11 +429,25 @@ Chaque fait porte `event`, `trainCount` et `uptime`. Deux champs s'ajoutent selo
 | `update_done` | Le nouveau programme est confirmé. |
 | `update_rolled_back` | Le module est revenu à l'ancien programme. |
 
+Sur la carte v1.0 seulement :
+
+| `event` | Ce qui s'est passé | Champs en plus |
+|---|---|---|
+| `move_report` | Un mouvement est fini, réussi ou non. Sert à suivre la santé du vérin. | `ok`, `fault`, `runMs`, `startMa`, `peakMa`, `meanMa`, `checks` (vérifications en route, 1 en temps normal), `source` |
+| `actuator_fault` | Le vérin a un défaut. | `fault` |
+| `actuator_tuned` | Auto-réglage réussi. | |
+| `actuator_tune_failed` | Auto-réglage raté. | `reason` |
+| `battery_low` | Les accus ont baissé d'un cran. | `battery` |
+| `battery_critical` | Accus presque vides : le module se met en veille. Seul l'USB le réveille. | |
+| `charge_done` | Charge finie. | |
+| `charge_fault` | Charge arrêtée sur un défaut. | `reason` |
+| `efuse_fault` | Le fusible électronique a coupé. | |
+
 ## L'arrêt d'urgence
 
 `stop` agit tout de suite, même pendant une mise à jour.
 
-1. Le mouvement est coupé, où que soit la table. La position devient `unknown` si elle bougeait.
+1. Le mouvement est coupé, où que soit la table. La position devient `unknown` si elle bougeait. Sur la carte v1.0, la charge est coupée aussi.
 2. La séquence en cours est abandonnée.
 3. Un train présent **garde le verrou**. Le délai `clearMs` ne court pas pendant l'arrêt ; il repart au réarmement.
 4. Plus rien ne bouge jusqu'au réarmement : ni ordre, ni bouton, ni séquence. Les passages sont encore comptés et publiés.
@@ -518,12 +653,16 @@ Un module qui connaît un Wi-Fi ne revient jamais seul en mode réglage. Si ce W
 
 ### Le bouton
 
+C'est `BOOT` sur un ESP32 nu, `SWITCH` sur la carte v1.0.
+
 | Appui | Voyant pendant l'appui | Effet |
 |---|---|---|
 | Court | | Change de voie. |
 | 2 à 5 s | éteint | Arrêt d'urgence enclenché : réarme, et rien d'autre. Sinon : « la voie est libre ». |
 | 5 à 10 s | scintille | Rallume le Bluetooth 2 minutes. |
 | 10 s | | Efface tout. |
+
+Un bouton déjà appuyé à l'allumage ne fait rien tant qu'il n'est pas relâché. La carte v1.0 a aussi deux boutons externes : `A` demande la voie de gauche, `B` celle de droite. Un appui long sur eux ne fait rien.
 
 ### Ce que le module retient
 
@@ -532,6 +671,9 @@ Un module qui connaît un Wi-Fi ne revient jamais seul en mode réglage. Si ce W
 | Wi-Fi, adresse du serveur, code d'appairage | Compteur de passages |
 | Réglages, arrêt d'urgence | Séquence en cours |
 | Position de la table | Train présent sur l'aiguillage |
+| Carte v1.0 : étalonnage des accus, seuils du vérin | Raison du dernier auto-réglage raté |
+
+L'étalonnage et les seuils du vérin tiennent au matériel : ils restent même après `forget` ou un effacement de 10 s.
 
 ## Les mises à jour
 
@@ -556,6 +698,8 @@ Le programme du module se remplace par le réseau, sans câble.
 {"online":true,"type":"switch-track","name":"Switch Track","fw":"1.0.0-dev.12","trial":true,"hw":"devkit","ip":"192.168.1.42"}
 {"event":"update_done","trainCount":0,"uptime":10}
 ```
+
+**Un programme par carte.** Celui de la carte v1.0 contient une étiquette, vérifiée après l'empreinte. La carte v1.0 refuse tout programme qui ne l'a pas (`failed`, raison `board`). L'ESP32 nu refuse celui de la carte v1.0, mais accepte les anciens programmes, qui n'ont pas d'étiquette. Cela protège d'une erreur, pas d'une personne malveillante, et ne joue pas pour un téléversement par le câble.
 
 Le téléchargement est abandonné s'il n'avance plus pendant 15 s, et dans tous les cas au bout de 3 min.
 
@@ -582,9 +726,9 @@ Les pages reçoivent tout par un flux d'événements (`GET /flux`) et demandent 
 | `POST /module/wifi` | `id`, `ssid`, `pass`, `code` | `{"id":"<numéro>"}` |
 | `POST /oublier` | `id`, `code` | `{"enLigne":true,"id":"<numéro>"}` |
 | `POST /module/retirer` | `id` | `{"retire":"MC-ST-A1B2C3"}`. Module éteint seulement, sans code. Rien n'est effacé dans le module. |
-| `POST /maj` | `id` | `{"id":"<numéro>"}`. L'adresse et l'empreinte viennent du serveur. |
+| `POST /maj` | `id` | `{"id":"<numéro>"}`. L'adresse et l'empreinte viennent du serveur, qui choisit le programme selon le `hw` du module : `/firmware.bin` pour un ESP32 nu, `/firmware-v1.0.bin` pour la carte v1.0. |
 | `GET /module/connus` | | `{"max":200,"modules":[{"id":"MC-ST-A1B2C3","nom":"","enLigne":false}]}` |
-| `GET /infos` | | Les adresses du serveur, le port MQTT et le programme proposé. |
+| `GET /infos` | | Les adresses du serveur, le port MQTT et le programme proposé aux ESP32 nus. |
 
 `/ordre` accepte `stop`, `release_stop`, `reset_sequence`, `get_state`, `set_position`, `set_config`, et `sim_pass` sur un ESP32 nu. Le serveur reconstruit l'ordre avec les seuls champs connus et choisit son numéro. Il accepte cinq ordres par seconde et par module, dont un changement de réglages. **`stop` n'est jamais freiné.**
 
@@ -594,7 +738,7 @@ Un refus est un code HTTP et un mot : `{"erreur": "hors_ligne"}`.
 |---|---|---|
 | 400 | `json`, `identifiant`, `ordre`, `valeur`, `nom`, `code`, `adresse` | La demande est mal formée ou l'ordre n'est pas permis. |
 | 403 | `origine`, `local`, `code`, `simulation` | Autre site, autre ordinateur, mauvais code, ou simulation sur un module qui n'est pas un ESP32 nu. |
-| 404 | `inconnu`, `programme`, `introuvable` | Module, programme ou page inconnus. |
+| 404 | `inconnu`, `programme`, `introuvable` | Module inconnu, pas de programme pour cette carte, page inconnue. |
 | 405, 413, 415, 421 | `methode`, `taille`, `type`, `hote` | Mauvaise méthode, corps de plus de 2048 octets, autre chose que du JSON, nom de serveur inattendu. |
 | 409 | `hors_ligne`, `en_ligne` | Le module est absent, ou au contraire relié. |
 | 429 | `debit`, `bloque` | Trop de demandes, ou trop de codes faux. |
@@ -612,6 +756,8 @@ Ce protocole est fait pour le réseau d'une maison.
 - **Le code a huit chiffres.** À dix essais toutes les 5 minutes, les essayer tous prendrait environ 95 ans. Avant la version `1.0.0-dev.12`, les quatre derniers étaient visibles dans le nom Bluetooth : le code d'un module mis en route avec une version plus ancienne est à changer, en effaçant toute sa mémoire par le câble, puis en le retirant du serveur.
 - **Le sens du train est mesuré, pas utilisé.** Une séquence ne refuse pas un passage dans le mauvais sens.
 - **Deux passages d'un même train** espacés de plus de `clearMs` comptent pour deux trains.
-- **La carte v1.0 n'est pas pilotée.** Le programme tourne sur un ESP32 nu et simule le mouvement en 1,2 s. Le vérin, les accus et la charge ne font pas partie de ce protocole.
+- **Un ESP32 nu simule le mouvement** : 1,2 s, toujours réussi. Il ne dit rien d'un vrai vérin.
+- **Les seuils de la carte v1.0 viennent d'une simulation.** Courants, durées et tensions sont à vérifier sur la carte : [premiers essais du programme](essais-carte-v1.md).
+- **Les pages ne montrent pas ce qui est propre à la carte v1.0.** Le module publie ses accus, sa charge et ses seuils ; ni le poste ni le banc ne les affichent. Pour un refus comme `battery_low`, le poste donne un message général, et le banc le mot tel quel. Le reste se lit sur `http://localhost:8080/flux`, qui donne tous les messages tels quels.
 
 Ce qui a été essayé, et comment : [essais.md](essais.md).

@@ -283,7 +283,15 @@ Ces points ne se règlent pas en déplaçant des pièces : ils tiennent aux comp
 
 ### Ce que le logiciel doit respecter
 
-Ces règles sont pour le programme de la carte v1.0. Celui du dépôt (`src/`) tourne sur un ESP32 nu et n'en applique aucune : il ne doit pas être téléversé sur cette carte.
+Ces règles, écrites avec la carte, sont le cahier des charges de son programme. Le dépôt en contient un, `carte-v1` (`src/`), qui les suit. Il s'en écarte par endroits, toujours vers plus de prudence :
+
+| Règle ci-dessous | Ce que fait `carte-v1` |
+|---|---|
+| Fin de course : moins de 50 mA pendant 50 ms | Ce n'est qu'un indice. L'arrivée est ensuite vérifiée par deux impulsions, pour ne pas la confondre avec un fil coupé. |
+| Charge douce entre 2,5 et 3,0 V | Absente : sous 3,00 V, il ne charge pas. |
+| Réveil de la protection des accus à chaque branchement de l'USB | Seulement sur ordre, une fois par branchement. |
+
+Ce programme n'a tourné que sur PC, contre une carte simulée : [ce qui est essayé](../docs/essais.md).
 
 Vérin et entrées :
 - Vérin : IO27 à 1 seulement pendant un mouvement ; IO25 / IO26 en PWM limité à 6 V moyens ; fin de course = courant (IO36) sous 50 mA pendant 50 ms ; durée maximale par mouvement.
@@ -311,15 +319,15 @@ Charge (**il faut IO17 à 1 ET IO2 à 1 pour charger** ; l'un des deux à 0 = pa
 - **La protection des accus coupée.** Les mesures ne sont alors pas fiables, et la correction de 0,8 V peut tromper dans les deux sens.
 - **La « charge douce » par courtes périodes.** Le chargeur redémarre à plein courant à chaque période.
 
-Ces règles sont donc un point de départ, à concevoir puis à essayer sur une vraie carte. Elles ne changent rien au matériel.
+Le programme `carte-v1` contourne le second en ne chargeant pas sous 3,00 V. Le premier reste à voir sur une vraie carte. Rien de cela ne change le matériel.
 
 ### Les LED (bord bas de la carte, de gauche à droite)
 | Nom gravé | Couleur | Commandée par | Signification |
 |---|---|---|---|
 | POWER | blanc | le 3,3 V directement | allumée dès que la carte est alimentée |
 | CHARGE | rouge | la puce de charge | allumée = charge en cours ; éteinte = charge finie, pas d'USB ou charge non autorisée ; clignote = charge non autorisée par l'ESP32 (cas normal USB branché, interrupteur sur OFF) ou défaut (accu absent, température, durée dépassée) |
-| WIFI | vert | l'ESP32 (IO22) | la liaison : le logiciel décide. Usage prévu : clignote = recherche, fixe = relié |
-| TRAIN | blanc | l'ESP32 (IO23) | le passage d'un train : le logiciel décide. Usage prévu : un éclair à chaque passage |
+| WIFI | vert | l'ESP32 (IO22) | la liaison : clignote = recherche, fixe = relié |
+| TRAIN | blanc | l'ESP32 (IO23) | allumée tant qu'un train est sur l'aiguillage |
 | ERR | rouge | l'ESP32 (IO15) | défaut : accu trop bas ou mesure incohérente, défaut vérin |
 | LEFT | vert | l'ESP32 (IO13) | aiguillage à gauche |
 | RIGHT | jaune | l'ESP32 (IO33) | aiguillage à droite |

@@ -113,7 +113,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 - ◆: pin read by the ESP32 at power-up.
 - IO34, IO35, IO36 and IO39 have no internal resistor: everything is on the board.
 - IO6 to IO11 serve the module's memory and are not brought out.
-- The firmware in the `src` folder does not follow this pinout: it targets a bare ESP32 and **must not be uploaded to this board**.
+- Two programs follow this pinout: the test program and the `carte-v1` firmware. The `devkit` firmware targets a bare ESP32: **do not put it on this board**.
 
 !html
 </div><div>
@@ -150,7 +150,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 
 !tableau voyants
 
-`POWER` and `CHARGE` do not depend on any program. The other five are lit by the ESP32, at 0; the table gives the use they are marked for.
+`POWER` and `CHARGE` do not depend on any program. The other five are lit by the ESP32, at 0; the table gives what they show with the `carte-v1` firmware.
 
 !html
 </div></div>

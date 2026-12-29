@@ -175,4 +175,4 @@ Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesur
 | Programme qui plante ou se fige après une mise à jour | Il faut installer exprès un programme cassé. |
 | Téléchargement qui traîne, courant coupé pendant l'écriture | Pas d'essai écrit. |
 | Module allumé plus de 25 jours, puis serveur relancé | Trop long ; corrigé à la lecture du code. |
-| Appui sur le bouton pendant que le programme est occupé | Lu dans le code seulement. |
+| Appui sur le bouton pendant que le programme est occupé | L'appui est ignoré : essayé sur PC seulement. |

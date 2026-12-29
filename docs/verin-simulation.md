@@ -1,7 +1,9 @@
 # Le vérin simulé, et les seuils qui en sortent
 
+*Version anglaise : [actuator-simulation.md](en/actuator-simulation.md).*
+
 > [!IMPORTANT]
-> Tout ce qui suit est **simulé** ou lu sur des fiches de vendeurs. Rien n'a été mesuré sur le vrai vérin, et aucune carte v1.0 n'a encore été fabriquée.
+> Tout ce qui suit est **simulé** ou lu sur des fiches de vendeurs. Rien n'a été mesuré sur un vrai vérin, et la carte v1.0 n'a jamais été fabriquée.
 
 Le vérin du projet : 6 V, course de 30 mm, 30 mm/s, deux fils, fins de course internes. Ce modèle est vendu sous de nombreuses marques. Le programme de la carte ne le voit que par le **courant** : il n'y a pas de capteur de position. Il fallait donc savoir quels courants attendre, et avec quelle marge.
 

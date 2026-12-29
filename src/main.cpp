@@ -16,8 +16,7 @@
 //                      fixe          : relié au serveur
 //   LED TRAIN, ERR, LEFT, RIGHT : voir lights.h
 //
-// Les messages échangés sont décrits dans docs/protocole.md et, pour la carte
-// v1.0, dans docs/protocole-ajouts-firmware.md.
+// Les messages échangés sont décrits dans docs/protocole.md.
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include "board.h"

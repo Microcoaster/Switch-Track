@@ -1,8 +1,8 @@
 """Une charge complète, de gauche à droite.
 
 Ce que la carte garantit seule : sans programme, IO17 et IO2 sont à 0 et rien ne
-charge. Le reste est la règle donnée au firmware ; le programme de
-src/ ne commande pas la charge.
+charge. Le reste est la règle que suit le programme de la carte
+(`carte-v1`, src/charger.cpp).
 
 D'où vient chaque valeur : hardware/RAPPORT_SwitchTrack_v1.0.md
   bloquée par défaut, il faut IO17 et IO2 à 1   §3, huitième et dixième passes

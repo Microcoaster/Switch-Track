@@ -8,7 +8,7 @@ pied: MicroCoaster Switch Track v1.0, manuel
 <img class="logo" src="{{logo-blanc}}" alt="MicroCoaster">
 <h1>Switch Track</h1>
 <p class="sous">Manuel : construire, câbler, programmer et conduire l'aiguillage motorisé</p>
-<dl><div><dt>Carte</dt><dd>v1.0</dd></div><div><dt>Programme</dt><dd>1.0.0-dev.12</dd></div><div><dt>Édition</dt><dd>B, 29 décembre 2026</dd></div><div><dt>Licence du matériel</dt><dd>CERN-OHL-S v2</dd></div></dl>
+<dl><div><dt>Carte</dt><dd>v1.0</dd></div><div><dt>Programme</dt><dd>1.0.0-dev.13</dd></div><div><dt>Édition</dt><dd>B, 29 décembre 2026</dd></div><div><dt>Licence du matériel</dt><dd>CERN-OHL-S v2</dd></div></dl>
 </div>
 </section>
 !fin
@@ -71,25 +71,18 @@ Un détecteur, au fond de la voie, voit passer l'aimant collé sous le train. Le
 > [!IMPORTANT]
 > **La carte v1.0 n'a jamais été fabriquée, et son support n'a jamais été imprimé.** Les tensions, les courants et les durées de ce manuel sont des valeurs de conception, tirées du schéma et des notices, pas des mesures. Les vues du module sont des images de synthèse.
 
-Deux programmes existent, pour deux matériels différents. Le reste du manuel dit toujours duquel il parle.
+Le dépôt contient trois programmes. Le reste du manuel dit toujours duquel il parle.
 
-| | La carte v1.0 | Un ESP32 nu |
-|---|---|---|
-| **Ce que c'est** | La carte de ce dépôt, avec ses accus et son vérin | Une petite carte du commerce, « ESP32 Dev Module » |
-| **Son programme** | `SwitchTrack_test`, dans `hardware/tests` | Le firmware du module, dans `src` |
-| **Ce qu'on peut faire** | Vérifier la carte neuve : tensions, LED, boutons, détecteurs, charge, vérin | Tout le reste : Bluetooth, Wi-Fi, pages de conduite, mode automatique ; le mouvement de la table est simulé |
-| **Dans ce manuel** | Sections [[service]] et [[programme-carte]] | Sections [[firmware]] à [[conduire]] |
+| Programme | Pour | Ce qu'il fait | Dans ce manuel |
+|---|---|---|---|
+| **Programme de test** `SwitchTrack_test` | La carte v1.0 neuve | Vérifie la carte partie par partie : tensions, LED, boutons, charge, vérin. Ne fait rien tout seul. | Section [[service]] |
+| **Firmware** `carte-v1` | La carte v1.0, une fois vérifiée | Tout le module : vérin, accus, charge, trains, Bluetooth, Wi-Fi, pages de conduite. | Sections [[firmware]] à [[conduire]] |
+| **Firmware** `devkit` | Un ESP32 nu, petite carte du commerce « ESP32 Dev Module » | La même chose sans l'électronique de la carte : le mouvement de la table est simulé. | Sections [[firmware]] à [[conduire]] |
+
+Le firmware `carte-v1` n'a tourné que sur PC, contre une carte, un vérin et des accus **simulés**.
 
 > [!CAUTION]
-> **Ne jamais téléverser le firmware de `src` sur la carte v1.0.** Trois broches qui allument de simples voyants sur un ESP32 nu commandent autre chose sur la carte :
->
-> | Broche | ESP32 nu | Carte v1.0 |
-> |---|---|---|
-> | IO2 | LED bleue | Seconde autorisation de charge des accus |
-> | IO26 | Voyant `LEFT` | Commande du vérin |
-> | IO27 | Voyant `RIGHT` | Réveil du pont qui alimente le vérin |
->
-> Relié au serveur, il lèverait l'un des deux blocages de charge. Pendant un arrêt d'urgence, il ferait clignoter IO26 et IO27 ensemble : le vérin bougerait par à-coups au moment où tout doit s'arrêter.
+> **Chaque carte a son firmware. Ne jamais mettre `devkit` sur la carte v1.0** : il annoncerait des mouvements que le vérin ne fait pas, et ne surveillerait pas les accus.
 
 # Sécurité {#securite}
 
@@ -107,12 +100,12 @@ Deux programmes existent, pour deux matériels différents. Le reste du manuel d
 
 - Rien de métallique sous la carte : les supports d'accus sont dessous.
 - Accus en place : plus d'ohmmètre, et jamais une pointe de mesure sur deux points de test à la fois.
-- Ne jamais laisser la carte charger sans surveillance. Le programme de test ne surveille pas la charge dans la durée.
+- Ne pas laisser la carte charger sans surveillance. Le programme de test ne surveille pas la charge dans la durée ; le firmware la surveille, mais n'a été essayé qu'en simulation.
 - Le bornier `ACTUATOR` sort jusqu'à 8,4 V et 1,1 A. N'y brancher que le vérin, et ne jamais mettre le vérin sur `SENSOR`.
 
 **Le module**
 
-- Garder les doigts, les fils et le train hors de la table quand elle bouge.
+- Garder les doigts, les fils et le train hors de la table quand elle bouge. À la première mise en service, elle bouge toute seule pour se régler (section [[auto-reglage]]).
 - Un arrêt envoyé par le réseau peut se perdre. Pour arrêter à coup sûr : couper l'alimentation.
 - Cette carte est un prototype d'amateur. Elle n'a passé aucun essai de sécurité électrique ni de compatibilité électromagnétique.
 
@@ -146,7 +139,7 @@ Boutons externes, facultatifs : deux boutons à contact simple et un connecteur 
 | Multimètre | La mise en service de la carte. |
 | Câble USB-C **qui transmet les données** | Programmer. Un câble « charge seule » ne convient pas. |
 | Alimentation de laboratoire, si possible | La première mise sous tension, limitée à 0,5 A. |
-| Ordinateur | L'IDE Arduino pour la carte ; Python et Node.js pour le firmware et les pages. |
+| Ordinateur | L'IDE Arduino pour le programme de test ; Python et Node.js pour le firmware et les pages. |
 | ESP32 nu, « ESP32 Dev Module » | Essayer le firmware et les pages sans la carte. |
 
 ## Récupérer les fichiers {#fichiers}
@@ -306,7 +299,7 @@ L'interrupteur `OFF` / `ON` coupe l'ESP32 et la sortie des accus. Sur `OFF`, les
 2. Interrupteur sur `OFF`, USB débranché.
 3. Poser les accus dans le sens des repères gravés. Prises en haut, vu de dessus : le + de `BT1` est du côté de l'antenne, celui de `BT2` à l'opposé.
 
-**La carte peut rester éteinte sur accus juste après cette pose.** Sa protection attend un courant de charge pour se refermer. Brancher l'USB, interrupteur sur `ON`, et réveiller la protection avec la touche `W` du programme de test (section [[service]]).
+**La carte peut rester éteinte sur accus juste après cette pose.** Sa protection attend un courant de charge pour se refermer. Brancher l'USB, interrupteur sur `ON`, et réveiller la protection avec la touche `W` du programme de test (section [[service]]), ou avec l'ordre `wake_battery` du firmware (section [[etalonner]]).
 
 ## Charger {#charger}
 
@@ -328,7 +321,15 @@ Règles à suivre :
 - Utiliser une source de 2 A : la charge prend jusqu'à 0,93 A. Un port USB faible peut lâcher.
 - Compter 5 à 6 heures pour une charge complète, d'après le calcul.
 - Charger entre 2 et 45 °C. Le chargeur s'arrête seul hors de cette plage.
-- Le programme de test ne fait qu'un essai de 10 secondes. Il ne remplace pas un chargeur : recharger les accus dans un chargeur du commerce tant que la carte n'a pas un programme qui conduit la charge.
+- Le programme de test ne fait qu'un essai de 10 secondes. Il ne remplace pas un chargeur.
+
+**Avec le firmware `carte-v1`**, la charge se fait seule, USB branché et interrupteur sur `ON`. Il faut d'abord étalonner la mesure des accus (section [[etalonner]]).
+
+- Il essaie les deux autorisations à chaque branchement, puis charge si chaque accu est à 3,00 V ou plus.
+- Il s'arrête quand un accu atteint 4,20 V au repos, et au bout de 12 heures dans tous les cas.
+- Il coupe la charge pendant un mouvement, un arrêt d'urgence ou une mise à jour.
+
+**Sur accus**, il prévient sous 7,2 V au total, ne bouge plus sous 7,0 V, puis se met en veille vers 6,6 V. Seul l'USB le réveille : le bouton n'y fait rien.
 
 # Boutons et LED {#commandes}
 
@@ -340,18 +341,27 @@ Règles à suivre :
 
 !tableau voyants
 
-`POWER` et `CHARGE` ne dépendent d'aucun programme. Les cinq autres LED n'ont que le sens que leur donne le programme de l'ESP32 : le tableau dit l'usage pour lequel elles sont gravées. Le programme de test les allume une par une.
+`POWER` et `CHARGE` ne dépendent d'aucun programme. Les cinq autres LED sont commandées par le firmware `carte-v1` :
+
+| LED | Fixe | Clignotante |
+|---|---|---|
+| `WIFI` | Relié au serveur. | Lentement : attend sa mise en route. Vite : Wi-Fi ou serveur absent. |
+| `TRAIN` | Un train est sur l'aiguillage. | |
+| `ERR` | Défaut du vérin, des accus ou de la charge. | Un éclair toutes les 2 s : accus faibles. |
+| `LEFT`, `RIGHT` | Cette voie est en place. | La table y va. Les deux ensemble : arrêt d'urgence. |
+
+Le bouton `SWITCH` a les mêmes appuis, courts et longs, que `BOOT` sur un ESP32 nu (tableau suivant) ; c'est la LED `WIFI` qui s'éteint, puis scintille. Les boutons externes demandent la voie de gauche (`A`) et celle de droite (`B`).
 
 ## Sur un ESP32 nu {#commandes-esp32}
 
-Le firmware se sert du seul bouton et de la seule LED d'un ESP32 du commerce. Le bouton `BOOT` y remplace le bouton `SWITCH`.
+Le firmware `devkit` se sert du seul bouton et de la seule LED d'un ESP32 du commerce. Le bouton `BOOT` y remplace le bouton `SWITCH`.
 
 | Appui sur `BOOT` | LED bleue pendant l'appui | Effet |
 |---|---|---|
 | Court | | Change de voie. |
 | 2 à 5 s | éteinte | Après un arrêt d'urgence : réarme, et rien d'autre. Sinon : déclare la voie libre. |
 | 5 à 10 s | scintille | Rallume le Bluetooth 2 minutes, sans rien effacer. |
-| 10 s | | Efface tout : Wi-Fi, serveur et réglages. Le code du module est gardé. |
+| 10 s | | Efface tout : Wi-Fi, serveur et réglages. Le code du module est gardé ; sur la carte v1.0, l'étalonnage et les seuils du vérin aussi. |
 
 | LED bleue (IO2) | Sens |
 |---|---|
@@ -359,14 +369,14 @@ Le firmware se sert du seul bouton et de la seule LED d'un ESP32 du commerce. Le
 | Clignote vite | Le Wi-Fi ou le serveur est absent. |
 | Fixe | Il est relié au serveur. |
 
-Deux LED facultatives, avec chacune sa résistance de 330 Ω vers la masse, montrent la voie : IO26 pour `LEFT`, IO27 pour `RIGHT`. Celle de la voie visée clignote pendant le mouvement. Les deux clignotent ensemble pendant un arrêt d'urgence.
+Deux LED facultatives, avec chacune sa résistance de 330 Ω vers la masse, montrent la voie : IO13 pour `LEFT`, IO33 pour `RIGHT`. Celle de la voie visée clignote pendant le mouvement. Les deux clignotent ensemble pendant un arrêt d'urgence.
 
 # Mettre la carte en service {#service}
 
 Une carte neuve se vérifie **dans l'ordre de la fiche de mise en service**, une fiche par carte. Elle existe en version imprimable, avec les cases à remplir : [Fiche_mise_en_service_SwitchTrack_v1.0.pdf](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf). Compter environ 45 minutes, d'après une estimation.
 
 > [!WARNING]
-> Le **seul** programme à charger sur la carte v1.0 est le programme de test, `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`. Pas le firmware de `src`.
+> Pendant toute la fiche, la carte porte le **programme de test**, `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`. Le firmware vient après, une fois toutes les parties réussies (section [[firmware]]).
 
 ## Charger le programme de test {#charger-test}
 
@@ -418,7 +428,7 @@ Chaque point est une pastille ronde, son nom gravé à côté. Valeurs et positi
 
 # Installer le firmware {#firmware}
 
-Sur un **ESP32 nu** seulement. Il fait tout ce que fait le module, sauf l'électronique de la carte : le changement de voie est simulé, dure 1,2 s et réussit toujours.
+Le firmware se met sur un **ESP32 nu**, pour essayer, ou sur la **carte v1.0** qui a réussi toute sa fiche. Sur un ESP32 nu, le changement de voie est simulé : il dure 1,2 s et réussit toujours.
 
 1. Installer [Python](https://www.python.org/downloads/), puis PlatformIO :
 
@@ -426,26 +436,61 @@ Sur un **ESP32 nu** seulement. Il fait tout ce que fait le module, sauf l'élect
 pip install platformio
 ```
 
-2. Brancher l'ESP32 en USB, et lancer ces commandes depuis la racine du dépôt :
+2. Brancher l'ESP32 ou la carte en USB, et lancer **la** commande qui lui correspond, depuis la racine du dépôt :
 
 ```
-python -m platformio run                 # compile
-python -m platformio run -t upload       # téléverse
-python -m platformio device monitor      # affiche le port série
+python -m platformio run -e devkit -t upload       # un ESP32 nu
+python -m platformio run -e carte-v1 -t upload     # la carte v1.0
 ```
 
-3. Appuyer sur le bouton de remise à zéro de l'ESP32 et noter ce qui s'affiche :
+3. Ouvrir le port série, appuyer sur le bouton de remise à zéro et noter ce qui s'affiche :
 
 ```
-MicroCoaster Switch Track 1.0.0-dev.12
+python -m platformio device monitor
+```
+
+```
+MicroCoaster Switch Track 1.0.0-dev.13 (v1.0)
   pairing code : 1234 5678
   technical id  : MC-ST-A1B2C3
 ```
+
+Sur la carte v1.0, la première ligne se termine par `(v1.0)`. Sur un ESP32 nu, il n'y a rien après la version.
 
 > [!IMPORTANT]
 > **Le code à huit chiffres est la clé du module.** Il est tiré au hasard au premier démarrage, et demandé pour le relier, changer son Wi-Fi ou l'effacer. Il ne s'affiche que là : le noter sur une étiquette collée au module. C'est « le code de l'étiquette » dont parlent les pages.
 
 Pour simuler un train, relier un instant IO14 à `GND` : le détecteur 1 le voit passer. IO5 fait de même pour le détecteur 2.
+
+## Sur la carte v1.0 : les premiers essais {#premiers-essais}
+
+Avant de confier le vérin et les accus au firmware `carte-v1`, suivre [docs/essais-carte-v1.md](docs/essais-carte-v1.md), dans l'ordre : sans accus ni vérin, puis les gardes, l'étalonnage, le vérin et la charge.
+
+Les ordres qui suivent n'ont pas de bouton dans les pages. Ils s'envoient depuis `tools/banc`, le serveur étant lancé par `npm run start:essais` (section [[serveur]]). `CODE` est le code du module. Sous Windows, les taper dans Git Bash : PowerShell enlève les guillemets.
+
+## Étalonner la mesure des accus {#etalonner}
+
+Une fois par carte, accus entre 3,6 et 3,9 V, USB branché, vérin immobile. Mesurer `VBAT` et `MID` au multimètre, puis donner les deux valeurs, en volts :
+
+```
+CODE=12345678 node ordre.js MC-ST-A1B2C3 '{"cmd":"calibrate","vbat":7.62,"mid":3.81}'
+```
+
+**Sans étalonnage, le firmware ne charge pas.** Au-delà de 8 % d'écart, il refuse : le défaut est sur la carte.
+
+Si la protection des accus reste ouverte, USB branché, l'ordre `{"cmd":"wake_battery"}` la réveille. Il ne marche qu'une fois par branchement.
+
+## Régler le vérin {#auto-reglage}
+
+> [!WARNING]
+> **La table bouge toute seule.** Quinze secondes après l'allumage, en mode manuel, tant que le vérin n'a jamais été réglé. La voie doit être libre.
+
+Le vérin n'a pas de capteur de position : le firmware le suit par son courant. Il fait cinq ou six mouvements, en une demi-minute, mesure le courant et la durée, puis en tire ses seuils. Avant cela, il emploie des valeurs prudentes, tirées d'un [vérin simulé](docs/verin-simulation.md).
+
+| Pour | Ordre |
+|---|---|
+| Recommencer, après un changement de vérin ou de montage | `{"cmd":"tune_actuator"}` |
+| Échanger gauche et droite, sans toucher aux fils | `{"cmd":"set_actuator","invert":true}` |
 
 # Lancer le serveur {#serveur}
 
@@ -558,7 +603,7 @@ Le loquet, à droite du boîtier, ouvre la porte sur les réglages. Rien n'est e
 
 ## Mettre à jour un module {#maj}
 
-Le serveur propose le programme compilé sur le même ordinateur. Après `python -m platformio run`, un module d'une autre version affiche `INSTALLER` dans sa plaquette `MODULE`. Il télécharge le programme, le vérifie, redémarre, l'essaie 10 secondes, puis le garde. S'il n'y arrive pas, il revient seul à l'ancien.
+Le serveur propose à chaque module le programme de sa carte, compilé sur le même ordinateur. Après `python -m platformio run -e devkit -e carte-v1`, un module d'une autre version affiche `INSTALLER` dans sa plaquette `MODULE`. Il télécharge le programme, le vérifie, redémarre, l'essaie 10 secondes, puis le garde. S'il n'y arrive pas, il revient seul à l'ancien. La carte v1.0 refuse par le réseau le programme d'un ESP32 nu ; par le câble, rien ne le vérifie.
 
 !figure fig-boitier-module | docs/img/interface/boitier-module.png | Porte ouverte, plaquette `MODULE` : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.
 
@@ -570,12 +615,15 @@ Le serveur propose le programme compilé sur le même ordinateur. Après `python
 |---|---|---|
 | L'ordinateur ne voit aucun port série | Interrupteur sur `OFF`, câble sans données, pilote absent | Passer sur `ON`, changer de câble, installer le pilote « CP210x » de Silicon Labs. |
 | Le téléversement ne démarre pas | La mise en programmation automatique a échoué | Maintenir `BOOT` pendant « Connecting… ». |
-| Rien ne s'allume sur accus | Protection ouverte après la pose, ou accus trop bas | USB branché, touche `W` du programme de test. Accus à 3,5 V chacun au moins. |
-| `CHARGE` clignote, USB branché | Charge non autorisée | C'est normal sans programme qui l'autorise. |
+| Rien ne s'allume sur accus | Protection ouverte après la pose, ou accus trop bas | USB branché, touche `W` du programme de test ou ordre `wake_battery`. Accus à 3,5 V chacun au moins. |
+| `CHARGE` clignote, USB branché | Charge non autorisée | Normal avec le programme de test. Avec le firmware : étalonner la mesure des accus, puis vérifier l'arrêt d'urgence et la tension de chaque accu. |
+| Le module s'éteint sur accus et le bouton n'y fait rien | Accus presque vides : il s'est mis en veille | Brancher l'USB. |
+| `ERR` fixe | Défaut du vérin, des accus ou de la charge | Serveur lancé, ouvrir `http://localhost:8080/flux` : `fault`, `power` et `actuator` y donnent la cause. Leur sens est dans le [protocole](docs/protocole.md). |
+| Un mouvement échoue, position inconnue | Vérin débranché, fil coupé ou table bloquée | Vérifier le bornier et la course, puis redemander une voie. |
 | `CHARGE` reste **fixe** sans autorisation | Un blocage de charge est en panne | Débrancher l'USB, retirer les accus, ne plus utiliser la carte. |
 | La carte redémarre pendant la charge | Prise USB trop faible | Utiliser une source de 2 A. |
 | « Defaut signale par le pilote du verin » | `BUS` trop bas pendant le mouvement | Mesurer `BUS`, changer de prise ou de câble USB. |
-| La table part du mauvais côté | Fils du vérin croisés | Les échanger sur `ACTUATOR`. |
+| La table part du mauvais côté | Fils du vérin croisés | Les échanger sur `ACTUATOR`, ou envoyer l'ordre `invert`. |
 | « Courant presque nul » | Vérin débranché, ou déjà en butée | Essayer l'autre sens, puis vérifier le bornier. |
 | Un détecteur ne voit rien | Capteur prévu pour 5 V, aimant trop loin ou à l'envers | Prendre un capteur qui marche dès 2,7 V ; retourner ou rapprocher l'aimant. |
 
@@ -662,7 +710,7 @@ La liste complète, avec les numéros LCSC, est dans [la BOM](hardware/fabricati
 
 # Écrire un programme pour la carte {#programme-carte}
 
-Ce que le matériel impose à qui programme la carte v1.0. Le programme de test en applique une partie ; il ne conduit pas une charge complète.
+Ce que le matériel impose à qui programme la carte v1.0. Le firmware `carte-v1` applique ces règles ; il sert d'exemple, dans `src`. Le programme de test n'en applique qu'une partie.
 
 ## Au démarrage {#prog-demarrage}
 
@@ -674,7 +722,8 @@ Ce que le matériel impose à qui programme la carte v1.0. Le programme de test 
 
 - IO27 à 1 seulement pendant un mouvement. Découper sur IO25 ou IO26 pour rester à 6 V en moyenne.
 - Pendant les temps morts du découpage, freiner (les deux entrées à 1) plutôt que laisser en roue libre : le pont ne mesure pas le courant en roue libre.
-- Fin de course : le courant monte, puis retombe. Partir d'un seuil de 100 mA, **à régler sur le vérin réel**, tenu 50 ms : sous 68 mA environ, la mesure de l'ESP32 n'est pas fiable. Sans montée du courant, le vérin est débranché ou déjà en butée.
+- Fin de course : le courant monte, puis retombe. **Un courant nul ne prouve pas l'arrivée** : un fil coupé donne la même chose. `carte-v1` vérifie par deux impulsions de 8 ms, moteur arrêté : arrivé, le vérin ne laisse passer le courant que dans l'autre sens.
+- Un vérin de ce genre peut ne prendre que 40 à 80 mA à vide, d'après les fiches. La grande plage de mesure de l'ESP32 ne voit rien sous 65 mA ; une plage plus fine descend à 35 mA. `carte-v1` part de 80 mA pour « le courant passe » et de 50 mA pour « peut-être arrivé », deux seuils **tirés d'une simulation**, puis les règle sur le vrai vérin (section [[auto-reglage]]).
 - Toujours une durée maximale. Sur accus, ne pas lancer de mouvement sous 7,0 V au total.
 - IO34 ou IO16 à 0 : arrêt immédiat.
 
@@ -689,7 +738,7 @@ Ce que le matériel impose à qui programme la carte v1.0. Le programme de test 
 - À chaque branchement, essayer les deux blocages : IO17 seul, le témoin IO21 clignote ; IO2 seul, il reste à 1.
 
 > [!WARNING]
-> Deux cas demandent un essai sur une carte réelle avant d'être automatisés : la charge quand la protection des accus est ouverte, car les mesures ne sont alors pas fiables, et la recharge d'un accu entre 2,5 et 3,0 V. D'ici là, toute charge reste sous surveillance.
+> Deux cas demandent un essai sur une carte réelle avant d'être automatisés : la charge quand la protection des accus est ouverte, car les mesures ne sont alors pas fiables, et la recharge d'un accu entre 2,5 et 3,0 V. `carte-v1` ne réveille la protection que sur ordre, et ne charge jamais sous 3,00 V.
 
 ## Verrouiller la carte {#prog-verrou}
 
@@ -707,7 +756,8 @@ L'ESP32 peut refuser un programme qui n'est pas signé (démarrage sécurisé), 
 | Trous et pastilles | Rien à moins de 0,25 mm d'un trou non métallisé, rien sous la tête des vis M3. |
 | Fichiers de fabrication | Les mêmes 189 composants dans la BOM, le placement et la netlist. |
 | Programme de test | Compile sans erreur pour l'ESP32. Il n'a tourné sur aucune carte. |
-| Firmware | Essayé sur PC et sur un ESP32 nu : [docs/essais.md](docs/essais.md). |
+| Firmware `devkit` | Essayé sur PC et sur un ESP32 nu : [docs/essais.md](docs/essais.md). |
+| Firmware `carte-v1` | 134 essais réussis sur PC, contre une carte, un vérin et des accus simulés. Il n'a tourné sur aucune carte. |
 
 ## Les limites connues {#limites-connues}
 
@@ -716,6 +766,7 @@ L'ESP32 peut refuser un programme qui n'est pas signé (démarrage sécurisé), 
 | L'antenne de l'ESP32 pointe vers le vérin | La portée du Wi-Fi dans le module monté est à mesurer. |
 | La sonde de température est entre les accus, sans les toucher | Elle mesure l'air. Un point de pâte thermique améliore la mesure. |
 | Sur USB, le vérin ne reçoit qu'environ 4,8 V | Il est plus lent, et le pont en H, qui demande 4,5 V, n'a que 0,3 V de marge. |
+| Les seuils du vérin viennent d'une simulation | Ils sont à vérifier sur un vrai vérin, comme les courants et les durées. |
 | Un détecteur voit un aimant passer, pas un train présent | Un train arrêté entre deux détecteurs est invisible. |
 | Le réseau n'est ni chiffré ni protégé par un compte | À garder sur le réseau de la maison. |
 
@@ -731,6 +782,8 @@ L'ESP32 peut refuser un programme qui n'est pas signé (démarrage sécurisé), 
 | [Vue 3D de la carte](hardware/vue3d/SwitchTrack_3D.html) | À télécharger et à ouvrir dans un navigateur. |
 | [Protocole](docs/protocole.md) | Tous les messages entre un module et le serveur. |
 | [Essais](docs/essais.md) | Ce qui est essayé, et ce qui ne l'est pas. |
+| [Premiers essais du firmware](docs/essais-carte-v1.md) | Ce qu'il faut vérifier sur la carte v1.0, dans l'ordre. |
+| [Vérin simulé](docs/verin-simulation.md) | D'où viennent les seuils du vérin. |
 | [Serveur](tools/banc/README.md) | Ses réglages, ses ports, ses essais. |
 
 ## Les révisions de la carte {#revisions}
@@ -744,7 +797,7 @@ La carte garde le nom **v1.0** jusqu'à sa première fabrication.
 | Édition | Date | Contenu |
 |---|---|---|
 | A | 27 décembre 2026 | Description de la carte. |
-| B | 29 décembre 2026 | Montage, câblage, programmes, pages de conduite, dépannage. Carte à jour. |
+| B | 29 décembre 2026 | Montage, câblage, programmes, pages de conduite, dépannage. Carte à jour. Firmware `carte-v1` : charge, étalonnage, auto-réglage. |
 
 ## Licences {#licences}
 

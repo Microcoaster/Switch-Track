@@ -1,5 +1,6 @@
 #include "power_v1.h"
 #ifdef MC_BOARD_V1
+#include "current_sense.h"
 #include <Arduino.h>
 #include <driver/adc.h>
 #include <driver/gpio.h>
@@ -56,7 +57,6 @@ namespace {
 const uint32_t PWM_HZ = 20000;       // inaudible ; le pont accepte jusqu'à 100 kHz
 const uint8_t PWM_BITS = 10;
 const uint8_t CH_IN1 = 0, CH_IN2 = 1;   // même minuterie : les deux découpages partent ensemble
-const uint8_t CURRENT_SAMPLES = 8;
 const uint32_t STALE_MS = 500;       // plus long qu'un effacement de mémoire flash, qui fige tout le programme
 const uint32_t WATCHDOG_S = 30;      // plus long que la connexion la plus lente (recherche de nom 15 s, puis 6 s)
 const uint32_t IDLE_PERIOD_MS = 10;
@@ -77,6 +77,8 @@ class BoardIo : public PowerIo {
     ledcSetup(CH_IN2, PWM_HZ, PWM_BITS);
     adc1_config_width(ADC_WIDTH_BIT_12);
     for (adc1_channel_t ch : {CURRENT, VBAT, CELL}) adc1_config_channel_atten(ch, ADC_ATTEN_DB_12);
+    // Le courant se lit d'abord sur une plage plus fine (current_sense.h).
+    esp_adc_cal_characterize(ADC_UNIT_1, ADC_ATTEN_DB_2_5, ADC_WIDTH_BIT_12, 1100, &fine_);
     // Étalonnage gravé en usine dans l'ESP32 ; 1100 mV seulement s'il manque.
     esp_adc_cal_characterize(ADC_UNIT_1, ADC_ATTEN_DB_12, ADC_WIDTH_BIT_12, 1100, &adc_);
   }
@@ -85,10 +87,7 @@ class BoardIo : public PowerIo {
     PowerReadings r;
     // Le vérin est freiné pendant les temps morts : la mesure est vraie à tout
     // moment du découpage. Il suffit d'une moyenne sur plusieurs périodes.
-    uint32_t sum = 0;
-    int n = awake_ ? CURRENT_SAMPLES : 1;
-    for (int i = 0; i < n; i++) sum += adc1_get_raw(CURRENT);
-    r.currentMv = esp_adc_cal_raw_to_voltage(sum / n, &adc_);
+    r.currentMv = readCurrentMv([this] { return current(ADC_ATTEN_DB_2_5, fine_); }, [this] { return current(ADC_ATTEN_DB_12, adc_); });
     r.vbatMv = esp_adc_cal_raw_to_voltage(adc1_get_raw(VBAT), &adc_);
     r.cellMv = esp_adc_cal_raw_to_voltage(adc1_get_raw(CELL), &adc_);
     r.driverFault = digitalRead(Board::BRIDGE_N_FAULT) == LOW;
@@ -137,7 +136,14 @@ class BoardIo : public PowerIo {
       digitalWrite(pin, LOW);
     }
   }
-  esp_adc_cal_characteristics_t adc_ = {};
+  uint16_t current(adc_atten_t range, const esp_adc_cal_characteristics_t &cal) {
+    adc1_config_channel_atten(CURRENT, range);
+    uint32_t sum = 0;
+    int n = awake_ ? CURRENT_SAMPLES : 1;
+    for (int i = 0; i < n; i++) sum += adc1_get_raw(CURRENT);
+    return (uint16_t)esp_adc_cal_raw_to_voltage(sum / n, &cal);
+  }
+  esp_adc_cal_characteristics_t adc_ = {}, fine_ = {};
   bool awake_ = false;
 };
 
@@ -157,6 +163,22 @@ struct Locked {
   Locked() { xSemaphoreTake(lock, portMAX_DELAY); }
   ~Locked() { xSemaphoreGive(lock); }
 };
+
+// Essais des gardes sur une vraie carte, et rien d'autre (docs/essais-carte-v1.md) :
+//   MC_EXTRA_FLAGS=-DMC_TEST_CRASH_MS=300   plante 300 ms après le début d'un mouvement
+//   MC_EXTRA_FLAGS=-DMC_TEST_HANG_MS=300    s'y fige, sorties laissées actives
+#if defined(MC_TEST_CRASH_MS) || defined(MC_TEST_HANG_MS)
+#warning "Programme d'essai : il se plante ou se fige expres. Ne pas le laisser dans un module."
+void provokeFault(bool busy) {
+  static uint32_t since = 0;
+  if (!busy) since = millis();
+#ifdef MC_TEST_CRASH_MS
+  if (busy && millis() - since >= MC_TEST_CRASH_MS) abort();
+#else
+  while (busy && millis() - since >= MC_TEST_HANG_MS) {}
+#endif
+}
+#endif
 
 void powerTask(void *) {
   esp_task_wdt_add(nullptr);
@@ -178,6 +200,9 @@ void powerTask(void *) {
       chargedCheck = chargedS ^ CHECK;
       lastTick = now;
     }
+#if defined(MC_TEST_CRASH_MS) || defined(MC_TEST_HANG_MS)
+    provokeFault(busy);
+#endif
     esp_task_wdt_reset();
     // Jamais de retard à rattraper en rafale après un blocage.
     TickType_t period = pdMS_TO_TICKS(busy ? 1 : IDLE_PERIOD_MS);
@@ -200,7 +225,8 @@ void PowerV1::begin(const Calibration &cal, const ActuatorConfig &cfg) {
   io.begin();
   lock = xSemaphoreCreateMutex();
   uint32_t already = 0;
-  // Allumage, ou réveil par l'USB : c'est un nouveau branchement, le compte repart de zéro.
+  // Allumage ou réveil par l'USB : le compte repart de zéro. Limite connue : le bouton RESET
+  // compte comme un allumage, car il efface aussi cette mémoire.
   esp_reset_reason_t why = esp_reset_reason();
   if (why != ESP_RST_POWERON && why != ESP_RST_DEEPSLEEP && (chargedS ^ CHECK) == chargedCheck) already = chargedS;
   power.begin(io, already);

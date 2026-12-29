@@ -6,23 +6,24 @@ ESSAI("sur accus pleins, la table va de gauche a droite et l'arrivee est reconnu
   Banc b;
   b.carte.cells(4.18, 4.18);
   CHECK_TEXTE(b.move(Side::Right, true), "ok");
-  CHECK(b.carte.position > 0.99);
+  CHECK(b.carte.verin.position > 0.99);
   CHECK(b.atRest());
   CHECK(b.power.report().peakMa > 200);
-  CHECK(!b.power.report().probed);
+  CHECK(b.power.report().checks == 1);   // une seule verification, a l'arrivee
+  CHECK(b.power.report().runMs > 900 && b.power.report().runMs < 1600);
   CHECK(b.carte.sain());
 }
 ESSAI("et de droite a gauche") {
   Banc b;
-  b.carte.position = 1;
+  b.carte.verin.position = 1;
   CHECK_TEXTE(b.move(Side::Left, true), "ok");
-  CHECK(b.carte.position < 0.01);
+  CHECK(b.carte.verin.position < 0.01);
   CHECK(b.carte.sain());
 }
 ESSAI("sur USB aussi, malgre une tension plus basse") {
   Banc b(true);
   CHECK_TEXTE(b.move(Side::Right, true), "ok");
-  CHECK(b.carte.position > 0.99);
+  CHECK(b.carte.verin.position > 0.99);
   CHECK(b.power.report().onUsb);
   CHECK(b.carte.sain());
 }
@@ -62,10 +63,10 @@ ESSAI("le depart est progressif, apres le temps de reveil du pont") {
   Banc b;
   b.run(1500);
   b.power.startMove(Side::Left, false, b.carte.now);
-  b.carte.position = 1;
+  b.carte.verin.position = 1;
   b.run(3);
   CHECK(b.carte.cmd.awake && b.carte.cmd.in1 == 0 && b.carte.cmd.in2 == 0);
-  b.run(10);
+  b.run(14);      // l'impulsion de verification est passee, la montee commence
   int early = b.carte.cmd.in1 - b.carte.cmd.in2;
   b.run(200);
   int late = b.carte.cmd.in1 - b.carte.cmd.in2;
@@ -77,35 +78,35 @@ ESSAI("le sens peut etre inverse par reglage") {
   ActuatorConfig c;
   c.invert = true;
   CHECK(b.power.configure(c));
-  b.carte.position = 0;
+  b.carte.verin.position = 0;
   CHECK_TEXTE(b.move(Side::Left, true), "ok");   // cable a l'envers : la gauche est a l'autre bout
-  CHECK(b.carte.position > 0.99);
+  CHECK(b.carte.verin.position > 0.99);
 }
 ESSAI("verin debranche : reconnu, jamais pris pour une arrivee") {
   Banc b;
-  b.carte.connected = false;
+  b.carte.verin.connected = false;
   CHECK_TEXTE(b.move(Side::Right, true), "no_current");
-  CHECK(b.power.report().probed);
+  CHECK(b.power.report().runMs == 0);
   CHECK(b.atRest());
   CHECK(b.carte.sain());
 }
-ESSAI("deja en butee du bon cote : un a-coup le prouve, puis retour en butee") {
+ESSAI("deja en butee du bon cote : deux impulsions le prouvent, la table ne bouge presque pas") {
   Banc b;
-  b.carte.position = 1;
+  b.carte.verin.position = 1;
   CHECK_TEXTE(b.move(Side::Right), "ok");
-  CHECK(b.power.report().probed);
-  CHECK(b.carte.position > 0.99);
+  CHECK(b.power.report().startMa == 0);
+  CHECK(b.carte.verin.position > 0.98);
   CHECK(b.carte.sain());
 }
 ESSAI("arretee au milieu, position inconnue : la table finit sa course") {
   Banc b;
-  b.carte.position = 0.95;
+  b.carte.verin.position = 0.95;
   CHECK_TEXTE(b.move(Side::Right), "ok");
-  CHECK(b.carte.position > 0.99);
+  CHECK(b.carte.verin.position > 0.99);
 }
 ESSAI("table coincee : coupee en moins d'une seconde et demie") {
   Banc b;
-  b.carte.stuckAt = 0.4;
+  b.carte.verin.stuckAt = 0.4;
   uint32_t t = 0;
   b.run(1500);
   t = b.carte.now;
@@ -116,13 +117,13 @@ ESSAI("table coincee : coupee en moins d'une seconde et demie") {
 }
 ESSAI("coincee des le depart, sur USB aussi") {
   Banc b(true);
-  b.carte.position = 0.5;
-  b.carte.stuckAt = 0.5;
+  b.carte.verin.position = 0.5;
+  b.carte.verin.stuckAt = 0.5;
   CHECK_TEXTE(b.move(Side::Right), "stalled");
 }
 ESSAI("fin de course en panne : le verin qui force en butee est coupe") {
   Banc b;
-  b.carte.limitSwitchDead = true;
+  b.carte.verin.limitSwitchDead = true;
   CHECK_TEXTE(b.move(Side::Right, true), "stalled");
   CHECK(b.atRest());
 }
@@ -134,18 +135,24 @@ ESSAI("vitesse trop faible : coupe a la duree maximale") {
   CHECK_TEXTE(b.move(Side::Right, true), "timeout");
   CHECK(b.atRest());
 }
-ESSAI("fil qui lache au debut de la course : ce n'est pas une arrivee") {
-  Banc b;
-  b.carte.cutAt = 0.05;
-  CHECK_TEXTE(b.move(Side::Right, true), "too_fast");
+ESSAI("fil qui lache en pleine course, n'importe ou : jamais pris pour une arrivee") {
+  for (double at : {0.02, 0.05, 0.3, 0.5, 0.7, 0.9, 0.97}) {
+    Banc b;
+    b.carte.verin.cutAt = at;
+    CHECK_TEXTE(b.move(Side::Right, true), "wire_lost");
+    CHECK(b.atRest());
+  }
 }
-ESSAI("limite connue : un fil qui lache loin du depart ressemble a une arrivee") {
-  // La carte n'a pas de capteur de position : le courant seul ne peut pas les
-  // distinguer. Le mouvement suivant, lui, dira « debranche ».
+ESSAI("limite connue : un fil qui lache apres l'arrivee se voit seulement au mouvement suivant") {
   Banc b;
-  b.carte.cutAt = 0.7;
   CHECK_TEXTE(b.move(Side::Right, true), "ok");
+  b.carte.verin.connected = false;
   CHECK_TEXTE(b.move(Side::Left, true), "no_current");
+}
+ESSAI("fin de course qui coupe trop tot : arrivee refusee si la course est vraiment trop courte") {
+  Banc b;
+  b.carte.verin.endRight = 0.05;
+  CHECK_TEXTE(b.move(Side::Right, true), "too_fast");
 }
 ESSAI("defaut du pont : arret") {
   Banc b;
@@ -170,7 +177,7 @@ ESSAI("pont en defaut des le reveil : aucune alimentation du verin") {
   Banc b;
   b.carte.driverFault = true;
   CHECK_TEXTE(b.move(Side::Right, true), "driver");
-  CHECK(b.carte.position == 0);
+  CHECK(b.carte.verin.position == 0);
 }
 ESSAI("fusible electronique : arret pendant le mouvement") {
   Banc b;
@@ -193,7 +200,7 @@ ESSAI("accus qui s'effondrent sous l'effort : arret") {
   Banc b;
   b.carte.cells(3.9, 3.9);
   b.carte.cellR = 2.0;   // accus uses
-  b.carte.load = 0.5;
+  b.carte.verin.load = 15;
   CHECK_TEXTE(b.move(Side::Right, true), "low_supply");
   CHECK(b.atRest());
 }
@@ -201,7 +208,7 @@ ESSAI("mesure de courant en panne : le verin n'est pas alimente") {
   Banc b;
   b.carte.senseOffsetMv = 900;
   CHECK_TEXTE(b.move(Side::Right, true), "current_sense");
-  CHECK(b.carte.position == 0);
+  CHECK(b.carte.verin.position == 0);
 }
 ESSAI("USB debranche en plein mouvement : le decoupage s'adapte, l'arrivee aussi") {
   Banc b(true);
@@ -220,7 +227,7 @@ ESSAI("arret d'urgence : pont au repos avant meme le tour suivant") {
   b.run(1500);
   b.power.startMove(Side::Right, true, b.carte.now);
   b.run(500);
-  double at = b.carte.position;
+  double at = b.carte.verin.position;
   CHECK(at > 0.05 && at < 0.95);
   b.power.setStopped(true, b.carte.now);
   CHECK(b.atRest());
@@ -253,9 +260,9 @@ ESSAI("repos entre deux mouvements, plus long apres un defaut") {
   b.run(100);
   CHECK(!b.atRest());
   b.finish();
-  b.carte.connected = false;
+  b.carte.verin.connected = false;
   b.move(Side::Right, true);
-  b.carte.connected = true;
+  b.carte.verin.connected = true;
   b.power.startMove(Side::Right, true, b.carte.now);
   b.run(2900);
   CHECK(b.atRest());
@@ -263,11 +270,11 @@ ESSAI("repos entre deux mouvements, plus long apres un defaut") {
 }
 ESSAI("le pire mouvement tient dans les quinze secondes de la sequence") {
   Banc b;
-  b.carte.connected = false;
+  b.carte.verin.connected = false;
   b.move(Side::Right, true);           // defaut : trois secondes de repos ensuite
-  b.carte.connected = true;
-  b.carte.position = 0;
-  b.carte.load = 0.7;                  // tres lent
+  b.carte.verin.connected = true;
+  b.carte.verin.position = 0;
+  b.carte.verin.load = 20;                   // tres lent
   uint32_t t = b.carte.now;
   b.move(Side::Left);
   b.move(Side::Right, true);
@@ -291,7 +298,7 @@ ESSAI("programme ralenti a 10 ms par tour : l'arrivee est encore reconnue") {
     done = a.takeFinished(ok);
   }
   CHECK(done && ok);
-  CHECK(c.position > 0.99);
+  CHECK(c.verin.position > 0.99);
 }
 ESSAI("le compteur de temps repasse par zero pendant un mouvement") {
   Actuator a;
@@ -315,15 +322,15 @@ ESSAI("le compteur de temps repasse par zero pendant un mouvement") {
 ESSAI("reglages absurdes refuses, et rien ne change pendant un mouvement") {
   Banc b;
   ActuatorConfig c;
-  c.endMa = 50;                       // sous le plancher de mesure de l'ESP32
+  c.endMa = 40;                       // au ras du plancher de mesure de l'ESP32
   CHECK(!b.power.configure(c));
-  c = ActuatorConfig(); c.stallMa = 1090;  // la limite de la carte serait atteinte avant
+  c = ActuatorConfig(); c.stallPct = 95;   // un moteur bloque qui chauffe passerait dessous
   CHECK(!b.power.configure(c));
-  c = ActuatorConfig(); c.riseMa = 110;
+  c = ActuatorConfig(); c.riseMa = 60;
   CHECK(!b.power.configure(c));
   c = ActuatorConfig(); c.maxRunMs = 20000;
   CHECK(!b.power.configure(c));
-  CHECK(b.power.config().endMa == 100);
+  CHECK(b.power.config().endMa == 50);
   b.run(1500);
   b.power.startMove(Side::Right, true, b.carte.now);
   CHECK(!b.power.configure(ActuatorConfig()));
@@ -335,5 +342,5 @@ ESSAI("un ordre pendant un mouvement est refuse") {
   b.run(100);
   CHECK(!b.power.startMove(Side::Left, true, b.carte.now));
   CHECK_TEXTE(b.finish(), "ok");
-  CHECK(b.carte.position > 0.99);
+  CHECK(b.carte.verin.position > 0.99);
 }

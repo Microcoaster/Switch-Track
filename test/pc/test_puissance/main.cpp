@@ -12,14 +12,14 @@ ESSAI("deux cents scenarios au hasard : jamais pont et charge ensemble, jamais p
     seed = s * 7919;
     Banc b(hasard(2));
     b.carte.cells(2.8 + hasard(140) / 100.0, 2.8 + hasard(140) / 100.0);
-    b.carte.position = hasard(101) / 100.0;
-    b.carte.load = 0.15 + hasard(60) / 100.0;
+    b.carte.verin.position = hasard(101) / 100.0;
+    b.carte.verin.load = hasard(100) / 10.0;
     b.start();
     for (int i = 0; i < 60; i++) {
       switch (hasard(12)) {
         case 0: b.carte.usb = !b.carte.usb; break;
-        case 1: b.carte.connected = !b.carte.connected; break;
-        case 2: b.carte.stuckAt = hasard(2) ? 0.5 : -1; break;
+        case 1: b.carte.verin.connected = !b.carte.verin.connected; break;
+        case 2: b.carte.verin.stuckAt = hasard(2) ? 0.5 : -1; break;
         case 3: b.carte.driverFault = hasard(4) == 0; break;
         case 4: b.carte.efuseFault = hasard(4) == 0; break;
         case 5: b.power.setStopped(hasard(3) == 0, b.carte.now); break;

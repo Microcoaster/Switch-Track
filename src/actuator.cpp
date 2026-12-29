@@ -3,6 +3,7 @@
 const char *actuatorFaultName(ActuatorFault f) {
   switch (f) {
     case ActuatorFault::NoCurrent: return "no_current";
+    case ActuatorFault::WireLost: return "wire_lost";
     case ActuatorFault::Stalled: return "stalled";
     case ActuatorFault::Timeout: return "timeout";
     case ActuatorFault::TooFast: return "too_fast";
@@ -42,21 +43,23 @@ bool Actuator::configure(const ActuatorConfig &c) {
 void Actuator::enter(Phase p, uint32_t now) {
   phase_ = p;
   since_ = now;
-  rose_ = high_ = low_ = hot_ = sagging_ = false;
-  lowSamples_ = driverCount_ = efuseCount_ = 0;
+  low_ = hot_ = false;
+  lowSamples_ = count_ = 0;
+  last_ = best_ = 0;
   ma_ = 0;
-  if (p == Phase::Idle || p == Phase::Waiting) out_ = BridgeCommand();
-  if (p == Phase::Waking) {
-    out_ = BridgeCommand();
-    out_.awake = true;   // réveillé, les deux entrées à 0 : rien ne bouge encore
-  }
+  if (p == Phase::Idle || p == Phase::Waiting || p == Phase::Waking) out_ = BridgeCommand();
+  if (p == Phase::Waking) out_.awake = true;   // réveillé, les deux entrées à 0 : rien ne bouge encore
+  if (p == Phase::Settling || p == Phase::Gap) out_ = bridgeDrive(true, 0);   // freiné
 }
 
 bool Actuator::start(Side target, bool fromOtherEnd, uint32_t now) {
   if (active() || target == Side::None) return false;
   target_ = target;
   fromOtherEnd_ = fromOtherEnd;
-  probed_ = false;
+  departed_ = false;
+  ran_ = held_ = 0;
+  sagging_ = false;
+  driverCount_ = efuseCount_ = 0;
   moveStart_ = now;
   lastTick_ = now;
   fault_ = ActuatorFault::None;
@@ -69,10 +72,8 @@ bool Actuator::start(Side target, bool fromOtherEnd, uint32_t now) {
 }
 
 void Actuator::finish(ActuatorFault why, uint32_t now) {
-  // Arrivé : la course s'arrête quand le courant est retombé, pas à la fin de la vérification.
-  if (phase_ == Phase::Running) report_.runMs = (uint16_t)((why == ActuatorFault::None ? lowSince_ : now) - since_);
+  report_.runMs = (uint16_t)runMs(now);
   report_.meanMa = samples_ ? (uint16_t)(sum_ / samples_) : 0;
-  report_.probed = probed_;
   enter(Phase::Idle, now);
   fault_ = why;
   ok_ = why == ActuatorFault::None;
@@ -127,28 +128,76 @@ bool Actuator::faulty(const ActuatorInput &in, uint32_t now) {
   return false;
 }
 
-void Actuator::sample(const ActuatorInput &in) {
-  uint32_t dt = in.now - lastTick_;
+// La tension moyenne que reçoit le vérin à pleine commande.
+static uint16_t meanMv(const ActuatorInput &in) {
+  if (in.onUsb) return Drive::USB_MV;
+  return in.packMv >= 5000 && in.packMv < Drive::VERIN_MAX_MV ? in.packMv : Drive::VERIN_MAX_MV;
+}
+
+void Actuator::drive(Side side, uint32_t duty) {
+  out_ = bridgeDrive((side == Side::Left) != cfg_.invert, (uint16_t)duty);
+}
+
+// Une impulsion, moteur arrêté. Vrai quand elle est finie ; best_ dit alors le
+// courant qui a passé. Il faut deux mesures de suite : un parasite seul ne compte pas.
+bool Actuator::pulse(const ActuatorInput &in, Side side, uint32_t t) {
+  if (t) {   // la toute première lecture date d'avant l'impulsion
+    uint16_t both = in.currentMa < last_ ? in.currentMa : last_;
+    if (count_ && both > best_) best_ = both;
+    last_ = in.currentMa;
+    if (count_ < 255) count_++;
+  }
+  if (t >= Drive::PULSE_MS && count_ >= Drive::PULSE_SAMPLES) return true;
+  drive(side, dutyLimit(in.onUsb, in.packMv));
+  return false;
+}
+
+void Actuator::run(const ActuatorInput &in, uint32_t t) {
+  uint32_t now = in.now, dt = now - lastTick_;
   if (dt > 100) dt = 100;
   ma_ += ((float)in.currentMa - ma_) * (float)dt / (float)(dt + Drive::FILTER_MS);
   if (in.currentMa > report_.peakMa) report_.peakMa = in.currentMa;
+  if (in.onUsb != report_.onUsb) report_.sourceChanged = true;
 
-  // « Monté » doit tenir un peu : un parasite au départ ne compte pas.
-  if (ma_ >= cfg_.riseMa) {
-    if (!high_) highSince_ = in.now;
-    high_ = true;
-    if ((int32_t)(in.now - highSince_) >= Drive::RISE_HOLD_MS) rose_ = true;
+  // Bloqué : le courant reste près de celui d'un moteur qui ne tourne pas. Ce
+  // courant suit la tension : USB et accus n'ont pas la même.
+  uint32_t stallMa = (uint32_t)report_.startMa * cfg_.stallPct / 100 * meanMv(in) / startMv_;
+  if (ma_ >= stallMa) {
+    if (!hot_) hotSince_ = now;
+    hot_ = true;
+    if ((int32_t)(now - hotSince_) >= cfg_.stallMs) return finish(ActuatorFault::Stalled, now);
   } else {
-    high_ = false;
+    hot_ = false;
   }
-}
 
-void Actuator::drive(Side side, const ActuatorInput &in, uint32_t t) {
+  if (ma_ < cfg_.endMa) {
+    if (!low_) {
+      lowSince_ = now;
+      lowSamples_ = 0;
+    }
+    low_ = true;
+    if (lowSamples_ < 255) lowSamples_++;
+    uint16_t hold = report_.checks ? Drive::QUIET_HOLD_MS : Drive::END_HOLD_MS;
+    if (t > Drive::RAMP_MS && (int32_t)(now - lowSince_) >= hold && lowSamples_ >= Drive::END_SAMPLES) {
+      ran_ += lowSince_ - since_;   // si c'est l'arrivée, la course s'est arrêtée quand le courant est retombé
+      held_ = now - lowSince_;
+      if (report_.checks < 255) report_.checks++;
+      return enter(Phase::Settling, now);
+    }
+  } else {
+    low_ = false;
+    if (t > Drive::RAMP_MS + 100u) {   // le départ est passé
+      sum_ += (uint32_t)ma_;
+      samples_++;
+    }
+  }
+  if (runMs(now) >= cfg_.maxRunMs) return finish(ActuatorFault::Timeout, now);
+
   // Recalculé à chaque tour : si l'USB est débranché en plein mouvement, le BUS
   // passe de 5 V à la tension des accus, et le découpage suit aussitôt.
   uint32_t duty = dutyLimit(in.onUsb, in.packMv);
   if (t < Drive::RAMP_MS && duty > Drive::RAMP_START) duty = Drive::RAMP_START + (duty - Drive::RAMP_START) * t / Drive::RAMP_MS;
-  out_ = bridgeDrive((side == Side::Left) != cfg_.invert, (uint16_t)duty);
+  drive(target_, duty);
 }
 
 void Actuator::tick(const ActuatorInput &in) {
@@ -160,6 +209,7 @@ void Actuator::tick(const ActuatorInput &in) {
   }
   if ((int32_t)(now - moveStart_) >= Drive::MOVE_MAX_MS) return finish(ActuatorFault::Timeout, now);
   uint32_t t = now - since_;
+  if (phase_ != Phase::Waiting && phase_ != Phase::Waking && faulty(in, now)) return;
 
   switch (phase_) {
     case Phase::Waiting:
@@ -175,91 +225,52 @@ void Actuator::tick(const ActuatorInput &in) {
       }
       // Pont réveillé, vérin non alimenté : la mesure doit dire zéro. Sinon elle
       // est en panne et la fin de course ne se verrait pas.
-      if (in.currentMa > Drive::IDLE_MAX_MA) {
+      if (in.currentMa >= cfg_.endMa) {
         if (t >= Drive::WAKE_FAULT_MS) finish(ActuatorFault::CurrentSense, now);
         break;
       }
-      enter(Phase::Running, now);
       report_.onUsb = in.onUsb;
-      report_.peakMa = 0;
-      sum_ = samples_ = 0;
-      drive(target_, in, 0);
+      startMv_ = meanMv(in);
+      enter(Phase::Forward, now);
+      pulse(in, target_, 0);
       break;
 
-    case Phase::Running: {
-      if (faulty(in, now)) return;
-      sample(in);
-      if (rose_) {
-        if (ma_ >= cfg_.endMa) {
-          sum_ += (uint32_t)ma_;
-          samples_++;
-        }
-        // Bloqué : le courant reste à la limite.
-        if (ma_ >= cfg_.stallMa) {
-          if (!hot_) hotSince_ = now;
-          hot_ = true;
-          if ((int32_t)(now - hotSince_) >= cfg_.stallMs) return finish(ActuatorFault::Stalled, now);
-        } else {
-          hot_ = false;
-        }
-        // Arrivé : le courant est retombé, et il le reste.
-        if (ma_ < cfg_.endMa) {
-          if (!low_) {
-            lowSince_ = now;
-            lowSamples_ = 0;
-          }
-          low_ = true;
-          if (lowSamples_ < 255) lowSamples_++;
-          if ((int32_t)(now - lowSince_) >= Drive::END_HOLD_MS && lowSamples_ >= Drive::END_SAMPLES) {
-            // Partie d'une butée connue, la table a une course entière à faire. Un
-            // courant qui disparaît tout de suite, c'est plutôt un fil qui lâche.
-            bool early = fromOtherEnd_ && !probed_ && lowSince_ - since_ < cfg_.minTravelMs;
-            return finish(early ? ActuatorFault::TooFast : ActuatorFault::None, now);
-          }
-        } else {
-          low_ = false;
-        }
-      } else if (t >= Drive::NO_RISE_MS) {
-        if (probed_) return finish(ActuatorFault::NoCurrent, now);
-        // Débranché, ou déjà en butée ? Un à-coup dans l'autre sens le dira.
-        probed_ = true;
-        resting_ = true;
-        readyAt_ = now + Drive::REST_MS;
-        enter(Phase::Waiting, now);   // pont au repos
-        phase_ = Phase::Probing;
-        break;
-      }
-      if (t >= cfg_.maxRunMs) return finish(ActuatorFault::Timeout, now);
-      drive(target_, in, t);
+    case Phase::Settling:
+      if (t < Drive::SETTLE_MS) break;
+      enter(Phase::Forward, now);
+      pulse(in, target_, 0);
       break;
-    }
 
-    case Phase::Probing: {
-      // Trois temps : repos, réveil, à-coup.
-      if (resting_) {
-        since_ = now;
+    case Phase::Forward:
+      if (!pulse(in, target_, t)) break;
+      if (best_ < cfg_.riseMa) {
+        enter(Phase::Gap, now);
         break;
       }
-      if (!in.chargeOff) return finish(ActuatorFault::Stopped, now);
-      if (t < Drive::WAKE_MS) {
-        out_ = BridgeCommand();
-        out_.awake = true;
-        break;
-      }
-      if (faulty(in, now)) return;
-      sample(in);
-      if (rose_) {
-        // Le vérin est bien là : retour vers la cible, avec preuve d'arrivée.
-        resting_ = true;
-        readyAt_ = now + Drive::REST_MS;
-        enter(Phase::Waiting, now);
-        break;
-      }
-      if (t >= Drive::WAKE_MS + Drive::PROBE_MS) return finish(ActuatorFault::NoCurrent, now);
-      drive(target_ == Side::Left ? Side::Right : Side::Left, in, t - Drive::WAKE_MS);
+      // Le courant passe : la table n'est pas en butée. La course part, ou reprend.
+      if (!departed_) report_.startMa = best_;
+      departed_ = true;
+      ran_ += held_;   // ce n'était pas l'arrivée : la table avançait encore pendant l'attente
+      held_ = 0;
+      enter(Phase::Running, now);
+      drive(target_, Drive::RAMP_START);
       break;
-    }
 
+    case Phase::Gap:
+      if (t < Drive::PULSE_GAP_MS) break;
+      enter(Phase::Backward, now);
+      pulse(in, target_ == Side::Left ? Side::Right : Side::Left, 0);
+      break;
+
+    case Phase::Backward:
+      if (!pulse(in, target_ == Side::Left ? Side::Right : Side::Left, t)) break;
+      if (best_ < cfg_.riseMa) return finish(departed_ ? ActuatorFault::WireLost : ActuatorFault::NoCurrent, now);
+      // En butée, et le vérin est bien relié. Partie de l'autre butée, la table avait
+      // une course entière à faire : arrivée trop tôt, quelque chose ne va pas. Un vérin au
+      // courant trop faible a pu arriver pendant l'attente (held_) : on lui laisse le doute.
+      return finish(departed_ && fromOtherEnd_ && ran_ + held_ < cfg_.minTravelMs ? ActuatorFault::TooFast : ActuatorFault::None, now);
+
+    case Phase::Running: run(in, t); break;
     default: break;
   }
   lastTick_ = now;

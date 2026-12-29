@@ -30,6 +30,8 @@ class PowerV1 : public Mover {
   void setStopped(bool stopped, uint32_t now) override;
   const char *fault() const override { return actuatorFaultName(fault_); }
 
+  ActuatorFault faultCode() const { return fault_; }
+
   PowerStatus status();
   MoveReport report();
   void setUpdating(bool on);

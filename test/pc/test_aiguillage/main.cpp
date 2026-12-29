@@ -31,7 +31,7 @@ struct Module {
   int saved = -1;           // ce qui est en mémoire permanente
   explicit Module(Position p, CircuitConfig c = CircuitConfig(), bool stopped = false) {
     fronts.clear(); broche[0] = broche[1] = false;
-    m.banc.carte.position = p == Position::Right ? 1 : 0;
+    m.banc.carte.verin.position = p == Position::Right ? 1 : 0;
     m.banc.run(1500);
     now = m.banc.carte.now;
     saved = (int)p;
@@ -57,7 +57,7 @@ ESSAI("un ordre deplace vraiment la table, puis la position est retenue") {
   CHECK(m.t.request(Position::Right, m.now) == MoveAnswer::Accepted);
   m.run(4000);
   CHECK(m.ok == 1 && m.t.position() == Position::Right && m.saved == 2);
-  CHECK(m.m.banc.carte.position > 0.99);
+  CHECK(m.m.banc.carte.verin.position > 0.99);
 }
 ESSAI("position inconnue ecrite en memoire AVANT que le verin parte") {
   Module m(Position::Left);
@@ -75,7 +75,7 @@ ESSAI("si l'appelant n'a pas encore ecrit la position, le verin attend") {
 }
 ESSAI("verin debranche : echec annonce, position inconnue, cause connue") {
   Module m(Position::Left);
-  m.m.banc.carte.connected = false;
+  m.m.banc.carte.verin.connected = false;
   m.t.request(Position::Right, m.now);
   m.run(4000);
   CHECK(m.failed == 1 && m.t.position() == Position::Unknown);
@@ -109,7 +109,7 @@ ESSAI("arret entre l'ordre et le depart du verin : il ne part pas") {
   m.t.emergencyStop(m.now);
   m.run(2000);
   CHECK(m.m.banc.atRest());
-  CHECK(m.m.banc.carte.position == 0);
+  CHECK(m.m.banc.carte.verin.position == 0);
 }
 ESSAI("rallume avec l'arret enclenche : rien ne bouge, rien ne charge") {
   Module m(Position::Left, CircuitConfig(), true);
@@ -140,11 +140,11 @@ ESSAI("mode automatique avec le vrai pilote : passage, changement de voie, retou
   m.magnet(0, 60);                     // le train entre
   m.run(6000);
   CHECK(m.ok == 1 && m.t.position() == Position::Left);
-  CHECK(m.m.banc.carte.position < 0.01);
+  CHECK(m.m.banc.carte.verin.position < 0.01);
   m.magnet(0, 60);                     // il repart
   m.run(6000);
   CHECK(m.ok == 2 && m.t.position() == Position::Right);
-  CHECK(m.m.banc.carte.position > 0.99);
+  CHECK(m.m.banc.carte.verin.position > 0.99);
   CHECK(m.failed == 0);
   CHECK(m.m.banc.carte.sain());
 }

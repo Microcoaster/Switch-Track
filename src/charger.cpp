@@ -115,20 +115,29 @@ void Charger::tick(const ChargeInput &in, const Battery &battery) {
   last_ = now;
   watchStat(in);
 
-  // Pas d'USB : tout à 0, et tout repart de zéro au prochain branchement.
+  // Pas d'USB : tout à 0, et tout recommence au prochain branchement.
   if (!in.usb) {
+    if (usb_ || !unplugged_) unpluggedSince_ = now;
+    unplugged_ = true;
     usb_ = false;
     tested_ = wakeUsed_ = wakeAsked_ = full_ = chargerDone_ = false;
-    elapsedMs_ = 0;
+    // Sauf le temps de charge : un câble qui bouge ne doit pas redonner douze heures.
+    if (now - unpluggedSince_ >= Charge::NEW_CHARGE_MS) elapsedMs_ = 0;
     if (state_ != ChargeState::Off) go(ChargeState::Off, now);
     cut();
     return;
   }
   if (!usb_) {
     usb_ = true;
+    unplugged_ = false;
     usbSince_ = now;
   }
   if (state_ == ChargeState::Fault) return cut();
+  // Le témoin reste surveillé après l'essai des blocages : s'il dit « en charge » alors
+  // qu'une autorisation manque, un blocage vient de tomber en panne.
+  if (en1_ && en2_) allowedAt_ = now;
+  else if (state_ != ChargeState::Testing && stat_ && now - statSince_ >= Charge::STAT_LOW_MS && now - allowedAt_ >= Charge::STAT_LOW_MS)
+    return go(ChargeState::Fault, now, ChargeReason::Interlock);
   if (in.stopped || in.updating) {
     ChargeReason r = in.stopped ? ChargeReason::Stopped : ChargeReason::Updating;
     if (state_ != ChargeState::Blocked || reason_ != r) go(ChargeState::Blocked, now, r);

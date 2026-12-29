@@ -30,12 +30,19 @@
 #include "power_v1.h"
 #include "sensors.h"
 #include "switch_track.h"
+#include "tuner.h"
 #include "updater.h"
 #include <Ticker.h>
 #include <driver/gpio.h>
 
 namespace {
 const uint32_t STATE_EVERY_MS = 30000;
+#ifdef MC_BOARD_V1
+#define BOARD_LABEL " (" MC_BOARD_NAME ")"
+const uint32_t FIRST_TUNE_MS = 15000;   // premier auto-réglage : après l'allumage, jamais aussitôt
+#else
+#define BOARD_LABEL ""
+#endif
 
 Settings settings;
 Link link_;
@@ -43,6 +50,10 @@ SwitchTrack track;
 #ifdef MC_BOARD_V1
 PowerV1 mover;            // le vrai vérin, avec les accus et la charge
 PowerStatus power_;       // dernière photo de leur état
+Tuner tuner;              // auto-réglage du vérin
+bool tuneTried = false;   // déjà tenté tout seul depuis l'allumage
+String tuneId;            // ordre qui l'a demandé
+String tuneReason;        // pourquoi le dernier a échoué
 #else
 SimulatedMover mover;
 #endif
@@ -134,7 +145,7 @@ void sendPowerEvent(const char *name, const char *key = nullptr, const char *val
   Serial.printf("[power] %s %s\n", name, value ? value : "");
 }
 
-// Ce qu'a donné le mouvement : sert à étalonner les seuils du vérin.
+// Ce qu'a donné le mouvement : sert à suivre la santé du vérin et ses seuils.
 void sendMoveReport(bool ok) {
   MoveReport r = mover.report();
   JsonDocument d;
@@ -142,16 +153,17 @@ void sendMoveReport(bool ok) {
   d["ok"] = ok;
   if (!ok) d["fault"] = mover.fault();
   d["runMs"] = r.runMs;
+  d["startMa"] = r.startMa;
   d["peakMa"] = r.peakMa;
   d["meanMa"] = r.meanMa;
-  d["probed"] = r.probed;
+  d["checks"] = r.checks;
   d["source"] = r.onUsb ? "usb" : "battery";
   d["trainCount"] = track.trainCount();
   d["uptime"] = millis() / 1000;
   String out;
   serializeJson(d, out);
   link_.publish("event", out);
-  Serial.printf("[power] move %s, %u ms, peak %u mA, mean %u mA\n", ok ? "ok" : mover.fault(), r.runMs, r.peakMa, r.meanMa);
+  Serial.printf("[power] move %s, %u ms, start %u mA, peak %u mA, mean %u mA, %u checks\n", ok ? "ok" : mover.fault(), r.runMs, r.startMa, r.peakMa, r.meanMa, r.checks);
 }
 
 // Compare la nouvelle photo à la précédente : chaque changement est annoncé une fois.
@@ -218,6 +230,24 @@ void sendState(uint32_t now) {
   if (!power_.calibrated) p["calibrated"] = false;
   p["charge"] = chargeStateName(power_.charge);
   if (power_.chargeReason != ChargeReason::None) p["chargeReason"] = chargeReasonName(power_.chargeReason);
+  // Les seuils du vérin, et ce qui les justifie.
+  JsonObject a = d["actuator"].to<JsonObject>();
+  ActuatorConfig ac = mover.config();
+  a["tune"] = tuner.active() ? "running" : tuneStateName(settings.tuned);
+  if (tuneReason.length()) a["tuneReason"] = tuneReason;
+  if (settings.tuned == TuneState::Done) {
+    const TuneResult &r = settings.tuneResult;
+    a["runMs"] = r.runMs;
+    a["startMa"] = r.startMa;
+    a["peakMa"] = r.peakMa;
+    a["meanMa"] = r.meanMa;
+    a["source"] = r.onUsb ? "usb" : "battery";
+  }
+  a["riseMa"] = ac.riseMa;
+  a["endMa"] = ac.endMa;
+  a["stallPct"] = ac.stallPct;
+  a["minTravelMs"] = ac.minTravelMs;
+  a["maxRunMs"] = ac.maxRunMs;
 #endif
   d["rssi"] = WiFi.RSSI();
   d["uptime"] = now / 1000;
@@ -329,6 +359,9 @@ void emergencyStop(const char *source) {
   bool was = track.stopped();
   if (track.moving()) stopAbort = true;
   track.emergencyStop(millis());   // le vérin et la charge sont coupés avant tout le reste
+#ifdef MC_BOARD_V1
+  tuner.abort("stopped");
+#endif
   settings.saveStopped(true);
   Serial.printf("[stop] emergency stop (%s)\n", source);
   if (!was) sendEvent("emergency_stop");
@@ -346,6 +379,9 @@ void releaseStop(const char *source) {
 
 void order(Position target, const String &id, const char *source) {
   uint32_t now = millis();
+#ifdef MC_BOARD_V1
+  if (tuner.active()) return void(sendAck(id, "rejected", "tuning"));
+#endif
   MoveAnswer a = track.request(target, now);
   Serial.printf("[order] %s -> %s : %d\n", source, positionName(target), (int)a);
   switch (a) {
@@ -377,6 +413,56 @@ void order(Position target, const String &id, const char *source) {
 }
 
 #ifdef MC_BOARD_V1
+TuneConditions tuneConditions() {
+  TuneConditions c;
+  c.stopped = track.stopped();
+  c.train = track.trainPresent();
+  c.sequence = track.sequence().inSequence();
+  c.power = track.moving() ? "moving" : mover.refusal();
+  return c;
+}
+
+// Lance l'auto-réglage. Rend la raison du refus, ou nullptr.
+const char *startTuning() {
+  if (const char *why = tuner.start(track.position() == Position::Right ? Side::Right : Side::Left, mover.config(), tuneConditions(), millis())) return why;
+  mover.configure(tuner.measureConfig());
+  tuneTried = true;
+  tuneReason = "";
+  stateDirty = true;
+  Serial.println("[tune] started");
+  return nullptr;
+}
+
+// Un pas de l'auto-réglage, à chaque tour de boucle. Chaque mouvement passe par
+// track.request(), comme n'importe quel ordre : les mêmes refus s'appliquent.
+void runTuner(uint32_t now) {
+  // Première mise en service : tout seul, une fois par allumage, tant que ce n'est
+  // pas fait. En manuel seulement : en automatique, un train peut arriver tout seul.
+  if (!tuneTried && settings.tuned == TuneState::None && now > FIRST_TUNE_MS && !tuner.active() && !update_.waiting && !updater.onTrial() &&
+      track.sequence().config().mode == CircuitMode::Manual && !tuneRefusal(tuneConditions())) startTuning();
+  TuneConditions c = tuneConditions();
+  if (track.moving()) c.power = nullptr;   // c'est son propre mouvement
+  Side side = tuner.next(c, now);
+  if (side != Side::None) {
+    MoveAnswer a = track.request(side == Side::Left ? Position::Left : Position::Right, now);
+    if (a == MoveAnswer::AlreadyThere) tuner.already(now);
+    else if (a != MoveAnswer::Accepted) tuner.abort("busy");
+  }
+  if (track.moving() || !tuner.takeFinished()) return;
+  // Réussi : ses seuils. Mesures refusées : valeurs sûres. Interrompu : ceux d'avant.
+  mover.configure(tuner.config());
+  if (tuner.state() != TuneState::None) {
+    settings.saveActuator(tuner.config());
+    settings.saveTuning(tuner.state(), tuner.result());
+  }
+  const char *why = tuner.reason();
+  tuneReason = why ? why : "";
+  sendAck(tuneId, why ? "failed" : "done", why);
+  tuneId = "";
+  sendPowerEvent(why ? "actuator_tune_failed" : "actuator_tuned", "reason", why);
+  stateDirty = true;
+}
+
 // Les ordres de mise au point de la carte. Ils touchent à la sécurité des accus
 // ou du vérin : tous exigent le code d'appairage.
 void onPowerCommand(const char *cmd, JsonDocument &d, const String &id) {
@@ -392,14 +478,23 @@ void onPowerCommand(const char *cmd, JsonDocument &d, const String &id) {
   } else if (!strcmp(cmd, "wake_battery")) {
     const char *why = mover.wakeBattery();
     sendAck(id, why ? "rejected" : "done", why);
+  } else if (!strcmp(cmd, "tune_actuator")) {
+    // La réponse finale (done ou failed) part à la fin, une demi-minute plus tard.
+    const char *why = track.moving() ? "moving" : startTuning();
+    if (!why) tuneId = id;
+    sendAck(id, why ? "rejected" : "accepted", why);
   } else {
     ActuatorConfig a = mover.config();
-    for (const char *k : {"riseMa", "endMa", "stallMa", "stallMs", "minTravelMs", "maxRunMs"})
-      if (!d[k].isNull() && !d[k].is<uint16_t>()) return void(sendAck(id, "rejected", "bad_config"));
+    bool byHand = false;
+    for (const char *k : {"riseMa", "endMa", "stallPct", "stallMs", "minTravelMs", "maxRunMs"}) {
+      if (d[k].isNull()) continue;
+      if (!d[k].is<uint16_t>()) return void(sendAck(id, "rejected", "bad_config"));
+      byHand = true;
+    }
     if (!d["invert"].isNull() && !d["invert"].is<bool>()) return void(sendAck(id, "rejected", "bad_config"));
     a.riseMa = d["riseMa"] | a.riseMa;
     a.endMa = d["endMa"] | a.endMa;
-    a.stallMa = d["stallMa"] | a.stallMa;
+    a.stallPct = d["stallPct"] | a.stallPct;
     a.stallMs = d["stallMs"] | a.stallMs;
     a.minTravelMs = d["minTravelMs"] | a.minTravelMs;
     a.maxRunMs = d["maxRunMs"] | a.maxRunMs;
@@ -408,6 +503,7 @@ void onPowerCommand(const char *cmd, JsonDocument &d, const String &id) {
     if (track.busy()) return void(sendAck(id, "rejected", "busy"));
     if (!mover.configure(a)) return void(sendAck(id, "rejected", "bad_config"));
     settings.saveActuator(a);
+    if (byHand) settings.saveTuning(TuneState::Manual, TuneResult());   // l'auto-réglage n'y touchera pas de lui-même
     // Gauche et droite échangées : la position retenue ne veut plus rien dire.
     if (turned != a.invert) track.forgetPosition();
     sendAck(id, "done");
@@ -444,6 +540,13 @@ void onCommand(const char *json, size_t len) {
     sendAck(id, "rejected", "updating");
     return;
   }
+#ifdef MC_BOARD_V1
+  // Pendant l'auto-réglage, rien ne doit changer sous lui. L'arrêt d'urgence, lui, est déjà passé.
+  if (tuner.active() && strcmp(cmd, "get_state")) {
+    sendAck(id, "rejected", "tuning");
+    return;
+  }
+#endif
   if (!strcmp(cmd, "release_stop")) {
     releaseStop("server");
     sendAck(id, "done");
@@ -480,7 +583,7 @@ void onCommand(const char *json, size_t len) {
     }
 #endif
 #ifdef MC_BOARD_V1
-  } else if (!strcmp(cmd, "calibrate") || !strcmp(cmd, "wake_battery") || !strcmp(cmd, "set_actuator")) {
+  } else if (!strcmp(cmd, "calibrate") || !strcmp(cmd, "wake_battery") || !strcmp(cmd, "set_actuator") || !strcmp(cmd, "tune_actuator")) {
     onPowerCommand(cmd, d, id);
 #endif
   } else if (!strcmp(cmd, "update")) {
@@ -673,7 +776,7 @@ void setup() {
     if (pin >= 0) pinMode(pin, Board::INPUT_PULLUPS ? INPUT_PULLUP : INPUT);
   WiFi.mode(WIFI_STA);
   settings.load();
-  Serial.printf("\nMicroCoaster Switch Track %s (" MC_BOARD_NAME ")\n  pairing code : %s\n  technical id  : %s\n", MC_FW_VERSION, settings.pairCodeSpaced().c_str(), settings.moduleId.c_str());
+  Serial.printf("\nMicroCoaster Switch Track %s" BOARD_LABEL "\n  pairing code : %s\n  technical id  : %s\n", MC_FW_VERSION, settings.pairCodeSpaced().c_str(), settings.moduleId.c_str());
   track.begin(mover, (Position)(settings.lastPosition <= 2 ? settings.lastPosition : 0), settings.circuit, settings.stopped);
   updater.begin();  // en premier : c'est lui qui surveille un nouveau programme
   link_.begin(settings, onCommand);
@@ -746,6 +849,7 @@ void loop() {
     if (!stopAbort) lastFault = fault;
 #ifdef MC_BOARD_V1
     sendMoveReport(ok);
+    tuner.moved(ok, mover.faultCode(), mover.report(), now);
     if (*fault) sendPowerEvent("actuator_fault", "fault", fault);
 #endif
     stopAbort = false;
@@ -762,6 +866,9 @@ void loop() {
     stateDirty = true;
   }
   if (track.takeChanged()) stateDirty = true;
+#ifdef MC_BOARD_V1
+  runTuner(now);
+#endif
 
   if (link_.takeJustConnected()) {
     sendStatus();

@@ -7,10 +7,11 @@
 //   - chaque accu à 3,00 V ou plus, mesuré au repos ;
 //   - départ si aucun accu ne dépasse 4,15 V ; arrêt dès qu'un accu atteint
 //     4,20 V au repos ; reprise quand ils sont repassés sous 4,15 V ;
-//   - douze heures au plus pour une charge, pauses comprises ;
+//   - douze heures au plus pour une charge, pauses et débranchements courts compris ;
 //   - jamais pendant un mouvement du vérin ;
 //   - une pause régulière pour mesurer chaque accu au repos ;
-//   - avant la première charge de chaque branchement, essai des deux blocages.
+//   - avant la première charge de chaque branchement, essai des deux blocages ; ensuite
+//     le témoin du chargeur (IO21) reste surveillé.
 //
 // Dans tous les autres cas, les deux autorisations sont à 0.
 //
@@ -58,6 +59,7 @@ const uint16_t CELL_RESUME_MV = 4150;    // au repos : reprise en dessous
 const uint16_t CELL_LIVE_MV = 4280;      // pendant la charge : pause et mesure tout de suite
 const uint16_t CELL_DONE_MV = 4100;      // le chargeur dit « fini » : crédible au-dessus
 const uint32_t TOTAL_MAX_S = 12UL * 3600;
+const uint32_t NEW_CHARGE_MS = 600000;   // débranché depuis ce temps : les douze heures repartent de zéro
 const uint32_t USB_STEADY_MS = 2000;     // USB présent depuis ce temps avant toute chose
 const uint32_t MEASURE_EVERY_MS = 60000; // entre deux mesures au repos
 const uint32_t MEASURE_NEAR_MS = 20000;  // plus souvent près de la fin
@@ -109,7 +111,8 @@ class Charger {
   ChargeReason reason_ = ChargeReason::None;
   bool en1_ = false, en2_ = false;
   uint32_t last_ = 0, since_ = 0;
-  bool usb_ = false;
+  bool usb_ = false, unplugged_ = false;
+  uint32_t unpluggedSince_ = 0;
   uint32_t usbSince_ = 0;
   bool tested_ = false, wakeUsed_ = false, wakeAsked_ = false;
   bool full_ = false, chargerDone_ = false;
@@ -119,6 +122,6 @@ class Charger {
   // Témoin du chargeur.
   bool stat_ = false;
   uint32_t statSince_ = 0, windowStart_ = 0;
-  uint32_t longestLow_ = 0;
+  uint32_t longestLow_ = 0, allowedAt_ = 0;   // allowedAt_ : dernière fois où la charge était permise
   uint8_t edges_ = 0;
 };

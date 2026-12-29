@@ -1,25 +1,26 @@
 // Une carte v1.0 simulée : vérin, accus, chargeur, USB. Remplace power_v1.cpp.
 //
-// Modèle simple mais physique. Il sert à essayer la LOGIQUE et ses défauts ; il ne
-// dit rien des vraies valeurs. Les constantes du vérin sont plausibles, PAS mesurées.
+// Le vérin et la mesure de courant ont leur modèle physique (verin.h). Accus et
+// chargeur sont plus simples : ils servent à essayer la LOGIQUE. Rien n'est mesuré.
 //
 // À chaque pas, la carte simulée vérifie aussi ce qui ne doit jamais arriver
-// (voir watch()). Chaque essai finit par CHECK(carte.sain()).
+// (voir watch()). Une règle violée fait échouer l'essai en cours, même s'il ne la
+// demande pas : la carte le dit elle-même en disparaissant. (Un essai qui provoque
+// la violation exprès l'annonce avec `violationVoulue`.)
 #pragma once
 #include <cmath>
+#include <memory>
 #include <string>
+#include "essai.h"
 #include "../../src/power.h"
+#include "verin.h"
 
 class CarteSimulee : public PowerIo {
  public:
   // ---- Ce qu'un essai peut régler ----
   bool usb = false;
-  double position = 0;          // 0 = butée gauche, 1 = butée droite
-  bool connected = true;        // vérin branché
-  double stuckAt = -1;          // table coincée à cette position
-  double cutAt = -1;            // un fil du vérin lâche à cette position
-  bool limitSwitchDead = false; // la fin de course ne coupe pas : le vérin force en butée
-  double load = 0.25;           // courant que demande le frottement, en ampères
+  Verin verin;                  // table, vérin et mesure de courant
+  bool violationVoulue = false;
   double usbVolts = 4.8;
   double soc[2] = {0.6, 0.6};   // charge de chaque accu, de 0 à 1 : bas, haut
   double cellR = 0.06;          // résistance interne de chaque accu
@@ -34,13 +35,18 @@ class CarteSimulee : public PowerIo {
   bool neverFull = false;       // le chargeur ne s'arrête pas seul, et les accus ne montent pas
 
   // ---- Ce qui en résulte ----
-  double amps = 0, chargeAmps = 0;
+  double chargeAmps = 0;
   BridgeCommand cmd;
   bool en1 = false, en2 = false;
   uint32_t now = 0;
   uint32_t pulsesOn = 0;        // nombre de fois où la charge a été autorisée
   std::string trouble;          // première règle violée
   double maxMeanVolts = 0;
+  ~CarteSimulee() {
+    if (violationVoulue) return;
+    verifications()++;
+    if (!trouble.empty()) { echecs()++; printf("- regle violee : %s\n", trouble.c_str()); }
+  }
   bool sain() const { if (!trouble.empty()) printf("- regle violee : %s\n", trouble.c_str()); return trouble.empty(); }
 
   static double ocv(double s) {
@@ -55,14 +61,16 @@ class CarteSimulee : public PowerIo {
     return a;
   }
   void cells(double low, double high) { soc[0] = socFor(low); soc[1] = socFor(high); }
-  double packCurrent() const { return chargeAmps - (usb ? 0 : std::fabs(amps) * drive() + 0.12); }   // + = charge
+  double packCurrent() const { return chargeAmps - (usb ? 0 : verin.busAmps + 0.12); }   // + = charge
   double cell(int i) const { return ocv(soc[i]) + packCurrent() * cellR; }
   double packVolts() const { return cell(0) + cell(1); }
   double bus() const { return usb ? usbVolts : packPresent && !protectionCut ? packVolts() : 0; }
 
   // Fait passer le temps.
   void advance(uint32_t ms) {
-    for (int i = 0, n = cmd.awake || std::fabs(amps) > 0.001 ? (int)ms * 20 : 1; i < n; i++) motor(cmd.awake || std::fabs(amps) > 0.001 ? 0.00005 : ms / 1000.0);
+    // Au repos et arrêté, le vérin n'a rien à calculer.
+    if (cmd.awake || !verin.still()) verin.run(ms / 1000.0, bus(), cmd.awake, cmd.in1, cmd.in2);
+    else verin.busAmps = 0;
     charger(ms);
     double hours = ms / 3600000.0;
     if (packPresent && !protectionCut) for (double &s : soc) if (!(neverFull && chargeAmps > 0)) s += packCurrent() * hours / capacityAh;
@@ -77,10 +85,10 @@ class CarteSimulee : public PowerIo {
     // L'ESP32 ne sait pas lire sous 142 mV. Un petit bruit, toujours le même d'un essai à l'autre.
     noise = noise * 1103515245u + 12345u;
     double jitter = ((noise >> 16) % 21) - 10.0;
-    r.currentMv = pin(std::fabs(amps) * 2200 * (cmd.awake ? 1 : 0) + senseOffsetMv + jitter);
+    r.currentMv = verin.currentMv(senseOffsetMv);
     double low = packPresent && !protectionCut ? cell(0) : 0.2;
     double all = packPresent && !protectionCut ? packVolts() : usb ? 8.0 : 0;
-    r.vbatMv = pin(all * 1000 * 220 / 1220 * gainPack);
+    r.vbatMv = pin(all * 1000 * 220 / 1220 * gainPack + jitter / 10);
     r.cellMv = pin(low * 500 * gainCell);
     r.driverFault = driverFault || (cmd.awake && bus() < 4.35) || (cmd.awake && now - wokeAt < 1);
     r.efuseFault = efuseFault;
@@ -103,32 +111,11 @@ class CarteSimulee : public PowerIo {
 
  private:
   uint32_t noise = 1, wokeAt = 0, reviving = 0;
-  double speed = 0, meanVolts = 0;
+  double meanVolts = 0;
   bool stat = false, done = false;
 
   static uint16_t pin(double mv) { return (uint16_t)(mv < 142 ? 142 : mv > 3100 ? 3100 : mv); }
   double drive() const { return std::fabs(cmd.in1 - (double)cmd.in2) / 1000; }
-
-  // Moteur à courant continu : 4 ohms, 2 mH, inertie, frottement. IN1 pousse vers la gauche.
-  void motor(double dt) {
-    const double R = 4, L = 0.002, KE = 6.86, ACCEL = 14.6;
-    double volts = cmd.awake ? bus() * ((double)cmd.in2 - cmd.in1) / 1000 : 0;
-    if (cutAt >= 0 && std::fabs(position - cutAt) < 0.02) connected = false;
-    // Fins de course : elles coupent vers la butée, et laissent repartir dans l'autre sens.
-    bool end = !limitSwitchDead && ((position >= 1 && volts > 0) || (position <= 0 && volts < 0));
-    if (!connected || end || !cmd.awake) amps = 0;
-    else amps += (volts - R * amps - KE * speed) / L * dt;
-    if (amps > 1.095) amps = 1.095;     // limite de courant de la carte
-    if (amps < -1.095) amps = -1.095;
-    double push = amps;
-    if (std::fabs(speed) < 0.01 && std::fabs(push) < load) { speed = 0; }
-    else speed += (push - (speed ? std::copysign(load, speed) : std::copysign(load, push))) * ACCEL * dt;
-    if (!cmd.awake || end || !connected) speed *= 0.99;
-    position += speed * dt;
-    if (stuckAt >= 0 && ((speed > 0 && position >= stuckAt && position < stuckAt + 0.05) || (speed < 0 && position <= stuckAt && position > stuckAt - 0.05))) { position = stuckAt; speed = 0; }
-    if (position > 1) { position = 1; speed = 0; }
-    if (position < 0) { position = 0; speed = 0; }
-  }
 
   // BQ25886 : courant constant, puis tension constante, puis arrêt à un dixième.
   void charger(uint32_t ms) {
@@ -206,3 +193,18 @@ struct Banc {
   bool atRest() const { return !carte.cmd.awake && !carte.cmd.in1 && !carte.cmd.in2; }
   bool started = false;
 };
+
+// Monte sur la carte un vérin et une chaîne de mesure tirés au hasard (verin.h).
+inline void monte(Banc &b, const Tirage &t) {
+  b.carte.usb = t.usb;
+  b.carte.usbVolts = t.usbVolts;
+  b.carte.cells(t.cellVolts, t.cellVolts);
+  b.carte.verin.type = t.verin;
+  b.carte.verin.mesure = t.mesure;
+  b.carte.verin.load = t.load;
+}
+// Part de la force du vérin nécessaire pour DÉCOLLER sous l'alimentation présente.
+// Près de 1, il ne peut pas partir : ce n'est plus un faux blocage mais un vrai.
+inline double decollage(const Banc &b) {
+  return b.carte.verin.effort(b.carte.usb ? b.carte.usbVolts : 6) * b.carte.verin.type.collage;
+}

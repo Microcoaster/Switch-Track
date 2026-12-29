@@ -3,15 +3,15 @@
 #include "../simulation.h"
 
 // Laisse le temps de la mesure et de l'essai des blocages.
-static Banc *branche(double low, double high, bool calibrated = true) {
-  Banc *b = new Banc(true, calibrated);
+static std::unique_ptr<Banc> branche(double low, double high, bool calibrated = true) {
+  auto b = std::make_unique<Banc>(true, calibrated);
   b->carte.cells(low, high);
   b->run(12000);
   return b;
 }
 
 ESSAI("USB branche, accus a moitie : la charge part toute seule") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   CHECK_TEXTE(b->charge(), "charging");
   CHECK(b->charging());
   CHECK(b->carte.chargeAmps > 0.5);
@@ -23,14 +23,14 @@ ESSAI("sans USB, les deux autorisations restent a 0") {
   CHECK_TEXTE(b.charge(), "off");
 }
 ESSAI("USB debranche pendant la charge : tout a 0 au tour suivant") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   b->carte.usb = false;
   b->run(10);
   CHECK(!b->carte.en1 && !b->carte.en2);
   CHECK_TEXTE(b->charge(), "off");
 }
 ESSAI("une charge complete : aucun accu ne depasse 4,20 V au repos, puis arret") {
-  Banc *b = branche(3.6, 3.6);
+  auto b = branche(3.6, 3.6);
   double top = 0;
   for (int i = 0; i < 9 * 360 && b->charge() != "full"; i++) {
     b->run(10000);
@@ -43,7 +43,7 @@ ESSAI("une charge complete : aucun accu ne depasse 4,20 V au repos, puis arret")
   CHECK(b->carte.sain());
 }
 ESSAI("accus desequilibres : c'est le plus plein qui arrete la charge") {
-  Banc *b = branche(4.05, 3.75);
+  auto b = branche(4.05, 3.75);
   double top = 0;
   for (int i = 0; i < 9 * 360 && b->charge() != "full"; i++) { b->run(10000); top = std::max(top, CarteSimulee::ocv(b->carte.soc[0])); }
   CHECK_TEXTE(b->charge(), "full");
@@ -51,12 +51,12 @@ ESSAI("accus desequilibres : c'est le plus plein qui arrete la charge") {
   CHECK(b->carte.sain());
 }
 ESSAI("deja pleins (4,17 V) : pas de charge") {
-  Banc *b = branche(4.17, 4.17);
+  auto b = branche(4.17, 4.17);
   CHECK_TEXTE(b->charge(), "full");
   CHECK(b->carte.pulsesOn == 0);
 }
 ESSAI("apres une charge, reprise sous 4,15 V, mais pas avant dix minutes") {
-  Banc *b = branche(4.17, 4.17);
+  auto b = branche(4.17, 4.17);
   b->carte.cells(4.05, 4.05);
   b->run(500000);
   CHECK_TEXTE(b->charge(), "full");
@@ -64,7 +64,7 @@ ESSAI("apres une charge, reprise sous 4,15 V, mais pas avant dix minutes") {
   CHECK_TEXTE(b->charge(), "charging");
 }
 ESSAI("la charge s'arrete pour mesurer, et repart") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   uint32_t pauses = 0;
   bool was = true;
   for (int i = 0; i < 3000; i++) { b->run(100); if (was && !b->carte.en2) { pauses++; CHECK(b->carte.en1); } was = b->carte.en2; }
@@ -72,7 +72,7 @@ ESSAI("la charge s'arrete pour mesurer, et repart") {
   CHECK(b->charging() || b->carte.en1);
 }
 ESSAI("jamais de charge pendant un mouvement ; elle reprend apres") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   CHECK(b->charging());
   CHECK_TEXTE(b->move(Side::Right, true), "ok");
   CHECK(!b->charging());
@@ -82,7 +82,7 @@ ESSAI("jamais de charge pendant un mouvement ; elle reprend apres") {
   CHECK(b->carte.sain());
 }
 ESSAI("la charge est coupee des l'ordre, avant le reveil du pont") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   b->power.startMove(Side::Right, true, b->carte.now);
   CHECK(!b->charging());
   CHECK(b->atRest());
@@ -100,7 +100,7 @@ ESSAI("un mouvement pendant l'essai des blocages : l'essai recommence") {
   CHECK(b.carte.sain());
 }
 ESSAI("carte jamais etalonnee : pas de charge") {
-  Banc *b = branche(3.8, 3.8, false);
+  auto b = branche(3.8, 3.8, false);
   CHECK_TEXTE(b->charge(), "blocked:not_calibrated");
   CHECK(b->carte.pulsesOn == 0);
   Calibration c;
@@ -110,14 +110,14 @@ ESSAI("carte jamais etalonnee : pas de charge") {
 }
 ESSAI("un accu sous 3,00 V : pas de charge") {
   for (int which : {0, 1}) {
-    Banc *b = which ? branche(3.6, 2.9) : branche(2.9, 3.6);
+    auto b = which ? branche(3.6, 2.9) : branche(2.9, 3.6);
     CHECK_TEXTE(b->charge(), "blocked:cell_low");
     b->run(60000);
     CHECK(b->carte.pulsesOn == 0);
   }
 }
 ESSAI("un accu abime (2,3 V) : pas de charge") {
-  Banc *b = branche(3.6, 2.3);
+  auto b = branche(3.6, 2.3);
   CHECK_TEXTE(b->charge(), "blocked:cell_bad");
   CHECK(b->carte.pulsesOn == 0);
 }
@@ -168,7 +168,7 @@ ESSAI("un blocage de charge en panne est detecte avant la premiere charge") {
   }
 }
 ESSAI("le chargeur suspend (temperature) : arret, nouvel essai cinq minutes plus tard") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   b->carte.hot = true;
   b->run(12000);
   CHECK_TEXTE(b->charge(), "waiting:suspended");
@@ -188,12 +188,12 @@ ESSAI("le chargeur reste muet : signale, pas d'insistance") {
   CHECK(b.carte.pulsesOn - before <= 2);
 }
 ESSAI("douze heures au plus, pauses et mouvements compris") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   b->carte.neverFull = true;
   uint32_t start = b->carte.now;
   for (int i = 0; i < 13 * 60 && b->charge() != "fault:timeout"; i++) {
     b->run(60000);
-    if (i % 30 == 0) b->move(b->carte.position > 0.5 ? Side::Left : Side::Right, true);
+    if (i % 30 == 0) b->move(b->carte.verin.position > 0.5 ? Side::Left : Side::Right, true);
   }
   CHECK_TEXTE(b->charge(), "fault:timeout");
   double hours = (b->carte.now - start) / 3600000.0;
@@ -213,7 +213,7 @@ ESSAI("un redemarrage du programme ne remet pas les douze heures a zero") {
   CHECK_TEXTE(b.charge(), "fault:timeout");
 }
 ESSAI("tension qui monte trop vite pendant la charge : pause immediate") {
-  Banc *b = branche(3.9, 3.9);
+  auto b = branche(3.9, 3.9);
   b->carte.cells(4.29, 3.9);
   b->run(1500);
   CHECK(!b->charging());
@@ -221,7 +221,7 @@ ESSAI("tension qui monte trop vite pendant la charge : pause immediate") {
   CHECK_TEXTE(b->charge(), "full");
 }
 ESSAI("arret d'urgence : charge coupee aussitot, reprise seulement apres rearmement") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   b->power.setStopped(true, b->carte.now);
   CHECK(!b->carte.en1 && !b->carte.en2);
   b->run(60000);
@@ -232,7 +232,7 @@ ESSAI("arret d'urgence : charge coupee aussitot, reprise seulement apres rearmem
   CHECK_TEXTE(b->charge(), "charging");
 }
 ESSAI("mise a jour en cours : pas de charge, pas de mouvement") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   b->power.setUpdating(true);
   b->run(20);
   CHECK(!b->carte.en1 && !b->carte.en2);
@@ -242,7 +242,7 @@ ESSAI("mise a jour en cours : pas de charge, pas de mouvement") {
   CHECK_TEXTE(b->charge(), "charging");
 }
 ESSAI("fusible electronique en defaut : pas de charge") {
-  Banc *b = branche(3.8, 3.8);
+  auto b = branche(3.8, 3.8);
   b->carte.efuseFault = true;
   b->run(50);
   CHECK(!b->carte.en1 && !b->carte.en2);
@@ -256,4 +256,32 @@ ESSAI("cable USB qui bouge : rien ne part avant deux secondes de calme") {
   b.carte.cells(3.8, 3.8);
   for (int i = 0; i < 40; i++) { b.carte.usb = i % 2 == 0; b.run(700); CHECK(!b.carte.en1 && !b.carte.en2); }
   CHECK(b.carte.pulsesOn == 0);
+}
+ESSAI("cable debranche un instant : les douze heures ne repartent pas de zero") {
+  Banc b(true);
+  b.carte.cells(3.8, 3.8);
+  b.carte.neverFull = true;
+  b.start(12 * 3600 - 300);
+  b.run(100000);
+  CHECK_TEXTE(b.charge(), "charging");
+  b.carte.usb = false; b.run(30000);
+  CHECK_TEXTE(b.charge(), "off");
+  b.carte.usb = true; b.run(400000);
+  CHECK_TEXTE(b.charge(), "fault:timeout");
+  b.carte.usb = false; b.run(700000);     // dix minutes sur accus : une nouvelle charge
+  b.carte.usb = true; b.run(15000);
+  CHECK_TEXTE(b.charge(), "charging");
+  CHECK(b.power.chargedS() < 60);
+}
+ESSAI("un blocage qui lache apres l'essai : vu par le temoin, accus pleins ou non") {
+  for (int which : {0, 1}) {
+    auto b = branche(which ? 4.17 : 3.8, which ? 4.17 : 3.8);
+    CHECK_TEXTE(b->charge(), which ? "full" : "charging");
+    if (!which) { b->power.setStopped(true, b->carte.now); b->run(2000); CHECK_TEXTE(b->charge(), "blocked:stopped"); }
+    b->carte.cells(3.9, 3.9);               // le chargeur aurait de quoi charger
+    b->carte.en1Ignored = b->carte.en2Ignored = true;
+    b->run(4000);
+    CHECK_TEXTE(b->charge(), "fault:interlock");
+    CHECK(!b->carte.en1 && !b->carte.en2);
+  }
 }

@@ -32,7 +32,7 @@ ESSAI("la mesure prise pendant un mouvement ne compte pas") {
   Banc b;
   b.carte.cells(3.75, 3.75);
   b.carte.cellR = 0.8;       // forte chute sous l'effort
-  b.carte.load = 0.5;
+  b.carte.verin.load = 0.5;
   b.run(1500);
   uint16_t before = b.power.status().packMv;
   b.power.startMove(Side::Right, true, b.carte.now);

@@ -12,7 +12,7 @@ from functools import cache
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-FAB = ICI.parents[3] / "hardware" / "fabrication_v1"
+FAB = ICI.parents[3] / "hardware" / "fabrication"
 MARGE = 0.254           # le cadre des couches déborde le contour d'une largeur de trait
 
 

@@ -49,7 +49,7 @@ def cuivre():
     travail = os.path.join(OUTILS, 'html'); d = os.path.join(travail, 'cu')
     if not os.path.isfile(os.path.join(d, 'vbottom.png')):
         os.makedirs(d, exist_ok=True); g = tempfile.mkdtemp(prefix='gerber-')
-        zipfile.ZipFile(os.path.join(DEPOT, 'hardware', 'fabrication_v1', 'Gerber_SwitchTrack_v1.0.zip')).extractall(g)
+        zipfile.ZipFile(os.path.join(DEPOT, 'hardware', 'fabrication', 'Gerber_SwitchTrack_v1.0.zip')).extractall(g)
         subprocess.run([sys.executable, os.path.join(ICI, 'cuivre.py'), g, d], check=True); shutil.rmtree(g, ignore_errors=True)
 
 

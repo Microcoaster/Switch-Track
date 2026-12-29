@@ -27,11 +27,11 @@ Les comptes de composants et de liaisons cités dans une passe sont ceux de cett
 |---|---|
 | `easyeda/MicroCoaster-SwitchTrack.eprj2` | Projet EasyEDA Pro (schéma + circuit) |
 | `schema/Schema_SwitchTrack_v1.0.pdf` | Schéma en PDF (2 pages) |
-| `fabrication_v1/PCB_SwitchTrack_v1.0.pdf` | Plans de placement et de perçage, nomenclature |
-| `fabrication_v1/Gerber_SwitchTrack_v1.0.zip` | Fichiers de fabrication du circuit imprimé |
-| `fabrication_v1/BOM_SwitchTrack_v1.0.csv` | Liste des composants avec numéros LCSC |
-| `fabrication_v1/CPL_SwitchTrack_v1.0.csv` | Positions et rotations pour la pose automatique |
-| `fabrication_v1/Netlist_SwitchTrack_v1.0.net` | Liste des connexions (archive) |
+| `fabrication/PCB_SwitchTrack_v1.0.pdf` | Plans de placement et de perçage, nomenclature |
+| `fabrication/Gerber_SwitchTrack_v1.0.zip` | Fichiers de fabrication du circuit imprimé |
+| `fabrication/BOM_SwitchTrack_v1.0.csv` | Liste des composants avec numéros LCSC |
+| `fabrication/CPL_SwitchTrack_v1.0.csv` | Positions et rotations pour la pose automatique |
+| `fabrication/Netlist_SwitchTrack_v1.0.net` | Liste des connexions (archive) |
 | `vue3d/SwitchTrack_3D.html` | Vue 3D de la carte, à ouvrir dans un navigateur |
 
 Le plus simple pour commander : ouvrir le projet dans EasyEDA Pro, puis « Commander PCB/SMT chez JLCPCB » ; EasyEDA envoie lui-même les trois fichiers de fabrication : Gerber, BOM et CPL.

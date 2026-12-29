@@ -45,7 +45,7 @@ Un schéma est refusé quand ce qu'il écrit n'est plus ce que disent ces fichie
 |---|---|
 | `cuivre-1.png` à `cuivre-4.png` | le cuivre de chaque couche, tiré des Gerber, trous percés (`refaire.py cuivre`, demande `pygerber`) |
 | `carte-dessus.png`, `carte-prises.png` | la carte en 3D, vue sans perspective (`refaire.py carte`, passe par `../atelier/photos.py`) |
-| `fabrication.py` | contour, perçages, placement, netlist et sérigraphie de `hardware/fabrication_v1`, en millimètres |
+| `fabrication.py` | contour, perçages, placement, netlist et sérigraphie de `hardware/fabrication`, en millimètres |
 
 ## Ajouter un schéma
 

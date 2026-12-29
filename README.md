@@ -576,14 +576,14 @@ Tout ce qu'il faut pour comprendre la carte, la modifier ou la faire fabriquer e
 
 - **Le manuel** : [`Manuel_SwitchTrack_v1.0.pdf`](hardware/Manuel_SwitchTrack_v1.0.pdf), et sa version anglaise [`Manual_SwitchTrack_v1.0_EN.pdf`](hardware/Manual_SwitchTrack_v1.0_EN.pdf).
 - **Le schéma** : [`Schema_SwitchTrack_v1.0.pdf`](hardware/schema/Schema_SwitchTrack_v1.0.pdf), deux pages, la carte puis les accus et leur chargeur.
-- **La fabrication** : dans [`fabrication_v1/`](hardware/fabrication_v1/), les Gerber, la nomenclature avec les numéros LCSC, le fichier de placement, la liste des liaisons et le plan de la carte.
+- **La fabrication** : dans [`fabrication/`](hardware/fabrication/), les Gerber, la nomenclature avec les numéros LCSC, le fichier de placement, la liste des liaisons et le plan de la carte.
 - **Le projet** : [`MicroCoaster-SwitchTrack.eprj2`](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2), à ouvrir avec EasyEDA Pro.
 - **La vue 3D de la carte** : [`SwitchTrack_3D.html`](hardware/vue3d/SwitchTrack_3D.html), à télécharger et à ouvrir dans un navigateur.
 - **Les essais** : la [fiche de tests](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) et son [programme d'essai](hardware/tests/SwitchTrack_test/).
 - **Le rapport** : [`RAPPORT_SwitchTrack_v1.0.md`](hardware/RAPPORT_SwitchTrack_v1.0.md), toutes les décisions et toutes les vérifications.
 - **Le logiciel** : le firmware dans [`src/`](src/), ses essais sur PC dans [`test/`](test/), le [banc d'essai](tools/banc/README.md), le [poste de conduite](tools/poste/README.md) et le [pupitre 3D](tools/pupitre/README.md).
 
-**Faire fabriquer la carte.** Les fichiers de `fabrication_v1/` sont au format attendu par JLCPCB : l'archive Gerber pour le circuit, la nomenclature (`BOM`) et le placement (`CPL`) pour le montage. Avant de valider une commande, comparer l'image de placement du fabricant avec le plan de la carte : c'est là que se vérifie l'orientation de chaque composant polarisé, pas après. Les accus et le vérin ne font pas partie de la commande.
+**Faire fabriquer la carte.** Les fichiers de `fabrication/` sont au format attendu par JLCPCB : l'archive Gerber pour le circuit, la nomenclature (`BOM`) et le placement (`CPL`) pour le montage. Avant de valider une commande, comparer l'image de placement du fabricant avec le plan de la carte : c'est là que se vérifie l'orientation de chaque composant polarisé, pas après. Les accus et le vérin ne font pas partie de la commande.
 
 **Mettre la carte en service.** Une carte tout juste fabriquée se vérifie étape par étape, avec la [fiche de tests](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) et son [programme d'essai](hardware/tests/SwitchTrack_test/). C'est aujourd'hui le seul programme fait pour elle.
 

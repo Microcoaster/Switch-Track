@@ -1,6 +1,6 @@
 """Les quatre couches de cuivre de la carte, chacune vue de dessus.
 
-Le cuivre vient des Gerber de hardware/fabrication_v1 : sources/refaire.py le range dans
+Le cuivre vient des Gerber de hardware/fabrication : sources/refaire.py le range dans
 sources/cuivre-1.png à cuivre-4.png, trous percés. Le rôle de chaque couche est relevé sur ces
 mêmes fichiers, en suivant chaque piste jusqu'aux broches de la netlist :
 

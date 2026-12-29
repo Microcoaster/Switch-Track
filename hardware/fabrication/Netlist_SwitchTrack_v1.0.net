@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "projectId": "33fcd9312506b5b538472bf3959dcb1ef4a512ff7f3cf91098ae673d9f13c002",
+  "projectId": "33da28b4a3bc9e63ae3873edc342e6d2a41cb94dc4039ec07f1afd23e5cc2918",
   "components": {
     "gge24": {
       "props": {
@@ -8434,7 +8434,8 @@
       },
       "footprintAttrKeys": [
         "Name",
-        "Designator"
+        "Designator",
+        "Footprint"
       ],
       "pinInfoMap": {
         "1": {

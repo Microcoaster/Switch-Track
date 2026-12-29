@@ -1,6 +1,6 @@
 """Les cotes de la carte, en millimètres : vue de dessus, puis vue de son bout droit.
 
-D'où vient chaque chose (fichiers de hardware/fabrication_v1, relus à chaque rendu) :
+D'où vient chaque chose (fichiers de hardware/fabrication, relus à chaque rendu) :
   contour 100 x 60, coins de 2 mm           Gerber_BoardOutlineLayer.GKO
   quatre trous de 3,2 mm, entraxes 92 x 53  Drill_NPTH_Through.DRL
   antenne, 6 mm hors de la carte            contour de l'ESP32 imprimé, Gerber_TopSilkscreenLayer.GTO

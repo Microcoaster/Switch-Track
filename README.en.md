@@ -576,14 +576,14 @@ Everything needed to understand the board, modify it or have it built is in [`ha
 
 - **The manual**: [`Manual_SwitchTrack_v1.0_EN.pdf`](hardware/Manual_SwitchTrack_v1.0_EN.pdf), and its French version [`Manuel_SwitchTrack_v1.0.pdf`](hardware/Manuel_SwitchTrack_v1.0.pdf).
 - **The schematic**: [`Schema_SwitchTrack_v1.0.pdf`](hardware/schema/Schema_SwitchTrack_v1.0.pdf), two pages, the board then the cells and their charger.
-- **Fabrication**: in [`fabrication_v1/`](hardware/fabrication_v1/), the Gerbers, the bill of materials with LCSC numbers, the placement file, the netlist and the board drawing.
+- **Fabrication**: in [`fabrication/`](hardware/fabrication/), the Gerbers, the bill of materials with LCSC numbers, the placement file, the netlist and the board drawing.
 - **The project**: [`MicroCoaster-SwitchTrack.eprj2`](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2), to open with EasyEDA Pro.
 - **The 3D view of the board**: [`SwitchTrack_3D.html`](hardware/vue3d/SwitchTrack_3D.html), to download and open in a browser.
 - **Testing**: the [test sheet](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) (in French) and its [test program](hardware/tests/SwitchTrack_test/).
 - **The report**: [`RAPPORT_SwitchTrack_v1.0.md`](hardware/RAPPORT_SwitchTrack_v1.0.md) (in French), every decision and every check.
 - **The software**: the firmware in [`src/`](src/), its PC tests in [`test/`](test/), the [test bench](tools/banc/README.md), the [operator station](tools/poste/README.md) and the [3D console](tools/pupitre/README.md).
 
-**Having the board built.** The files in `fabrication_v1/` are in the format JLCPCB expects: the Gerber archive for the circuit, the bill of materials (`BOM`) and the placement (`CPL`) for assembly. Before confirming an order, compare the manufacturer's placement image with the board drawing: that is when the orientation of each polarised component is checked, not afterwards. The cells and the actuator are not part of the order.
+**Having the board built.** The files in `fabrication/` are in the format JLCPCB expects: the Gerber archive for the circuit, the bill of materials (`BOM`) and the placement (`CPL`) for assembly. Before confirming an order, compare the manufacturer's placement image with the board drawing: that is when the orientation of each polarised component is checked, not afterwards. The cells and the actuator are not part of the order.
 
 **Bringing the board up.** A freshly built board is checked step by step, with the [test sheet](hardware/FICHE_TESTS_SwitchTrack_v1.0.md) (in French) and its [test program](hardware/tests/SwitchTrack_test/). Today, it is the only program made for it.
 

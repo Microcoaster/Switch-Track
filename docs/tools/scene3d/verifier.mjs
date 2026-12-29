@@ -92,7 +92,7 @@ contact('support', 'chassis'); contact('support', 'carte'); contact('vis_carte',
 
 console.log('4. la carte et son fichier de placement');
 {
-  const csv = new TextDecoder('utf-16le').decode(lis('../../../hardware/fabrication_v1/CPL_SwitchTrack_v1.0.csv')).split(/\r?\n/).slice(1).map(l => l.split('\t').map(c => c.replace(/"/g, ''))).filter(l => l.length > 10);
+  const csv = new TextDecoder('utf-16le').decode(lis('../../../hardware/fabrication/CPL_SwitchTrack_v1.0.csv')).split(/\r?\n/).slice(1).map(l => l.split('\t').map(c => c.replace(/"/g, ''))).filter(l => l.length > 10);
   // les volumes du modèle, morceau par morceau
   const boites = [];
   for (const o of maquette.pieces.carte.children) {

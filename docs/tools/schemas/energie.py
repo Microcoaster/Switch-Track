@@ -1,7 +1,7 @@
 """Le chemin de l'énergie, des deux sources jusqu'à ce qui consomme.
 
 D'où vient chaque valeur. R = hardware/RAPPORT_SwitchTrack_v1.0.md,
-N = hardware/fabrication_v1/Netlist_SwitchTrack_v1.0.net, B = la BOM à côté.
+N = hardware/fabrication/Netlist_SwitchTrack_v1.0.net, B = la BOM à côté.
 
   USB-C 5 V, adaptateur 2 A         R §3 et « Ce qui reste, et pourquoi »
   0,93 A au plus pour la charge     R même tableau (R101 = 1,2 kΩ dans B)

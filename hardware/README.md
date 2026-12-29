@@ -15,7 +15,7 @@ Tout ce qu'il faut pour comprendre, faire fabriquer, vérifier ou modifier la ca
 | | [schema/](schema/) | Le schéma électrique, en PDF et en images : 2 pages. |
 | | [vue3d/](vue3d/) | La carte en 3D, à ouvrir dans un navigateur. |
 | | [RAPPORT_SwitchTrack_v1.0.md](RAPPORT_SwitchTrack_v1.0.md) | Le rapport de conception : chaque choix, chaque défaut trouvé et sa correction. |
-| **Fabriquer** | [fabrication_v1/](fabrication_v1/) | Les fichiers à envoyer au fabricant, détaillés plus bas. |
+| **Fabriquer** | [fabrication/](fabrication/) | Les fichiers à envoyer au fabricant, détaillés plus bas. |
 | **Vérifier** | [FICHE_TESTS_SwitchTrack_v1.0.md](FICHE_TESTS_SwitchTrack_v1.0.md) | La mise en service d'une carte neuve, pas à pas. |
 | | [tests/](tests/) | Le programme de test, à charger pendant la mise en service. |
 | **Modifier** | [easyeda/](easyeda/) | Le projet EasyEDA Pro : schéma et tracé. |
@@ -24,7 +24,7 @@ Tout ce qu'il faut pour comprendre, faire fabriquer, vérifier ou modifier la ca
 
 Les fichiers sont prêts pour JLCPCB.
 
-| Fichier de `fabrication_v1/` | Ce qu'il contient |
+| Fichier de `fabrication/` | Ce qu'il contient |
 |---|---|
 | `Gerber_SwitchTrack_v1.0.zip` | Le circuit imprimé : couches et perçages. |
 | `BOM_SwitchTrack_v1.0.csv` | La liste des 189 composants, 87 références, avec leurs numéros LCSC. |

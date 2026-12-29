@@ -1,8 +1,8 @@
 """Le brochage de l'ESP32 sur la carte v1.0 : le module, ses 38 pastilles, et à quoi va chacune.
 
 D'où vient chaque chose :
-  module ESP32-WROOM-32E-N8, repère U1   hardware/fabrication_v1/BOM_SwitchTrack_v1.0.csv
-  numéro et signal de chaque pastille    hardware/fabrication_v1/Netlist_SwitchTrack_v1.0.net
+  module ESP32-WROOM-32E-N8, repère U1   hardware/fabrication/BOM_SwitchTrack_v1.0.csv
+  numéro et signal de chaque pastille    hardware/fabrication/Netlist_SwitchTrack_v1.0.net
   nom et sens de chaque broche           hardware/tests/SwitchTrack_test/SwitchTrack_test.ino
   dessin du module, ordre des pastilles, broches lues au démarrage, entrées
   seulement, pastilles 17 à 22 et 32 non reliées
@@ -70,7 +70,7 @@ LIGNE_B = LIGNE_A + PAS
 def controle():
     """Compare BROCHES à la netlist de fabrication et au programme de test."""
     materiel = DOCS.parent / "hardware"
-    net = json.loads((materiel / "fabrication_v1/Netlist_SwitchTrack_v1.0.net").read_text(encoding="utf-8"))
+    net = json.loads((materiel / "fabrication/Netlist_SwitchTrack_v1.0.net").read_text(encoding="utf-8"))
     pieces = {c["props"].get("Designator"): c for c in net["components"].values()}
     u1 = {int(p): v["net"] for p, v in pieces["U1"]["pinInfoMap"].items()}
     # IO0 passe par une résistance de 22 ohms, R2, avant le bouton BOOT

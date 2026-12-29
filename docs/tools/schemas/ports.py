@@ -1,7 +1,7 @@
 """Les cinq prises, broche par broche, dans l'ordre où elles sont sur la carte.
 
 D'où vient chaque chose :
-  position et signal de chaque broche   placement et netlist de hardware/fabrication_v1, relus par controle()
+  position et signal de chaque broche   placement et netlist de hardware/fabrication, relus par controle()
   lettres B A 3V G, S 3V G              sérigraphie. OUT2 et OUT1 ne sont pas imprimés sur la carte.
   rôle, tensions, courants              README, hardware/RAPPORT_SwitchTrack_v1.0.md (calculs, rien n'est mesuré)
   couleur des fils                      la maquette 3D ; les boutons externes n'y sont pas, leurs fils restent gris

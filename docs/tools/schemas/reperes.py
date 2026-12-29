@@ -2,7 +2,7 @@
 
 Le fond est la carte en 3D, vue sans perspective (sources/carte-dessus.png, voir sources/refaire.py).
 Chaque point est posé au centre du composant que donne le fichier de placement de
-hardware/fabrication_v1 ; les puces sont celles de la nomenclature.
+hardware/fabrication ; les puces sont celles de la nomenclature.
 
 Avant de dessiner, controle() refuse un trait qui passe à moins de 0,2 mm d'un mot imprimé sur la
 carte (Gerber_TopSilkscreenLayer.GTO), du point d'un autre repère, ou qui croise un autre trait.

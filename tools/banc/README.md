@@ -52,13 +52,13 @@ Un module `MC-ST-FA0001` apparaît, code `12345678`. Un train y passe toutes les
 
 ## Avec un ESP32 nu
 
-1. Téléverser le programme du dépôt, depuis sa racine : `pio run -t upload`.
+1. Téléverser le programme du dépôt, depuis sa racine : `pio run -e devkit -t upload`.
 2. Lire le code à huit chiffres du module sur le port série, au démarrage : `pio device monitor`.
 3. Ouvrir la page dans Chrome ou Edge, sur un ordinateur qui a le Bluetooth, et choisir **Ajouter un module**.
 4. Choisir « Switch Track XXXX » (la fin de son identifiant), puis taper le code, choisir le Wi-Fi et donner son mot de passe.
 
 > [!CAUTION]
-> Ce programme est fait pour un ESP32 nu. Ne pas le téléverser sur la carte Switch Track v1.0 : il y commanderait la charge des accus et le vérin sans le savoir. Voir [hardware](../../hardware/README.md#à-savoir-avant-de-sen-servir).
+> Chaque carte a son programme : `-e devkit` pour un ESP32 nu, `-e carte-v1` pour la carte Switch Track v1.0. Ne jamais mettre celui de l'ESP32 nu sur la carte : il annoncerait des mouvements que le vérin ne fait pas, et ne surveillerait pas les accus.
 
 Sur l'ESP32 :
 
@@ -68,11 +68,16 @@ Sur l'ESP32 :
 | LED bleue (IO2) | Clignote lentement : attend sa mise en route. Clignote vite : Wi-Fi ou serveur absent. Fixe : relié. |
 | IO14 reliée à `GND` | Le détecteur 1 voit le train. |
 | IO5 reliée à `GND` | Le détecteur 2 voit le train. |
-| IO26 et IO27 | Voyants `LEFT` et `RIGHT`, si l'on y branche deux LED. |
+| IO13 et IO33 | Voyants `LEFT` et `RIGHT`, si l'on y branche deux LED. Jusqu'à `1.0.0-dev.12`, c'étaient IO26 et IO27. |
 
 ## Mettre à jour un module
 
-Le serveur propose le programme compilé sur cet ordinateur (`pio run`). Quand sa version diffère de celle d'un module, les pages offrent de l'installer. Le module télécharge, vérifie, redémarre, puis confirme ; s'il n'y arrive pas, il revient seul à l'ancien. Le détail est dans [le protocole](../../docs/protocole.md#les-mises-à-jour).
+Le serveur propose à chaque module le programme compilé sur cet ordinateur pour sa carte : `pio run -e devkit` pour un ESP32 nu, `pio run -e carte-v1` pour la carte v1.0. Une carte ne reçoit jamais le programme d'une autre.
+
+Quand sa version diffère de celle d'un module, les pages offrent de l'installer. Le module télécharge, vérifie, redémarre, puis confirme ; s'il n'y arrive pas, il revient seul à l'ancien. Le détail est dans [le protocole](../../docs/protocole.md#les-mises-à-jour).
+
+> [!NOTE]
+> Les pages lisent la version proposée dans le programme `devkit`. Il doit donc être compilé aussi, même si l'on n'a que des cartes v1.0 : `pio run -e devkit -e carte-v1`.
 
 ## Les modules retenus
 
@@ -94,11 +99,12 @@ Un module en ligne est refusé (`en_ligne`) : il faut alors l'oublier, avec son 
 |---|---|---|
 | `MQTT_PORT` | `1883` | Port des modules, ouvert au réseau. |
 | `WEB_PORT` | `8080` | Port des pages, fermé au réseau. |
-| `FIRMWARE_PORT` | `WEB_PORT` + 1 | Port des mises à jour, ouvert au réseau. Il ne sert que `/firmware.bin`. |
+| `FIRMWARE_PORT` | `WEB_PORT` + 1 | Port des mises à jour, ouvert au réseau. Il ne sert que `/firmware.bin` (ESP32 nu) et `/firmware-v1.0.bin` (carte v1.0). |
 | `MC_BIND` | cet ordinateur seulement | Adresse où servir les pages. `0.0.0.0` les ouvre à tout le réseau, **sans mot de passe**. |
 | `MC_HOTES` | | Autres noms acceptés pour cet ordinateur, séparés par des virgules. |
 | `MC_DONNEES` | `donnees.json` | Où garder les noms et les empreintes des codes. |
-| `MC_FIRMWARE` | le programme compilé | Un autre programme à proposer. |
+| `MC_FIRMWARE` | le programme `devkit` compilé | Un autre programme à proposer aux ESP32 nus. |
+| `MC_FIRMWARE_V1` | le programme `carte-v1` compilé | Un autre programme à proposer aux cartes v1.0. |
 | `MC_BANC` | | `1` : [mode essais](#essayer-un-esp32). |
 | `MC_BANC_PASSE` | `banc` | Le mot de passe du compte d'essai. |
 
@@ -134,6 +140,16 @@ Le programme envoie des ordres et vérifie chaque réponse : messages, réglages
 > [!NOTE]
 > La dernière vérification de `maj`, « version confirmée », peut échouer alors que la mise à jour a réussi. Quand un module publie `status` puis `update_done` d'un seul trait, la bibliothèque MQTT du serveur ne transmet pas toujours le premier aux autres abonnés MQTT. Les pages, elles, reçoivent les deux.
 
+### Envoyer un ordre à la main
+
+Serveur en mode essais, sur cet ordinateur :
+
+```sh
+CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"tune_actuator"}'
+```
+
+`CODE` est le code d'appairage du module. C'est ainsi que se demandent les ordres de la carte v1.0 qui n'ont pas de bouton dans les pages : auto-réglage et réglage du vérin, étalonnage, réveil des accus. Ils sont décrits dans [le protocole](../../docs/protocole.md#les-ordres-de-la-carte-v10).
+
 Ce qui est couvert, et ce qui ne l'est pas : [docs/essais.md](../../docs/essais.md).
 
 ## Ce qui est protégé
@@ -156,3 +172,4 @@ Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code y passe en clair, 
 | `page.html`, `page.js` | La page du banc. |
 | `faux-module.js` | Un module simulé. |
 | `securite.js`, `essais.js` | Les essais du serveur, les essais d'un ESP32. |
+| `ordre.js` | Un ordre envoyé à la main, en mode essais. |

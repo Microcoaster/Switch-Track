@@ -5,21 +5,22 @@
 Chaque comportement du module, avec l'essai qui le couvre.
 
 > [!IMPORTANT]
-> Rien ici n'a été essayé avec la carte v1.0, un vrai vérin, un vrai détecteur ou un vrai train. La carte n'a jamais été fabriquée. Les essais « ESP32 » portent sur un ESP32 nu, où le mouvement de la table est simulé.
+> Rien ici n'a été essayé avec la carte v1.0, un vrai vérin, un vrai détecteur ou un vrai train. La carte n'a jamais été fabriquée : son programme tourne sur PC, contre une carte, un vérin et des accus **simulés**. Les essais « ESP32 » portent sur un ESP32 nu, où le mouvement de la table est simulé.
 
 ## Les séries d'essais
 
 | Série | Ce qu'elle essaie | Résultat | Pour la relancer |
 |---|---|---|---|
 | **Logique de circuit** | Les séquences, les détecteurs, l'arrêt d'urgence et le tri des ordres, sur PC, avec un temps simulé. | 355 vérifications, 0 échec. Refaite à chaque pull request. | [test/](../test/README.md) |
-| **Serveur** | Les droits, les codes faux, les messages abîmés, la cadence. Sans matériel. | 306 vérifications, 0 échec. | `node tools/banc/securite.js` |
+| **Carte v1.0 simulée** | Le programme `carte-v1` sur PC : vérin, auto-réglage, accus, charge, broches, boutons, voyants. | 134 essais réussis, sur `1.0.0-dev.13`. Refaite à chaque pull request. | `pio test -e native` |
+| **Serveur** | Les droits, les codes faux, les messages abîmés, la cadence. Sans matériel. | 309 vérifications, 0 échec. | `node tools/banc/securite.js` |
 | **Règles du poste** | Ce que la page affiche selon l'état des modules. | 28 essais réussis. | `node tools/poste/regles.test.js` |
 | **Gestes du poste** | Maintenir, arrêter, au clavier et au doigt. | 12 essais réussis. | `node tools/poste/gestes.test.js` |
 | **ESP32, série courante** | Le vrai programme sur un ESP32 nu, à travers le serveur. | 140 vérifications, 0 échec, sur `1.0.0-dev.12`. | [tools/banc](../tools/banc/README.md#essayer-un-esp32) |
 | **ESP32, entretien** | Le bouton, le Bluetooth, le Wi-Fi, l'oubli. | 19 vérifications, 0 échec, sur `1.0.0-dev.10`. | idem |
 | **ESP32, mise à jour** | Une mise à jour par le réseau. | 7 vérifications, 0 échec, sur `1.0.0-dev.10`. | idem |
 
-Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32** les trois dernières séries. Une case vide veut dire : pas couvert par cette série.
+Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32** les trois dernières séries. Une case vide veut dire : pas couvert par cette série. Les séries ESP32 n'ont pas été refaites avec `1.0.0-dev.13`.
 
 ## Les ordres et les messages
 
@@ -133,13 +134,39 @@ Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32*
 | Ordres pendant le téléchargement : refusés | ESP32 |
 | Programme qui ne se relie jamais : retour à l'ancien en 90 s | ESP32, une fois |
 
+## La carte v1.0, simulée
+
+Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesuré : les courants et les durées viennent des fiches de vendeurs, avec de larges marges ([le modèle et ses chiffres](verin-simulation.md)).
+
+| Comportement | Essai |
+|---|---|
+| Arrivée reconnue dans les deux sens, sur USB et sur accus ; cent allers-retours de suite | simulé |
+| 250 vérins différents, à froid, à chaud, de 4,55 V à 8,4 V : arrivée, blocage, fil coupé, vérin débranché | simulé |
+| Fil coupé en pleine course : jamais annoncé comme une arrivée | simulé |
+| Table coincée au départ : coupée en 0,58 à 0,63 s | simulé |
+| Jamais plus de 6 V en moyenne sur le vérin, accus pleins compris | simulé |
+| Défaut du pont, fusible électronique, mesure de courant en panne : arrêt | simulé |
+| Arrêt d'urgence en plein mouvement : pont au repos avant le tour de programme suivant | simulé |
+| Auto-réglage sur 72 vérins, puis 615 mouvements dans d'autres conditions | simulé |
+| Auto-réglage avec un train, un arrêt ou une séquence : rien ne bouge | simulé |
+| Charge complète : aucun accu au-dessus de 4,20 V au repos, puis arrêt | simulé |
+| Jamais le pont et la charge actifs ensemble, sur 200 scénarios au hasard | simulé |
+| Blocage de charge en panne : vu avant la première charge, ou plus tard par le témoin | simulé |
+| Accus faibles : avertissement, mouvement refusé, puis veille | simulé |
+| Programme de l'ESP32 nu mis par erreur sur la carte : aucune sortie sur le vérin, charge bloquée | simulé |
+| Mise à jour : jamais le programme d'une autre carte | simulé |
+
+`src/power_v1.cpp` n'a **aucun essai automatique** : il parle directement à l'ESP32. Il contient la coupure des sorties, la garde de 500 ms, le chien de garde et la veille. Il se vérifie sur la carte, avec les [premiers essais du programme](essais-carte-v1.md).
+
 ## Jamais essayé
 
 | Quoi | Pourquoi |
 |---|---|
-| **La carte v1.0** : alimentation, charge, vérin, voyants, entrées | Elle n'a jamais été fabriquée. Son schéma et son tracé sont contrôlés par logiciel et relus. La [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md) décrit sa mise en service. |
+| **La carte v1.0** : alimentation, charge, vérin, voyants, entrées | Elle n'a jamais été fabriquée. Son schéma et son tracé sont contrôlés par logiciel et relus. La [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md) décrit sa mise en service, puis les [premiers essais du programme](essais-carte-v1.md) prennent la suite. |
+| **Le programme `carte-v1` sur un ESP32** | Il compile, et sa logique est essayée sur PC. Il n'a tourné sur aucune carte. |
 | **Le programme de test de la carte** | Il compile. Il n'a tourné sur aucune carte. |
-| **Le vérin** : fin de course par le courant, limite à 1,1 A, arrêt sur défaut | Il n'est pas piloté par le programme actuel. |
+| **Un vrai vérin** : courants, durées, limite à 1,1 A, arrêt sur défaut | Tout est simulé. Les seuils de départ sont à comparer au vrai vérin. |
+| **De vrais accus** : mesure, charge, veille | Tout est simulé. |
 | **Un vrai train, un vrai détecteur** | Les passages sont simulés, ou faits par la broche du détecteur mise à la masse. |
 | **Le support imprimé** | Il n'a jamais été imprimé. |
 | Wi-Fi coupé puis revenu, box absente à l'allumage, box remplacée | Il aurait fallu couper le Wi-Fi en service. |

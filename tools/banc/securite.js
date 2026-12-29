@@ -18,9 +18,10 @@ const { Donnees, MODULES_MAX } = require('./donnees');
 
 const MQTT = Number(process.env.ESSAI_MQTT_PORT || 18830), WEB = Number(process.env.ESSAI_WEB_PORT || 18080), PROGRAMME = WEB + 1;
 const DOSSIER = fs.mkdtempSync(path.join(os.tmpdir(), 'mc-securite-'));
-const DONNEES = path.join(DOSSIER, 'donnees.json'), BINAIRE = path.join(DOSSIER, 'firmware.bin');
-const octetsBinaire = crypto.randomBytes(60000);
+const DONNEES = path.join(DOSSIER, 'donnees.json'), BINAIRE = path.join(DOSSIER, 'firmware.bin'), BINAIRE_V1 = path.join(DOSSIER, 'firmware-v1.bin');
+const octetsBinaire = crypto.randomBytes(60000), octetsV1 = crypto.randomBytes(70000);
 fs.writeFileSync(BINAIRE, octetsBinaire);
+fs.writeFileSync(BINAIRE_V1, octetsV1);
 const CODE = '12345678';
 // Les faux modules de ces essais sont déjà connus du banc, sauf MC-ST-0000F1 :
 // la limite des premières visites a son propre essai (28).
@@ -48,7 +49,7 @@ async function essai(n, titre, action) {
 let banc = null;
 async function lance(env) {
   const { MC_BANC, MC_BIND, MC_HOTES, FIRMWARE_PORT, ...propre } = process.env;
-  banc = spawn(process.execPath, [path.join(__dirname, 'serveur.js')], { env: { ...propre, MQTT_PORT: MQTT, WEB_PORT: WEB, MC_DONNEES: DONNEES, MC_FIRMWARE: BINAIRE, ...env } });
+  banc = spawn(process.execPath, [path.join(__dirname, 'serveur.js')], { env: { ...propre, MQTT_PORT: MQTT, WEB_PORT: WEB, MC_DONNEES: DONNEES, MC_FIRMWARE: BINAIRE, MC_FIRMWARE_V1: BINAIRE_V1, ...env } });
   banc.texte = '';
   banc.stdout.on('data', d => { banc.texte += d; });
   banc.stderr.on('data', d => { banc.texte += d; });
@@ -458,6 +459,18 @@ async function principaux() {
     verifie('mise a jour : adresse et empreinte fixees par le banc', u.statut === 200 && cles(u.json) === 'id,version' && o?.url === `http://127.0.0.1:${PROGRAMME}/firmware.bin` && o.sha256 === crypto.createHash('sha256').update(octetsBinaire).digest('hex') && o.size === octetsBinaire.length, o);
     const telecharge = await requete({ port: PROGRAMME, chemin: new URL(o.url).pathname });
     verifie('... et cette adresse donne bien le programme', telecharge.octets?.equals(octetsBinaire));
+
+    // Chaque carte recoit son programme, et jamais celui d'une autre.
+    const v1 = await module_('MC-ST-0000A7', { hw: 'v1.0' }), autre = await module_('MC-ST-0000A8', { hw: 'v9.9' });
+    const uv1 = await poste('/maj', { id: 'MC-ST-0000A7' });
+    await jusqua(() => v1.recus.length === 1);
+    const ov1 = v1.ordres()[0];
+    verifie('carte v1.0 : son propre programme', uv1.statut === 200 && ov1?.url === `http://127.0.0.1:${PROGRAMME}/firmware-v1.0.bin` && ov1.size === octetsV1.length && ov1.sha256 === crypto.createHash('sha256').update(octetsV1).digest('hex'), ov1);
+    verifie('... et cette adresse le donne', (await requete({ port: PROGRAMME, chemin: '/firmware-v1.0.bin' })).octets?.equals(octetsV1));
+    const ua = await poste('/maj', { id: 'MC-ST-0000A8' });
+    await attend(150);
+    verifie('carte inconnue : aucun programme propose', ua.statut === 404 && ua.json.erreur === 'programme' && autre.recus.length === 0, ua);
+    v1.end(true); autre.end(true);
 
     await attend(2000);
     const x = await poste('/oublier', { id, code: CODE });

@@ -1,36 +1,44 @@
 // L'aiguillage vu par le reste du programme.
 // Un ordre est traité de la même façon, qu'il vienne du bouton, de la WebApp
 // ou plus tard du panneau de contrôle : tout passe par request().
+//
+// Ce fichier ne dépend ni de l'ESP32 ni d'Arduino. Qui déplace la table (le vrai
+// vérin ou un mouvement simulé) est choisi au démarrage : voir mover.h.
 #pragma once
-#include <Arduino.h>
+#include <stdint.h>
 #include "circuit.h"
+#include "mover.h"
 
 enum class Position : uint8_t { Unknown = 0, Left = 1, Right = 2 };
-enum class MoveAnswer : uint8_t { Accepted, AlreadyThere, Busy, TrainPresent, Sequence, Stopped };
+enum class MoveAnswer : uint8_t { Accepted, AlreadyThere, Busy, TrainPresent, Sequence, Stopped, NotReady };
 
 const char *positionName(Position p);
 
 class SwitchTrack {
  public:
-  void begin(Position remembered, const CircuitConfig &circuit, bool stopped = false);
+  void begin(Mover &mover, Position remembered, const CircuitConfig &circuit, bool stopped = false);
   void loop(uint32_t now);
 
   // Demande un changement de voie. Répond tout de suite ; l'arrivée est
-  // signalée plus tard par takeMoveFinished().
+  // signalée plus tard par takeMoveFinished(). NotReady : le vérin ne peut pas
+  // bouger maintenant, refusal() dit pourquoi.
   MoveAnswer request(Position target, uint32_t now);
   Position toggleTarget() const { return position_ == Position::Left ? Position::Right : Position::Left; }
 
   Position position() const { return position_; }
   Position target() const { return target_; }
   bool moving() const { return moving_; }
+  const char *refusal() const { return refusal_; }
 
   // Arrêt d'urgence : coupe le vérin tout de suite, où que soit la table, et
   // refuse tout mouvement (ordre, bouton ou séquence) jusqu'au réarmement. Une
   // séquence en cours est abandonnée ; un train présent garde le verrou. Après le
   // réarmement, le premier passage ne lance pas de séquence (voir circuit.h).
-  void emergencyStop();
-  void releaseStop();
+  void emergencyStop(uint32_t now);
+  void releaseStop(uint32_t now);
   bool stopped() const { return stopped_; }
+  // Table au repos dont la position retenue n'est plus sûre.
+  void forgetPosition() { if (!moving_) { position_ = Position::Unknown; changed_ = true; } }
   bool trainPresent() const { return seq_.trainPresent(); }
   uint32_t trainCount() const { return seq_.count(); }
 
@@ -48,10 +56,10 @@ class SwitchTrack {
     seq_.observe((uint8_t)position_, moving_);
     seq_.pulse(sensor, now);
   }
-  // ESP32 nu : fait lire « actif » à la broche d'un détecteur, comme un fil
-  // relié à la masse, `afterMs` plus tard et pendant `lowMs`. Essaie la vraie entrée.
-  void simulateWire(uint8_t sensor, uint32_t afterMs, uint32_t lowMs);
-  // Vrai une seule fois au départ de chaque mouvement.
+  // Vrai une seule fois au départ de chaque mouvement. Le vérin ne part qu'au
+  // tour de boucle suivant : l'appelant a le temps d'écrire « position inconnue »
+  // en mémoire AVANT que la table bouge. Un courant coupé entre les deux ne peut
+  // donc pas laisser une position fausse.
   bool takeMoveStarted();
 
   // Vrai une seule fois après la fin d'un mouvement ; ok dit s'il a réussi.
@@ -66,12 +74,13 @@ class SwitchTrack {
   Position target_ = Position::Unknown;
   bool moving_ = false;
   bool stopped_ = false;
-  uint32_t moveStart_ = 0;
+  bool launch_ = false;         // mouvement accepté, vérin pas encore parti
+  bool fromOtherEnd_ = false;
+  const char *refusal_ = "";
+  Mover *mover_ = nullptr;
   bool finished_ = false, finishedOk_ = false, started_ = false;
   void finish(bool ok);
-  void attachSensors();
-
-  void start(Position target, uint32_t now);
+  void start(Position target);
 
   Sequencer seq_;
   bool changed_ = false;

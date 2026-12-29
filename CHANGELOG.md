@@ -2,7 +2,7 @@
 
 Les changements notables du projet, du plus récent au plus ancien. Ce qui a été essayé, et ce qui ne l'a pas été, est dans [docs/essais.md](docs/essais.md).
 
-Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0.0-dev.12`.
+Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0.0-dev.13`.
 
 ## [Non publié]
 
@@ -19,7 +19,7 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 ### Programme du module
 
-Écrit pour un ESP32 nu, où le mouvement de la table est simulé. Il ne pilote pas la carte v1.0.
+Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mouvement de la table est simulé, et `carte-v1` pour la carte v1.0.
 
 - **Le socle** : liaison MQTT qui se refait seule, ordres numérotés avec réponse en deux temps, code d'appairage à huit chiffres, mise en route par Bluetooth sans adresse à taper.
 - **Les passages de train** : comptage, mode manuel, mode automatique (passage puis marche arrière, spike derrière le train, va-et-vient, alternance).
@@ -30,12 +30,19 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 - **L'arrêt d'urgence**, qui reste enclenché après une coupure de courant.
 - **`1.0.0-dev.11`** : l'arrêt s'exécute même si son numéro d'ordre a déjà servi, et abandonne une séquence en cours de comptage sans oublier le train. Le mode reste réglable pendant l'arrêt. Dix codes faux en Bluetooth bloquent le module 5 minutes.
 - **`1.0.0-dev.12`** : après un réarmement, le premier passage ne lance jamais de séquence. Le bouton tenu de 2 à 5 s pendant l'arrêt réarme seulement. Les noms Bluetooth et Wi-Fi de réglage portent la fin de l'identifiant, plus celle du code.
+- **`1.0.0-dev.13`** : le programme de la carte v1.0, à côté de celui de l'ESP32 nu. Il n'a tourné que sur PC, avec une carte, un vérin et des accus simulés.
+  - **Le vérin** : pont en H, arrivée vérifiée par deux impulsions de courant, arrêt sur blocage, fil coupé ou durée dépassée.
+  - **L'auto-réglage** : le module mesure son vérin à la première mise en service et en tire ses seuils. Les seuils de départ viennent d'un modèle calculé ([docs/verin-simulation.md](docs/verin-simulation.md)).
+  - **Les accus et la charge** : chaque accu mesuré au repos, charge derrière ses deux blocages, mouvement refusé puis veille quand les accus faiblissent.
+  - **Les gardes** : sorties remises au repos si le programme plante ou se fige.
+  - **Chaque carte a son programme** : le module de la carte v1.0 refuse, par le réseau, celui de l'ESP32 nu.
+  - **ESP32 nu** : les voyants facultatifs `LEFT` et `RIGHT` passent de IO26 et IO27 à IO13 et IO33. Sur la carte v1.0, IO26 et IO27 commandent le vérin. La compilation s'arrête si un voyant revient sur une broche du vérin ou de la charge.
 
 ### Serveur et pages
 
-- **Le serveur** (`tools/banc`) : messages, pages et mises à jour. Pages ouvertes sur cet ordinateur seulement, ordres limités à une liste, codes faux comptés, nouveaux modules freinés, module éteint retiré sans son code. Essais de sécurité dans `securite.js`.
+- **Le serveur** (`tools/banc`) : messages, pages et mises à jour. Pages ouvertes sur cet ordinateur seulement, ordres limités à une liste, codes faux comptés, nouveaux modules freinés, module éteint retiré sans son code. Essais de sécurité dans `securite.js`. Il propose à chaque carte son propre programme. `ordre.js` envoie un ordre à la main, en mode essais.
 - **Le pupitre** (`tools/pupitre`) : première page de conduite, avec l'aiguillage en 3D.
-- **Le poste** (`tools/poste`) : la page de conduite actuelle. Ce qui demande un geste vient en premier ; chaque module a son boîtier, dont la porte s'ouvre sur les réglages.
+- **Le poste** (`tools/poste`) : la page de conduite actuelle. Ce qui demande un geste vient en premier ; chaque module a son boîtier, dont la porte pivote sur ses gonds et s'ouvre sur les réglages. Thème sombre sur le téléphone, arrêt d'urgence en couronne.
 
 ### Dépôt
 
@@ -46,7 +53,7 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 - Manuel réécrit, fiche de mise en service à imprimer et schéma complété, en français et en anglais, avec leurs sources.
 - Verrous matériels de l'ESP32 étudiés (démarrage sécurisé, chiffrement de la mémoire, fermeture de la programmation USB). Ils sont irréversibles et ne sont pas activés.
 - Documents relus d'après le code : [protocole](docs/protocole.md) complet, avec des messages relevés, et traduit en anglais ; guides de chaque dossier.
-- À chaque pull request, la logique de circuit est essayée et le programme compilé.
+- À chaque pull request, la logique est essayée et les deux programmes sont compilés.
 
 ### Retiré
 

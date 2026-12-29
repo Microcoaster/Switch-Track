@@ -212,7 +212,7 @@ const MOTS = { nonconfirme: 'arrêt non confirmé', arret: 'arrêt d\'urgence', 
 function dessineModules() {
   const liste = [...modules.values()], n = liste.length, tous = liste.map(lis), de = g => tous.filter(e => e.genre === g);
   const grille = $('grille');
-  pose(grille, 'data-n', n > 12 ? 13 : n > 6 ? 7 : n > 4 ? 5 : n || 1);
+  pose(grille, 'data-n', n > 12 ? 13 : n > 6 ? 7 : n > 4 ? 5 : n === 1 ? 4 : n || 1);   // un seul module : une tuile de taille normale, pas toute la page
   for (const [id, x] of tuiles) if (!modules.has(id)) { x.t.remove(); tuiles.delete(id); }
   if (!recus) { if (!grille.querySelector('.os')) grille.replaceChildren(...[0, 1, 2].map(() => el('div', { class: 'os' }))); pose(grille, 'data-n', 3); }
   else { grille.querySelectorAll('.os').forEach(o => o.remove()); liste.forEach((m, i) => { dessineTuileSure(m); const t = tuiles.get(m.id).t; if (grille.children[i] !== t) grille.insertBefore(t, grille.children[i] || null); }); }

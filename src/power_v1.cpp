@@ -149,7 +149,7 @@ class BoardIo : public PowerIo {
 
 BoardIo io;
 Power power;
-SemaphoreHandle_t lock;
+SemaphoreHandle_t mutex;
 TaskHandle_t loopTask = nullptr;
 volatile uint32_t lastTick = 0;      // dernière fois que la tâche a tourné
 volatile bool tripped = false;       // la surveillance a coupé les sorties
@@ -159,9 +159,9 @@ volatile bool tripped = false;       // la surveillance a coupé les sorties
 RTC_NOINIT_ATTR uint32_t chargedS, chargedCheck;
 const uint32_t CHECK = 0x5AC4A26E;
 
-struct Locked {
-  Locked() { xSemaphoreTake(lock, portMAX_DELAY); }
-  ~Locked() { xSemaphoreGive(lock); }
+struct Exclusive {
+  Exclusive() { xSemaphoreTake(mutex, portMAX_DELAY); }
+  ~Exclusive() { xSemaphoreGive(mutex); }
 };
 
 // Essais des gardes sur une vraie carte, et rien d'autre (docs/essais-carte-v1.md) :
@@ -186,7 +186,7 @@ void powerTask(void *) {
   for (;;) {
     bool busy;
     {
-      Locked l;
+      Exclusive l;
       uint32_t now = millis();
       if (tripped) {
         // Sorties déjà coupées par la surveillance : la logique doit le savoir.
@@ -223,7 +223,7 @@ void guard(void *) {
 // ---------- Vu du reste du programme ----------
 void PowerV1::begin(const Calibration &cal, const ActuatorConfig &cfg) {
   io.begin();
-  lock = xSemaphoreCreateMutex();
+  mutex = xSemaphoreCreateMutex();
   uint32_t already = 0;
   // Allumage ou réveil par l'USB : le compte repart de zéro. Limite connue : le bouton RESET
   // compte comme un allumage, car il efface aussi cette mémoire.
@@ -257,19 +257,19 @@ void PowerV1::feedLoop() {
 }
 
 const char *PowerV1::refusal() {
-  Locked l;
+  Exclusive l;
   return power.refusal();
 }
 
 bool PowerV1::start(bool left, bool fromOtherEnd, uint32_t) {
-  Locked l;
+  Exclusive l;
   fault_ = ActuatorFault::None;
   // Daté ici : l'heure du tour de boucle peut être plus ancienne que la tâche.
   return power.startMove(left ? Side::Left : Side::Right, fromOtherEnd, millis());
 }
 
 MoveState PowerV1::poll(uint32_t) {
-  Locked l;
+  Exclusive l;
   bool ok;
   if (!power.takeFinished(ok)) return MoveState::Running;
   fault_ = power.fault();
@@ -277,39 +277,39 @@ MoveState PowerV1::poll(uint32_t) {
 }
 
 void PowerV1::setStopped(bool stopped, uint32_t) {
-  // Avant même d'attendre le verrou. NSLEEP à 0 suffit à couper le vérin.
+  // Avant même d'attendre la tâche « power ». NSLEEP à 0 suffit à couper le vérin.
   if (stopped) safeOutputs();
-  Locked l;
+  Exclusive l;
   power.setStopped(stopped, millis());
   if (stopped) fault_ = ActuatorFault::Stopped;
 }
 
 PowerStatus PowerV1::status() {
-  Locked l;
+  Exclusive l;
   return power.status();
 }
 MoveReport PowerV1::report() {
-  Locked l;
+  Exclusive l;
   return power.report();
 }
 void PowerV1::setUpdating(bool on) {
-  Locked l;
+  Exclusive l;
   power.setUpdating(on);
 }
 const char *PowerV1::calibrate(uint16_t packMv, uint16_t midMv, Calibration &out) {
-  Locked l;
+  Exclusive l;
   return power.calibrate(packMv, midMv, out);
 }
 const char *PowerV1::wakeBattery() {
-  Locked l;
+  Exclusive l;
   return power.wakeBattery();
 }
 bool PowerV1::configure(const ActuatorConfig &c) {
-  Locked l;
+  Exclusive l;
   return power.configure(c);
 }
 ActuatorConfig PowerV1::config() {
-  Locked l;
+  Exclusive l;
   return power.config();
 }
 

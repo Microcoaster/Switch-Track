@@ -272,7 +272,7 @@ new GLTFLoader().load(new URL('switch.glb',import.meta.url).href,gl=>{const root
       wb(158.3,162.3,447.7,450.4,46.2,48.8);embout(TX(83.1),1.0);embout(TX(87.5),1.0);
       for(const x of [200,240]){wb(x-.8,x+.8,CY+64.1,CY+68.1,ZW+.75,ZW+1.35);wb(x-.8,x+.8,CY+64.1,CY+64.5,ZW-.75,ZW+.75);wb(x-.8,x+.8,CY+67.7,CY+68.1,ZW-.75,ZW+.75)}   // deux cavaliers
       // ── le détecteur de passage : logé au milieu du petit tronçon fixe de sortie, plaqué sous l'auge entre les deux rails.
-      // Ses trois fils (S jaune, 3V rouge, G noir) sortent du flanc de l'auge, descendent le long du pied de la voie, passent derrière la carte et entrent dans le bornier SENSOR 1.
+      // Ses trois fils (S jaune, 3V rouge, G noir) sortent du flanc ARRIÈRE de l'auge, descendent tout de suite derrière la carte, sans la survoler, et entrent dans le bornier SENSOR 1.
       const q=new URLSearchParams(location.search),ys=+(q.get('ys')||Y0);
       {const mC=new T.MeshStandardMaterial({color:'#565b65',roughness:.5,metalness:.15}),bo=(a,b,c,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(a,b,c),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;sc.add(o)};
         bo(11,6.6,1.0,267,ys,100.0,mC);bo(4,4,.25,268.5,ys,100.55,new T.MeshStandardMaterial({color:'#15161a',roughness:.4}));                        // la face du capteur, affleurante au fond de l'auge, entre les deux rails
@@ -280,9 +280,9 @@ new GLTFLoader().load(new URL('switch.glb',import.meta.url).href,gl=>{const root
         }
       const ZD=96.5,XD=267.2,ZH=ZW+9.5,Y3=CY+70;
       for(const [d,lx,c] of [[1.1,54.7,'#d9b21c'],[0,58.2,'#b11919'],[-1.1,61.7,'#18181a']]){const yl=Y3+.9*d;
-        fil([[XD+d,386.4,ZD],[XD+d,382.5-d,ZD],[XD+d,382.5-d,ZH+d],[XD+d,yl,ZH+d],[XD+d,yl,ZW],[TX(lx),yl,ZW],[TX(lx),YB,ZW]],.5,c,2.2);embout(TX(lx),.75)}
-      wb(XD-1.9,XD+1.9,384.6,386.4,ZD-1.6,ZD+1.6);                                                              // la sortie de fils du capteur, au flanc de l'auge
-      wb(XD-2.3,XD+2.3,381,Y3+1.6,ZH-2.4,ZH-1.8);wb(XD-.7,XD+.7,Y3+1.6,Y3+2.8,ZW-.75,ZH-1.8);wb(XD-.7,XD+.7,396.4,397.6,ZH-1.8,73.4);   // une fine gouttière porte les fils au-dessus de la carte : un montant à l'arrière, une suspente sous la voie
+        fil([[XD+d,407.6,ZD],[XD+d,411.5+d,ZD],[XD+d,411.5+d,ZH+d],[XD+d,yl,ZH+d],[XD+d,yl,ZW],[TX(lx),yl,ZW],[TX(lx),YB,ZW]],.5,c,2.2);embout(TX(lx),.75)}
+      wb(XD-1.9,XD+1.9,407.6,409.4,ZD-1.6,ZD+1.6);                                                              // la sortie de fils du capteur, au flanc de l'auge
+      wb(XD-2.3,XD+2.3,409.5,Y3+1.6,ZH-2.4,ZH-1.8);wb(XD-.7,XD+.7,Y3+1.6,Y3+2.8,ZW-.75,ZH-1.8);   // une fine gouttière porte les fils au-dessus de la carte : un montant à l'arrière, une suspente sous la voie
       {const bb=new T.Box3(),sz=new T.Vector3();sc.traverse(o=>{if(o.isMesh){bb.setFromObject(o);bb.getSize(sz);if(sz.length()<25&&bb.min.x>100&&bb.max.x<300&&bb.min.y>466&&bb.min.z>20&&bb.max.z<120)o.visible=false}})}   // une petite pièce du modèle flottait seule, hors du bloc
       sc.traverse(o=>{if(o.isMesh){let p=o;while(p){if(p.name&&p.name.startsWith('Part5^LA')){o.visible=false;break}p=p.parent}}});   // le bout de nappe du modèle est remplacé par les deux vrais fils
       }

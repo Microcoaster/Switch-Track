@@ -4,7 +4,10 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include "actuator.h"
+#include "battery.h"
 #include "circuit.h"
+#include "tuner.h"
 
 struct Settings {
   String moduleId;      // identifiant technique, tiré de l'adresse du module ; l'utilisateur ne le tape jamais
@@ -105,6 +108,78 @@ struct Settings {
     Preferences p;
     p.begin("mc", false);
     p.putBool("stop", s);
+    p.end();
+  }
+
+  // Carte v1.0 : étalonnage des accus et réglages du vérin. Propres à cette carte
+  // et à ce vérin : gardés quand on oublie le module (link.cpp ne les efface pas).
+  Calibration calibration;
+  ActuatorConfig actuator;
+  TuneState tuned = TuneState::None;   // d'où viennent ces réglages
+  TuneResult tuneResult;               // ce que l'auto-réglage a mesuré
+  void loadPower() {
+    Preferences p;
+    p.begin("mc", true);
+    Calibration c;
+    c.pack = p.getUShort("kpack", c.pack);
+    c.cell = p.getUShort("kcell", c.cell);
+    c.done = p.getBool("kdone", false);
+    ActuatorConfig a;
+    a.riseMa = p.getUShort("arise", a.riseMa);
+    a.endMa = p.getUShort("aend", a.endMa);
+    a.stallPct = p.getUShort("aspct", a.stallPct);
+    a.stallMs = p.getUShort("astms", a.stallMs);
+    a.minTravelMs = p.getUShort("amin", a.minTravelMs);
+    a.maxRunMs = p.getUShort("amax", a.maxRunMs);
+    a.invert = p.getBool("ainv", a.invert);
+    uint8_t t = p.getUChar("tstate", 0);
+    TuneResult r;
+    r.startMa = p.getUShort("tstart", 0);
+    r.peakMa = p.getUShort("tpeak", 0);
+    r.meanMa = p.getUShort("tmean", 0);
+    r.runMs = p.getUShort("trun", 0);
+    r.onUsb = p.getBool("tusb", false);
+    p.end();
+    if (c.valid()) calibration = c;   // abîmé : pas étalonné, donc pas de charge
+    if (a.valid() && t <= (uint8_t)TuneState::Manual) {   // abîmés : valeurs sûres, et l'auto-réglage se refera
+      actuator = a;
+      tuned = (TuneState)t;
+      tuneResult = r;
+    }
+  }
+  void saveCalibration(const Calibration &c) {
+    calibration = c;
+    Preferences p;
+    p.begin("mc", false);
+    p.putUShort("kpack", c.pack);
+    p.putUShort("kcell", c.cell);
+    p.putBool("kdone", c.done);
+    p.end();
+  }
+  void saveActuator(const ActuatorConfig &a) {
+    actuator = a;
+    Preferences p;
+    p.begin("mc", false);
+    p.putUShort("arise", a.riseMa);
+    p.putUShort("aend", a.endMa);
+    p.putUShort("aspct", a.stallPct);
+    p.putUShort("astms", a.stallMs);
+    p.putUShort("amin", a.minTravelMs);
+    p.putUShort("amax", a.maxRunMs);
+    p.putBool("ainv", a.invert);
+    p.end();
+  }
+  void saveTuning(TuneState state, const TuneResult &r) {
+    tuned = state;
+    tuneResult = r;
+    Preferences p;
+    p.begin("mc", false);
+    p.putUChar("tstate", (uint8_t)state);
+    p.putUShort("tstart", r.startMa);
+    p.putUShort("tpeak", r.peakMa);
+    p.putUShort("tmean", r.meanMa);
+    p.putUShort("trun", r.runMs);
+    p.putBool("tusb", r.onUsb);
     p.end();
   }
 

@@ -35,7 +35,7 @@ Un module `MC-ST-FA0001` apparaît (son code : `12345678`) sur la page. Un train
 
 ## Avec un ESP32
 
-1. Téléverser le programme du dépôt (`pio run -t upload`, ou le bouton « Upload » de PlatformIO dans VS Code).
+1. Téléverser le programme du dépôt (`pio run -e devkit -t upload` ; dans VS Code, « Upload » sous « devkit »).
 2. Sur la page du banc, ouverte dans Chrome ou Edge sur un PC qui a le Bluetooth, cliquer sur **« Ajouter un module »** et choisir « Switch Track XXXX » (XXXX : la fin de son identifiant, celle de `MC-ST-…XXXX`).
 3. Taper le code à huit chiffres du module. Tant qu'il n'a pas d'étiquette, il l'affiche au démarrage sur le port série (`pio device monitor`).
 4. Choisir son Wi-Fi dans la liste et donner son mot de passe.
@@ -52,7 +52,7 @@ Sur l'ESP32 :
 | Broche `14` reliée à `GND` | Le détecteur 1 voit le train. |
 | Broche `5` reliée à `GND` | Le détecteur 2 voit le train. |
 | Bouton `BOOT`, 2 à 5 secondes | Arrêt d'urgence enclenché : le réarme, rien d'autre. Sinon « la voie est libre » : rend la main après un blocage. |
-| Broches `26` et `27` | Voyants `LEFT` et `RIGHT`, si l'on branche deux LED (facultatif). |
+| Broches `13` et `33` | Voyants `LEFT` et `RIGHT`, si l'on branche deux LED (facultatif). Jusqu'à la version `1.0.0-dev.12`, c'étaient `26` et `27`. |
 
 ## Essais automatiques
 
@@ -101,12 +101,13 @@ Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code du module y passe 
 |---|---|---|
 | `MQTT_PORT` | `1883` | Port des modules, ouvert au réseau. |
 | `WEB_PORT` | `8080` | Port des pages, fermé au réseau. |
-| `FIRMWARE_PORT` | `WEB_PORT` + 1 | Port des mises à jour, ouvert au réseau. Il ne sert que `/firmware.bin`. |
+| `FIRMWARE_PORT` | `WEB_PORT` + 1 | Port des mises à jour, ouvert au réseau. Il ne sert que `/firmware.bin` (kit) et `/firmware-v1.0.bin` (carte v1.0). |
 | `MC_BIND` | ce PC seulement | Adresse où servir les pages. `0.0.0.0` les ouvre à tout le réseau (tablette, téléphone), **sans mot de passe**. |
 | `MC_HOTES` | | Autres noms acceptés pour ce PC, séparés par des virgules. |
 | `MC_BANC` | | `1` : mode essais (`npm run start:essais`). Un compte `banc`, depuis ce PC seulement, envoie n'importe quel ordre. À ne pas laisser en service. |
 | `MC_BANC_PASSE` | `banc` | Mot de passe de ce compte. |
-| `MC_DONNEES`, `MC_FIRMWARE` | | Autre emplacement pour `donnees.json` et pour le programme proposé. |
+| `MC_DONNEES` | | Autre emplacement pour `donnees.json`. |
+| `MC_FIRMWARE`, `MC_FIRMWARE_V1` | | Autre emplacement pour le programme du kit et pour celui de la carte v1.0. |
 
 Essais de sécurité, sans matériel et sans déranger un banc déjà ouvert (environ une minute) :
 
@@ -114,13 +115,23 @@ Essais de sécurité, sans matériel et sans déranger un banc déjà ouvert (en
 npm run securite
 ```
 
+## Envoyer un ordre à la main
+
+Pour la mise au point de la carte v1.0. Banc lancé en mode essais, sur ce PC :
+
+```
+CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"tune_actuator"}'
+```
+
+`CODE` est le code d'appairage du module. Les ordres sont dans [docs/protocole-ajouts-firmware.md](../../docs/protocole-ajouts-firmware.md).
+
 ## Types de circuit
 
 Sur la carte du module, « Type de circuit » ouvre les réglages : manuel, ou automatique avec le nombre de passages avant et après le changement de voie. La page dit en clair ce que le module fera. Avec un ESP32 nu, le bouton « Simuler un passage » remplace le détecteur. Le faux module, lui, reste en manuel.
 
 ## Mettre à jour un module
 
-Le banc propose aux modules le programme compilé sur ce PC (`pio run`). Quand sa version diffère de celle d'un module, un bouton « Installer » apparaît sur sa carte. Le module télécharge, vérifie, redémarre, puis confirme la nouvelle version ; s'il n'y arrive pas, il revient seul à l'ancienne.
+Le banc propose aux modules le programme compilé sur ce PC pour leur carte (`pio run -e devkit` ou `pio run -e carte-v1`). Une carte ne reçoit jamais le programme d'une autre. Quand sa version diffère de celle d'un module, un bouton « Installer » apparaît sur sa carte. Le module télécharge, vérifie, redémarre, puis confirme la nouvelle version ; s'il n'y arrive pas, il revient seul à l'ancienne.
 
 Les messages échangés sont décrits dans [docs/protocole.md](../../docs/protocole.md).
 

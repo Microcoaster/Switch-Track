@@ -5,6 +5,8 @@
 #include <esp_ota_ops.h>
 #include <esp_timer.h>
 #include <mbedtls/sha256.h>
+#include "board.h"
+#include "image_tag.h"
 
 namespace {
 const uint32_t TRIAL_MAX_MS = 90000;    // temps laissé au nouveau programme pour se relier au serveur
@@ -12,6 +14,9 @@ const uint32_t TRIAL_STABLE_MS = 10000; // il doit rester relié ce temps-là po
 const uint32_t STALL_MS = 15000;        // téléchargement abandonné s'il n'avance plus
 const uint32_t TOTAL_MS = 180000;       // et de toute façon au bout de 3 minutes
 const uint32_t HANG_MS = 30000;         // programme à l'essai : figé s'il ne tourne plus depuis ce temps
+
+// L'étiquette de ce programme, lue par le module qui l'installe (image_tag.h).
+__attribute__((used)) const char BOARD_TAG[] = MC_IMAGE_TAG(MC_BOARD_NAME);
 
 volatile uint32_t lastLoop = 0;
 volatile bool watching = false;
@@ -43,6 +48,7 @@ void Updater::begin() {
   esp_ota_img_states_t state = ESP_OTA_IMG_UNDEFINED;
   esp_ota_get_state_partition(running, &state);
   trial_ = state == ESP_OTA_IMG_PENDING_VERIFY;
+  asm volatile("" : : "r"(BOARD_TAG));   // sans cela, l'éditeur de liens retirerait l'étiquette
   Serial.printf("[update] running from 0x%x, state %d, expected 0x%x\n", (unsigned)running->address, (int)state, (unsigned)pending);
   if (trial_) {
     lastLoop = millis();
@@ -126,6 +132,7 @@ const char *Updater::install(const String &url, const String &sha256, size_t siz
   mbedtls_sha256_starts_ret(&sha, 0);
   static uint8_t buffer[2048];
   size_t done = 0;
+  ImageTag tag;
   int lastStep = -1;
   uint32_t lastData = millis(), started = lastData;
   const char *error = nullptr;
@@ -137,6 +144,7 @@ const char *Updater::install(const String &url, const String &sha256, size_t siz
       lastData = millis();
       if (Update.write(buffer, n) != (size_t)n) error = "flash";
       mbedtls_sha256_update_ret(&sha, buffer, n);
+      tag.feed(buffer, n);
       done += n;
       int step = done * 10 / size;
       if (step != lastStep) {
@@ -161,6 +169,7 @@ const char *Updater::install(const String &url, const String &sha256, size_t siz
     char hex[65];
     for (int i = 0; i < 32; i++) snprintf(hex + 2 * i, 3, "%02x", digest[i]);
     if (!sha256.equalsIgnoreCase(hex)) error = "checksum";
+    else if (!imageFits(tag.board(), Board::HW)) error = "board";
   }
   if (error) {
     Update.abort();

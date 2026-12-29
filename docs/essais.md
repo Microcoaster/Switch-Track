@@ -127,4 +127,6 @@ Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la c
 
 ## Ce qui attend la carte v1.0
 
+Sa logique est essayée sur PC, avec un vérin et des accus **simulés** ([`test/README.md`](../test/README.md)). La procédure pour la vraie carte est dans [`essais-carte-v1.md`](essais-carte-v1.md). Restent à voir en vrai :
+
 Vérin réel (fin de course par le courant, limite à 1,1 A, arrêt en cas de défaut), accus et charge, voyants, vrais détecteurs sur les borniers, vrai train.

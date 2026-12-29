@@ -1,0 +1,100 @@
+# Premiers essais du firmware sur la carte v1.0
+
+À faire **après** la [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md), carte par carte, toutes parties réussies.
+
+> [!IMPORTANT]
+> Aucune carte n'a encore été fabriquée. Tout ce qui suit est une procédure **proposée**. Les seuils du programme viennent d'une [simulation](verin-simulation.md), pas de mesures.
+
+**Ce qui n'a aucun essai automatique.** Les règles (vérin, accus, charge, auto-réglage) sont essayées sur PC. Le fichier `src/power_v1.cpp`, lui, ne l'est pas : il parle directement à l'ESP32. Il contient la coupure des sorties par les registres, la garde de 500 ms, le chien de garde, la mesure du courant sur deux plages et la veille. Tant que la partie 2 ci-dessous n'est pas faite, **rien ne prouve que ces gardes marchent**.
+
+Règles : charge toujours sous surveillance, sur une surface qui ne brûle pas. Interrupteur de la carte à portée de main : l'arrêt envoyé par le réseau peut se perdre. Une étape échoue : on s'arrête, on note, on ne passe pas à la suivante.
+
+Les ordres s'envoient avec `tools/banc/ordre.js` ([mode d'emploi](../tools/banc/README.md)).
+
+## 1. Sans accus ni vérin, sur USB
+
+| Geste | Attendu |
+|---|---|
+| `pio run -e carte-v1 -t upload` (jamais `-e devkit`) | Le port série affiche `(v1.0)` et le code d'appairage : le noter |
+| Mettre en route, ouvrir le banc | `hw` : `v1.0`, `power.source` : `usb`, `battery` : `absent`, charge `blocked` |
+| Attendre 15 secondes après l'allumage | L'auto-réglage essaie et abandonne : `actuator_tune_failed`, `no_current`. Normal, le vérin n'est pas là |
+| Demander un changement de voie | `failed`, `no_current`, `position` : `unknown`. Rien ne chauffe |
+| Oscilloscope ou multimètre sur le bornier ACTUATOR, pendant un redémarrage et un téléversement | 0 V, sans à-coup |
+
+## 2. Les gardes, vérin débranché
+
+À faire **avant** de brancher le vérin. À sa place, sur le bornier ACTUATOR, une résistance de **47 ohms, 2 W ou plus**. Elle laisse passer environ 100 mA : le programme croit voir un moteur bloqué, et alimente le pont pendant une demi-seconde. Elle peut chauffer. Oscilloscope sur ACTUATOR, port série ouvert.
+
+Deux programmes d'essai se provoquent un défaut 0,3 seconde après le début d'un mouvement. Dans PowerShell :
+
+```
+$env:MC_EXTRA_FLAGS="-DMC_TEST_CRASH_MS=300"; pio run -e carte-v1 -t upload
+$env:MC_EXTRA_FLAGS="-DMC_TEST_HANG_MS=300";  pio run -e carte-v1 -t upload
+Remove-Item Env:MC_EXTRA_FLAGS;               pio run -e carte-v1 -t upload
+```
+
+| Geste | Attendu |
+|---|---|
+| Programme normal, un ordre `left` | Tension sur ACTUATOR pendant une demi-seconde environ, puis `stalled` |
+| **Plantage volontaire** (premier programme), un ordre `left` | La tension tombe à 0 au moment du plantage, avant même le message sur le port série. L'ESP32 redémarre, rien ne repart : 0 V |
+| **Tâche figée** (second programme), un ordre `left` | La tension tombe à 0 au plus 0,6 seconde après le blocage. L'ESP32 redémarre tout seul vers 30 secondes. 0 V tout du long |
+| Bouton RESET pendant un mouvement (programme normal) | 0 V aussitôt, et au redémarrage |
+
+Avec les programmes d'essai, l'auto-réglage part aussi 15 secondes après l'allumage : envoyer l'ordre avant, ou le laisser provoquer le défaut lui-même.
+
+**Remettre le programme normal** (troisième ligne) avant la suite. Si la tension ne tombe pas à 0 dans un seul de ces cas, ne pas brancher le vérin.
+
+## 3. Étalonner la mesure des accus
+
+Accus en place, entre 3,6 et 3,9 V, USB branché, aucun mouvement depuis 10 secondes. Mesurer **VBAT** et **MID** au multimètre (noir sur GND), puis, avec ces valeurs :
+
+```
+CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3.81}'
+```
+
+Attendu : `done`, et `power.cells` égal au multimètre à 0,02 V près. Au-delà de 8 % d'écart, le programme refuse : le défaut est sur la carte. **La charge reste interdite avant cette étape.**
+
+## 4. Le vérin
+
+Vérin branché, rien dans sa course, voie libre.
+
+1. Un ordre `left`, un ordre `right`. Si gauche et droite sont inversées : `{"cmd":"set_actuator","invert":true}`.
+2. Vérin monté sur l'aiguillage : `{"cmd":"tune_actuator"}`. Attendu : cinq ou six mouvements, puis `done`. `state.actuator` donne les mesures et les seuils.
+3. Comparer `startMa`, `peakMa`, `meanMa` et `runMs` aux [chiffres simulés](verin-simulation.md#chiffres-sur-1-875-vérins-tirés-au-hasard). Vérifier `startMa` avec un ampèremètre, table bloquée un court instant. **C'est la première vraie mesure du projet** : la noter.
+4. Vingt courses dans chaque sens, sur USB, sur accus pleins, puis presque vides. Attendu : toujours `ok`, `checks` à 1.
+5. Provoquer chaque défaut, une fois. À chaque fois le vérin s'arrête et la position devient `unknown` :
+
+| Geste | Attendu |
+|---|---|
+| Vérin débranché avant l'ordre | `no_current` |
+| Un fil débranché en pleine course | `wire_lost`, jamais `done` |
+| Table bloquée par une cale en bois | `stalled` en moins d'une seconde |
+| Arrêt d'urgence en pleine course | Arrêt immédiat |
+| Auto-réglage avec un train sur le détecteur | Refusé, `train`, rien ne bouge |
+| Arrêt d'urgence pendant l'auto-réglage | Arrêt immédiat, `failed`, `stopped`, réglages d'avant gardés |
+
+## 5. La charge
+
+Seulement après la partie 3. Au multimètre pendant tout le premier cycle.
+
+| Geste | Attendu |
+|---|---|
+| Brancher l'USB, arrêt d'urgence relâché | `checking`, `testing` (essai des deux blocages), puis `charging`, LED CHARGE fixe |
+| Demander un mouvement pendant la charge | La charge se coupe avant, puis reprend |
+| Débrancher et rebrancher l'USB | La charge s'arrête, puis repart d'elle-même |
+| Laisser finir | `full`, aucun accu au-dessus de 4,20 V au multimètre (4,25 V : débrancher tout) |
+| Vider jusqu'à l'avertissement, puis jusqu'à la veille | `battery_low` vers 7,2 V, mouvements refusés vers 7,0 V, veille vers 6,6 V |
+| Module en veille : appuyer sur SWITCH, puis brancher l'USB | Le bouton ne fait **rien**. Seul l'USB le réveille |
+
+La charge s'arrête au bout de douze heures. Ce compte résiste à un câble débranché moins de dix minutes et à un redémarrage du programme. **Limite connue** : le bouton RESET et une coupure des accus le remettent à zéro. Ne pas s'en servir pour prolonger une charge qui n'en finit pas ; la limite de tension, elle, reste active dans tous les cas.
+
+Après l'essai des deux blocages, le témoin du chargeur reste surveillé : s'il indique une charge que le programme n'a pas autorisée, l'état passe à `fault`, `interlock`. Le programme ne peut alors plus rien couper lui-même : **débrancher l'USB**.
+
+## 6. Le reste
+
+| Geste | Attendu |
+|---|---|
+| Couper l'interrupteur en pleine course | Au retour, `position` : `unknown`, rien ne bouge |
+| Mise à jour à distance depuis le banc | Le programme de la carte v1.0 est proposé, installé, confirmé |
+
+Reporter les mesures dans `test/pc/verin.h`, relancer les essais, et marquer les valeurs « mesurées » dans [`verin-simulation.md`](verin-simulation.md).

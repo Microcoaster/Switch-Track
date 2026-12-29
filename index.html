@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="fr">
-<head>
+<head><meta name="claude:search" content="demo">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1213">
+<meta name="color-scheme" content="only light">
 <title>Le circuit · MicroCoaster</title>
-<meta name="claude:search" content="Démonstration du poste de conduite MicroCoaster : des boîtiers opérateur miniatures pour des modules d'aiguillage Switch Track. On ouvre un boîtier, on actionne ses boutons lumineux et on ouvre sa porte pour régler la séquence. Interface sombre façon pupitre de montagnes russes, données fictives.">
 <link rel="icon" href="images/icone.svg" type="image/svg+xml">
 <style>/* Le pupitre d'un module : un boîtier d'opérateur.
    .boitier.coffret  le boîtier (6 .vis)   .fenetre  la vue 3D + l'afficheur
@@ -25,7 +25,10 @@
   --chrome: conic-gradient(from 20deg, #f3f4f4, #bcc2c4 12%, #eceeee 25%, #abb2b4 38%, #dfe2e2 50%, #b3b9bb 62%, #f1f2f2 76%, #bcc2c4 89%, #f3f4f4);
 }
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--sol); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+/* Le boîtier a sa propre lumière, la même quel que soit le thème du téléphone : « only » interdit au navigateur d'assombrir la page à sa façon
+   (« dark » ne suffit pas, certains navigateurs de téléphone repeignent quand même). Répété pour le thème sombre : ceux qui cherchent un style prévu pour lui le trouvent. */
+:root { color-scheme: only light; } @media (prefers-color-scheme: dark) { :root { color-scheme: only light; } }
+html { background: var(--sol); scrollbar-color: #5b6265 var(--sol); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { min-height: 100dvh; display: flex; flex-direction: column; font: 500 16px/1.4 var(--texte); color: var(--grave); -webkit-font-smoothing: antialiased;
   background: radial-gradient(120% 90% at 50% 0%, #1d2224, var(--sol) 70%); }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -146,7 +149,7 @@ button[aria-disabled="true"] { cursor: default; }
 .coup { --d: calc(var(--u) * 14.2); position: relative; width: var(--d); height: var(--d); border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none;
   box-shadow: 0 calc(var(--u) * .7) calc(var(--u) * 1.1) rgba(0,0,0,.6); }
 .coup svg { display: block; width: 100%; height: 100%; }
-.legende text { font: 800 8.3px var(--texte); letter-spacing: .85px; fill: #17130a; }
+.legende { fill: #17130a; }
 .ombre { fill: #000; opacity: .6; transition: opacity .13s; }
 .champignon { transform-origin: 60px 60px; transition: transform .16s cubic-bezier(.3,1.5,.5,1), filter .16s; }
 .fleches { fill: #8a0f08; stroke: #8a0f08; } .creux { fill: rgba(255,170,160,.45); stroke: rgba(255,170,160,.45); }
@@ -224,7 +227,7 @@ button[aria-disabled="true"] { cursor: default; }
 
 <header class="haut">
   <span class="logo"><img src="images/microcoaster_blanc.svg" alt="MicroCoaster"></span>
-  <nav class="suite" aria-label="Navigation"><a id="ajouter" href="./#/ajouter">Ajouter un module</a></nav>
+  <nav class="suite" aria-label="Navigation"></nav>
 </header>
 
 <main class="etabli">

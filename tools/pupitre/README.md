@@ -32,9 +32,10 @@ La page marche aussi sur téléphone et au clavier.
 | `style.css` | Les couleurs, les boutons, la mise en page. |
 | `app.js` | L'état des modules, les ordres, les réglages, la navigation. |
 | `ajouter.js` | L'appairage en Bluetooth. |
-| `scene.js` | La maquette 3D, issue de la scène du film du dépôt. |
+| `scene.js` | La vue 3D : lumière, caméra, état en direct. |
+| `maquette.js` | La maquette du module, commune au pupitre et aux images du dépôt. |
 | `geometrie.js` | Le cadrage et la position des voies, communs à la 3D et à la page. |
 | `images/` | Le module en images : tuiles, et vue de secours sans la 3D. |
-| `parts/` | Pièces de la scène. |
-| `switch.glb`, `carte.bin`, `carte.json` | Le modèle du module et celui de la carte. Les deux premiers sont trop lourds pour le dépôt (42 Mo) : sans eux, le pupitre montre une image fixe. |
 | `polices/` | Instrument Sans, Bricolage Grotesque, JetBrains Mono (licence OFL). |
+
+Les modèles 3D sont dans `docs/tools/scene3d/modeles/`, que le serveur donne à l'adresse `/modeles/`. Sans eux, le pupitre montre une image fixe.

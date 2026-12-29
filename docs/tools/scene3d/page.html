@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>scene3d</title>
+<style>html,body{margin:0;background:#e9eaec}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head>
+<body><canvas id="scene"></canvas>
+<script type="module">
+// La page que rendre.py ouvre sans fenêtre : elle prend la commande, rend les images une par une et les renvoie.
+import { charge, construit } from '/tools/pupitre/maquette.js';
+import { circuit } from './circuit.js';
+import { FILMS, instant } from './films.js';
+import { Studio } from './studio.js';
+const poste = (chemin, corps) => fetch(chemin, { method: 'POST', body: corps }), dit = t => poste('/dit', String(t));
+const panne = e => dit('ERREUR ' + (e && (e.stack || e.message) || e));
+addEventListener('error', e => panne(e.error || e.message)); addEventListener('unhandledrejection', e => panne(e.reason));
+try {
+  const { vues, commandes } = await fetch('/commande').then(r => r.json());
+  const maquette = await construit(await charge(new URL('modeles/', location.href)));
+  const studio = new Studio(document.getElementById('scene'), maquette, circuit(maquette)), gl = studio.R.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  if (info) await dit(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  for (const c of commandes) {
+    if (c.film && !FILMS[c.film]) throw new Error(`film inconnu : ${c.film}. Les films : ${Object.keys(FILMS).join(', ')}`);
+    const nom = c.vue || FILMS[c.film].vue; if (!vues[nom]) throw new Error(`vue inconnue : ${nom}. Les vues : ${Object.keys(vues).join(', ')}`);
+    const vue = vues[nom], [a, b] = (c.format || vue.format || '16:9').split(':').map(Number), h = Math.round(c.largeur * b / a / 2) * 2;
+    const instants = c.instants || (c.film ? Array.from({ length: c.images }, (_, i) => FILMS[c.film].duree * i / c.images) : [null]);
+    let avant = '';
+    for (const [i, t] of instants.entries()) {
+      const etat = t === null ? vue : { ...vue, ...instant(c.film, t) }, cle = JSON.stringify(etat);
+      if (cle === avant) { await poste(`/image?c=${c.n}&i=${i}&meme=1`, ''); continue; }          // rien n'a bougé : l'image d'avant resservira
+      avant = cle; await poste(`/image?c=${c.n}&i=${i}`, await studio.image(etat, c.largeur, h, { passes: c.passes }));
+    }
+  }
+  await poste('/fin', '');
+} catch (e) { panne(e); }
+</script></body></html>

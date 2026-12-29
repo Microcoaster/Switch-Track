@@ -3,6 +3,7 @@
 #include "../../../src/pin_rules.h"
 #include "../../../src/button.h"
 #include "../../../src/lights.h"
+#include "../../../src/image_tag.h"
 namespace kit {
 #include "../../../src/board_devkit.h"
 }
@@ -10,6 +11,7 @@ namespace kit {
 namespace carte {
 #include "../../../src/board_v1.h"
 }
+#include <algorithm>
 #include <set>
 #include <string>
 
@@ -19,8 +21,20 @@ ESSAI("carte v1.0 : aucun voyant sur une broche du verin ou de la charge") {
   for (int pin : {LED_LINK, LED_TRAIN, LED_ERR, LED_LEFT, LED_RIGHT, BTN_SWITCH, BTN_LEFT, BTN_RIGHT, SENSOR_1, SENSOR_2}) CHECK(!v1PowerPin(pin));
   for (int pin : {BRIDGE_IN1, BRIDGE_IN2, BRIDGE_NSLEEP, CHARGE_EN1, CHARGE_EN2}) CHECK(v1PowerPin(pin));
 }
-ESSAI("le brochage du kit, lui, est bien refuse par cette regle") {
-  CHECK(v1PowerPin(kit::Board::LED_LINK) && v1PowerPin(kit::Board::LED_LEFT) && v1PowerPin(kit::Board::LED_RIGHT));
+ESSAI("programme du kit mis par erreur sur une carte v1.0 : aucune sortie sur le verin, la charge reste bloquee") {
+  using namespace kit::Board;
+  for (int pin : {LED_TRAIN, LED_ERR, LED_LEFT, LED_RIGHT}) CHECK(kitOutputOk(pin, false));
+  CHECK(kitOutputOk(LED_LINK, true));
+  std::set<int> out{LED_LINK, LED_TRAIN, LED_ERR, LED_LEFT, LED_RIGHT};
+  for (int pin : {carte::Board::BRIDGE_IN1, carte::Board::BRIDGE_IN2, carte::Board::BRIDGE_NSLEEP}) CHECK(!out.count(pin));
+  CHECK(!out.count(carte::Board::CHARGE_EN1));   // sans IO17, IO2 seule n'autorise pas la charge
+  // La regle refuse bien l'ancien brochage, et IO2 pour tout autre voyant.
+  CHECK(!kitOutputOk(26, false) && !kitOutputOk(27, false) && !kitOutputOk(2, false) && !kitOutputOk(17, true));
+}
+ESSAI("kit : ses broches sont libres et sures au demarrage de l'ESP32") {
+  using namespace kit::Board;
+  std::set<int> used;
+  for (int pin : {BTN_SWITCH, SENSOR_1, SENSOR_2, LED_LINK, LED_LEFT, LED_RIGHT}) { CHECK(used.insert(pin).second); CHECK(pin != 12 && !(pin >= 6 && pin <= 11)); }
 }
 ESSAI("carte v1.0 : chaque broche ne sert qu'une fois, et aucune n'est interdite") {
   using namespace carte::Board;
@@ -98,4 +112,23 @@ ESSAI("voyants : defaut fixe, accus faibles par eclairs, train present") {
   i = base(); i.batteryLow = true;
   int on = 0; for (i.now = 0; i.now < 2000; i.now += 10) on += lightsFor(i).err;
   CHECK(on == 10);
+}
+
+// ---- Chaque carte a son programme ----
+static std::string carteDe(const std::string &programme, size_t morceau) {
+  ImageTag t;
+  for (size_t i = 0; i < programme.size(); i += morceau) t.feed((const uint8_t *)programme.data() + i, std::min(morceau, programme.size() - i));
+  return t.board();
+}
+ESSAI("etiquette du programme : trouvee meme coupee entre deux morceaux") {
+  // Comme un vrai programme : la marque seule y est aussi, dans le code qui la cherche.
+  std::string p = std::string("\xE9MCMC-BO") + "MC-BOARD=" + std::string(1, '\0') + "xxMC-BOARD=;MC-BOARD=UN;MMC-BOARD=v1.0;zzMC-BOARD=devkit;";
+  for (size_t n = 1; n < 40; n++) CHECK_TEXTE(carteDe(p, n), "v1.0");
+  CHECK_TEXTE(carteDe("MC-BOARD=unnombeaucouptroplong;", 7), "");
+  CHECK_TEXTE(carteDe("rien", 7), "");
+}
+ESSAI("mise a jour : jamais le programme d'une autre carte") {
+  CHECK(imageFits("v1.0", "v1.0") && !imageFits("devkit", "v1.0"));
+  CHECK(!imageFits("", "v1.0"));                                   // un vieux programme du kit
+  CHECK(imageFits("devkit", "devkit") && imageFits("", "devkit") && !imageFits("v1.0", "devkit"));
 }

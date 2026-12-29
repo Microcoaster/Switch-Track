@@ -45,4 +45,4 @@ jobs:
       # Les deux programmes : celui du kit et celui de la carte v1.0.
       - name: Compiler le firmware
         if: steps.fw.outputs.present == 'true'
-        run: pio run
+        run: pio run -e devkit -e carte-v1

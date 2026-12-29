@@ -32,3 +32,14 @@ static_assert(Board::BRIDGE_IN1 == 25 && Board::BRIDGE_IN2 == 26 && Board::BRIDG
               "Carte v1.0 : le pont est sur IO25, IO26 et IO27 (netlist)");
 static_assert(Board::CHARGE_EN1 == 17 && Board::CHARGE_EN2 == 2, "Carte v1.0 : la charge est sur IO17 et IO2 (netlist)");
 #endif
+
+#ifdef MC_BOARD_DEVKIT
+// Le programme du kit, mis par erreur sur une carte v1.0, ne doit rien faire bouger
+// ni charger (pin_rules.h).
+static_assert(kitOutputOk(Board::LED_LINK, true) && kitOutputOk(Board::LED_TRAIN, false) && kitOutputOk(Board::LED_ERR, false) &&
+              kitOutputOk(Board::LED_LEFT, false) && kitOutputOk(Board::LED_RIGHT, false),
+              "Kit : un voyant est sur une broche qui commande le verin ou la charge de la carte v1.0");
+static_assert(!v1PowerPin(Board::BTN_SWITCH) && !v1PowerPin(Board::BTN_LEFT) && !v1PowerPin(Board::BTN_RIGHT) &&
+              !v1PowerPin(Board::SENSOR_1) && !v1PowerPin(Board::SENSOR_2),
+              "Kit : une entree est sur une broche du verin ou de la charge de la carte v1.0");
+#endif

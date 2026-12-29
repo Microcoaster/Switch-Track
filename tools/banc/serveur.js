@@ -32,7 +32,15 @@ const BANC_PASSE = process.env.MC_BANC_PASSE || 'banc';
 const RACINE = path.join(__dirname, '..', '..');
 // Les dossiers servis en entier : premier morceau de l'adresse -> dossier.
 const DOSSIERS = { pupitre: path.join(__dirname, '..', 'pupitre'), poste: path.join(__dirname, '..', 'poste'), three: path.join(__dirname, 'node_modules', 'three') };
-const FIRMWARE = process.env.MC_FIRMWARE || path.join(RACINE, '.pio', 'build', 'devkit', 'firmware.bin');
+// Un programme par carte : celui du kit ne sait ni commander le vérin de la carte v1.0
+// ni surveiller ses accus, et l'inverse n'a pas de sens non plus.
+const compile = cible => path.join(RACINE, '.pio', 'build', cible, 'firmware.bin');
+const PROGRAMMES = {
+  '/firmware.bin': process.env.MC_FIRMWARE || compile('devkit'),
+  '/firmware-v1.0.bin': process.env.MC_FIRMWARE_V1 || compile('carte-v1'),
+};
+// Le programme qui va à cette carte, d'après ce que le module annonce (« hw »). Carte inconnue : aucun.
+const PAR_CARTE = new Map([['devkit', '/firmware.bin'], ['pc', '/firmware.bin'], ['v1.0', '/firmware-v1.0.bin']]);
 
 const donnees = new Donnees(process.env.MC_DONNEES || path.join(__dirname, 'donnees.json'));
 const LANCE = Date.now();      // heure du lancement, donnée aux pages
@@ -67,18 +75,19 @@ const cePC = a => boucle(a) || adressesLocales().includes(a);
 const NOMS_HOTES = ['localhost', '127.0.0.1', '[::1]', ...(process.env.MC_HOTES || '').split(',').map(h => h.trim().toLowerCase()).filter(Boolean)];
 const hotes = () => new Set([...NOMS_HOTES, ...adressesLocales()].flatMap(h => (WEB_PORT === 80 ? [h, `${h}:80`] : [`${h}:${WEB_PORT}`])));
 
-// ---------- Le programme compilé sur ce PC, proposé aux modules ----------
-let programme = { cle: '', f: null };
-function firmware() {
+// ---------- Les programmes compilés sur ce PC, proposés aux modules ----------
+const lus = new Map();
+function firmware(chemin = '/firmware.bin') {
+  const fichier = PROGRAMMES[chemin];
   try {
-    const ini = path.join(RACINE, 'platformio.ini'), a = fs.statSync(FIRMWARE), b = fs.statSync(ini);
+    const ini = path.join(RACINE, 'platformio.ini'), a = fs.statSync(fichier), b = fs.statSync(ini);
     const cle = [a.mtimeMs, a.size, b.mtimeMs].join();
-    if (cle !== programme.cle) {
-      const octets = fs.readFileSync(FIRMWARE);
+    if (cle !== lus.get(chemin)?.cle) {
+      const octets = fs.readFileSync(fichier);
       const version = (/MC_FW_VERSION=\\"([^\\"]+)/.exec(fs.readFileSync(ini, 'utf8')) || [])[1] || '?';
-      programme = { cle, f: { octets, version, size: octets.length, sha256: crypto.createHash('sha256').update(octets).digest('hex') } };
+      lus.set(chemin, { cle, f: { octets, version, size: octets.length, sha256: crypto.createHash('sha256').update(octets).digest('hex') } });
     }
-    return programme.f;
+    return lus.get(chemin).f;
   } catch { return null; }
 }
 
@@ -396,12 +405,13 @@ async function miseAJour(req, res) {
   // « abime » : essai volontaire avec une fausse empreinte, que le module doit refuser.
   if (typeof abime !== 'boolean' || (abime && !BANC) || Object.hasOwn(corps, 'url')) return erreur(res, 400, 'valeur');
   if (!moduleJoignable(res, id)) return;
-  const f = firmware();
+  const chemin = PAR_CARTE.get(modules.get(id).status?.hw ?? 'devkit');
+  const f = chemin && firmware(chemin);
   if (!f) return erreur(res, 404, 'programme');
   if (!debits.ordre.prend(id)) return trop(res);
   // L'adresse de ce PC telle que le module la voit : celle de sa propre liaison.
   const vue = sansPrefixe(aedes.clients[id].conn.localAddress) || adressesLocales()[0];
-  const numero = envoie(id, { cmd: 'update', url: `http://${vue}:${FIRMWARE_PORT}/firmware.bin`, size: f.size, sha256: abime ? '0'.repeat(64) : f.sha256, version: f.version });
+  const numero = envoie(id, { cmd: 'update', url: `http://${vue}:${FIRMWARE_PORT}${chemin}`, size: f.size, sha256: abime ? '0'.repeat(64) : f.sha256, version: f.version });
   repond(res, 200, { id: numero, version: f.version });
 }
 
@@ -423,7 +433,7 @@ function flux(req, res) {
 }
 
 function envoieFirmware(req, res) {
-  const f = firmware();
+  const f = firmware(req.url);
   if (!f) return erreur(res, 404, 'programme');
   res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': f.size });
   res.end(f.octets);
@@ -519,10 +529,10 @@ function creeWeb(gestionnaire, connexions) {
   return s;
 }
 
-// Le port des mises à jour, ouvert au réseau : un seul fichier, rien d'autre.
+// Le port des mises à jour, ouvert au réseau : le programme de chaque carte, rien d'autre.
 function programmeSeul(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  if (req.url !== '/firmware.bin') return erreur(res, 404, 'introuvable');
+  if (!Object.hasOwn(PROGRAMMES, req.url)) return erreur(res, 404, 'introuvable');
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return erreur(res, 405, 'methode'); }
   return envoieFirmware(req, res);
 }

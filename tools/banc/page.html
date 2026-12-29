@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroCoaster · banc d'essai</title>
+<style>
+  :root { color-scheme:dark; --fond:#0d1117; --carte:#161b22; --trait:#30363d; --texte:#f0f3f6; --doux:#9aa4b1; --ok:#3fb950; --alerte:#f0883e; --ko:#f85149; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--fond); color:var(--texte); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  header { padding:28px 24px 8px; max-width:980px; margin:auto; }
+  h1 { font-size:22px; letter-spacing:.14em; text-transform:uppercase; margin:0; }
+  header p { color:var(--doux); margin:6px 0 0; }
+  main { max-width:980px; margin:auto; padding:16px 24px 48px; display:grid; gap:16px; }
+  .vide { border:1px dashed var(--trait); border-radius:10px; padding:28px; color:var(--doux); text-align:center; }
+  .module { background:var(--carte); border:1px solid var(--trait); border-radius:10px; padding:20px; }
+  .tete { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .nom { font:600 18px system-ui, sans-serif; }
+  .tech { font:12px ui-monospace, Consolas, monospace; color:var(--doux); }
+  .pastille { font:600 11px ui-monospace, Consolas, monospace; letter-spacing:.1em; text-transform:uppercase; padding:3px 9px; border-radius:99px; border:1px solid var(--trait); color:var(--doux); }
+  .pastille.on { color:var(--ok); border-color:var(--ok); }
+  .pastille.off { color:var(--ko); border-color:var(--ko); }
+  .pastille.train { color:var(--alerte); border-color:var(--alerte); }
+  .info { color:var(--doux); font-size:13px; margin-left:auto; }
+  .voie { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 14px; }
+  .voie div { border:1px solid var(--trait); border-radius:8px; padding:14px; text-align:center; color:var(--doux); transition:.2s; }
+  .voie div b { display:block; font-size:18px; letter-spacing:.12em; color:inherit; }
+  .voie div.ici { border-color:var(--texte); color:var(--texte); background:#1f2630; }
+  .voie div.vers { border-color:var(--alerte); color:var(--alerte); animation:cligne .5s infinite alternate; }
+  @keyframes cligne { to { opacity:.45; } }
+  .boutons { display:flex; gap:8px; flex-wrap:wrap; }
+  button { background:var(--texte); color:var(--fond); border:0; border-radius:7px; padding:9px 16px; font:600 14px inherit; cursor:pointer; }
+  button.second { background:transparent; color:var(--texte); border:1px solid var(--trait); }
+  button:disabled { opacity:.35; cursor:not-allowed; }
+  .chiffres { display:flex; gap:22px; flex-wrap:wrap; margin-top:14px; color:var(--doux); font-size:13px; }
+  .chiffres b { color:var(--texte); font-weight:600; }
+  .journal { margin-top:14px; border-top:1px solid var(--trait); padding-top:10px; font:12px/1.6 ui-monospace, Consolas, monospace; color:var(--doux); max-height:150px; overflow:auto; }
+  .journal .ko { color:var(--ko); } .journal .bon { color:var(--ok); }
+  .det.vu circle { animation: vu 1.2s ease-out; }
+  @keyframes vu { 0% { r:16; fill:#fff; } 100% { r:10; fill:#f0883e; } }
+  .maj { margin-top:14px; color:var(--doux); font-size:13px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .maj button { padding:6px 12px; font-size:13px; }
+  .sequence { margin-top:14px; border:1px solid var(--alerte); color:var(--alerte); border-radius:8px; padding:10px 14px; font-weight:600; }
+  details.circuit { margin-top:14px; border-top:1px solid var(--trait); padding-top:12px; }
+  details.circuit summary { cursor:pointer; color:var(--doux); font-size:13px; }
+  details.circuit summary b { color:var(--texte); }
+  .reglages { display:grid; gap:10px; margin-top:12px; max-width:520px; }
+  .reglages label { display:grid; gap:4px; color:var(--doux); font-size:13px; }
+  .reglages label.coche { display:flex; gap:8px; align-items:center; }
+  .reglages select, .reglages input:not([type=checkbox]) { background:var(--fond); color:var(--texte); border:1px solid var(--trait); border-radius:7px; padding:8px 10px; font:15px inherit; }
+  .plan { border:1px solid var(--trait); border-radius:8px; padding:10px 12px; }
+  .plan svg { display:block; width:100%; height:auto; }
+  .plan p { margin:6px 0 0; color:var(--doux); font-size:13px; }
+  .reglages .aide { margin:0; color:var(--doux); font-size:13px; }
+  dialog { background:var(--carte); color:var(--texte); border:1px solid var(--trait); border-radius:12px; padding:24px; width:min(440px, 92vw); }
+  dialog::backdrop { background:#000a; }
+  dialog h2 { margin:0 0 4px; font-size:19px; }
+  dialog p { color:var(--doux); margin:6px 0 14px; }
+  dialog input { width:100%; background:var(--fond); color:var(--texte); border:1px solid var(--trait); border-radius:7px; padding:10px 12px; font:16px inherit; margin-bottom:10px; }
+  dialog input.code { font:600 22px ui-monospace, Consolas, monospace; letter-spacing:.14em; text-align:center; }
+  .reseaux { display:grid; gap:6px; margin-bottom:12px; max-height:240px; overflow:auto; }
+  .reseaux button { display:flex; justify-content:space-between; background:var(--fond); color:var(--texte); border:1px solid var(--trait); font-weight:500; }
+  .reseaux button small { color:var(--doux); }
+  .ligneb { display:flex; gap:8px; justify-content:flex-end; margin-top:6px; }
+  .erreur { color:var(--ko) !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MicroCoaster · banc d'essai</h1>
+  <p>Les modules reliés à ce PC apparaissent ici tout seuls.</p>
+  <p><button id="ajout">+ Ajouter un module</button></p>
+</header>
+<main id="liste"><div class="vide" id="vide">Aucun module pour l'instant. Allume ton ESP32, ou lance le faux module.</div></main>
+<dialog id="boite"><div id="etape"></div></dialog>
+<script src="/page.js"></script>
+</body>
+</html>

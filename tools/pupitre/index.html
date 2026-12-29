@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090a">
+<meta name="color-scheme" content="dark">
+<title>MicroCoaster</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="polices/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<svg class="reserve" aria-hidden="true">
+  <symbol id="i-left" viewBox="0 0 32 24"><path d="M18 8C12 8 9 14 2 20" opacity=".35"/><path d="M2 8H30"/></symbol>
+  <symbol id="i-right" viewBox="0 0 32 24"><path d="M2 8H12" opacity=".35"/><path d="M30 8H18C12 8 9 14 2 20"/></symbol>
+  <symbol id="i-libre" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-bas" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-dehors" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-trois" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></symbol>
+</svg>
+
+<header class="entete">
+  <a class="logo" href="#/" aria-label="MicroCoaster, retour aux modules"><img src="microcoaster_blanc.svg" alt=""></a>
+  <a class="retour" href="#/" aria-label="Retour aux modules"><svg><use href="#i-gauche"/></svg></a>
+  <i class="regle"></i>
+  <a class="marque" href="#/">Modules</a>
+  <div class="ou" id="ou" hidden>
+    <i>/</i>
+    <button id="ou-nom" aria-haspopup="menu" aria-expanded="false"><span></span><svg><use href="#i-bas"/></svg></button>
+  </div>
+  <div class="droite">
+    <a class="pilule fine" id="doc" target="_blank" rel="noopener" aria-label="Documentation, nouvel onglet" hidden><span>Documentation</span><svg><use href="#i-dehors"/></svg></a>
+    <button class="rond" id="plus" aria-label="Plus d'actions" aria-haspopup="menu" hidden><svg><use href="#i-trois"/></svg></button>
+    <button class="pilule tout" id="tout" hidden><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#f5c400"/><circle cx="8" cy="8" r="4.6" fill="#9c170f"/></svg>Tout arrêter</button>
+  </div>
+</header>
+
+<!-- ───────────── tous les modules ───────────── -->
+<main class="modules" id="p-modules" hidden>
+  <h1 class="sr" tabindex="-1">Modules</h1>
+  <div class="m-titre" id="m-titre">
+    <p class="m-etat"><b id="m-etat"></b><span id="m-dit"></span></p>
+    <div class="puces" id="m-puces"></div>
+    <a class="pilule ajout" id="m-ajout" href="#/ajouter"><svg><use href="#i-plus"/></svg>Ajouter un module</a>
+  </div>
+  <div class="grille" id="grille"></div>
+  <div class="vide" id="vide" hidden>
+    <img src="images/switch-left.webp" alt="">
+    <h2>Aucun module pour l'instant</h2>
+    <p>Branche ton module, puis ajoute-le ici.</p>
+    <a class="pilule plein" href="#/ajouter">Ajouter un module</a>
+  </div>
+</main>
+
+<template id="t-tuile">
+  <article class="tuile">
+    <div class="t-vue"><div class="photo"><i class="fixe"></i><i class="film"></i></div></div>
+    <span class="t-auto" hidden>AUTO</span>
+    <button class="t-plus" aria-haspopup="menu"><svg><use href="#i-trois"/></svg></button>
+    <div class="t-pied">
+      <i class="avance" hidden></i>
+      <div class="t-dit">
+        <h2><a></a></h2>
+        <small class="t-type" hidden></small>
+        <p class="t-etat"></p>
+      </div>
+      <div class="t-lampes">
+        <div class="poste"><span class="nom-c" aria-hidden="true">LEFT</span><button class="bp" data-p="left"><i class="bague"></i><i class="verre"><svg><use href="#i-left"/></svg></i></button></div>
+        <div class="poste"><span class="nom-c" aria-hidden="true">RIGHT</span><button class="bp" data-p="right"><i class="bague"></i><i class="verre"><svg><use href="#i-right"/></svg></i></button></div>
+      </div>
+      <button class="rearme" hidden><i></i><span>Réarmer</span></button>
+      <a class="pilule t-ouvre">Ouvrir le pupitre</a>
+    </div>
+  </article>
+</template>
+
+<!-- ───────────── le pupitre d'un module ───────────── -->
+<main class="pupitre" id="p-pupitre" hidden>
+  <h1 class="sr" id="p-titre" tabindex="-1"></h1>
+  <section class="console" id="console" aria-label="Conduite">
+
+    <div class="vue" id="vue" role="img">
+      <img class="attente" id="attente" alt="">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <svg class="route" id="route" aria-hidden="true"><path class="sortie" pathLength="1"/><path class="table" pathLength="1"/><path class="commun"/></svg>
+      <span class="sortie-n" id="n-left" style="--c:var(--left)" aria-hidden="true"><i></i>LEFT</span>
+      <span class="sortie-n" id="n-right" style="--c:var(--right)" aria-hidden="true"><i></i>RIGHT</span>
+      <span class="det" id="det1" title="Détecteur 1">1</span>
+      <span class="det d2" id="det2" title="Détecteur 2" hidden>2</span>
+      <span class="charge" id="charge">Chargement de la vue…</span>
+    </div>
+
+    <div class="platine" id="platine">
+      <div class="groupe g-voies">
+        <div class="poste"><span class="nom-c" aria-hidden="true">LEFT</span><button class="bp" id="b-left" data-p="left" aria-label="Voie LEFT" aria-pressed="false"><i class="bague"></i><i class="verre"><svg><use href="#i-left"/></svg></i></button></div>
+        <div class="poste"><span class="nom-c" aria-hidden="true">RIGHT</span><button class="bp" id="b-right" data-p="right" aria-label="Voie RIGHT" aria-pressed="false"><i class="bague"></i><i class="verre"><svg><use href="#i-right"/></svg></i></button></div>
+      </div>
+      <i class="sep"></i>
+      <div class="groupe g-mode">
+        <div class="poste large"><span class="nom-c crans" id="crans" aria-hidden="true"><b data-m="manual">MANU</b><b data-m="auto">AUTO</b></span><button class="bp sel" id="b-mode" role="switch" aria-checked="false" aria-label="Mode automatique"><i class="bague"></i><i class="bouton"><i></i></i></button></div>
+        <div class="poste"><span class="nom-c" aria-hidden="true">VOIE LIBRE</span><button class="bp" id="b-libre" aria-label="Voie libre, maintenir une seconde"><i class="bague"></i><i class="verre"><svg><use href="#i-libre"/></svg></i><svg class="tour" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="1"/></svg></button></div>
+      </div>
+      <i class="sep"></i>
+      <button class="coup" id="b-stop" aria-label="Arrêt d'urgence">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <defs>
+            <path id="arc-h" d="M21.7 80A58.3 58.3 0 0 1 138.3 80"/>
+            <radialGradient id="g-champi" cx="45%" cy="38%" r="62%"><stop offset="0" stop-color="#f2645a"/><stop offset=".55" stop-color="#cc2a20"/><stop offset="1" stop-color="#9c170f"/></radialGradient>
+          </defs>
+          <circle class="collier" cx="80" cy="80" r="79"/>
+          <circle cx="80" cy="80" r="74.5" fill="none" stroke="#131416" stroke-width="1.4"/>
+          <text><textPath href="#arc-h" startOffset="50%" text-anchor="middle">ARRÊT D'URGENCE</textPath></text>
+          <circle cx="80" cy="80" r="54" fill="#0c0c0d"/>
+          <g class="champignon">
+            <circle class="dome" cx="80" cy="80" r="50"/>
+            <g class="fleches"><g transform="translate(-16 -16) scale(1.2)"><path d="M57.3 71.7A24.2 24.2 0 0 1 98.5 64.4"/><path d="M99.6 57.4 98.8 65.2 91 64.4"/><path d="M102.7 88.3A24.2 24.2 0 0 1 61.5 95.6"/><path d="M60.4 102.6 61.2 94.8 69 95.6"/></g></g>
+          </g>
+        </svg>
+      </button>
+    </div>
+
+    <div class="etat" id="etat">
+      <div class="e-gauche"><i class="e-pt"></i><b id="e-titre"></b><span id="e-dit"></span></div>
+      <div class="ruban" id="ruban" aria-hidden="true"></div>
+      <button class="rearme" id="b-rearme" aria-label="Maintenir une seconde pour réarmer" hidden><i></i><span>Maintenir pour réarmer</span></button>
+      <i class="avance" id="e-avance" hidden></i>
+    </div>
+  </section>
+
+  <section class="reglages" id="reglages" aria-label="Réglages">
+    <div class="sections">
+
+      <div class="section" id="s-det" role="radiogroup" aria-labelledby="t-det">
+        <div class="s-titre"><h2 id="t-det">Second détecteur</h2><button class="choix" role="radio" data-place="off">Aucun</button></div>
+        <div class="plan">
+          <svg viewBox="0 0 344 128" aria-hidden="true">
+            <g class="voie"><path d="M8 44H270M292 44H336"/><path d="M112 53C88 58 54 69 12 104"/><path class="coupe" d="M268 51 275 37M287 51 294 37"/></g>
+            <rect x="112" y="30" width="64" height="28" rx="6"/><path class="voie" d="M112 44H176M176 44C152 44 132 49 112 53"/>
+          </svg>
+          <span class="d1" aria-hidden="true">1</span>
+          <button class="place p-directe" role="radio" data-place="zone-left"><i>2</i><span>Directe</span></button>
+          <button class="place p-deviee" role="radio" data-place="zone-right"><i>2</i><span>Déviée</span></button>
+          <button class="place p-apres" role="radio" data-place="direction"><i>2</i><span>Juste après</span></button>
+          <button class="place p-loin" role="radio" data-place="release"><i>2</i><span>Plus loin</span></button>
+        </div>
+        <p class="phrase" id="det-dit" hidden>Sur les deux voies.</p>
+      </div>
+
+      <div class="section" id="s-seq">
+        <div class="s-titre"><h2>Séquence automatique</h2></div>
+        <div class="ligne" data-champ="entry"><span id="l-entry">Départ</span><div class="seg" role="group" aria-labelledby="l-entry"><button data-v="left">LEFT</button><button data-v="right">RIGHT</button><button data-v="any">Les deux</button></div></div>
+        <div class="ligne" data-champ="before"><span>Passages avant</span><div class="pas"><button data-d="-1" aria-label="Moins de passages avant">−</button><output></output><button data-d="1" aria-label="Plus de passages avant">+</button></div></div>
+        <div class="ligne" data-champ="after"><span>Passages après</span><em hidden>Jusqu'au détecteur 2</em><div class="pas"><button data-d="-1" aria-label="Moins de passages après">−</button><output></output><button data-d="1" aria-label="Plus de passages après">+</button></div></div>
+        <div class="ligne" data-champ="returnHome"><span id="l-home">Retour au départ</span><button class="bascule" id="r-home" role="switch" aria-checked="false" aria-labelledby="l-home"><i></i></button></div>
+        <div class="ligne" data-champ="timeoutS"><span>Attente maximale</span><div class="pas"><button data-d="-1" aria-label="Réduire l'attente maximale">−</button><output></output><button data-d="1" aria-label="Augmenter l'attente maximale">+</button></div></div>
+      </div>
+
+      <div class="section" id="s-test">
+        <div class="s-titre"><h2>Test</h2></div>
+        <div class="essais"><button class="pilule fine" data-sim="1">Détecteur 1</button><button class="pilule fine" data-sim="2">Détecteur 2</button><button class="pilule fine" id="b-seq">Séquence</button></div>
+      </div>
+    </div>
+    <div class="pied" id="pied"><span id="pied-dit"></span><button class="pilule fine" id="r-annule">Annuler</button><button class="pilule fine applique" id="r-ok">Appliquer</button></div>
+  </section>
+
+  <div class="barre" id="barre" hidden><span><i class="e-pt"></i><b></b></span><button id="b-stop2">Arrêt d'urgence</button></div>
+</main>
+
+<!-- ───────────── ajouter un module ───────────── -->
+<main class="ajouter" id="p-ajouter" hidden>
+  <h1 class="sr" tabindex="-1">Ajouter un module</h1>
+  <section class="carte" id="ajout"></section>
+</main>
+
+<div class="menu" id="menu" role="menu" hidden></div>
+<dialog id="boite"></dialog>
+<p class="sr" role="status" id="a-etat"></p>
+<p class="sr" role="alert" id="a-alerte"></p>
+</body>
+</html>

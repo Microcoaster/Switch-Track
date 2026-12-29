@@ -1,0 +1,37 @@
+/* Le circuit : chaque module en miniature de son boîtier. Se charge après boitier.css, dont viennent
+   les couleurs, les polices, .haut, .demo, .coffret, .vis et .lampe.
+   .minis  la grille   .mini.coffret  une miniature : .hublot (le module vu de dessus) et .plaquette (type, nom, état) */
+.etabli { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px; padding: 22px clamp(12px, 3vw, 40px) 40px; }
+.message { padding: 14px 26px; border-radius: 4px; background: #050607; box-shadow: inset 0 2px 5px #000, 0 0 0 1px #2a3033; font: 600 16px/1.3 var(--code); color: #3dff7a; text-shadow: 0 0 .45em rgba(61,255,122,.5); text-align: center; } .message::before { content: "> "; opacity: .75; }
+
+/* La taille d'une miniature est fixée par l'écran, jamais par leur nombre : un seul module reste une petite tuile. */
+.minis { --large: clamp(170px, 17vw, 292px); width: 100%; max-width: calc(var(--large) * 5 + 4 * 22px); display: grid; grid-template-columns: repeat(auto-fit, var(--large)); justify-content: center; gap: 22px; list-style: none; padding: 0; }
+.minis li { container-type: inline-size; }
+.mini { --u: calc(100cqw / 44); --marge: calc(var(--u) * 3.3); position: relative; display: grid; gap: calc(var(--u) * 1.3); padding: var(--marge); border-radius: calc(var(--u) * 2.6); color: var(--grave); text-decoration: none; transition: transform .15s, filter .15s;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 0 rgba(0,0,0,.2), inset 0 0 0 1px rgba(0,0,0,.25), 0 1px 0 #7d8385, 0 16px 28px -12px rgba(0,0,0,.85), 0 4px 10px rgba(0,0,0,.45); }
+.mini:hover { transform: translateY(-3px); filter: brightness(1.05); } .mini:active { transform: none; }
+.mini .vis { --d: calc(var(--u) * 1.9); }
+.hublot { display: block; aspect-ratio: 16 / 9.2; border-radius: calc(var(--u) * 1.1); overflow: hidden; border: calc(var(--u) * .6) solid #15181a; background: radial-gradient(90% 80% at 50% 45%, #dfe5e3, #b9c2bf); box-shadow: 0 1px 0 rgba(255,255,255,.8), 0 -1px 0 rgba(0,0,0,.3); }
+.hublot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.plaquette { display: block; border-radius: calc(var(--u) * .9); padding: calc(var(--u) * .5); background: linear-gradient(170deg, var(--plaque-2), var(--plaque) 55%); box-shadow: 0 1px 0 rgba(255,255,255,.85), 0 -1px 0 rgba(0,0,0,.35), inset 0 0 0 1px #000; }
+.mini-tete, .mini-etat { display: grid; border: 1px solid rgba(238,236,230,.6); }
+.mini-tete { justify-items: center; gap: calc(var(--u) * .5); padding: calc(var(--u) * 1.1) calc(var(--u) * .8) calc(var(--u) * .9); border-bottom: 0; border-radius: calc(var(--u) * .6) calc(var(--u) * .6) 0 0; }
+.mini-type, .mini-nom { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-type { font: 800 calc(var(--u) * 2.9)/1 var(--titre); letter-spacing: .03em; text-transform: uppercase; }
+.mini-nom { font: 600 clamp(11.5px, calc(var(--u) * 2.15), 15px)/1.2 var(--texte); letter-spacing: .02em; color: #b9bfbf; }
+.mini-etat { height: calc(var(--u) * 6.4); border-radius: 0 0 calc(var(--u) * .6) calc(var(--u) * .6); }
+.voies { display: grid; grid-template-columns: 1fr 1fr; }
+.voie { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 1.1); font: 700 clamp(10px, calc(var(--u) * 1.9), 13px)/1 var(--titre); letter-spacing: .06em; color: #7f8789; } .voie.ici { color: var(--grave); }
+.voie + .voie { border-left: 1px solid rgba(238,236,230,.6); }
+.mini .lampe { --d: calc(var(--u) * 3.9); flex: none; pointer-events: none; box-shadow: 0 1px 2px rgba(0,0,0,.6); } .mini .lampe.on { box-shadow: 0 1px 2px rgba(0,0,0,.6), 0 0 calc(var(--u) * 1.8) color-mix(in srgb, var(--c) 60%, transparent); }
+.mini .verre { box-shadow: inset 0 0 0 1px rgba(0,0,0,.6); }
+.mot { place-self: center; font: 700 clamp(10.5px, calc(var(--u) * 2), 14px)/1 var(--titre); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+[data-ton="arret"] .mot { color: #ff6a5e; } [data-ton="hors"] .mot { color: #9aa3a5; }
+[data-ton="hors"] .hublot { filter: grayscale(1) contrast(.85) brightness(.85); }
+
+@media (min-width: 600px) and (max-width: 959px) { .minis { --large: 200px; } }
+@media (max-width: 599px) {
+  .etabli { justify-content: flex-start; padding: 10px 12px 28px; }
+  .minis { --large: min(calc((100vw - 36px) / 2), 230px); gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .mini { transition: none; } }

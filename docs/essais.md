@@ -2,8 +2,8 @@
 
 Chaque comportement du module, avec l'essai qui le couvre. Trois niveaux :
 
-- **PC** : la logique de circuit seule, temps simulé (`test/test_circuit.cpp`, 322 vérifications). Tourne à chaque pull request.
-- **ESP32** : le vrai programme sur un ESP32 nu, à travers le banc (`tools/banc/essais.js`, 149 vérifications, dont 19 pour le Wi-Fi et le bouton et 7 pour la mise à jour). Le vérin est simulé (1,2 s par mouvement).
+- **PC** : la logique de circuit seule, temps simulé (`test/test_circuit.cpp`, 355 vérifications). Tourne à chaque pull request.
+- **ESP32** : le vrai programme sur un ESP32 nu, à travers le banc (`tools/banc/essais.js` : 140 vérifications pour la série courante, repassées sur `1.0.0-dev.12` ; plus 19 pour le Wi-Fi et le bouton et 7 pour la mise à jour, passées sur `dev.10` et pas encore repassées depuis). Le vérin est simulé (1,2 s par mouvement).
 - **Non essayé** : dit clairement, avec la raison.
 
 Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la carte v1.0.
@@ -23,7 +23,7 @@ Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la c
 | Ordre reçu deux fois : traité une seule fois | | oui |
 | Redémarrage sans numéro, ou rejoué avec le même numéro : ignoré | | oui |
 | Redémarrage refusé avec un train sur l'aiguillage | | oui |
-| Bouton : appui court, 2 à 5 s, 5 à 10 s | | oui, bouton actionné à distance |
+| Bouton : appui court, 2 à 5 s (voie libre ; pendant un arrêt, il réarme seulement), 5 à 10 s | | oui, bouton actionné à distance |
 | Appui « à l'aveugle » pendant que le programme est occupé : ignoré | | non, lu dans le code seulement |
 
 ## Réglages

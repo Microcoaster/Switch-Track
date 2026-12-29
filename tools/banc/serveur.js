@@ -42,7 +42,11 @@ const FLUX_MAX = 32, FLUX_PAR_ADRESSE = 8, FLUX_RETARD_MAX = 1048576;
 const CONNEXIONS_MAX = 100, CONNEXIONS_PAR_ADRESSE = 20, MESSAGE_MAX = 2048, PAQUET_MAX = 16384;
 
 const debits = { ordre: new G.Debit(5, 5), reglage: new G.Debit(1, 1), nom: new G.Debit(5, 1), code: new G.Debit(3, 1) };
-const essaisWeb = new G.Essais(), essaisMqtt = new G.Essais();
+// Codes faux par MQTT, comptés deux fois : par adresse et par module (une même
+// machine peut prendre autant d'adresses qu'elle veut).
+const essaisWeb = new G.Essais(), essaisMqtt = new G.Essais(), essaisModule = new G.Essais();
+// Modules jamais vus : trois d'un coup, puis un toutes les 20 secondes, en tout.
+const premieres = new G.Debit(3, 3 / 60);
 
 // ---------- Adresses ----------
 const sansPrefixe = a => (a || '').replace(/^::ffff:/, '');
@@ -122,23 +126,41 @@ function authenticate(client, utilisateur, motDePasse, suite) {
     }
     const id = client.id, cle = `${adresse}|${id}`;
     if (!G.idValide(id) || utilisateur !== id || !G.CODE.test(code) || !client.clean) return suite(refus('identité refusée'));
-    if (essaisMqtt.bloque(cle)) return suite(refus('trop d\'essais'));
     if (donnees.connu(id)) {
+      if (essaisMqtt.bloque(cle)) return suite(refus('trop d\'essais'));
+      // Le vrai module, à son adresse habituelle, passe toujours : les essais
+      // d'un autre ne doivent pas pouvoir l'enfermer dehors.
+      if (essaisModule.bloque(id) && adresse !== donnees.adresse(id)) return suite(refus('trop d\'essais'));
       if (!donnees.codeBon(id, code)) {
         essaisMqtt.rate(cle);
+        // Un compte déjà plein n'est pas prolongé par l'adresse habituelle.
+        if (!essaisModule.bloque(id)) essaisModule.rate(id);
         console.log(`${id} refusé (depuis ${adresse}) : ce n'est pas le code retenu pour ce module.`);
-        if (essaisMqtt.bloque(cle)) console.log(`  Dix essais faux : ${adresse} est refusé 5 minutes. Si le module a vraiment changé de code, arrête le banc et retire sa ligne de ${path.basename(donnees.fichier)}.`);
+        if (essaisModule.bloque(id)) console.log(`  Dix essais faux : ${id} n'est plus accepté pendant 5 minutes, sauf depuis son adresse habituelle (${donnees.adresse(id) || 'inconnue'}). S'il a vraiment changé de code, retire-le du banc (README.md, « Modules retenus »).`);
         return suite(refus('code refusé'));
       }
       essaisMqtt.reussi(cle);
-    } else if (!donnees.apprend(id, code)) {
-      return suite(refus('trop de modules'));
+      donnees.retientAdresse(id, adresse);
     } else {
+      if (donnees.plein(id)) return refuseNouveau(id, adresse, `le banc retient déjà ${MODULES_MAX} modules`, suite);
+      if (!premieres.prend('')) return refuseNouveau(id, adresse, 'trop de nouveaux modules à la fois, il sera accepté un peu plus tard', suite);
+      donnees.apprend(id, code, adresse);
       console.log(`${id} : première visite (depuis ${adresse}), son code est retenu.`);
     }
     comptes.set(client, 'module');
     suite(null, true);
   } catch (e) { suite(refus(e.message)); }
+}
+
+// Un module jamais vu est refusé. Dit une fois toutes les 10 secondes au plus :
+// une rafale de faux modules ne doit pas noyer la fenêtre du banc.
+let dernierRefus = 0;
+function refuseNouveau(id, adresse, raison, suite) {
+  if (Date.now() - dernierRefus > 10000) {
+    dernierRefus = Date.now();
+    console.log(`${id} (depuis ${adresse}), jamais vu, refusé : ${raison}. Voir README.md, « Modules retenus ».`);
+  }
+  suite(refus('nouveau module refusé'));
 }
 
 // Un module ne publie que sur ses propres sujets, et jamais d'ordre. Un ordre
@@ -179,7 +201,7 @@ function efface(id) {
   for (const sujet of ['status', 'state', 'config']) aedes.publish({ topic: `mc/v1/${id}/${sujet}`, payload: '', retain: true, qos: 1 }, () => {});
   modules.delete(id);
   donnees.oublie(id);
-  for (const d of Object.values(debits)) d.oublie(id);
+  for (const d of [...Object.values(debits), essaisMqtt, essaisModule]) d.oublie(id);
   diffuse({ oublie: id });
 }
 function surDepart(client) { if (aOublier.has(client.id)) setTimeout(() => efface(client.id), 500); }
@@ -299,6 +321,32 @@ async function oublier(req, res) {
   repond(res, 200, { enLigne: true, id: numero });
 }
 
+// Une liaison est ouverte sous cet identifiant, qu'il écoute ses ordres ou non.
+const relie = id => Object.hasOwn(aedes.clients, id) && !aedes.clients[id].closed;
+
+// Les modules que le banc retient, même ceux qu'aucune page ne montre : un
+// module absent depuis le lancement du banc, ou qui n'a jamais rien publié.
+function connus(req, res) {
+  if (!cePC(sansPrefixe(req.socket.remoteAddress))) return erreur(res, 403, 'local');
+  repond(res, 200, { max: MODULES_MAX, modules: donnees.liste().map(id => ({ id, nom: donnees.nom(id), enLigne: relie(id) })) });
+}
+
+// Retire un module éteint du banc, sans son code. Rien n'est envoyé au module :
+// s'il revient, c'est une première visite. Le code retenu est perdu : le premier
+// qui se présente avec cet identifiant est cru. D'où « ce PC seulement », même
+// quand les pages sont ouvertes au réseau.
+async function retirer(req, res) {
+  if (!cePC(sansPrefixe(req.socket.remoteAddress))) return erreur(res, 403, 'local');
+  const corps = await G.litJson(req, res);
+  if (!corps) return;
+  const { id } = corps;
+  if (!G.idValide(id)) return erreur(res, 400, 'identifiant');
+  if (!modules.has(id) && !donnees.liste().includes(id)) return erreur(res, 404, 'inconnu');
+  if (relie(id)) return erreur(res, 409, 'en_ligne');
+  efface(id);
+  repond(res, 200, { retire: id });
+}
+
 // Donne un nom à un module. Vide : il reprend son nom d'origine.
 async function nommer(req, res) {
   const corps = await G.litJson(req, res);
@@ -410,7 +458,9 @@ const ROUTES = new Map(Object.entries({
   '/ordre': { POST: ordre },
   '/oublier': { POST: oublier },
   '/maj': { POST: miseAJour },
+  '/module/connus': { GET: connus },
   '/module/nom': { POST: nommer },
+  '/module/retirer': { POST: retirer },
   '/module/wifi': { POST: wifi },
 }));
 const garde = G.creeGarde(hotes);

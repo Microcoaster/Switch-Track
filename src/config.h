@@ -82,6 +82,11 @@ struct Settings {
   // Le code tel qu'on le lit : « 1234 5678 ».
   String pairCodeSpaced() const { return pairCode.substring(0, 4) + " " + pairCode.substring(4); }
 
+  // Ce qui distingue ce module d'un autre dans une liste : « B2C3 » pour
+  // MC-ST-A1B2C3. Les noms visibles de tous (Bluetooth, Wi-Fi de réglage) sont
+  // faits avec, jamais avec le code d'appairage, même en partie.
+  String publicSuffix() const { return moduleId.substring(moduleId.length() - 4); }
+
   // Numéro du dernier ordre qui a fait redémarrer le module.
   String lastRebootId;
   void saveRebootId(const String &id) {

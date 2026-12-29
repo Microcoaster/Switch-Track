@@ -47,7 +47,7 @@ void Link::begin(Settings &settings, CommandHandler onCommand) {
 
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { lastReason = info.wifi_sta_disconnected.reason; },
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
-  apName_ = "MicroCoaster-SwitchTrack-" + settings.pairCode.substring(4);
+  apName_ = "MicroCoaster-SwitchTrack-" + settings.publicSuffix();
   // Retour rapide : le module a retenu le canal et la borne de son dernier Wi-Fi
   // et s'y présente directement. Une tentative qui cale est relancée au bout
   // d'une seconde plutôt qu'attendue : mesuré sur ESP32, la suivante passe vite.

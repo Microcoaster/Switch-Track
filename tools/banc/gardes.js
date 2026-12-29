@@ -182,6 +182,8 @@ class Essais {
     this.cles.set(cle, c);
   }
   reussi(cle) { this.cles.delete(cle); }
+  // Efface les comptes d'un module, sous toutes les adresses (« adresse|identifiant »).
+  oublie(id) { for (const cle of this.cles.keys()) if (cle === id || cle.endsWith(`|${id}`)) this.cles.delete(cle); }
 }
 
 module.exports = { ID, CODE, idValide, estObjet, CORPS_MAX, ORDRE_MAX, ENTETES, csp, empreintesImportmap, repond, creeGarde, litJson, valideOrdre, nomPropre, Debit, Essais };

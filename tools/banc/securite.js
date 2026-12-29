@@ -14,6 +14,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const mqtt = require('mqtt');
+const { Donnees, MODULES_MAX } = require('./donnees');
 
 const MQTT = Number(process.env.ESSAI_MQTT_PORT || 18830), WEB = Number(process.env.ESSAI_WEB_PORT || 18080), PROGRAMME = WEB + 1;
 const DOSSIER = fs.mkdtempSync(path.join(os.tmpdir(), 'mc-securite-'));
@@ -21,6 +22,10 @@ const DONNEES = path.join(DOSSIER, 'donnees.json'), BINAIRE = path.join(DOSSIER,
 const octetsBinaire = crypto.randomBytes(60000);
 fs.writeFileSync(BINAIRE, octetsBinaire);
 const CODE = '12345678';
+// Les faux modules de ces essais sont déjà connus du banc, sauf MC-ST-0000F1 :
+// la limite des premières visites a son propre essai (28).
+const dejaConnus = new Donnees(DONNEES);
+for (const id of ['A1', 'A7', 'A8', 'B2', 'C3', 'D4', 'E5', 'F6']) dejaConnus.apprend(`MC-ST-0000${id}`, CODE, '127.0.0.1');
 const attend = ms => new Promise(r => setTimeout(r, ms));
 const jusqua = async (test, ms = 1500) => { for (const fin = Date.now() + ms; Date.now() < fin;) { if (test()) return true; await attend(10); } return !!test(); };
 
@@ -130,6 +135,19 @@ async function module_(id, { hw = 'devkit', ...options } = {}) {
   await attend(150);
   return c;
 }
+// Une connexion MQTT écrite à la main, depuis l'adresse de son choix : tout
+// 127.x.x.x mène à ce PC. Rend la réponse du serveur (0 accepté, 5 refusé).
+function frappe(id, code, depuis) {
+  const champ = t => { const b = Buffer.from(t); return Buffer.concat([Buffer.from([b.length >> 8, b.length & 255]), b]); };
+  const corps = Buffer.concat([champ('MQTT'), Buffer.from([4, 0xc2, 0, 30]), champ(id), champ(id), champ(code)]);
+  return new Promise(r => {
+    const s = net.connect({ host: '127.0.0.1', port: MQTT, localAddress: depuis }, () => s.write(Buffer.concat([Buffer.from([0x10, corps.length]), corps])));
+    s.on('data', d => { r(d[3]); s.destroy(); });
+    s.on('error', e => r(e.code));
+    s.on('close', () => r('coupe'));
+    s.setTimeout(3000, () => s.destroy());
+  });
+}
 const abonne = (c, sujet) => new Promise(r => c.subscribe(sujet, { qos: 1 }, (e, g) => r(!e && g?.[0]?.qos < 128)));
 const compteBanc = () => relie({ id: 'banc-' + crypto.randomBytes(4).toString('hex'), utilisateur: 'banc', code: 'banc' });
 // Publie, puis dit si le serveur a coupé la liaison (sa façon de refuser).
@@ -155,7 +173,7 @@ async function principaux() {
 
   await essai(2, 'Demande venue d\'un autre site', async () => {
     const avant = m.recus.length;
-    for (const [chemin, corps] of [['/ordre', { id: M, ordre: { cmd: 'release_stop' } }], ['/oublier', { id: M, code: CODE }], ['/maj', { id: M }], ['/module/wifi', { id: M, ssid: 'x', code: CODE }], ['/module/nom', { id: M, nom: 'x' }]]) {
+    for (const [chemin, corps] of [['/ordre', { id: M, ordre: { cmd: 'release_stop' } }], ['/oublier', { id: M, code: CODE }], ['/maj', { id: M }], ['/module/wifi', { id: M, ssid: 'x', code: CODE }], ['/module/nom', { id: M, nom: 'x' }], ['/module/retirer', { id: M }]]) {
       for (const Origin of ['https://evil.example', 'null', `http://localhost:${WEB + 9}`]) {
         const r = await poste(chemin, corps, { ...BON, Origin, 'Sec-Fetch-Site': 'cross-site' });
         verifie(`${chemin} depuis ${Origin} : 403`, r.statut === 403, r);
@@ -508,6 +526,73 @@ async function relance() {
     const n = await module_(M);
     verifie('le module est de nouveau accepte', !!n.relie);
     n.end(true);
+  });
+
+  await essai(27, 'Deviner un code en changeant d\'adresse', async () => {
+    await arrete();
+    fs.rmSync(DONNEES + '.abime');
+    fs.rmSync(DONNEES);
+    const d = new Donnees(DONNEES), connus = ['A7', 'A8', 'A9'].map(x => 'MC-ST-0000' + x);
+    connus.forEach(id => d.apprend(id, CODE, '127.0.0.1'));
+    await lance({});
+    const [id, demenage, voisin] = connus, vrai = await module_(id);
+    const dix = async (qui, reseau) => { const r = []; for (let i = 0; i < 10; i++) r.push(await frappe(qui, '9000000' + i, `127.0.${reseau}.${i + 1}`)); return r; };
+    const faux = await dix(id, 1);
+    verifie('dix codes faux depuis dix adresses : refuses', faux.every(x => x === 5), faux);
+    verifie('... ensuite meme le bon code est refuse depuis une nouvelle adresse', await frappe(id, CODE, '127.0.2.1') === 5);
+    verifie('... le vrai module est toujours relie et recoit l\'arret', !vrai.coupe && (await ordre(id, { cmd: 'stop' })).statut === 200 && await jusqua(() => vrai.recus.length === 1));
+    vrai.end(true); await attend(200);
+    const revient = await relie({ id });
+    verifie('... et s\'il se coupe, il revient a son adresse habituelle', !!revient.relie, revient.refus);
+    revient.end(true);
+    verifie('les autres modules ne sont pas touches', await frappe(voisin, CODE, '127.0.2.1') === 0);
+    // Un module qui a changé d'adresse : c'est la nouvelle qui compte.
+    verifie('bon code depuis une nouvelle adresse : accepte', await frappe(demenage, CODE, '127.0.3.1') === 0);
+    await dix(demenage, 4);
+    verifie('apres dix codes faux : accepte a sa nouvelle adresse seulement', await frappe(demenage, CODE, '127.0.3.1') === 0 && await frappe(demenage, CODE, '127.0.0.1') === 5);
+    // Le banc relancé : l'adresse habituelle a été gardée, le vrai module n'est pas enfermé dehors.
+    await arrete(); await lance({});
+    await dix(demenage, 5);
+    verifie('banc relance, dix codes faux avant le retour du module : il passe quand meme', await frappe(demenage, CODE, '127.0.2.1') === 5 && await frappe(demenage, CODE, '127.0.3.1') === 0);
+    // Retiré puis revenu avec un autre code (mémoire effacée) : le compte repart de zéro.
+    await attend(200);
+    verifie('module retire : son nouveau code est accepte tout de suite, l\'ancien non', (await poste('/module/retirer', { id: demenage })).statut === 200 && await frappe(demenage, '55555555', '127.0.6.1') === 0 && await frappe(demenage, CODE, '127.0.6.2') === 5);
+  });
+
+  await essai(28, 'Rafale de modules inventes', async () => {
+    await arrete(); await lance({});   // la réserve des premières visites est pleine
+    const connu = await module_('MC-ST-0000A7'), f = await flux();
+    const inventes = Array.from({ length: 40 }, (_, i) => 'MC-ST-F' + String(i).padStart(5, '0')), r = [];
+    for (const [i, id] of inventes.entries()) r.push(await frappe(id, '11111111', `127.0.7.${i + 1}`));
+    const debut = Date.now(), pris = inventes.filter((_, i) => r[i] === 0);
+    verifie('quarante identifiants inventes, depuis quarante adresses : trois acceptes', pris.length === 3 && r.every(x => x === 0 || x === 5), r);
+    verifie('un module deja connu n\'est jamais freine', (await Promise.all(Array.from({ length: 12 }, () => frappe('MC-ST-0000A9', CODE, '127.0.0.1')))).every(x => x === 0 || x === 'coupe') && await frappe('MC-ST-0000A9', CODE, '127.0.0.1') === 0);
+    const liste = await requete({ chemin: '/module/connus' });
+    verifie('la liste montre les inventes, qu\'aucune page ne connait', liste.statut === 200 && liste.json.max === MODULES_MAX && pris.every(id => liste.json.modules.some(m => m.id === id && m.enLigne === false)) && pris.every(id => !(id in f.depart)), liste.texte);
+    verifie('... qui est en ligne, et aucune empreinte', liste.json.modules.find(m => m.id === 'MC-ST-0000A7')?.enLigne === true && liste.json.modules.every(m => cles(m) === 'enLigne,id,nom'), liste.texte);
+    const avant = connu.recus.length, x = await poste('/module/retirer', { id: 'MC-ST-0000A7' });
+    verifie('retirer un module en ligne : 409, il garde son code', x.statut === 409 && x.json.erreur === 'en_ligne' && fs.readFileSync(DONNEES, 'utf8').includes('MC-ST-0000A7'), x);
+    verifie('identifiant tordu : 400, inconnu : 404', (await poste('/module/retirer', { id: '__proto__' })).statut === 400 && (await poste('/module/retirer', { id: 'MC-ST-0000EE' })).statut === 404);
+    const retires = [];
+    for (const id of pris) retires.push(await poste('/module/retirer', { id }));
+    verifie('retirer un module eteint, sans son code : 200', retires.every((q, i) => q.statut === 200 && q.json.retire === pris[i]), retires);
+    verifie('... efface du fichier et annonce aux pages', !/MC-ST-F0/.test(fs.readFileSync(DONNEES, 'utf8')) && await jusqua(() => pris.every(id => f.messages.some(m => m.oublie === id))));
+    connu.end(true); await attend(200);
+    verifie('un module connu, une fois eteint, se retire aussi, sans rien recevoir', (await poste('/module/retirer', { id: 'MC-ST-0000A7' })).statut === 200 && connu.recus.length === avant && !(await flux()).depart['MC-ST-0000A7']);
+    verifie('un vrai module neuf est refuse pendant la rafale', await frappe('MC-ST-ABCDEF', CODE, '127.0.0.1') === 5);
+    await attend(Math.max(0, 21000 - (Date.now() - debut)));
+    verifie('... et accepte dans les 20 secondes qui suivent', await frappe('MC-ST-ABCDEF', CODE, '127.0.0.1') === 0);
+    f.ferme();
+  });
+
+  await essai(29, 'Liste des modules pleine', async () => {
+    await arrete();
+    const { modules } = JSON.parse(fs.readFileSync(DONNEES, 'utf8')), modele = modules['MC-ST-ABCDEF'];
+    for (let i = 0; Object.keys(modules).length < MODULES_MAX; i++) modules['MC-ST-F' + String(i).padStart(5, '0')] = modele;
+    fs.writeFileSync(DONNEES, JSON.stringify({ modules }));
+    await lance({});
+    verifie('deux cents retenus : un nouveau est refuse, un ancien passe', await frappe('MC-ST-0000B9', CODE, '127.0.0.1') === 5 && await frappe('MC-ST-ABCDEF', CODE, '127.0.0.1') === 0);
+    verifie('un invente retire sans son code : le nouveau est accepte', (await poste('/module/retirer', { id: 'MC-ST-F00000' })).statut === 200 && await frappe('MC-ST-0000B9', CODE, '127.0.0.1') === 0);
   });
 }
 

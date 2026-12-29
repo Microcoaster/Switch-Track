@@ -195,6 +195,7 @@ async function arret() {
   verifie('... un autre ordre avec ce numero reste ignore', (await brut(JSON.stringify({ id: vu, cmd: 'get_state' })), await ordre({ cmd: 'release_stop' }) === 'done') && acks.filter(a => a.id === vu).length === 1);
 
   dit('--- Arret pendant le comptage d\'une sequence');
+  await ordre({ cmd: 'reset_sequence' });   // voie declaree libre : sans cela, le premier passage apres le rearmement ne lance rien
   await ordre({ ...MANUEL, mode: 'auto', before: 2, entry: 'left' }); await attend(300);
   await det(1); await jusqua(() => (etat.sequence || {}).stage === 'counting', 1500);
   faits.length = 0;
@@ -206,6 +207,31 @@ async function arret() {
   verifie('... et retour en automatique', await ordre({ cmd: 'set_config', mode: 'auto' }) === 'done' && await jusqua(() => conf.mode === 'auto', 1500));
   await det(1); await attend(500); await det(1); await ordre({ cmd: 'release_stop' }); await attend(6000);   // assez de passages pour une séquence entière
   verifie('rearme en automatique : la table ne bouge pas toute seule', etat.position === 'left' && !etat.moving && !etat.sequence && etat.lock === 'none');
+  verifie('... et l\'etat dit que le premier passage ne lancera rien', etat.waitingFirstPass === true);
+  await ordre({ cmd: 'reset_sequence' });
+  verifie('« voie libre » apres le rearmement leve cette attente', await jusqua(() => !etat.waitingFirstPass, 1500) && conf.mode === 'auto');
+  await raz();
+
+  dit('--- Le train deja la au rearmement ne lance rien');
+  const ALTERNE = { ...MANUEL, mode: 'auto', entry: 'any', before: 1, after: 0 };
+  await ordre({ cmd: 'set_position', position: 'left' }); await ordre(ALTERNE); await attend(300);
+  await det(1); await ordre({ cmd: 'stop' }); await attend(5000);
+  verifie('arret plus long que clearMs, un seul detecteur : le train n\'est pas oublie', etat.stopped === true && etat.train === true);
+  faits.length = 0;
+  await ordre({ cmd: 'sim_button', ms: 3000 });
+  verifie('bouton 3 s pendant l\'arret : rearme', await jusqua(() => etat.stopped === false && faits.includes('stop_released'), 5000));
+  verifie('... et rien d\'autre : le train garde le verrou', etat.train === true && etat.lock === 'train' && etat.waitingFirstPass === true && await ordre({ cmd: 'set_position', position: 'right' }) === 'rejected (train)');
+  await jusqua(() => etat.lock === 'none', 4000); await attend(1000);
+  await det(1); await attend(4500);
+  verifie('ce train repart : compte, mais aucune sequence', faits.includes('passage:inconnu') && !faits.includes('sequence_started') && etat.position === 'left' && etat.lock === 'none' && !etat.waitingFirstPass);
+  await det(1); await attend(3800);
+  verifie('le passage suivant lance bien la sequence', faits.includes('sequence_started') && etat.position === 'right');
+  await ordre({ cmd: 'stop' }); await ordre({ cmd: 'sim_button', ms: 3000 });
+  await jusqua(() => etat.stopped === false && etat.waitingFirstPass === true, 5000);
+  await ordre({ cmd: 'sim_button', ms: 3000 });
+  verifie('second appui de 3 s : voie declaree libre, l\'attente est levee', await jusqua(() => !etat.waitingFirstPass, 5000) && etat.stopped === false);
+  await det(1); await attend(3800);
+  verifie('... le premier passage lance la sequence', etat.position === 'left' && etat.lock === 'none');
   await raz();
 }
 

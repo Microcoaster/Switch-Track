@@ -61,7 +61,7 @@ bool Pairing::takeChanged() {
 
 void Pairing::start() {
   Settings &settings = *settings_;
-  String name = "Switch Track " + settings.pairCode.substring(4);
+  String name = "Switch Track " + settings.publicSuffix();
   NimBLEDevice::init(name.c_str());
   NimBLEDevice::setMTU(247);
   NimBLEServer *server = NimBLEDevice::createServer();

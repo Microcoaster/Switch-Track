@@ -36,7 +36,7 @@ Un module `MC-ST-FA0001` apparaît (son code : `12345678`) sur la page. Un train
 ## Avec un ESP32
 
 1. Téléverser le programme du dépôt (`pio run -t upload`, ou le bouton « Upload » de PlatformIO dans VS Code).
-2. Sur la page du banc, ouverte dans Chrome ou Edge sur un PC qui a le Bluetooth, cliquer sur **« Ajouter un module »** et choisir « Switch Track XXXX ».
+2. Sur la page du banc, ouverte dans Chrome ou Edge sur un PC qui a le Bluetooth, cliquer sur **« Ajouter un module »** et choisir « Switch Track XXXX » (XXXX : la fin de son identifiant, celle de `MC-ST-…XXXX`).
 3. Taper le code à huit chiffres du module. Tant qu'il n'a pas d'étiquette, il l'affiche au démarrage sur le port série (`pio device monitor`).
 4. Choisir son Wi-Fi dans la liste et donner son mot de passe.
 5. Le module apparaît sur la page. La LED bleue reste allumée.
@@ -51,7 +51,7 @@ Sur l'ESP32 :
 | LED bleue | Clignote lentement : attend ses réglages. Clignote vite : Wi-Fi ou serveur absent. Fixe : relié. |
 | Broche `14` reliée à `GND` | Le détecteur 1 voit le train. |
 | Broche `5` reliée à `GND` | Le détecteur 2 voit le train. |
-| Bouton `BOOT`, 2 à 5 secondes | « La voie est libre » : rend la main après un blocage. |
+| Bouton `BOOT`, 2 à 5 secondes | Arrêt d'urgence enclenché : le réarme, rien d'autre. Sinon « la voie est libre » : rend la main après un blocage. |
 | Broches `26` et `27` | Voyants `LEFT` et `RIGHT`, si l'on branche deux LED (facultatif). |
 
 ## Essais automatiques
@@ -74,16 +74,28 @@ Le programme envoie des ordres au module et vérifie chaque réponse : messages,
 
 Sur la carte du module, « Wi-Fi et module » permet de lui donner un autre Wi-Fi (il revient seul à l'ancien si le nouveau ne marche pas) et de l'oublier. Les deux demandent le code à huit chiffres du module : le banc le vérifie, mais ne le donne plus.
 
+## Modules retenus
+
+Le banc retient 200 modules au plus, et n'accepte que trois modules jamais vus d'un coup, puis un toutes les 20 secondes. Un module refusé pour cela réessaie tout seul.
+
+Un module **hors ligne** se retire du banc sans son code : sur sa carte, « Supprimer de la page ». Rien n'est effacé dans le module ; s'il revient, il est accepté comme un nouveau. À faire aussi pour un module qui a vraiment changé de code (mémoire entièrement effacée) : le banc le refuse tant que l'ancien code est retenu.
+
+Certains modules retenus n'ont pas de carte : absents depuis le lancement du banc, ou inventés par un curieux du réseau. La liste complète est à `http://localhost:8080/module/connus`. Pour en retirer un, sur ce PC (Git Bash) :
+
+```
+curl -H "Content-Type: application/json" -d '{"id":"MC-ST-XXXXXX"}' http://localhost:8080/module/retirer
+```
+
+Un module en ligne est refusé (`en_ligne`) : passer par « Oublier ce module », avec son code. Les deux adresses ne répondent qu'à ce PC.
+
 ## Ce qui est protégé
 
 - **Les pages ne sont servies qu'à ce PC.** Un autre site ouvert dans le navigateur ne peut ni les lire, ni les afficher dans un cadre, ni envoyer d'ordre.
 - **Les pages ne peuvent demander que des ordres simples** (voie, arrêt, réglages). Wi-Fi, oubli et mise à jour ont leurs propres contrôles.
-- **Un module est reconnu à son code.** À sa première visite, le banc en retient une empreinte dans `donnees.json` (sur ce PC, ignoré par git) ; ensuite, personne ne peut se faire passer pour lui sans ce code. Un module n'écrit que sur ses propres sujets, et personne sur le réseau ne peut envoyer d'ordre.
+- **Un module est reconnu à son code.** À sa première visite, le banc en retient une empreinte dans `donnees.json` (sur ce PC, ignoré par git) ; ensuite, personne ne peut se faire passer pour lui sans ce code. Dix codes faux, d'où qu'ils viennent, et ce module n'est plus accepté pendant 5 minutes que depuis son adresse habituelle. Un module n'écrit que sur ses propres sujets, et personne sur le réseau ne peut envoyer d'ordre.
 - **Une demande tordue n'arrête plus le banc**, et l'arrêt d'urgence n'est jamais freiné.
 
 Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code du module y passe en clair, et le premier qui se présente avec un identifiant inconnu est cru sur parole. Il n'y a pas de comptes : qui utilise ce PC commande tout.
-
-Si un module a vraiment changé de code (mémoire entièrement effacée), le banc le refuse et le dit. L'arrêter, retirer la ligne de ce module dans `donnees.json`, relancer.
 
 | Variable | Par défaut | Rôle |
 |---|---|---|

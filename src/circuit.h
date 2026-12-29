@@ -125,16 +125,22 @@ class Sequencer {
   void moveFailed();
   // « La voie est libre », dit par l'utilisateur : arrête la séquence, oublie le
   // train que le module croyait sur l'aiguillage, et ignore un détecteur resté
-  // actif jusqu'à ce qu'il se relâche.
+  // actif jusqu'à ce qu'il se relâche. Après un réarmement, lève aussi l'attente
+  // du premier passage.
   void cancel();
   // Arrêt d'urgence (vrai) puis réarmement (faux). La séquence en cours est
   // abandonnée, quelle que soit son étape, et aucune autre ne démarre. Un train
-  // présent n'est pas oublié : il garde le verrou, et ses passages sont comptés.
-  // Au réarmement, ce train-là ne lance rien non plus : la table ne repart que
-  // sur ordre, ou au passage d'un train arrivé après.
+  // présent n'est pas oublié, même si l'arrêt dure : il garde le verrou, et ses
+  // passages sont comptés.
+  // Un train arrêté plus loin que le détecteur est invisible. Après le
+  // réarmement, le premier passage ne lance donc jamais rien, quel que soit le
+  // train : la table ne repart que sur ordre, au passage suivant une fois la
+  // voie dégagée, ou tout de suite si l'utilisateur la déclare libre (cancel).
   void halt(bool on);
   // Change seulement le mode, sans rien oublier de ce que voient les détecteurs.
   void setMode(CircuitMode m);
+  // Réarmé en mode automatique : le prochain passage ne lancera pas de séquence.
+  bool waitingFirstPass() const { return !halted_ && rearm_ != Rearm::No && cfg_.mode == CircuitMode::Auto; }
 
   // Vrai une seule fois quand la logique veut changer de voie.
   bool takeMove(uint8_t &target);
@@ -192,7 +198,14 @@ class Sequencer {
   Direction lastDirection_ = Direction::Unknown;
   uint8_t passesPending_ = 0;
   bool halted_ = false;       // arrêt d'urgence en cours
-  bool mustClear_ = false;    // réarmé : attend que la voie se libère avant toute séquence
+  // Après un réarmement, aucune séquence avant : un passage, puis la voie dégagée.
+  enum class Rearm : uint8_t {
+    No,
+    Fresh,      // réarmé à l'instant : une impulsion encore en file date peut-être de l'arrêt
+    WaitPass,   // attend le premier passage
+    WaitClear,  // il a commencé : attend que ce train ait dégagé
+  };
+  Rearm rearm_ = Rearm::No;
   uint32_t waitFrom_ = 0;     // début de l'attente du passage suivant
 
   bool wantMove_ = false;

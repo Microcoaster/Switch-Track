@@ -170,11 +170,12 @@ void SwitchTrack::loop(uint32_t now) {
     if (stopped_ || moving_ || wanted == (uint8_t)position_) seq_.moveFailed();
     else start((Position)wanted, now);
   }
-  if (seq_.inside() != lastInside_ || seq_.trainPresent() != lastTrain_ || seq_.stage() != lastStage_ || seq_.seen() != lastSeen_) {
+  if (seq_.inside() != lastInside_ || seq_.trainPresent() != lastTrain_ || seq_.stage() != lastStage_ || seq_.seen() != lastSeen_ || seq_.waitingFirstPass() != lastWaiting_) {
     lastTrain_ = seq_.trainPresent();
     lastInside_ = seq_.inside();
     lastStage_ = seq_.stage();
     lastSeen_ = seq_.seen();
+    lastWaiting_ = seq_.waitingFirstPass();
     changed_ = true;
   }
 

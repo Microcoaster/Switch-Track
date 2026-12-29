@@ -55,6 +55,7 @@ Si le module disparaît (coupure de courant, Wi-Fi perdu), **le serveur publie l
 | `lock` | `none`, `train`, `sequence`, `stopped` | Pourquoi le module refuserait de bouger. |
 | `stopped` | `true`, `false` | Arrêt d'urgence enclenché. |
 | `sequence` | objet | Présent seulement pendant une séquence : `stage` (étape), `seen` (passages vus), `needed` (passages attendus avant de changer de voie). |
+| `waitingFirstPass` | `true` | Présent seulement en mode automatique, après un réarmement : le prochain passage ne lancera pas de séquence (voir « L'arrêt d'urgence »). |
 | `rssi` | nombre négatif | Qualité du Wi-Fi (plus proche de 0 = meilleur). |
 | `uptime` | secondes | Temps depuis l'allumage. |
 
@@ -88,8 +89,8 @@ Le module répond en **deux temps** :
 | `get_state` | | Fait republier `state`. |
 | `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence, un mouvement, ou tant qu'un train est sur l'aiguillage ; refusé (`bad_config`) si une valeur sort des limites ou n'a pas le bon type. Dans ce cas rien n'est changé. Pendant un arrêt d'urgence, seul `mode` peut changer, et seul : un `set_config` qui contient autre chose est refusé (`stopped`). |
 | `stop` | | Arrêt d'urgence : coupe le vérin tout de suite, où que soit la table, puis refuse tout mouvement (ordre, bouton, séquence) jusqu'au réarmement. Accepté à tout moment, même pendant une mise à jour. Si la table bougeait, l'ordre en cours se termine par `failed` (`stopped`) et la position devient `unknown`. Une séquence en cours est abandonnée, mais un train présent n'est pas oublié (voir « L'arrêt d'urgence »). L'arrêt est retenu : une coupure de courant ne le lève pas. |
-| `release_stop` | | Réarme après un arrêt d'urgence. Sur le module, un appui de 2 à 5 s sur le bouton fait de même. |
-| `reset_sequence` | | « La voie est libre » : abandonne la séquence en cours, oublie le train que le module croyait sur l'aiguillage, passe outre un détecteur resté actif, et rend la main. C'est à l'utilisateur de s'assurer que la voie est vraiment libre. |
+| `release_stop` | | Réarme après un arrêt d'urgence, et rien d'autre : un train présent n'est pas oublié. Sur le module, un appui de 2 à 5 s sur le bouton fait de même. |
+| `reset_sequence` | | « La voie est libre » : abandonne la séquence en cours, oublie le train que le module croyait sur l'aiguillage, passe outre un détecteur resté actif, et rend la main. Après un réarmement, le premier passage peut alors lancer une séquence. C'est à l'utilisateur de s'assurer que la voie est vraiment libre. |
 | `update` | `url`, `size`, `sha256` | Installe un nouveau programme (voir « Les mises à jour »). |
 | `set_wifi` | `ssid`, `pass`, `code` | Change de Wi-Fi (voir « Changer de Wi-Fi, oublier un module »). |
 | `forget` | `code` | Efface le Wi-Fi, le serveur et les réglages, puis redémarre en mode réglage. Exige un `id`. |
@@ -114,12 +115,17 @@ Pendant une séquence, d'autres faits sont publiés de la même façon : `sequen
 
 1. le vérin est coupé, où que soit la table ;
 2. la séquence en cours est abandonnée, quelle que soit son étape, même si elle ne faisait que compter (`sequence_cancelled`, ou `sequence_failed` si la table bougeait) ;
-3. un train présent sur l'aiguillage **garde le verrou** : le module ne l'oublie pas ;
+3. un train présent sur l'aiguillage **garde le verrou** : le module ne l'oublie pas, même si l'arrêt dure. Le délai `clearMs` ne court pas pendant l'arrêt, il repart au réarmement. Tant que l'arrêt tient, `restart`, `update`, `set_wifi` et `forget` restent donc refusés (`busy`) ;
 4. plus rien ne bouge jusqu'au réarmement. Les passages sont encore comptés et publiés, mais n'en lancent aucune.
 
 Pendant l'arrêt, l'opérateur peut passer de `auto` à `manual` ou l'inverse (`set_config` avec `mode` seul). Tout autre réglage est refusé (`stopped`).
 
-`release_stop` rend la main, sans rien faire bouger. **Même en mode automatique, la table ne repart pas toute seule** : un train qui était là au réarmement ne lance pas de séquence en repartant. Il faut un ordre, ou le passage d'un train arrivé une fois l'aiguillage libre.
+`release_stop` rend la main, sans rien faire bouger. **Même en mode automatique, la table ne repart pas toute seule** : le premier passage après un réarmement est compté et publié, mais ne lance jamais de séquence, quel que soit le train. Le module ne voit pas un train arrêté plus loin que le détecteur : il ne peut donc pas savoir si ce passage est celui d'un train resté là, et fait comme si c'était le cas. Les séquences reprennent :
+
+- au passage suivant, une fois la voie dégagée après ce premier passage ;
+- ou tout de suite, si l'opérateur déclare la voie libre **après** le réarmement (`reset_sequence`, ou un second appui de 2 à 5 s sur le bouton).
+
+En attendant, `state` porte `"waitingFirstPass": true`. Les ordres de voie, eux, sont acceptés dès que le module ne voit plus de train. Limites : deux passages de ce même train espacés de plus de `clearMs` comptent pour deux trains, et un redémarrage du module après le réarmement lève l'attente.
 
 ## Les passages de train
 
@@ -166,7 +172,7 @@ Un détecteur qui reste actif (train arrêté dessus) garde le module verrouill�
 
 Faits publiés en plus : `train_turned_back` (`zone` : le train est ressorti par où il était entré, ce n'est pas un passage), `train_stuck` (`zone` : entré depuis `timeoutS` et toujours pas ressorti ; le module reste verrouillé), `train_released` (`release`), `sensor_missing` (`direction`).
 
-Avec `zone`, un train entré et jamais vu ressortir verrouille le module sans limite de temps : c'est voulu. On rend la main avec l'ordre `reset_sequence`, ou sur le module par un appui de 2 à 5 secondes sur le bouton.
+Avec `zone`, un train entré et jamais vu ressortir verrouille le module sans limite de temps : c'est voulu. On rend la main avec l'ordre `reset_sequence`, ou sur le module par un appui de 2 à 5 secondes sur le bouton (deux appuis si l'arrêt d'urgence est enclenché : le premier ne fait que réarmer).
 
 ### La séquence automatique
 
@@ -249,7 +255,7 @@ Mesuré sur ESP32 : 6 à 7 secondes pour télécharger et installer 1,2 Mo, puis
 
 Elle se fait en **Bluetooth**, depuis la page « Ajouter un module ». L'utilisateur ne tape ni adresse, ni nom de réseau.
 
-1. La page trouve le module, qui s'annonce sous le nom `Switch Track 5678` (les quatre derniers chiffres de son code).
+1. La page trouve le module, qui s'annonce sous le nom `Switch Track B2C3` (la fin de son identifiant technique, `MC-ST-A1B2C3` ; jamais son code, que tout le voisinage pourrait lire).
 2. L'utilisateur tape le code à huit chiffres du module.
 3. Le module envoie la liste des Wi-Fi qu'il capte. L'utilisateur touche le sien et donne son mot de passe, une seule fois.
 4. La page envoie le Wi-Fi au module, avec l'adresse du serveur qu'elle connaît déjà.
@@ -278,7 +284,7 @@ Toute demande porte le code d'appairage. Sans le bon code, le module répond `{"
 
 ### En secours
 
-Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi crée un réseau `MicroCoaster-SwitchTrack-5678` avec une page de réglage. Ce réseau n'a pas de mot de passe : la page ne montre donc pas le code d'appairage, et n'accepte pas de programme. Un appui de 10 secondes sur le bouton efface les réglages.
+Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi crée un réseau `MicroCoaster-SwitchTrack-B2C3` (la fin de son identifiant) avec une page de réglage. Ce réseau n'a pas de mot de passe : la page ne montre donc pas le code d'appairage, et n'accepte pas de programme. Un appui de 10 secondes sur le bouton efface les réglages.
 
 Un module qui connaît déjà un Wi-Fi ne retourne jamais seul en mode réglage : si ce Wi-Fi est absent (box pas encore rallumée après une coupure), il réessaie toutes les 15 secondes, sans limite. Pour lui donner un autre Wi-Fi, voir « Changer de Wi-Fi, oublier un module ».
 
@@ -311,7 +317,7 @@ Un appui de 5 à 10 secondes sur le bouton rallume le Bluetooth pour 2 minutes, 
 | Appui | Voyant pendant l'appui | Effet |
 |---|---|---|
 | Court | | Change de voie. |
-| 2 à 5 s | éteint | « La voie est libre ». |
+| 2 à 5 s | éteint | Arrêt d'urgence enclenché : le réarme, rien d'autre. Sinon : « La voie est libre ». |
 | 5 à 10 s | scintille | Rallume le Bluetooth 2 minutes. |
 | 10 s | | Efface tout. |
 
@@ -319,7 +325,11 @@ Un appui de 5 à 10 secondes sur le bouton rallume le Bluetooth pour 2 minutes, 
 
 Ce qui suit vaut pour le programme de ce dépôt et pour le banc d'essai (`tools/banc`). Il n'y a pas encore de comptes ni de chiffrement : c'est une protection pour le réseau de la maison, pas pour un produit vendu.
 
-**Se connecter au serveur.** Le module se présente avec son identifiant technique, à la fois comme nom de client et comme nom d'utilisateur, et son code d'appairage comme mot de passe. Le serveur retient une empreinte de ce code **à la première visite**, puis l'exige. Un code retenu n'est jamais remplacé ; il est oublié avec le module (`forget`). Dix codes faux pour un module, depuis une même adresse, et cette adresse ne peut plus se présenter comme lui pendant 5 minutes.
+**Se connecter au serveur.** Le module se présente avec son identifiant technique, à la fois comme nom de client et comme nom d'utilisateur, et son code d'appairage comme mot de passe. Le serveur retient une empreinte de ce code **à la première visite**, puis l'exige. Un code retenu n'est jamais remplacé ; il est oublié avec le module (`forget`, ou `/module/retirer`).
+
+Les codes faux sont comptés de deux façons, toujours sur 5 minutes : dix depuis une même adresse, et cette adresse ne peut plus se présenter comme ce module ; dix **en tout** pour ce module, et plus aucune adresse ne le peut, sauf la dernière d'où il a donné le bon code. Changer d'adresse n'apporte donc rien, et personne ne peut enfermer dehors le vrai module à son adresse habituelle. Si la box lui donne une nouvelle adresse pendant une telle attaque, il attend la fin du blocage.
+
+**Nouveaux modules.** Le serveur accepte trois modules jamais vus d'un coup, puis un toutes les 20 secondes, et en retient 200 au plus. Un module déjà connu n'est jamais freiné. Un module refusé réessaie tout seul.
 
 **Qui publie quoi.** Un module ne publie que sur ses propres sujets, jamais sur `cmd`, et ne s'abonne qu'à son propre `cmd`. Personne sur le réseau ne peut envoyer un ordre : seul le serveur le fait. Un ordre « retenu » est toujours refusé. Un message de module fait 2048 octets au plus.
 
@@ -330,7 +340,10 @@ Ce qui suit vaut pour le programme de ce dépôt et pour le banc d'essai (`tools
 | `/module/nom` | `id`, `nom` (32 caractères au plus) | Donne un nom au module. Vide : son nom d'origine. |
 | `/module/wifi` | `id`, `ssid`, `pass`, `code` | Change de Wi-Fi. |
 | `/oublier` | `id`, `code` | Oublie le module. |
+| `/module/retirer` | `id` | Retire du serveur un module éteint, sans son code (voir plus bas). |
 | `/maj` | `id` | Installe le programme compilé sur ce PC. L'adresse et l'empreinte viennent du serveur. |
+
+**Retirer un module sans son code.** `POST /module/retirer`, corps `{"id": "MC-ST-A1B2C3"}`, réponse `200 {"retire": "MC-ST-A1B2C3"}`. Le serveur efface l'empreinte du code, le nom et les derniers messages, et annonce `{"oublie": "MC-ST-A1B2C3"}` aux pages. Rien n'est envoyé au module ni effacé dedans : s'il revient, c'est une première visite. Refus : `400` (`identifiant`), `404` (`inconnu`), `409` (`en_ligne` : une liaison est ouverte sous cet identifiant, il faut alors `/oublier` et le code), `403` (`local`). `GET /module/connus` donne la liste complète, même les modules qu'aucune page ne montre : `{"max": 200, "modules": [{"id": "MC-ST-A1B2C3", "nom": "", "enLigne": false}]}`. Ces deux demandes ne sont acceptées que depuis le PC du serveur, même avec `MC_BIND` : une fois l'empreinte effacée, le premier qui se présente avec cet identifiant est cru.
 
 Le code est tapé par l'utilisateur : le serveur le vérifie, ne le fournit jamais et ne le renvoie jamais.
 
@@ -353,7 +366,8 @@ Si le courant est coupé **pendant** un mouvement, la position est `unknown` au 
 - **Liaison chiffrée.** Les messages passent en clair : à n'utiliser que sur le réseau de la maison pour l'instant.
 - **Rattachement du module à un compte.** Le serveur contrôle le code du module, mais retient celui de la première visite : quelqu'un du réseau qui se présente avant le vrai module, avec son identifiant, prend sa place jusqu'à ce qu'on l'efface. Quiconque ouvre la page du banc sur ce PC commande tous les modules.
 - **Le code d'appairage circule en clair** sur le réseau à chaque connexion du module. Qui écoute le Wi-Fi de la maison peut le lire. Il faudra une liaison chiffrée, et un secret propre à la liaison, distinct du code de l'étiquette.
-- **Quatre chiffres du code sont publics** : ils sont dans le nom Bluetooth et dans celui du Wi-Fi de réglage. Il en reste quatre à deviner, soit 10 000 essais ; avec le blocage de 5 minutes, il faut quelques jours à portée d'un module dont le Bluetooth est allumé.
+- **Deviner le code.** Aucun de ses huit chiffres n'est public : 100 millions de possibilités. Par le réseau, dix essais par module toutes les 5 minutes, soit 2 880 par jour : 95 ans pour toutes les essayer (moitié moins pour qui réussit aussi à prendre l'adresse du module). En Bluetooth, environ 2 700 par jour : 100 ans, sauf à débrancher le module, ce qui remet son compte à zéro. **Avant la version 1.0.0-dev.12**, les quatre derniers chiffres étaient dans le nom Bluetooth et dans celui du Wi-Fi de réglage. Qui les a relevés n'a plus que 10 000 essais à faire : trois jours et demi au plus. Le code d'un module ne change pas avec la mise à jour ; pour en tirer un autre, il faut effacer toute sa mémoire par le câble, puis le retirer du serveur.
+- **Un voisin de réseau peut encore gêner l'arrivée d'un module neuf** : tant que sa rafale de faux modules dure, il lui prend ses places. Il ne peut plus la bloquer pour toujours : les faux se retirent dès qu'ils sont hors ligne.
 - **Le Wi-Fi de réglage est ouvert** : à portée, n'importe qui peut choisir le Wi-Fi et le serveur d'un module qui n'en a pas encore.
 - **Code QR** sur le module, pour ne même pas taper le code : la page le lirait dans l'adresse (`?code=`), c'est prévu côté page.
 - **Le mot de passe du Wi-Fi circule en clair**, dans le Bluetooth comme dans l'ordre `set_wifi`, protégé seulement par la courte portée ou le réseau de la maison, et par le code. À chiffrer avant toute vente.

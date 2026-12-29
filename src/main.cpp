@@ -5,10 +5,11 @@
 // Le changement de voie et le détecteur sont simulés (voir switch_track.cpp).
 //
 //   Bouton BOOT (IO0)  appui court : change de voie, comme le bouton SWITCH
-//                      appui de 2 à 5 s : « la voie est libre », rend la main après un blocage
+//                      appui de 2 à 5 s : arrêt d'urgence enclenché : le réarme, rien d'autre
+//                                         sinon : « la voie est libre », rend la main après un blocage
 //                      appui de 5 à 10 s : rallume le Bluetooth 2 minutes, pour changer de Wi-Fi
 //                      appui de 10 s : efface les réglages, retour au mode réglage
-//   LED bleue (IO2)    clignote lent : mode réglage, connecte-toi à « MicroCoaster-SwitchTrack-XXXX »
+//   LED bleue (IO2)    clignote lent : mode réglage, connecte-toi à « MicroCoaster-SwitchTrack-XXXX » (fin de l'identifiant)
 //                      clignote vite : Wi-Fi ou serveur absent
 //                      fixe          : relié au serveur
 //
@@ -115,6 +116,7 @@ void sendState(uint32_t now) {
     q["phase"] = s.afterSwitch() ? "after" : "before";
     if (s.waitingRelease()) q["waiting"] = "release";
   }
+  if (s.waitingFirstPass()) d["waitingFirstPass"] = true;
   d["rssi"] = WiFi.RSSI();
   d["uptime"] = now / 1000;
   String out;
@@ -467,12 +469,16 @@ void handleButton() {
       Serial.println("[button] setup mode for 2 minutes");
       pairing.open(now);
     } else if (now - since > 2000) {
-      // Appui de 2 à 5 s : « la voie est libre ». Abandonne la séquence et oublie le train.
-      // Sur place, le même geste réarme aussi un arrêt d'urgence.
-      Serial.println("[button] track declared clear");
-      releaseStop("button");
-      track.cancelSequence();
-      stateDirty = true;
+      // Appui de 2 à 5 s. Arrêt d'urgence enclenché : le réarme, et rien d'autre ;
+      // un train présent n'est pas oublié. Sinon : « la voie est libre »,
+      // abandonne la séquence et oublie le train. Un geste ne fait jamais les deux.
+      if (track.stopped()) {
+        releaseStop("button");
+      } else {
+        Serial.println("[button] track declared clear");
+        track.cancelSequence();
+        stateDirty = true;
+      }
     } else if (now - since > 30) {
       order(track.toggleTarget(), "", "button");
     }
@@ -483,7 +489,7 @@ void handleButton() {
 void handleLed(uint32_t now) {
   bool on;
   // Pendant un appui long, le voyant dit quand relâcher : éteint de 2 à 5 s
-  // (voie libre), scintille de 5 à 10 s (mise en route), puis tout s'efface.
+  // (réarmement ou voie libre), scintille de 5 à 10 s (mise en route), puis tout s'efface.
   if (heldMs > 5000) {
     digitalWrite(PIN_LED, (now / 60) % 2);
     return;

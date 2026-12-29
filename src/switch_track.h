@@ -26,7 +26,8 @@ class SwitchTrack {
 
   // Arrêt d'urgence : coupe le vérin tout de suite, où que soit la table, et
   // refuse tout mouvement (ordre, bouton ou séquence) jusqu'au réarmement. Une
-  // séquence en cours est abandonnée ; un train présent garde le verrou.
+  // séquence en cours est abandonnée ; un train présent garde le verrou. Après le
+  // réarmement, le premier passage ne lance pas de séquence (voir circuit.h).
   void emergencyStop();
   void releaseStop();
   bool stopped() const { return stopped_; }
@@ -76,6 +77,7 @@ class SwitchTrack {
   bool changed_ = false;
   bool lastInside_ = false;
   bool lastTrain_ = false;
+  bool lastWaiting_ = false;
   Stage lastStage_ = Stage::Idle;
   uint8_t lastSeen_ = 0;
   // État filtré de chaque détecteur, reconstruit à partir des fronts datés.

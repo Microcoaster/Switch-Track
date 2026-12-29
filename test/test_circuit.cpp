@@ -678,7 +678,10 @@ static void emergencyStop() {
   CHECK(b.seq.locked() && !b.manual(1));     // réarmé : le train est toujours là
   b.step(60000);
   CHECK(b.moves == 0 && b.position == 2 && !b.seq.locked());   // la table n'a jamais bougé seule
-  b.pass(); b.step(3000); b.pass(); b.step(3400);              // le train suivant relance une séquence normale
+  CHECK(b.seq.waitingFirstPass());
+  b.pass(); b.step(3000);                                      // premier passage après le réarmement : pour rien
+  CHECK(!b.seq.inSequence() && !b.seq.waitingFirstPass());
+  b.pass(); b.step(3000); b.pass(); b.step(3400);              // ensuite, une séquence normale
   CHECK(b.position == 1 && b.moves == 1);
 
   // Le train repasse juste après le réarmement : il était déjà là, il ne lance rien.
@@ -728,6 +731,91 @@ static void emergencyStop() {
   Bench i(with2(Sensor2Role::Zone, automatic(1)), 2);
   i.pulse(1); i.stop(); i.release(); i.seq.cancel(); i.step(10);
   CHECK(!i.seq.locked() && i.manual(1));
+}
+
+// Le train est là au réarmement, vu ou non : son départ ne lance jamais rien.
+static void rearm() {
+  printf("Rearmement : le train deja la ne lance rien\n");
+  CircuitConfig any = automatic(1, 0); any.entry = 0;
+
+  // Bouton de 2 à 5 s, train arrêté sur le détecteur : ce geste réarme seulement
+  // (main.cpp n'appelle plus cancel). Le train repart, un second aimant passe.
+  Bench a(any, 1);
+  a.stop(); a.step(100); a.held = true; a.pass(); a.step(3000);
+  a.release(); a.step(3000);
+  CHECK(a.seq.trainPresent() && a.seq.waitingFirstPass() && !a.manual(2));
+  a.held = false; a.step(600); a.held = true; a.pass(); a.step(100); a.held = false; a.step(4000);
+  CHECK(a.moves == 0 && a.position == 1 && !a.seq.locked());
+  a.pass(); a.step(3400); CHECK(a.moves == 1 && a.position == 2);   // le train suivant, lui, compte
+
+  // Un second appui, une fois réarmé, déclare la voie libre : le passage suivant compte.
+  Bench b(any, 1);
+  b.pass(); b.stop(); b.step(3000); b.release(); b.step(100);
+  CHECK(b.seq.locked());
+  b.seq.cancel(); b.step(0);
+  CHECK(!b.seq.locked() && !b.seq.waitingFirstPass());
+  b.step(500); b.pass(); b.step(3400); CHECK(b.moves == 1);
+
+  // Un seul détecteur, arrêt bien plus long que clearMs : le train n'est pas oublié.
+  Bench c(automatic(1), 2);
+  c.pass(); c.step(500); c.stop(); c.step(60000);
+  CHECK(c.seq.trainPresent());
+  c.release(); c.step(500);
+  CHECK(c.seq.trainPresent() && !c.manual(1));                 // encore clearMs après le réarmement
+  c.step(30000); CHECK(!c.seq.locked() && c.seq.waitingFirstPass());
+  CHECK(c.pass() && !c.seq.inSequence());                      // il repart longtemps après : rien
+  c.step(10000); CHECK(c.moves == 0 && c.position == 2 && !c.seq.waitingFirstPass());
+  c.pass(); CHECK(c.seq.inSequence());
+
+  // Train passé longtemps avant l'arrêt, donc invisible, mais arrêté sur la table : pareil.
+  Bench d(any, 1);
+  d.seq.setMode(CircuitMode::Manual); d.pass(); d.step(10000); d.seq.setMode(CircuitMode::Auto);
+  CHECK(!d.seq.locked());
+  d.stop(); d.step(5000); d.release(); d.step(5000);
+  d.pass(); d.step(10000); CHECK(d.moves == 0);
+  d.pass(); d.step(3400); CHECK(d.moves == 1);
+
+  // Une impulsion datant de l'arrêt mais lue juste après le réarmement n'est pas « le premier passage ».
+  Bench e(any, 1);
+  e.stop(); e.step(1000);
+  e.stopped = false; e.seq.halt(false); e.seq.pulse(1, e.now - 1); e.step(10000);
+  CHECK(!e.seq.locked() && e.seq.waitingFirstPass());
+  e.pass(); e.step(10000); CHECK(e.moves == 0);
+
+  // Voie déclarée libre pendant l'arrêt : le réarmement remet l'attente.
+  Bench f(any, 1);
+  f.pass(); f.stop(); f.seq.cancel(); f.step(100); f.release(); f.step(100);
+  CHECK(!f.seq.locked() && f.seq.waitingFirstPass());
+  f.pass(); f.step(10000); CHECK(f.moves == 0);
+
+  // Un ordre manuel passe pendant l'attente, et ne la lève pas.
+  Bench g(any, 1);
+  g.stop(); g.release(); g.step(100);
+  CHECK(g.manual(2)); g.step(2000); CHECK(g.position == 2 && g.seq.waitingFirstPass());
+  g.pass(); g.step(10000); CHECK(g.moves == 0 && g.position == 2);
+
+  // Second arrêt pendant le premier passage : on repart de zéro.
+  Bench h(any, 1);
+  h.stop(); h.release(); h.step(100); h.pass(); h.step(100); h.stop(); h.step(5000); h.release(); h.step(10000);
+  CHECK(h.seq.waitingFirstPass());
+  h.pass(); h.step(10000); CHECK(h.moves == 0);
+
+  // En manuel, rien n'est annoncé ; repassé en automatique, l'attente tient toujours.
+  Bench i(any, 1);
+  i.stop(); i.seq.setMode(CircuitMode::Manual); i.release(); i.step(100);
+  CHECK(!i.seq.waitingFirstPass());
+  i.seq.configure(any); i.step(100); CHECK(i.seq.waitingFirstPass());
+  i.pass(); i.step(10000); CHECK(i.moves == 0);
+
+  // Sans arrêt d'urgence, rien ne change : le premier passage compte.
+  Bench j(any, 1);
+  CHECK(!j.seq.waitingFirstPass()); j.pass(); j.step(3400); CHECK(j.moves == 1);
+
+  // Côte à côte : le train vu à moitié à l'arrêt, compté au réarmement, n'est pas le premier passage.
+  Bench k(with2(Sensor2Role::Direction, any), 1);
+  k.pulse(1); k.step(100); k.stop(); k.step(100); k.release(); k.step(10000);
+  CHECK(k.seq.count() == 1 && k.seq.waitingFirstPass());
+  k.pulse(2); k.step(60); k.pulse(1); k.step(10000); CHECK(k.moves == 0);
 }
 
 static void modeWhileStopped() {
@@ -818,7 +906,7 @@ int main() {
   latePass(); timeouts(); failAndCancel(); wraparound();
   longIdle(); heldSensor(); pulsesWhileMoving(); cancelEverywhere(); moveTrouble();
   zoneBranch(); zoneHard(); directionHard(); releaseHard(); entries(); queues(); longChatter(); limits();
-  emergencyStop(); modeWhileStopped(); admission(); codeGuard();
+  emergencyStop(); rearm(); modeWhileStopped(); admission(); codeGuard();
   printf("\n%d verifications, %d echec(s)\n", checks, failures);
   return failures ? 1 : 0;
 }

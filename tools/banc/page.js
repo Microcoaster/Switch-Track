@@ -78,7 +78,7 @@ const FAITS = {
 const ECHECS = { wifi: 'le nouveau Wi-Fi n\'a pas marché, le module est revenu à l\'ancien', download: 'téléchargement interrompu', checksum: 'fichier abîmé, refusé', size: 'taille inattendue', no_space: 'pas assez de place', flash: 'écriture impossible', bad_request: 'demande incomplète' };
 // Ce que répond le banc quand il n'envoie pas l'ordre.
 const REFUS = {
-  inconnu: 'module inconnu du banc', hors_ligne: 'le module est hors ligne : l\'ordre n\'est pas parti', debit: 'trop d\'ordres à la suite, attends une seconde',
+  inconnu: 'module inconnu du banc', hors_ligne: 'le module est hors ligne : l\'ordre n\'est pas parti', en_ligne: 'le module est de nouveau relié : il faut son code pour l\'oublier', debit: 'trop d\'ordres à la suite, attends une seconde',
   code: 'code d\'appairage manquant ou faux', bloque: 'trop de codes faux : attends 5 minutes', valeur: 'valeur refusée par le banc', programme: 'aucun programme compilé sur ce PC',
 };
 const RAISONS = { stopped: 'arrêt d\'urgence enclenché', code: 'code d\'appairage manquant ou faux', bad_request: 'demande incomplète', updating: 'une mise à jour est en cours', sequence: 'une séquence est en cours', busy: 'le module est occupé', bad_config: 'réglage refusé', train: 'un train est sur l\'aiguillage', moving: 'un mouvement est déjà en cours', bad_position: 'position inconnue', unknown_command: 'ordre inconnu' };
@@ -162,7 +162,8 @@ function carte(id) {
   // Deux clics pour confirmer : le premier arme le bouton pendant 5 secondes.
   let arme = 0;
   clic('.w-oublie', () => {
-    const b = q('.w-oublie'), c = code();
+    // Hors ligne, on le retire seulement du banc : pas besoin de son code.
+    const b = q('.w-oublie'), horsLigne = !modules[id].status?.online, c = horsLigne || code();
     if (!c) return;
     if (Date.now() > arme) {
       arme = Date.now() + 5000;
@@ -174,7 +175,7 @@ function carte(id) {
     arme = 0;
     delete b.dataset.arme;
     q('.w-code').value = '';
-    poste(id, '/oublier', { id, code: c });
+    if (horsLigne) poste(id, '/module/retirer', { id }); else poste(id, '/oublier', { id, code: c });
   });
   liste.append(el);
   return modules[id] = { el, status: null, state: null, config: null, maj: '', nom: '', visibles };
@@ -213,7 +214,7 @@ function dessine(id) {
   el.querySelector('.r-maj').hidden = !!m.maj || !dispo;
   el.querySelector('.r-sim').hidden = !(m.status && m.status.hw === 'devkit');
   el.querySelector('.r-sim2').hidden = el.querySelector('.r-sim').hidden || !m.config || m.config.sensor2 === 'off';
-  el.querySelector('.r-reset').hidden = !(s.sequence || s.inside);
+  el.querySelector('.r-reset').hidden = !(s.sequence || s.inside || s.waitingFirstPass);
   // En ligne : on le remet à zéro et on le retire. Hors ligne : on le retire seulement.
   if (!el.querySelector('.w-oublie').dataset.arme) el.querySelector('.w-oublie').textContent = enLigne ? 'Oublier ce module' : 'Supprimer de la page';
   el.querySelector('.w-aide').textContent = enLigne

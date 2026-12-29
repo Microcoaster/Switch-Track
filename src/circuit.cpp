@@ -90,6 +90,7 @@ void Sequencer::cancel() {
   absorb_ = 0;
   present_ = false;
   override_ = true;
+  rearm_ = Rearm::No;
   if (inSequence()) stop(SeqEvent::Cancelled);
 }
 
@@ -97,7 +98,7 @@ void Sequencer::halt(bool on) {
   if (on == halted_) return;
   halted_ = on;
   if (!on) {
-    mustClear_ = true;  // levé par tick() dès qu'aucun train n'est sur l'aiguillage
+    rearm_ = Rearm::Fresh;
   } else if (inSequence()) {
     stop(SeqEvent::Cancelled);
   }
@@ -159,6 +160,7 @@ void Sequencer::pulse(uint8_t sensor, uint32_t now) {
   lastPulse_[i] = now;
   present_ = true;
   clearAt_ = now + cfg_.clearMs;
+  if (!halted_ && rearm_ == Rearm::WaitPass) rearm_ = Rearm::WaitClear;
 
   switch (cfg_.sensor2) {
     case Sensor2Role::Off:
@@ -224,8 +226,8 @@ void Sequencer::countPass(uint32_t now, Direction d) {
       // Une séquence ne démarre que table immobile, dans une position connue et,
       // si une position de départ est exigée, dans celle-là. Sinon le passage
       // est traité comme en mode manuel. Jamais pendant un arrêt d'urgence, ni
-      // pour un train qui était déjà là au réarmement.
-      if (!halted_ && !mustClear_ && cfg_.passesBeforeSwitch() && (position_ == 1 || position_ == 2) && (cfg_.entry == 0 || position_ == cfg_.entry) && !moving_) {
+      // au premier passage après le réarmement : ce train était peut-être déjà là.
+      if (!halted_ && rearm_ == Rearm::No && cfg_.passesBeforeSwitch() && (position_ == 1 || position_ == 2) && (cfg_.entry == 0 || position_ == cfg_.entry) && !moving_) {
         home_ = position_;
         seen_ = 1;
         left_ = 0;
@@ -290,8 +292,13 @@ void Sequencer::tick(uint32_t now, uint8_t position, bool moving, bool sensorAct
       push(SeqEvent::Stuck);
     }
   }
+  // Pendant un arrêt d'urgence, rien ne dit que le train avance : il reste là.
+  if (halted_ && present_) clearAt_ = now + cfg_.clearMs;
   if (present_ && !active && !inside_ && !half_ && (int32_t)(now - clearAt_) >= 0) present_ = false;
-  if (!halted_ && !present_) mustClear_ = false;
+  if (!halted_) {
+    if (rearm_ == Rearm::Fresh) rearm_ = Rearm::WaitPass;
+    else if (rearm_ == Rearm::WaitClear && !present_) rearm_ = Rearm::No;
+  }
 
   switch (stage_) {
     case Stage::Idle:

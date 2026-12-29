@@ -1,38 +1,52 @@
-// MicroCoaster Switch Track : premier jalon du firmware.
+// MicroCoaster Switch Track : le programme du module.
 //
-// Ce programme tourne sur un ESP32 nu. Il fait tout ce qui ne dépend pas de la
-// carte : réglage du Wi-Fi, liaison avec le serveur, ordres, comptes rendus.
-// Le changement de voie et le détecteur sont simulés (voir switch_track.cpp).
+// Deux cibles (platformio.ini) :
+//   devkit    un ESP32 nu. Le changement de voie est simulé : c'est le banc d'essai.
+//   carte-v1  la carte Switch Track v1.0 : vrai vérin, accus et charge (power.h).
+//             Jamais essayée sur une vraie carte : aucune n'a encore été fabriquée.
 //
-//   Bouton BOOT (IO0)  appui court : change de voie, comme le bouton SWITCH
-//                      appui de 2 à 5 s : arrêt d'urgence enclenché : le réarme, rien d'autre
+//   Bouton SWITCH      appui court : change de voie
+//   (kit : BOOT, IO0)  appui de 2 à 5 s : arrêt d'urgence enclenché : le réarme, rien d'autre
 //                                         sinon : « la voie est libre », rend la main après un blocage
 //                      appui de 5 à 10 s : rallume le Bluetooth 2 minutes, pour changer de Wi-Fi
 //                      appui de 10 s : efface les réglages, retour au mode réglage
-//   LED bleue (IO2)    clignote lent : mode réglage, connecte-toi à « MicroCoaster-SwitchTrack-XXXX » (fin de l'identifiant)
-//                      clignote vite : Wi-Fi ou serveur absent
+//   Boutons déportés   A : voie de gauche, B : voie de droite (carte v1.0)
+//   LED de liaison     clignote lent : mode réglage, connecte-toi à « MicroCoaster-SwitchTrack-XXXX » (fin de l'identifiant)
+//   (kit : bleue)      clignote vite : Wi-Fi ou serveur absent
 //                      fixe          : relié au serveur
+//   LED TRAIN, ERR, LEFT, RIGHT : voir lights.h
 //
-// Les messages échangés sont décrits dans docs/protocole.md.
+// Les messages échangés sont décrits dans docs/protocole.md et, pour la carte
+// v1.0, dans docs/protocole-ajouts-firmware.md.
 #include <Arduino.h>
 #include <ArduinoJson.h>
+#include "board.h"
+#include "button.h"
 #include "config.h"
 #include "guard.h"
+#include "lights.h"
 #include "link.h"
 #include "pairing.h"
+#include "power_v1.h"
+#include "sensors.h"
 #include "switch_track.h"
 #include "updater.h"
 #include <Ticker.h>
 #include <driver/gpio.h>
 
 namespace {
-const int PIN_BUTTON = 0;
-const int PIN_LED = 2;
 const uint32_t STATE_EVERY_MS = 30000;
 
 Settings settings;
 Link link_;
 SwitchTrack track;
+#ifdef MC_BOARD_V1
+PowerV1 mover;            // le vrai vérin, avec les accus et la charge
+PowerStatus power_;       // dernière photo de leur état
+#else
+SimulatedMover mover;
+#endif
+Button mainButton;
 Pairing pairing;
 Updater updater;
 
@@ -50,7 +64,7 @@ struct {
   const char *status = nullptr, *reason = nullptr;
 } lateAck;
 String wifiChangeId;      // ordre de changement de Wi-Fi en attente de son résultat
-uint32_t heldMs = 0;      // durée de l'appui en cours sur le bouton, pour le voyant
+String lastFault;         // défaut du dernier mouvement, vide s'il a réussi
 uint32_t simBlockMs = 0;  // ESP32 nu : durée pendant laquelle faire semblant d'être occupé
 
 SeenIds seenIds;          // les derniers ordres traités (voir guard.h)
@@ -59,12 +73,13 @@ const char *pendingOutcome = nullptr;   // résultat de la dernière mise à jou
 bool stateDirty = true;
 bool configDirty = true;
 
-bool sendAck(const String &id, const char *status, const char *reason = nullptr) {
+bool sendAck(const String &id, const char *status, const char *reason = nullptr, const char *detail = nullptr) {
   if (id.isEmpty()) return true;
   JsonDocument d;
   d["id"] = id;
   d["status"] = status;
   if (reason) d["reason"] = reason;
+  if (detail && *detail) d["detail"] = detail;
   d["position"] = positionName(track.position());
   String out;
   serializeJson(d, out);
@@ -90,12 +105,83 @@ void sendStatus() {
   d["name"] = "Switch Track";
   d["fw"] = MC_FW_VERSION;
   if (updater.onTrial()) d["trial"] = true;
-  d["hw"] = "devkit";
+  d["hw"] = Board::HW;
   d["ip"] = WiFi.localIP().toString();
   String out;
   serializeJson(d, out);
   link_.publish("status", out, true);
 }
+
+#ifdef MC_BOARD_V1
+const char *batteryName(const PowerStatus &p) {
+  if (p.health == CellHealth::Absent) return "absent";
+  if (p.health == CellHealth::Bad) return "bad";
+  return batteryLevelName(p.level);
+}
+
+double volts(uint16_t mv) { return ((mv + 5) / 10) / 100.0; }
+
+// Un fait lié à la puissance, avec sa raison.
+void sendPowerEvent(const char *name, const char *key = nullptr, const char *value = nullptr) {
+  JsonDocument d;
+  d["event"] = name;
+  if (key && value && *value) d[key] = value;
+  d["trainCount"] = track.trainCount();
+  d["uptime"] = millis() / 1000;
+  String out;
+  serializeJson(d, out);
+  link_.publish("event", out);
+  Serial.printf("[power] %s %s\n", name, value ? value : "");
+}
+
+// Ce qu'a donné le mouvement : sert à étalonner les seuils du vérin.
+void sendMoveReport(bool ok) {
+  MoveReport r = mover.report();
+  JsonDocument d;
+  d["event"] = "move_report";
+  d["ok"] = ok;
+  if (!ok) d["fault"] = mover.fault();
+  d["runMs"] = r.runMs;
+  d["peakMa"] = r.peakMa;
+  d["meanMa"] = r.meanMa;
+  d["probed"] = r.probed;
+  d["source"] = r.onUsb ? "usb" : "battery";
+  d["trainCount"] = track.trainCount();
+  d["uptime"] = millis() / 1000;
+  String out;
+  serializeJson(d, out);
+  link_.publish("event", out);
+  Serial.printf("[power] move %s, %u ms, peak %u mA, mean %u mA\n", ok ? "ok" : mover.fault(), r.runMs, r.peakMa, r.meanMa);
+}
+
+// Compare la nouvelle photo à la précédente : chaque changement est annoncé une fois.
+void watchPower() {
+  PowerStatus p = mover.status();
+  const PowerStatus &old = power_;
+  if (p.onUsb != old.onUsb) stateDirty = true;
+  if (p.level != old.level || p.health != old.health) {
+    stateDirty = true;
+    if (!p.onUsb && p.level > old.level && p.level >= BatteryLevel::Low) sendPowerEvent("battery_low", "battery", batteryName(p));
+  }
+  if (p.percent / 5 != old.percent / 5 || p.unbalanced != old.unbalanced) stateDirty = true;
+  bool same = !strcmp(chargeStateName(p.charge), chargeStateName(old.charge)) && p.chargeReason == old.chargeReason;
+  if (!same) {
+    stateDirty = true;
+    if (p.charge == ChargeState::Fault) sendPowerEvent("charge_fault", "reason", chargeReasonName(p.chargeReason));
+    else if (p.charge == ChargeState::Full) sendPowerEvent("charge_done");
+  }
+  if (p.efuseFault && !old.efuseFault) sendPowerEvent("efuse_fault");
+  power_ = p;
+  if (p.sleepNow && !track.moving()) {
+    // Accus presque vides : mieux vaut s'éteindre proprement qu'être coupé. La
+    // position est déjà en mémoire. Le module revient quand l'USB est branché.
+    sendPowerEvent("battery_critical");
+    delay(100);
+    link_.goodbye();
+    mover.sleepUntilUsb();
+  }
+}
+#endif
 
 void sendState(uint32_t now) {
   JsonDocument d;
@@ -117,6 +203,22 @@ void sendState(uint32_t now) {
     if (s.waitingRelease()) q["waiting"] = "release";
   }
   if (s.waitingFirstPass()) d["waitingFirstPass"] = true;
+  if (lastFault.length()) d["fault"] = lastFault;
+#ifdef MC_BOARD_V1
+  JsonObject p = d["power"].to<JsonObject>();
+  p["source"] = power_.onUsb ? "usb" : "battery";
+  p["battery"] = batteryName(power_);
+  if (power_.percent >= 0) p["level"] = power_.percent;
+  if (power_.health == CellHealth::Ok || power_.health == CellHealth::Bad) {
+    JsonArray cells = p["cells"].to<JsonArray>();
+    cells.add(volts(power_.lowerMv));
+    cells.add(volts(power_.upperMv));
+  }
+  if (power_.unbalanced) p["unbalanced"] = true;
+  if (!power_.calibrated) p["calibrated"] = false;
+  p["charge"] = chargeStateName(power_.charge);
+  if (power_.chargeReason != ChargeReason::None) p["chargeReason"] = chargeReasonName(power_.chargeReason);
+#endif
   d["rssi"] = WiFi.RSSI();
   d["uptime"] = now / 1000;
   String out;
@@ -226,7 +328,7 @@ bool stopAbort = false;  // le mouvement en cours vient d'être coupé par un ar
 void emergencyStop(const char *source) {
   bool was = track.stopped();
   if (track.moving()) stopAbort = true;
-  track.emergencyStop();
+  track.emergencyStop(millis());   // le vérin et la charge sont coupés avant tout le reste
   settings.saveStopped(true);
   Serial.printf("[stop] emergency stop (%s)\n", source);
   if (!was) sendEvent("emergency_stop");
@@ -235,7 +337,7 @@ void emergencyStop(const char *source) {
 
 void releaseStop(const char *source) {
   if (!track.stopped()) return;
-  track.releaseStop();
+  track.releaseStop(millis());
   settings.saveStopped(false);
   Serial.printf("[stop] released (%s)\n", source);
   sendEvent("stop_released");
@@ -266,9 +368,53 @@ void order(Position target, const String &id, const char *source) {
     case MoveAnswer::Stopped:
       sendAck(id, "rejected", "stopped");
       break;
+    case MoveAnswer::NotReady:
+      Serial.printf("[order] refused: %s\n", track.refusal());
+      sendAck(id, "rejected", track.refusal());
+      break;
   }
   stateDirty = true;
 }
+
+#ifdef MC_BOARD_V1
+// Les ordres de mise au point de la carte. Ils touchent à la sécurité des accus
+// ou du vérin : tous exigent le code d'appairage.
+void onPowerCommand(const char *cmd, JsonDocument &d, const String &id) {
+  if (!codeOk(d)) {
+    sendAck(id, "rejected", "code");
+  } else if (!strcmp(cmd, "calibrate")) {
+    // Tensions lues au multimètre sur les points de test VBAT et MID, en volts.
+    double vbat = d["vbat"] | 0.0, mid = d["mid"] | 0.0;
+    Calibration c;
+    const char *why = vbat > 0 && vbat < 10 && mid > 0 && mid < 10 ? mover.calibrate((uint16_t)(vbat * 1000 + 0.5), (uint16_t)(mid * 1000 + 0.5), c) : "bad_request";
+    if (!why) settings.saveCalibration(c);
+    sendAck(id, why ? "rejected" : "done", why);
+  } else if (!strcmp(cmd, "wake_battery")) {
+    const char *why = mover.wakeBattery();
+    sendAck(id, why ? "rejected" : "done", why);
+  } else {
+    ActuatorConfig a = mover.config();
+    for (const char *k : {"riseMa", "endMa", "stallMa", "stallMs", "minTravelMs", "maxRunMs"})
+      if (!d[k].isNull() && !d[k].is<uint16_t>()) return void(sendAck(id, "rejected", "bad_config"));
+    if (!d["invert"].isNull() && !d["invert"].is<bool>()) return void(sendAck(id, "rejected", "bad_config"));
+    a.riseMa = d["riseMa"] | a.riseMa;
+    a.endMa = d["endMa"] | a.endMa;
+    a.stallMa = d["stallMa"] | a.stallMa;
+    a.stallMs = d["stallMs"] | a.stallMs;
+    a.minTravelMs = d["minTravelMs"] | a.minTravelMs;
+    a.maxRunMs = d["maxRunMs"] | a.maxRunMs;
+    bool turned = a.invert;
+    a.invert = d["invert"] | a.invert;
+    if (track.busy()) return void(sendAck(id, "rejected", "busy"));
+    if (!mover.configure(a)) return void(sendAck(id, "rejected", "bad_config"));
+    settings.saveActuator(a);
+    // Gauche et droite échangées : la position retenue ne veut plus rien dire.
+    if (turned != a.invert) track.forgetPosition();
+    sendAck(id, "done");
+  }
+  stateDirty = true;
+}
+#endif
 
 void onCommand(const char *json, size_t len) {
   JsonDocument d;
@@ -328,10 +474,14 @@ void onCommand(const char *json, size_t len) {
     if (lowMs > 60000 || afterMs > 60000 || blockMs > 4000) {
       sendAck(id, "rejected", "bad_request");
     } else {
-      track.simulateWire(d["sensor"] | 1, afterMs, lowMs);
+      sensorsSimulateWire(d["sensor"] | 1, afterMs, lowMs);
       simBlockMs = blockMs;
       sendAck(id, "done");
     }
+#endif
+#ifdef MC_BOARD_V1
+  } else if (!strcmp(cmd, "calibrate") || !strcmp(cmd, "wake_battery") || !strcmp(cmd, "set_actuator")) {
+    onPowerCommand(cmd, d, id);
 #endif
   } else if (!strcmp(cmd, "update")) {
     if (id.isEmpty() || settings.lastRebootId == id) {
@@ -386,8 +536,8 @@ void onCommand(const char *json, size_t len) {
       down.once_ms(50, +[](int pin) {
         gpio_set_level((gpio_num_t)pin, 0);
         gpio_set_direction((gpio_num_t)pin, GPIO_MODE_INPUT_OUTPUT_OD);
-      }, PIN_BUTTON);
-      up.once_ms(50 + ms, +[](int pin) { gpio_set_direction((gpio_num_t)pin, GPIO_MODE_INPUT); }, PIN_BUTTON);
+      }, Board::BTN_SWITCH);
+      up.once_ms(50 + ms, +[](int pin) { gpio_set_direction((gpio_num_t)pin, GPIO_MODE_INPUT); }, Board::BTN_SWITCH);
       sendAck(id, "done");
     }
 #endif
@@ -420,10 +570,22 @@ void runUpdate() {
   update_.waiting = false;
   update_.running = true;
   sendAck(update_.id, "accepted");
+#ifdef MC_BOARD_V1
+  mover.setUpdating(true);   // pas de charge pendant qu'on remplace le programme qui la surveille
+#endif
   const char *why = updater.install(
-      update_.url, update_.sha256, update_.size, [] { link_.loop(millis()); },
+      update_.url, update_.sha256, update_.size,
+      [] {
+        link_.loop(millis());
+#ifdef MC_BOARD_V1
+        mover.feedLoop();
+#endif
+      },
       [](int percent) { sendEvent("update_progress", percent); });
   update_.running = false;
+#ifdef MC_BOARD_V1
+  mover.setUpdating(false);
+#endif
   if (why) {
     // Si la liaison est tombée pendant l'essai, la réponse part à son retour.
     if (!sendAck(update_.id, "failed", why)) {
@@ -440,38 +602,18 @@ void runUpdate() {
   ESP.restart();
 }
 
-void handleButton() {
-  static bool last = false, longDone = false;
-  static uint32_t since = 0, lastLook = 0;
+bool pressed(int pin) { return pin >= 0 && digitalRead(pin) == LOW; }
+
+void handleButtons() {
   uint32_t now = millis();
-  bool down = digitalRead(PIN_BUTTON) == LOW;
-  // Le programme vient d'être occupé ailleurs : la durée de cet appui n'est
-  // pas connue. On l'ignore plutôt que de le prendre pour un appui long.
-  bool blind = now - lastLook > 250;
-  lastLook = now;
-  if (blind && (down || last)) {
-    longDone = true;
-    last = down;
-    return;
-  }
-  if (down && !last) {
-    since = now;
-    longDone = false;
-  }
-  heldMs = down && !longDone ? now - since : 0;
-  if (down && !longDone && now - since > 10000) {
-    longDone = true;
-    link_.factoryReset();
-  }
-  if (!down && last && !longDone) {
-    if (now - since > 5000) {
-      // Appui de 5 à 10 s : rallume le Bluetooth pour refaire la mise en route, sans rien effacer.
-      Serial.println("[button] setup mode for 2 minutes");
-      pairing.open(now);
-    } else if (now - since > 2000) {
-      // Appui de 2 à 5 s. Arrêt d'urgence enclenché : le réarme, et rien d'autre ;
-      // un train présent n'est pas oublié. Sinon : « la voie est libre »,
-      // abandonne la séquence et oublie le train. Un geste ne fait jamais les deux.
+  switch (mainButton.update(pressed(Board::BTN_SWITCH), now)) {
+    case Press::Short:
+      order(track.toggleTarget(), "", "button");
+      break;
+    case Press::Clear:
+      // Arrêt d'urgence enclenché : le réarme, et rien d'autre ; un train présent
+      // n'est pas oublié. Sinon : « la voie est libre », abandonne la séquence et
+      // oublie le train. Un geste ne fait jamais les deux.
       if (track.stopped()) {
         releaseStop("button");
       } else {
@@ -479,49 +621,73 @@ void handleButton() {
         track.cancelSequence();
         stateDirty = true;
       }
-    } else if (now - since > 30) {
-      order(track.toggleTarget(), "", "button");
-    }
+      break;
+    case Press::Setup:
+      // Rallume le Bluetooth pour refaire la mise en route, sans rien effacer.
+      Serial.println("[button] setup mode for 2 minutes");
+      pairing.open(now);
+      break;
+    case Press::Erase:
+      link_.factoryReset();
+      break;
+    default: break;
   }
-  last = down;
+#ifdef MC_BOARD_V1
+  // Boutons déportés : chacun sa voie. Un appui long n'y fait rien.
+  static Button leftButton, rightButton;
+  if (leftButton.update(pressed(Board::BTN_LEFT), now) == Press::Short) order(Position::Left, "", "button A");
+  if (rightButton.update(pressed(Board::BTN_RIGHT), now) == Press::Short) order(Position::Right, "", "button B");
+#endif
 }
 
-void handleLed(uint32_t now) {
-  bool on;
-  // Pendant un appui long, le voyant dit quand relâcher : éteint de 2 à 5 s
-  // (réarmement ou voie libre), scintille de 5 à 10 s (mise en route), puis tout s'efface.
-  if (heldMs > 5000) {
-    digitalWrite(PIN_LED, (now / 60) % 2);
-    return;
-  }
-  if (heldMs > 2000) {
-    digitalWrite(PIN_LED, LOW);
-    return;
-  }
-  switch (link_.state()) {
-    case LinkState::Online: on = true; break;
-    case LinkState::Setup: on = (now / 800) % 2; break;
-    default: on = (now / 150) % 2; break;
-  }
-  digitalWrite(PIN_LED, on);
+void showLights(uint32_t now) {
+  LightsInput i;
+  i.now = now;
+  i.heldMs = mainButton.heldMs(now);
+  i.online = link_.state() == LinkState::Online;
+  i.setup = link_.state() == LinkState::Setup;
+  i.stopped = track.stopped();
+  i.moving = track.moving();
+  i.train = track.trainPresent();
+  i.position = track.position();
+  i.target = track.target();
+  i.fault = lastFault.length() > 0;
+#ifdef MC_BOARD_V1
+  i.fault = i.fault || power_.efuseFault || power_.charge == ChargeState::Fault || power_.health == CellHealth::Bad ||
+            power_.unbalanced || power_.chargeReason == ChargeReason::CellLow;
+  i.batteryLow = !power_.onUsb && power_.level >= BatteryLevel::Low;
+#endif
+  lightsShow(lightsFor(i));
 }
 }  // namespace
 
 void setup() {
+#ifdef MC_BOARD_V1
+  // D'abord la puissance : pont au repos, charge bloquée, surveillance en marche.
+  settings.loadPower();
+  mover.begin(settings.calibration, settings.actuator);
+#endif
   Serial.begin(115200);
-  pinMode(PIN_BUTTON, INPUT_PULLUP);
-  pinMode(PIN_LED, OUTPUT);
+  lightsBegin();
+  for (int pin : {Board::BTN_SWITCH, Board::BTN_LEFT, Board::BTN_RIGHT})
+    if (pin >= 0) pinMode(pin, Board::INPUT_PULLUPS ? INPUT_PULLUP : INPUT);
   WiFi.mode(WIFI_STA);
   settings.load();
-  Serial.printf("\nMicroCoaster Switch Track %s\n  pairing code : %s\n  technical id  : %s\n", MC_FW_VERSION, settings.pairCodeSpaced().c_str(), settings.moduleId.c_str());
-  track.begin((Position)(settings.lastPosition <= 2 ? settings.lastPosition : 0), settings.circuit, settings.stopped);
+  Serial.printf("\nMicroCoaster Switch Track %s (" MC_BOARD_NAME ")\n  pairing code : %s\n  technical id  : %s\n", MC_FW_VERSION, settings.pairCodeSpaced().c_str(), settings.moduleId.c_str());
+  track.begin(mover, (Position)(settings.lastPosition <= 2 ? settings.lastPosition : 0), settings.circuit, settings.stopped);
   updater.begin();  // en premier : c'est lui qui surveille un nouveau programme
   link_.begin(settings, onCommand);
   pairing.begin(settings, link_);
+#ifdef MC_BOARD_V1
+  mover.watchLoop();
+#endif
 }
 
 void loop() {
   uint32_t now = millis();
+#ifdef MC_BOARD_V1
+  mover.feedLoop();
+#endif
 #ifndef MC_TEST_NO_LINK
   link_.loop(now);
 #endif
@@ -560,17 +726,28 @@ void loop() {
 
   now = millis();  // la liaison a pu prendre du temps
   track.loop(now);
-  handleButton();
-  handleLed(now);
+  handleButtons();
+  showLights(now);
+#ifdef MC_BOARD_V1
+  watchPower();
+#endif
 
   // Au départ d'un mouvement, la position retenue devient « inconnue » : si le
-  // courant est coupé en route, le module ne croira pas être resté en place.
+  // courant est coupé en route, le module ne croira pas être resté en place. Le
+  // vérin n'est lancé qu'au tour suivant, une fois cela écrit.
   if (track.takeMoveStarted()) settings.savePosition(0);
 
   bool ok;
   if (track.takeMoveFinished(ok)) {
     settings.savePosition((uint8_t)track.position());
-    sendAck(pendingId, ok ? "done" : "failed", ok ? nullptr : stopAbort ? "stopped" : "actuator");
+    // « actuator » reste la raison générale ; le détail dit ce qui s'est passé.
+    const char *fault = ok || stopAbort ? "" : mover.fault();
+    sendAck(pendingId, ok ? "done" : "failed", ok ? nullptr : stopAbort ? "stopped" : "actuator", fault);
+    if (!stopAbort) lastFault = fault;
+#ifdef MC_BOARD_V1
+    sendMoveReport(ok);
+    if (*fault) sendPowerEvent("actuator_fault", "fault", fault);
+#endif
     stopAbort = false;
     pendingId = "";
     stateDirty = true;

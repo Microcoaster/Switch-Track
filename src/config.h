@@ -4,6 +4,8 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include "actuator.h"
+#include "battery.h"
 #include "circuit.h"
 
 struct Settings {
@@ -105,6 +107,52 @@ struct Settings {
     Preferences p;
     p.begin("mc", false);
     p.putBool("stop", s);
+    p.end();
+  }
+
+  // Carte v1.0 : étalonnage des accus et réglages du vérin. Propres à cette carte
+  // et à ce vérin : gardés quand on oublie le module (link.cpp ne les efface pas).
+  Calibration calibration;
+  ActuatorConfig actuator;
+  void loadPower() {
+    Preferences p;
+    p.begin("mc", true);
+    Calibration c;
+    c.pack = p.getUShort("kpack", c.pack);
+    c.cell = p.getUShort("kcell", c.cell);
+    c.done = p.getBool("kdone", false);
+    ActuatorConfig a;
+    a.riseMa = p.getUShort("arise", a.riseMa);
+    a.endMa = p.getUShort("aend", a.endMa);
+    a.stallMa = p.getUShort("astall", a.stallMa);
+    a.stallMs = p.getUShort("astms", a.stallMs);
+    a.minTravelMs = p.getUShort("amin", a.minTravelMs);
+    a.maxRunMs = p.getUShort("amax", a.maxRunMs);
+    a.invert = p.getBool("ainv", a.invert);
+    p.end();
+    if (c.valid()) calibration = c;   // abîmé : pas étalonné, donc pas de charge
+    if (a.valid()) actuator = a;
+  }
+  void saveCalibration(const Calibration &c) {
+    calibration = c;
+    Preferences p;
+    p.begin("mc", false);
+    p.putUShort("kpack", c.pack);
+    p.putUShort("kcell", c.cell);
+    p.putBool("kdone", c.done);
+    p.end();
+  }
+  void saveActuator(const ActuatorConfig &a) {
+    actuator = a;
+    Preferences p;
+    p.begin("mc", false);
+    p.putUShort("arise", a.riseMa);
+    p.putUShort("aend", a.endMa);
+    p.putUShort("astall", a.stallMa);
+    p.putUShort("astms", a.stallMs);
+    p.putUShort("amin", a.minTravelMs);
+    p.putUShort("amax", a.maxRunMs);
+    p.putBool("ainv", a.invert);
     p.end();
   }
 

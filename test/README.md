@@ -14,3 +14,16 @@ g++ -std=c++17 -Wall -Wextra -o test_circuit test/test_circuit.cpp src/circuit.c
 ```
 
 Ces essais tournent aussi à chaque pull request.
+
+## La carte v1.0 simulée
+
+`test/pc/` essaie le vérin, les accus, la charge et les garde-fous sur une carte **simulée** (`simulation.h`) : un moteur avec son inertie et ses fins de course, deux accus, un chargeur, l'USB qu'on branche et débranche. C'est le même code que sur la carte ; seules les broches sont remplacées. À chaque pas, la simulation vérifie aussi ce qui ne doit jamais arriver, par exemple le pont et la charge actifs ensemble.
+
+```
+pio test -e native
+```
+
+Chaque essai porte un nom en clair. Sans g++ sur le PC (Windows), `pip install ziglang` suffit : `compilateur.py` s'en sert tout seul.
+
+> [!IMPORTANT]
+> Ces essais valident la logique, pas le matériel. Les valeurs du vérin simulé sont plausibles, pas mesurées. Aucune carte v1.0 n'a encore été fabriquée.

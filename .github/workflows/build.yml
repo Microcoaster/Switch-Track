@@ -37,6 +37,12 @@ jobs:
         if: steps.fw.outputs.present == 'true'
         run: g++ -std=c++17 -Wall -Wextra -o /tmp/test_circuit test/test_circuit.cpp src/circuit.cpp && /tmp/test_circuit
 
+      # Vérin, accus, charge et garde-fous, avec une carte v1.0 simulée.
+      - name: Essayer la logique de la carte v1.0
+        if: steps.fw.outputs.present == 'true'
+        run: pio test -e native
+
+      # Les deux programmes : celui du kit et celui de la carte v1.0.
       - name: Compiler le firmware
         if: steps.fw.outputs.present == 'true'
         run: pio run

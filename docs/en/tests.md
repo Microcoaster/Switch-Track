@@ -137,7 +137,7 @@ In the tables below, **PC** means the circuit logic and **ESP32** the last three
 
 | What | Why |
 |---|---|
-| **The v1.0 board**: power, charging, actuator, lights, inputs | It has never been built. Its schematic and layout are checked by software and reviewed. The [test sheet](../../hardware/FICHE_TESTS_SwitchTrack_v1.0.md) (in French) describes its bring-up. |
+| **The v1.0 board**: power, charging, actuator, lights, inputs | It has never been built. Its schematic and layout are checked by software and reviewed. The [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md) describes its bring-up. |
 | **The test program of the board** | It compiles. It has run on no board. |
 | **The actuator**: end of travel by current, 1.1 A limit, stop on fault | It is not driven by the current program. |
 | **A real train, a real detector** | Passes are simulated, or made by the detector pin pulled to ground. |

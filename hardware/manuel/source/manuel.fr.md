@@ -47,7 +47,7 @@ La table porte deux morceaux de voie, un droit et un courbe. Le vérin la pousse
 - **`LEFT`** : la voie directe est ouverte, le train va tout droit.
 - **`RIGHT`** : la table a glissé, le train part sur la voie déviée.
 
-!figure fig-mouvement | docs/img/schemas/mouvement.png | La table porte deux voies et glisse de 30 mm, poussée ou tirée par le vérin : à gauche sur `LEFT`, à droite sur `RIGHT` ; le détecteur est du côté commun, et un train peut passer dans les deux sens.
+!figure fig-mouvement rang | docs/img/3d/table-left.jpg docs/img/3d/table-right.jpg | La table glisse de 30 mm. À gauche, table sur `LEFT` : la voie droite est en place. À droite, table sur `RIGHT` : la voie courbe relie la branche déviée. Un train peut passer dans les deux sens. Le détecteur, petite plaque claire entre les rails, est du côté commun.
 
 Le vérin a ses propres fins de course : arrivé au bout, il se coupe tout seul et garde sa place sans courant. Le module n'a donc pas de capteur de position.
 

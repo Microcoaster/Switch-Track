@@ -47,7 +47,7 @@ The table carries two pieces of track, one straight and one curved. The actuator
 - **`LEFT`**: the straight track is open, the train goes straight on.
 - **`RIGHT`**: the table has moved, the train takes the diverging track.
 
-!figure fig-mouvement | docs/img/schemas/mouvement.png | The table carries two tracks and slides 30 mm, pushed or pulled by the actuator: at `LEFT` on the left, at `RIGHT` on the right; the detector sits on the common side, and a train can run either way.
+!figure fig-mouvement rang | docs/img/3d/table-left.jpg docs/img/3d/table-right.jpg | The table slides 30 mm. On the left, table at `LEFT`: the straight track is in line. On the right, table at `RIGHT`: the curved track joins the diverging branch. A train can run either way. The detector, a small light plate between the rails, sits on the common side.
 
 The actuator has its own limit switches: at the end of its travel it cuts off by itself and holds its place without current. The module therefore has no position sensor.
 

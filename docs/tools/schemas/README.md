@@ -31,7 +31,6 @@ Il faut Python 3.10 ou plus, Pillow (`pip install pillow`), et Edge ou Chrome. R
 | `brochage` | les 38 pastilles de l'ESP32 | netlist, programme de test |
 | `energie` | le chemin de l'énergie | rien : valeurs écrites, source en tête du fichier |
 | `charge` | le déroulement d'une charge | rien : valeurs écrites, source en tête du fichier |
-| `mouvement` | la table sur `LEFT` et sur `RIGHT` | `tools/pupitre/geometrie.js` et `maquette.js` |
 
 Un schéma est refusé quand ce qu'il écrit n'est plus ce que disent ces fichiers.
 

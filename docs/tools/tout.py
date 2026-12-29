@@ -21,7 +21,7 @@ DEPOT = os.path.dirname(os.path.dirname(ICI))
 FAMILLES = {
     'fonds': ('cuivre et carte à plat, pour les schémas', '1 à 2 min', 'docs/tools/schemas/sources', ('modules', 'numpy', 'pygerber', 'node'),
               ['schemas/sources/refaire.py', 'scene3d/couches.py fixe']),
-    'schemas': ('les huit schémas, en français et en anglais, clairs et sombres', '1 min', 'docs/img/schemas, docs/en/img/schemas', (),
+    'schemas': ('les sept schémas, en français et en anglais, clairs et sombres', '1 min', 'docs/img/schemas, docs/en/img/schemas', (),
                 ['schemas/tout.py']),
     'module': ('le module en 3D, douze images', '2 min', 'docs/img/3d', ('modules',),
                ['scene3d/images.py']),

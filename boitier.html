@@ -8,7 +8,7 @@
 <title>Pupitre · MicroCoaster</title>
 <link rel="icon" href="images/icone.svg" type="image/svg+xml">
 <style>/* Le pupitre d'un module : un boîtier d'opérateur.
-   .boitier.coffret  le boîtier (6 .vis)   .fenetre  la vue 3D + l'afficheur
+   .boitier.coffret  le boîtier   .fenetre  la vue 3D + l'afficheur
    .plaque   la plaque gravée : header + 6 .case (étiquette + une commande)
    Commandes : .lampe [data-p] (.on .vite .lent .eteint .faible .tient .envoi)
                .selecteur [aria-checked]   .coup (.bas .tient .eteint)
@@ -55,11 +55,6 @@ button[aria-disabled="true"] { cursor: default; }
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(168deg, #dfe2e3, var(--coffret) 38%, var(--coffret-2));
   box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(0,0,0,.22), inset 0 0 0 1px rgba(0,0,0,.25), 0 2px 0 #7d8385, 0 30px 60px -18px rgba(0,0,0,.85), 0 8px 18px rgba(0,0,0,.5); }
-.vis { --d: calc(var(--u) * 2.5); position: absolute; width: var(--d); height: var(--d); border-radius: 50%;
-  left: calc(var(--marge) * .5 - var(--d) / 2 + (100% - var(--marge)) * var(--x)); top: calc(var(--marge) * .5 - var(--d) / 2 + (100% - var(--marge)) * var(--y));
-  background: radial-gradient(circle at 38% 30%, #f2f3f3, #8d9395 55%, #555b5e); box-shadow: 0 1px 1px rgba(255,255,255,.7), 0 -1px 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.35); }
-.vis::before, .vis::after { content: ""; position: absolute; left: 50%; top: 50%; width: 62%; height: 13%; background: #2a2e30; border-radius: 1px; transform: translate(-50%, -50%) rotate(var(--a)); box-shadow: 0 1px 0 rgba(255,255,255,.3); }
-.vis::after { transform: translate(-50%, -50%) rotate(calc(var(--a) + 90deg)); }
 
 /* le loquet : un poussoir rectangulaire en métal gris, strié, dans son cadre affleurant. Tout tombe sur des pixels entiers (--p le pas des stries, --t leur trait, --b le cadre) */
 .loquet { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: var(--flanc); height: calc(var(--u) * 24); display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
@@ -168,7 +163,6 @@ button[aria-disabled="true"] { cursor: default; }
   .cadre { width: min(100% - 16px, 640px, (100dvh - 108px) * .585); margin: auto; padding: 6px 0 14px; }
   .boitier { --u: calc(100cqw / 62); --marge: calc(var(--u) * 4); --flanc: calc(var(--u) * 7.8); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
   .vitre { aspect-ratio: 16 / 9.4; }
-  .boitier > .vis:nth-of-type(2), .boitier > .vis:nth-of-type(5) { display: none; }
   .plaque h1 { font-size: calc(var(--u) * 3.15); }
   .reperes { padding: 0 calc(var(--u) * 1.1); }
   .case { min-height: calc(var(--u) * 22); }
@@ -181,37 +175,70 @@ button[aria-disabled="true"] { cursor: default; }
 }
 @media (prefers-reduced-motion: reduce) { .coup.bas::before { animation: none; opacity: .6; } .manette { transition: none; } .lampe.envoi .verre::before { animation: none; opacity: .5; } }
 </style>
-<style>/* Le boîtier ouvert : la porte sur ses gonds, et derrière elle le terminal de configuration.
-   .boite (.prete .anime .ouverte)   .caisse  le boîtier, et .ombre-porte dedans   .battant  la porte (.boitier .tranche .lueur)   .film  son revers
-   .volet  ce que la porte en découvre   .terminal  l'intérieur : .plaquettes (les deux rubriques), .afficheur, .zone (une couleur --z par groupe)   .retour  la poignée, sur la porte
-   .case-t  une commande et son .onglet   .roue  roue codeuse   .choix  repères du sélecteur   .levier  interrupteur à levier   .leger  la porte sans ses lumières, sur une machine lente */
-/* Tout se passe dans une seule scène. .boite est la prise de vue : elle recule d'un cran (--s) quand la porte s'ouvre, le boîtier et sa porte
-   gardent leur place l'un par rapport à l'autre, vus par le même œil, et la porte tourne d'un demi-tour sur ses gonds, au bord gauche. Les mouvements : porte.js.
+<style>/* Le boîtier ouvert : un objet à deux volets sur leurs gonds, comme un livre rigide. La porte découvre la séquence, posée sur le second volet ; lui découvre le module.
+   .boite [data-pose="0|1|2"] au repos, le nombre de volets ouverts   .boite.anime [data-tourne="1|2"] pendant qu'un volet tourne, lequel   (porte.js)
+   .caisse  le boîtier, et .ombre-porte dedans   .battant  la porte   .volet  le second volet   .tranche  l'épaisseur de celui qui tourne   .film  leurs revers
+   .decoupe  ce qu'un volet découvre, coupé à son bord   .terminal  un intérieur : .tete (nom gravé et petit écran), .zone (une couleur --z par groupe)
+   .revers  tout le volet ouvert, qui ramène en arrière   .retour  sa poignée   .simple  un module sans séquence, donc sans second volet
+   .case-t  une commande et son .onglet   .roue  roue codeuse   .choix  repères du sélecteur   .levier  interrupteur à levier   .leger  sans jeux de lumière, sur une machine lente */
+/* Tout se passe dans une seule scène. .boite est la prise de vue : elle recule d'un cran quand un volet tourne, puis revient de près (--s, --tx, --ty) ; le boîtier et ses
+   volets gardent leur place l'un par rapport à l'autre, vus par le même œil, et chacun tourne d'un demi-tour sur ses gonds, au bord gauche. Les mouvements : porte.js.
    Rien n'est confié à la profondeur du navigateur : des feuilles à plat, empilées dans un ordre écrit ici, et c'est porte.js qui dit laquelle on voit.
-   Boîtier fermé, l'intérieur et le revers n'existent pas à l'écran, et aucun calque ne reste en mémoire : la face avant est une page ordinaire. */
-.boite { --u: calc(100cqw / 130); --s: .55; --tx: 0px; --ty: 0px; position: relative; isolation: isolate; transform-origin: 100% 50%; }
-html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte dépasse : elle ne fait pas défiler la page */
-.boite.ouverte { transform: translate(var(--tx), var(--ty)) scale(var(--s)); }
+   Ce qu'un volet fermé cache n'existe pas à l'écran, et aucun calque ne reste en mémoire : boîtier fermé, la face avant est une page ordinaire. */
+.boite { --u: calc(100cqw / 130); --s: 1; --tx: 0px; --ty: 0px; --colle: 0px; position: relative; isolation: isolate; transform-origin: 100% 50%; }
+html { overflow: hidden auto; } body { overflow: clip; }   /* un volet ouvert dépasse : il ne fait pas défiler la page */
+.boite:is([data-pose="1"], [data-pose="2"]) { transform: translate(var(--tx), var(--ty)) scale(var(--s)); }
 
-/* ───────────── la porte ───────────── */
-.caisse, .ombre-page { z-index: 0; } .volet { z-index: 1; } .gonds, .ombre-porte { z-index: 2; } .tranche { z-index: 3; } .battant { z-index: 4; } .film { z-index: 5; } .retour { z-index: 6; }
-.battant { position: relative; transform-origin: 0 50%; } .ouverte:not(.anime) .battant { visibility: hidden; }
-.tranche { position: absolute; left: 0; top: -35%; width: calc(var(--u) * 12); height: 170%; visibility: hidden; pointer-events: none; }   /* la tôle repliée : l'épaisseur de la porte, dessinée par porte.js */
+/* ───────────── les feuilles, de bas en haut ───────────── */
+.caisse, .ombre-page { z-index: 0; } #d-module { z-index: 1; } #d-sequence { z-index: 2; } .ombre-porte { z-index: 3; } .gonds { z-index: 4; } .tranche { z-index: 5; } .battant { z-index: 6; } #film { z-index: 7; } .ombre-volet { z-index: 8; } #film-volet { z-index: 11; } .revers { z-index: 12; } .retour { z-index: 13; }
+[data-tourne="2"] .retour { z-index: 7; } [data-tourne="2"] .gonds.du-volet { z-index: 8; } [data-tourne="2"] .tranche { z-index: 9; } [data-tourne="2"] #d-sequence { z-index: 10; }   /* le second volet passe par-dessus la porte ouverte */
+/* ce qui existe : au repos, puis pendant que l'un ou l'autre tourne */
+:is(.decoupe, .ombre-page, .ombre-porte, .ombre-volet, .gonds, .film, .tranche, .revers, .retour), .boite:not([data-pose="0"], [data-tourne="1"]) .battant { visibility: hidden; }
+[data-pose="1"] :is(#d-sequence, .gonds:not(.du-volet), #film, .ombre-page, .revers, .retour), [data-tourne="1"] :is(#d-sequence, .gonds:not(.du-volet), #film, .ombre-page, .ombre-porte, .tranche),
+[data-pose="2"] :is(#d-module, .gonds, #film, #film-volet, .ombre-page, .ombre-volet, .revers, .retour), [data-tourne="2"] :is(#d-module, #d-sequence, .gonds, #film, #film-volet, .ombre-page, .ombre-porte, .ombre-volet, .tranche),
+.simple:is([data-pose="1"], [data-tourne="1"]) #d-module { visibility: visible; } .simple #d-sequence { display: none; }
+/* des calques seulement pendant qu'un volet tourne : une poignée, et rien une fois posé, l'image redevient nette */
+.anime, .anime .tranche, .anime .retour, [data-tourne="1"] :is(.battant, #film, #d-sequence, .volet), [data-tourne="2"] :is(.volet, .film, #d-module, #module), .simple[data-tourne="1"] :is(#d-module, #module) { will-change: transform; }
+.anime .lueur { will-change: opacity; } .anime .ombre-porte, [data-tourne="1"] .ombre-page, [data-tourne="2"] .ombre-volet { will-change: transform, opacity; }
+/* rien ne clignote derrière un volet fermé, ni pendant qu'il tourne */
+.boite:not([data-pose="1"]) #sequence *, .boite:not([data-pose="1"]) #sequence *::before, .boite:not([data-pose="2"], .simple) #module *, .boite:not([data-pose="2"], .simple) #module *::before, .anime *, .anime *::before { animation-play-state: paused !important; }
+.leger :is(.lueur, .ombre-page, .ombre-volet) { display: none; }
+
+/* ───────────── les volets ───────────── */
+.battant, .volet { transform-origin: 0 50%; } .battant { position: relative; }
+.tranche { position: absolute; left: 0; top: -35%; width: calc(var(--u) * 12); height: 170%; pointer-events: none; }   /* la tôle repliée : l'épaisseur du volet, dessinée par porte.js */
 .lueur { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); pointer-events: none; opacity: 0; background: #06090a; }
-.volet { position: absolute; inset: 0; overflow: clip; }   /* il s'arrête au bord de la porte : ce qu'elle cache n'est pas dessiné */
-.battant, .ombre-page, .caisse, .gonds, .volet, .terminal, .ombre-porte, .film { pointer-events: none; } .battant > .boitier, .ouverte .terminal { pointer-events: auto; }
-/* le revers de la porte, ses contacts et son câblage : une feuille posée sur la porte et qui tourne avec elle, au même gond. --fx et --fl : ce qu'elle couvre ; --l : la porte */
-.film { position: absolute; left: calc(var(--u) * var(--fx)); top: var(--fy); width: calc(var(--u) * var(--fl)); height: var(--fh); visibility: hidden; transform-origin: calc(var(--u) * var(--fx) * -1) 50%; } .film > * { position: absolute; inset: 0; width: 100%; height: 100%; } .film img { left: calc(var(--u) * (-2 - var(--l) - var(--fx))); width: calc(var(--u) * (var(--l) + 4)); } .film canvas, .anime .film img { visibility: hidden; } .anime .film canvas { visibility: visible; }
-.boite { --l: 130; --fx: -141; --fl: 165; --fy: -5%; --fh: 110%; --hg: 8.6; }
-/* sur la caisse, le canon des deux charnières et leur lame ; l'autre lame est vissée à la porte. La porte fermée les cache */
-.gonds { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--u) * 3.2); visibility: hidden; } .gonds::before, .gonds::after { content: ""; position: absolute; left: 0; top: 17%; translate: 0 -50%; width: 100%; height: calc(var(--u) * var(--hg)); background: var(--gond) 0 0 / 100% 100% no-repeat; } .gonds::after { top: 83%; }
-.ombre-page { position: absolute; right: 100%; top: 0; bottom: 0; width: calc(var(--u) * var(--l)); border-radius: calc(var(--u) * 3.4); transform-origin: 100% 50%; visibility: hidden; box-shadow: 0 30px 60px -18px rgba(0,0,0,.85), 0 8px 18px rgba(0,0,0,.5); }
-/* la poignée de la porte, dessinée sur le revers : seule sa barre bouge, vers le pointeur puis vers la tôle */
-.retour { position: absolute; left: calc(var(--u) * -127.93); top: 35.39%; width: calc(var(--u) * 8.02); height: 29.22%; visibility: hidden; cursor: pointer; touch-action: manipulation; } .retour::before { content: ""; position: absolute; inset: -10px -8px; }
-.ouverte:not(.anime) .retour { visibility: visible; } .retour img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .09s; pointer-events: none; } .retour:is(:hover, :focus-visible) .survol, .retour:active .appui { opacity: 1; } .retour:active .survol { opacity: 0; } .retour:focus-visible { outline-offset: 2px; border-radius: 4px; }
-@media (hover: none) { .retour:hover:not(:active) .survol { opacity: 0; } }
+.decoupe { position: absolute; inset: 0; overflow: clip; } [data-tourne="2"] #d-sequence { overflow: visible; }   /* il s'arrête au bord du volet : ce qu'il cache n'est pas dessiné */
+.battant, .ombre-page, .ombre-volet, .caisse, .gonds, .decoupe, .volet, .terminal, .ombre-porte, .film { pointer-events: none; }
+.battant > .boitier, .boite[data-pose="1"] #volet, .boite[data-pose="1"] #sequence, .boite:is([data-pose="2"], .simple[data-pose="1"]) #module { pointer-events: auto; } .anime :is(.battant, .caisse, .film) { pointer-events: auto; }   /* en route, un appui n'importe où sur l'objet le fait repartir en arrière */
+/* le second volet : une tôle grise, comme la porte, couverte d'une plaque sombre ; il affleure dans la caisse. --bx son retrait */
+.boite { --bx: calc(var(--u) * 1.9); --flanc-v: calc(var(--u) * 7); }
+.volet { position: absolute; inset: var(--bx); border-radius: calc(var(--u) * 2.4); background: linear-gradient(170deg, #3b4346, #2b3235 45%, #20272a); box-shadow: inset 0 0 0 calc(var(--u) * .42) #a9b0b2, inset 0 calc(var(--u) * .42) 0 calc(var(--u) * .16) rgba(255,255,255,.5), inset 0 0 0 calc(var(--u) * .62) #0b0e0f, inset 0 calc(var(--u) * 1) calc(var(--u) * .2) calc(var(--u) * -.2) rgba(255,255,255,.12); }
+.volet .lueur { border-radius: inherit; }
+/* le revers d'un volet, ses contacts et son câblage : une feuille posée sur lui et qui tourne avec lui, au même gond. --fx et --fl : ce qu'elle couvre ; --l : le volet ; --b : son retrait dans la caisse */
+.film { --b: 0px; position: absolute; left: calc(var(--b) + var(--u) * var(--fx)); top: calc(var(--b) - (100% - var(--b) * 2) * .05); width: calc(var(--u) * var(--fl)); height: calc((100% - var(--b) * 2) * 1.1); transform-origin: calc(var(--u) * var(--fx) * -1) 50%; } .film.du-volet { --b: var(--bx); }
+.film > * { position: absolute; inset: 0; width: 100%; height: 100%; } .film img { left: calc(var(--u) * (-2 - var(--l) - var(--fx))); width: calc(var(--u) * (var(--l) + 4)); }
+/* il tourne : le dessin de porte.js ; à plat, l'image nette */
+.film canvas, [data-tourne="1"] #film:not(.net) img, [data-tourne="2"] #film-volet:not(.net) img { visibility: hidden; } [data-tourne="1"] #film:not(.net) canvas, [data-tourne="2"] #film-volet:not(.net) canvas { visibility: visible; }
+.boite { --l: 130; --fx: -141; --fl: 165; --hg: 8.6; } .film.du-volet, .ombre-volet { --l: 126.2; --fx: -137.2; --fl: 161.2; }
+/* sur la caisse, le canon des deux charnières et leur lame ; l'autre lame est vissée au volet. Fermé, il les cache */
+.gonds { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--u) * 3.2); } .gonds.du-volet { left: var(--bx); top: var(--bx); bottom: var(--bx); } .gonds::before, .gonds::after { content: ""; position: absolute; left: 0; top: 17%; translate: 0 -50%; width: 100%; height: calc(var(--u) * var(--hg)); background: url("images/porte/large-gond.webp") 0 0 / 100% 100% no-repeat; } .gonds::after { top: 83%; }
+/* l'ombre d'un volet ouvert : celle de la porte sur le fond de la page, celle du second volet sur la porte */
+.ombre-page, .ombre-volet { position: absolute; right: 100%; top: 0; bottom: 0; width: calc(var(--u) * var(--l)); border-radius: calc(var(--u) * 3.4); transform-origin: 100% 50%; box-shadow: 0 30px 60px -18px rgba(0,0,0,.85), 0 8px 18px rgba(0,0,0,.5); }
+.ombre-volet { right: calc(100% - var(--bx)); top: var(--bx); bottom: var(--bx); background: rgba(2,4,5,.5); box-shadow: 0 0 calc(var(--u) * 1.4) rgba(2,4,5,.75), 0 calc(var(--u) * .9) calc(var(--u) * 1.6) rgba(2,4,5,.55); }
 
-.rogne .retour { left: calc(var(--u) * -40.16); top: 30.47%; height: 29.21%; }   /* la porte sort de l'écran : sa poignée est près des gonds */
+/* ───────────── revenir : tout le volet ouvert est un bouton, et sa poignée aussi ───────────── */
+/* sous le pointeur, une lumière rasante passe sur la tôle et la poignée sort d'un cran ; le dessin, lui, ne change pas */
+.revers { position: absolute; left: calc(var(--u) * var(--l) * -1); top: 0; bottom: 0; width: calc(var(--u) * var(--l)); border-radius: calc(var(--u) * 3.4); cursor: pointer; touch-action: manipulation; } [data-pose="2"]:not(.simple) .revers { width: calc(var(--u) * var(--l) + var(--bx)); }
+.revers::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .16s; background: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.13)); } [data-pose="2"]:not(.simple) .revers::before { inset: var(--bx) 0; border-radius: calc(var(--u) * 2.4); }
+.revers:is(:hover, :focus-visible)::before { opacity: 1; } .revers:active::before { opacity: .3; } .revers:focus-visible { outline: none; } .revers:focus-visible::before { box-shadow: inset 0 0 0 3px #0b0f11, inset 0 0 0 7px #fff, inset 0 0 0 10px #0b0f11; }
+/* la poignée, dessinée sur le revers (ses places : rendu-porte) : seule sa barre bouge, vers le pointeur puis vers la tôle. --colle : de près, celle de la porte large s'arrête au bord de la page */
+.retour { position: absolute; left: calc(var(--u) * var(--px)); top: var(--py); width: calc(var(--u) * var(--pl)); height: var(--ph); transform: translateX(var(--colle)); transform-origin: calc(var(--u) * var(--px) * -1) 50%; cursor: pointer; touch-action: manipulation; } .retour::before { content: ""; position: absolute; inset: -10px -8px; }
+.boite { --px: -127.93; --py: 35.39%; --pl: 8.02; --ph: 29.22%; } .rogne { --px: -40.16; --py: 30.47%; --ph: 29.21%; }
+[data-pose="2"]:not(.simple) .retour { left: calc(var(--bx) + var(--u) * var(--px)); --px: -18.62; --py: calc(var(--bx) + (100% - var(--bx) * 2) * .4415); --pl: 7.39; --ph: calc((100% - var(--bx) * 2) * .1887); }
+.retour img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .09s; pointer-events: none; } .retour .repos { opacity: 1; border-radius: calc(var(--u) * .3); box-shadow: calc(var(--u) * .5) calc(var(--u) * .7) calc(var(--u) * 1.1) rgba(20,26,30,.5); }
+:is(.retour:hover, .retour:focus-visible, .revers:hover + .retour, .revers:focus-visible + .retour) .survol, .retour:active .appui, .revers:active + .retour .appui { opacity: 1; } :is(.retour:active, .revers:active + .retour) .survol { opacity: 0; } .retour:focus-visible { outline-offset: 2px; border-radius: 4px; }
+@media (hover: none) { .retour:hover:not(:active) .survol, .revers:hover:not(:active) + .retour .survol, .revers:hover:not(:active, :focus-visible)::before { opacity: 0; } }
 
 /* ───────────── la caisse : un cadre en tôle, quatre parois, et le fond en retrait ───────────── */
 .caisse { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); background: linear-gradient(168deg, #dfe2e3, #c3c8c9 38%, #9da3a5);
@@ -219,35 +246,29 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .caisse::before { content: ""; position: absolute; inset: calc(var(--u) * 1.35); border-radius: calc(var(--u) * 2.2); background: #0c0e0f; box-shadow: 0 0 0 calc(var(--u) * .22) #22272a, 0 1px 0 calc(var(--u) * .3) rgba(255,255,255,.55); }
 .fond { position: absolute; inset: calc(var(--u) * 1.6); border: solid; border-width: calc(var(--u) * 1.1) calc(var(--u) * 1.95) calc(var(--u) * 1.35) calc(var(--u) * 1.95); border-color: #3d4447 #5d6568 #81898b #2e3436; border-radius: calc(var(--u) * 1.9); background: linear-gradient(170deg, #2a3033, #1a1f21) padding-box; }
 .fond::after { content: ""; position: absolute; inset: 0; box-shadow: inset calc(var(--u) * .9) calc(var(--u) * 1.3) calc(var(--u) * 2.2) rgba(0,0,0,.75), inset 0 0 0 1px rgba(0,0,0,.6); }
-.ouverte :is(.terminal, .film, .ombre-page, .gonds), .anime :is(.terminal, .film, .ombre-porte, .ombre-page, .tranche, .gonds) { visibility: visible; }
-/* des calques seulement pendant que la porte tourne : une poignée, et rien une fois posée, l'image redevient nette */
-.anime, .anime :is(.battant, .volet, .terminal, .tranche, .film) { will-change: transform; } .anime .lueur { will-change: opacity; } .anime :is(.ombre-porte, .ombre-page) { will-change: transform, opacity; }
-/* rien ne clignote derrière une porte fermée, ni pendant qu'elle tourne */
-.boite:not(.ouverte) .terminal *, .boite:not(.ouverte) .terminal *::before, .anime *, .anime *::before { animation-play-state: paused !important; }
-.leger :is(.lueur, .ombre-page) { display: none; }
-/* l'ombre que la porte laisse dedans : elle se retire vers les gonds à mesure qu'elle s'ouvre */
-.ombre-porte { position: absolute; inset: calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1.9); visibility: hidden; transform-origin: 0 50%; transform: scaleX(.13); opacity: 0; background: linear-gradient(90deg, rgba(2,4,5,.84), rgba(2,4,5,.74) 62%, transparent); }
+/* l'ombre que laisse dedans le volet qui tourne : elle se retire vers les gonds à mesure qu'elle s'ouvre */
+.ombre-porte { position: absolute; inset: calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1.9); transform-origin: 0 50%; transform: scaleX(.13); opacity: 0; background: linear-gradient(90deg, rgba(2,4,5,.84), rgba(2,4,5,.74) 62%, transparent); }
 
 /* ───────────── le terminal ───────────── */
-/* Le recul de la scène y est annulé : il est mis en page à sa taille réelle, calé sur des pixels entiers, et ses textes restent nets.
+/* L'échelle de la scène y est annulée : il est mis en page à la taille qu'il a de près, calé sur des pixels entiers, et ses textes restent nets.
    Une seule grille pour tout : --gou  la gouttière, autour et entre les zones   --mar  la marge dans une zone, la même des quatre côtés
    --t1  étiquettes   --t2  titres   --t3  écran, chiffres, nom du module
    Une zone, c'est un bandeau, puis des rangées : une commande de hauteur --l, --g dessous, une étiquette de hauteur --e. D'une zone à l'autre les rangées tombent en face. */
-.terminal { --c: calc(100cqw / 130); --u: calc(var(--c) * var(--s) / .82); --mar: calc(var(--u) * 1.25); --t1: clamp(10px, calc(var(--u) * 1.32), 15px); --t2: clamp(11.5px, calc(var(--u) * 1.65), 20px); --t3: clamp(14px, calc(var(--u) * 2.1), 25px);
+.terminal { --c: calc(100cqw / 130); --u: calc(var(--c) * var(--s) / .82); --mar: calc(var(--u) * 1.25); --t1: clamp(10px, calc(var(--u) * 1.32), 24px); --t2: clamp(11.5px, calc(var(--u) * 1.65), 30px); --t3: clamp(14px, calc(var(--u) * 2.1), 38px);
   --l: calc(var(--u) * 5.1); --g: calc(var(--u) * .65); --e: calc(var(--t1) + var(--u) * 1.05); --h: max(32px, calc(var(--u) * 4.9)); --bas: var(--u);
-  position: absolute; left: calc(var(--c) * 3.55); top: calc(var(--c) * 2.7); width: var(--tl); height: var(--th); transform: scale(calc(1 / var(--s))); transform-origin: 0 0; visibility: hidden; display: grid; gap: var(--gou); padding: var(--gou);
-  grid-template: "tete" auto "zones" minmax(0, 1fr) / minmax(0, 1fr); }
-.terminal header { grid-area: tete; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--gou) * 2); min-width: 0; }
-.titre { max-width: calc(var(--u) * 36); min-width: 0; display: grid; align-content: space-between; } .terminal h2 { font: 800 calc(var(--u) * 2.4)/1.1 var(--titre); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; outline: none; } #t-nomme { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--t2)/1.25 var(--texte); color: #b9bfbf; }
-.terminal .afficheur { --taille: var(--t3); margin: 0; min-width: 0; height: var(--h); padding: 0 var(--mar); border-radius: calc(var(--u) * .6); box-shadow: inset 0 2px 5px #000, 0 0 0 1px #0a0c0d, 0 0 0 calc(var(--u) * .22) #3b4245; }
-/* deux plaquettes gravées et rivetées : celle qui est en service est en aluminium clair, l'autre anodisée */
-.plaquettes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gou); } .plaquettes button { position: relative; height: var(--h); padding: 0 calc(var(--u) * 2.8); border-radius: calc(var(--u) * .6); font: 800 var(--t2)/1 var(--titre); letter-spacing: .07em; white-space: nowrap; color: #98a0a2; background: linear-gradient(170deg, #3a4245, #272d30); box-shadow: 0 0 0 1px #0a0c0d, inset 0 1px 0 rgba(255,255,255,.18), 0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(0,0,0,.6); transition: color .15s; }
-.plaquettes button:hover { color: #fff; } .plaquettes button:active { transform: translateY(1px); } .plaquettes [aria-checked="true"], .plaquettes [aria-checked="true"]:hover { color: #15191b; background: linear-gradient(170deg, #e6e9e9, #aeb4b5); text-shadow: 0 1px 0 rgba(255,255,255,.6); box-shadow: 0 0 0 1px #0a0c0d, inset 0 1px 0 #fff, 0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(0,0,0,.6); }
-.plaquettes button::before { --rivet: radial-gradient(circle at 40% 35%, #f2f3f3, #70787a 60%, #3c4346 62%, transparent 66%); content: ""; position: absolute; inset: 0 calc(var(--u) * .95); background: var(--rivet) 0 50% / calc(var(--u) * .95) calc(var(--u) * .95) no-repeat, var(--rivet) 100% 50% / calc(var(--u) * .95) calc(var(--u) * .95) no-repeat; }
-.plaquettes [data-neuf]::after { content: ""; position: absolute; right: calc(var(--u) * -.35); top: calc(var(--u) * -.35); width: calc(var(--u) * 1); height: calc(var(--u) * 1); border-radius: 50%; background: #ffc04a; box-shadow: 0 0 calc(var(--u) * 1) var(--right), 0 0 0 1px rgba(0,0,0,.55); } .plaquettes [aria-disabled="true"] { opacity: .45; }
+  position: absolute; transform: scale(calc(1 / var(--s))); transform-origin: 0 0; padding: var(--gou); }
+#sequence { left: var(--vx); top: var(--vy); width: var(--vl); height: var(--vh); } #module { left: var(--mx); top: var(--my); width: var(--ml); height: var(--mh); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--gou); }
+/* en tête : le nom gravé, une plaque d'aluminium rivetée, et le petit écran */
+.tete { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; gap: calc(var(--gou) * 1.2); height: var(--h); min-width: 0; }
+.gravee { --rivet: radial-gradient(circle closest-side at 44% 40%, #fff, #c9cecf 45%, #7d8587 85%, #3c4346 92% 104%, #0000 112%); position: relative; display: grid; place-items: center; padding: 0 calc(var(--u) * 2.8); border-radius: calc(var(--u) * .6); outline: none; font: 800 var(--t2)/1 var(--titre); letter-spacing: .07em; white-space: nowrap; color: #15191b; background: linear-gradient(170deg, #e6e9e9, #aeb4b5); text-shadow: 0 1px 0 rgba(255,255,255,.6); box-shadow: 0 0 0 1px #0a0c0d, inset 0 1px 0 #fff, 0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(0,0,0,.6); }
+.gravee::before { content: ""; position: absolute; inset: 0 calc(var(--u) * .95); background: var(--rivet) 0 50% / calc(var(--u) * .95) calc(var(--u) * .95) no-repeat, var(--rivet) 100% 50% / calc(var(--u) * .95) calc(var(--u) * .95) no-repeat; }
+.terminal .afficheur { --taille: var(--t3); margin: 0; min-width: 0; height: auto; padding: 0 var(--mar); border-radius: calc(var(--u) * .6); box-shadow: inset 0 2px 5px #000, 0 0 0 1px #0a0c0d, 0 0 0 calc(var(--u) * .22) #3b4245; }
+/* le loquet du second volet : le même poussoir que celui de la porte, plus petit */
+.volet .loquet { width: var(--flanc-v); height: calc(var(--u) * 19); --p: calc(var(--u) * .78); --l: calc(var(--u) * 4.4); }
+@supports (width: round(1.5px, 1px)) { .volet .loquet { --p: max(3px, round(calc(var(--u) * .78), 1px)); --l: round(calc(var(--u) * 4.4), 2px); } }
 
 /* ───────────── les zones ───────────── */
-.zones { grid-area: zones; min-height: 0; min-width: 0; } .face { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gou); } .face[hidden] { display: none; }
+.zones { height: 100%; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gou); }
 .pan { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--gou); }
 .zone { --z: #28505f; --filet: rgba(255,255,255,.34); position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--bas); padding: var(--mar); border-radius: calc(var(--u) * 1.3);
   background: linear-gradient(168deg, rgba(255,255,255,.1), transparent 45%, rgba(0,0,0,.2)), var(--z); box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.4), 0 0 0 1px #0a0c0d, 0 calc(var(--u) * .4) calc(var(--u) * .9) rgba(0,0,0,.55); }
@@ -261,13 +282,13 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .onglet { display: grid; place-items: center; height: var(--e); padding: 0 calc(var(--u) * .8); border-radius: calc(var(--u) * .35); background: #101314; color: #f6f5f0; font: 700 var(--t1)/1 var(--texte); letter-spacing: .05em; white-space: nowrap; box-shadow: 0 1px 0 rgba(255,255,255,.2), inset 0 1px 2px #000; }
 .case-t { position: relative; flex: 1; min-width: 0; display: grid; grid-template: var(--l) var(--e) / minmax(0, 1fr); gap: var(--g); place-items: center; }
 .rang { display: flex; }
-.grille { flex: 1; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / repeat(6, minmax(0, 1fr)); } .grille .case-t { grid-area: 3 / span 2; } .grille :is(#l-entry, #l-returnHome) { grid-area: 1 / span 3; }
+.grille { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto auto / repeat(6, minmax(0, 1fr)); } .grille .case-t { grid-area: 3 / span 2; } .grille :is(#l-entry, #l-returnHome) { grid-area: 1 / span 3; align-content: center; }
 /* AVANT et APRÈS comptent des passages : un seul titre pour les deux, entre deux filets */
-.couple { grid-area: 2 / 1 / 3 / 5; align-self: end; display: flex; align-items: center; gap: calc(var(--u) * .9); margin: 0 calc(var(--u) * 1) calc(var(--u) * .55); font: 700 var(--t1)/1 var(--texte); letter-spacing: .05em; color: #fff; } .couple::before, .couple::after { content: ""; flex: 1; height: calc(var(--u) * .55); border: solid rgba(255,255,255,.5); border-width: 1px 0 0 1px; translate: 0 50%; } .couple::after { border-width: 1px 1px 0 0; }
+.couple { grid-area: 2 / 1 / 3 / 5; display: flex; align-items: center; gap: calc(var(--u) * .9); margin: 0 calc(var(--u) * 1) calc(var(--u) * .55); font: 700 var(--t1)/1 var(--texte); letter-spacing: .05em; color: #fff; } .couple::before, .couple::after { content: ""; flex: 1; height: calc(var(--u) * .55); border: solid rgba(255,255,255,.5); border-width: 1px 0 0 1px; translate: 0 50%; } .couple::after { border-width: 1px 1px 0 0; }
 .terminal .lampe { --d: var(--l); }
 .lampe[data-c="blanc"] { --c: #eef3f5; } .lampe[data-c="bleu"] { --c: #58a6ff; } .lampe[data-c="rouge"] { --c: #ff4a3c; } .lampe[data-c="ambre"] { --c: var(--right); } .lampe[data-c="vert"] { --c: var(--left); }
 .duo { flex: 1; min-width: 0; min-height: 0; display: flex; gap: var(--gou); }
-[data-face="liaison"] { --l: calc(var(--u) * 7.2); --g: var(--u); } [data-face="liaison"] .pan { display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); } [data-face="liaison"] .case-t { grid-template-rows: minmax(0, 1fr) var(--e); }
+#module .zones { --l: calc(var(--u) * 7.2); --g: var(--u); } #module .pan { display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); } #module .case-t { grid-template-rows: minmax(0, 1fr) var(--e); }
 
 /* le tracé : deux voies, y1 et y2, sur la première et la dernière rangée */
 .trace { --y1: calc(var(--l) / 2); --y2: calc(100% - var(--e) - var(--g) - var(--l) / 2); position: relative; flex: 1; min-height: 0; }
@@ -323,9 +344,6 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .lampe.sombre { --c: #2c3235; }
 .sombre .verre { background: radial-gradient(circle closest-side, #30373a, #23292b 62%, #171b1d); box-shadow: inset 0 0 0 max(1.5px, calc(var(--u) * .24)) #c24a3f; } .sombre:hover:not([aria-disabled="true"]) .verre { filter: brightness(1.2); }
 
-/* d'une rubrique à l'autre, les zones arrivent du côté de la touche ; l'intérieur s'éclaire quand la porte s'écarte */
-.zones[data-vers] .face .pan { animation: arrive .3s cubic-bezier(.2,.8,.3,1) backwards; } .zones[data-vers] .pan + .pan { animation-delay: .05s; } @keyframes arrive { from { opacity: 0; transform: translateX(calc(var(--u) * var(--cote, 6))); } } .zones[data-vers="conduite"] { --cote: -6; }
-
 /* ───────────── les fenêtres : une plaque de plus, posée devant ───────────── */
 .fenetre-service { width: min(440px, 100vw - 24px); margin: auto; padding: 24px; border: 0; border-radius: 12px; color: var(--grave); background: linear-gradient(170deg, var(--plaque-2), var(--plaque) 55%); box-shadow: 0 0 0 1px #000, inset 0 0 0 7px transparent, 0 0 0 7px #bfc4c5, 0 0 0 8px #6f7577, 0 30px 70px #000; }
 .fenetre-service::backdrop { background: rgba(8,10,11,.72); }
@@ -336,29 +354,29 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .secret { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; } .fenetre-service .actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 .fenetre-service .btn { min-height: 44px; padding: 0 18px; border-radius: 3px; background: linear-gradient(#f4f3ee, #cfd0cb); color: #101416; font: 700 14px/1 var(--texte); letter-spacing: .03em; box-shadow: 0 0 0 1px #000, inset 0 1px 0 #fff; } .fenetre-service .btn.trait { background: linear-gradient(#3a4144, #262b2e); color: var(--grave); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255,255,255,.2); } .fenetre-service .btn[aria-disabled] { opacity: .6; }
 
-/* ───────────── téléphone : les zones défilent, l'écran reste dessous ───────────── */
+/* ───────────── téléphone : une colonne ; si l'écran est trop petit, les zones défilent sous l'en-tête ───────────── */
 @media (orientation: portrait) {
-  .boite { --u: calc(100cqw / 62); --s: .82; --l: 62; --fx: -72; --fl: 86; --hg: 9.2; }
-  .terminal { --c: calc(100cqw / 62); --u: calc(var(--c) * var(--s) / .86); --mar: calc(var(--u) * 1.5); --bas: calc(var(--u) * 1.6); --t1: max(10px, calc(var(--u) * 1.65)); --t2: max(12px, calc(var(--u) * 2.1)); --t3: max(14px, calc(var(--u) * 2.4)); --l: calc(var(--u) * 7); --e: calc(var(--t1) + var(--u) * 1.3); --g: calc(var(--u) * .9); --h: max(42px, calc(var(--u) * 7.2)); left: calc(var(--c) * 2.05); top: calc(var(--c) * 2.5); grid-template: "tete" auto "zones" minmax(0, 1fr) "dit" calc(var(--u) * 6.6) / minmax(0, 1fr); }
+  .boite { --u: calc(100cqw / 62); --l: 62; --fx: -72; --fl: 86; --hg: 9.2; --bx: calc(var(--u) * 1.35); --flanc-v: calc(var(--u) * 5.4); --px: -13.95; --py: 42.33%; --pl: 6.96; --ph: 14.3%; } .film.du-volet, .ombre-volet { --l: 59.3; --fx: -69.3; --fl: 83.3; }
+  .gonds::before, .gonds::after { background-image: url("images/porte/haute-gond.webp"); }
+  .terminal { --c: calc(100cqw / 62); --u: calc(var(--c) * var(--s) / .86); --mar: calc(var(--u) * 1.4); --bas: calc(var(--u) * 1.1); --t1: max(10px, calc(var(--u) * 1.65)); --t2: max(12px, calc(var(--u) * 2.1)); --t3: max(14px, calc(var(--u) * 2.4)); --l: calc(var(--u) * 7); --e: calc(var(--t1) + var(--u) * 1.1); --g: calc(var(--u) * .7); --h: max(34px, calc(var(--u) * 6.1)); --lr: clamp(35px, calc(var(--u) * 6.5), 48px); }
   .caisse::before { inset: calc(var(--u) * .9); } .fond { inset: calc(var(--u) * 1.1); border-width: calc(var(--u) * 1.4) calc(var(--u) * .95) calc(var(--u) * 1.75); } .ombre-porte { inset: calc(var(--u) * 1.1); }
-  .terminal header { display: contents; } .titre { grid-area: tete; max-width: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; align-self: start; gap: calc(var(--u) * 1.4); margin-bottom: calc(var(--h) + var(--gou)); } .terminal h2 { font-size: calc(var(--u) * 2.8); }
-  .plaquettes { grid-area: tete; align-self: end; display: grid; } .plaquettes button { padding: 0; } .terminal .afficheur { grid-area: dit; height: auto; }
-  .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.5); pointer-events: auto; } .face { height: auto; min-height: 100%; display: flex; flex-direction: column; } .face .pan { display: contents; } .test { order: 2; } .zones[data-vers] .zone { animation: arrive .3s cubic-bezier(.2,.8,.3,1) backwards; }
-  .zone, .test, .validation { flex: 1 0 auto; } .zone h3 i { height: calc(var(--u) * 1.2); }
-  .trace { --l: calc(var(--u) * 6); flex: none; height: calc((var(--l) + var(--g) + var(--e)) * 2 + var(--u) * 2.4); } .fixe { --x: 58%; } :is(.place, .fixe, .rang) .onglet { padding-inline: calc(var(--u) * .6); }
-  .grille { grid-template: none; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: calc(var(--u) * 2.2); } .grille .case-t, .grille :is(#l-entry, #l-returnHome) { grid-area: auto; } .couple, .grille #l-timeoutS { grid-area: auto / 1 / auto / -1; } .couple { margin: 0 calc(var(--u) * 5) calc(var(--u) * -1); }
-  .terminal .selecteur { --d: var(--l); } .grille #l-entry { column-gap: calc(var(--u) * .9); } .roue { width: calc(var(--u) * 17); height: 44px; } .grille :is(#l-before, #l-after, #l-timeoutS) { grid-template-rows: 44px var(--e); } .levier { gap: calc(var(--u) * 1.4); }
-  .boite .retour { left: calc(var(--u) * -13.95); top: 42.33%; width: calc(var(--u) * 6.96); height: 14.3%; }
-  .champ-nom { margin-bottom: 0; } .fil { padding-block: calc(var(--u) * .6); } .fil span { width: calc(var(--u) * 12.4); } .duo { flex: 1 0 auto; } [data-face="liaison"] .case-t { grid-template-rows: var(--l) var(--e); }
+  .volet .loquet { height: calc(var(--u) * 17); --p: calc(var(--u) * .72); --l: calc(var(--u) * 3.8); } .volet .loquet::before { content: ""; position: absolute; inset: -12px -6px -12px -6px; }
+  .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.5); display: flex; flex-direction: column; } .zones .pan { display: contents; } .test { order: 2; }
+  .zone, .test, .validation { flex: 1 0 auto; } .zone h3 i { height: calc(var(--u) * 1.2); } .gravee { padding-inline: calc(var(--u) * 2.9); }
+  .trace { --l: calc(var(--u) * 6); flex: none; height: calc((var(--l) + var(--g) + var(--e)) * 2 + var(--u) * 1); } .fixe { --x: 58%; } :is(.place, .fixe, .rang) .onglet { padding-inline: calc(var(--u) * .6); }
+  .grille { grid-template-rows: none; row-gap: calc(var(--u) * .9); } .couple { margin: 0 calc(var(--u) * 2) calc(var(--u) * -.5); }
+  .terminal .selecteur { --d: var(--l); } .grille #l-entry { column-gap: calc(var(--u) * .7); } .roue { width: calc(var(--u) * 12.9); height: var(--lr); padding: calc(var(--u) * .4); gap: calc(var(--u) * .3); grid-template-columns: 1fr .85fr 1fr; } #t-timeoutS { grid-template-columns: 1fr 1.75fr 1fr; } #t-timeoutS output { font-size: max(12px, calc(var(--u) * 2.1)); } .grille :is(#l-before, #l-after, #l-timeoutS) { grid-template-rows: var(--lr) var(--e); } .levier { gap: calc(var(--u) * 1.1); }
+  .champ-nom { margin-bottom: 0; } .fil { padding-block: calc(var(--u) * .6); } .fil span { width: calc(var(--u) * 12.4); } .duo { flex: 1 0 auto; } #module .case-t { grid-template-rows: var(--l) var(--e); }
+  [data-pose="2"]:not(.simple) .retour { --px: -11.69; --py: calc(var(--bx) + (100% - var(--bx) * 2) * .353); --pl: 6.36; --ph: calc((100% - var(--bx) * 2) * .1235); }
 }
-/* téléphone couché : les zones défilent aussi, les légendes gardent leur taille */
+/* téléphone couché : les légendes gardent leur taille */
 @media (orientation: landscape) and (max-height: 520px) {
-  .terminal { --t1: 10px; --t2: 11.5px; --t3: 14px; --l: 30px; --g: 5px; --e: 17px; --mar: 8px; --bas: 7px; } .terminal header { gap: var(--gou); } .plaquettes button { padding: 0 8px; letter-spacing: .03em; } .plaquettes button::before { content: none; }
-  .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.3); } .face { height: auto; min-height: 100%; } .zone, .duo, .test, .validation { flex: 1 0 auto; } .trace { flex: none; height: 118px; } :is(.rang, .place, .fixe) .onglet { letter-spacing: 0; padding-inline: 3px; } .rang .onglet { font-size: 9.5px; }
-  .grille { grid-template: none; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 11px; } .grille .case-t, .grille :is(#l-entry, #l-returnHome) { grid-area: auto; } .couple, .grille #l-timeoutS { grid-area: auto / 1 / auto / -1; } .couple { margin: 0 24px -5px; } .roue { width: 84px; } .levier { gap: 8px; } #l-returnHome .onglet { letter-spacing: 0; padding-inline: 3px; } [data-face="liaison"] .case-t { grid-template-rows: var(--l) var(--e); }
+  .terminal { --t1: 10px; --t2: 11.5px; --t3: 14px; --l: 30px; --g: 5px; --e: 17px; --mar: 8px; --bas: 7px; } .gravee { padding-inline: calc(var(--u) * 2.9); }
+  .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.3); height: 100%; } .zone, .duo, .test, .validation { flex: 1 0 auto; } .trace { flex: 1 0 118px; } :is(.rang, .place, .fixe) .onglet { letter-spacing: 0; padding-inline: 3px; } .rang .onglet { font-size: 9.5px; }
+  .roue { width: 84px; } .levier { gap: 8px; } #l-returnHome .onglet { letter-spacing: 0; padding-inline: 3px; } #module .case-t { grid-template-rows: var(--l) var(--e); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .levier b::before, .levier b::after, .retour img { transition: none; } .zones[data-vers] .face .pan, .zones[data-vers] .zone { animation: none; }
+  .levier b::before, .levier b::after, .retour img, .revers::before { transition: none; }
   /* sans clignotement : une veilleuse, cerclée de blanc */
   .terminal .lampe.lent .verre::before { animation: none; opacity: .5; } .terminal .lampe.lent::after { opacity: 1; background: #fff; }
 }
@@ -376,18 +394,39 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 
 <div class="cadre">
 <div class="boite" id="boite">
-  <!-- derrière la porte : le terminal de configuration (terminal.js, terminal.css) -->
-  <i class="ombre-page" aria-hidden="true"></i><div class="caisse" aria-hidden="true"><i class="fond"></i></div><i class="gonds" aria-hidden="true"></i>
-  <div class="volet"><section class="terminal" id="terminal" aria-labelledby="t-titre" inert>
-    <header>
-      <div class="titre"><h2 id="t-titre" tabindex="-1">…</h2><p id="t-nomme"></p></div>
-      <p class="afficheur" id="t-dit" aria-hidden="true"></p>
-      <div class="plaquettes" id="t-faces" role="radiogroup" aria-label="Rubrique"><button type="button" role="radio" data-v="conduite" data-libelle="reglages"></button><button type="button" role="radio" data-v="liaison" data-libelle="module"></button></div>
-    </header>
+  <i class="ombre-page" aria-hidden="true"></i><div class="caisse" aria-hidden="true"><i class="fond"></i></div>
 
-    <div class="zones" id="zones">
-      <div class="face" data-face="conduite">
+  <!-- au fond de la caisse, sous le second volet : le module (terminal.js, terminal.css) -->
+  <div class="decoupe" id="d-module"><section class="terminal" id="module" aria-labelledby="t-titre-module" inert>
+    <header class="tete"><h2 class="gravee" id="t-titre-module" data-libelle="module" tabindex="-1"></h2><p class="afficheur" id="t-dit-module" aria-hidden="true"></p></header>
+    <div class="face zones">
+      <div class="pan">
+        <section class="zone liaison" id="z-liaison" aria-labelledby="t-lien"><h3><i></i><span id="t-lien" data-libelle="lien"></span><i></i></h3>
+          <div class="fil" id="t-fil" aria-hidden="true"><span>MODULE</span><i><b></b></i><span>SERVEUR</span></div><p class="matricule" id="t-numero"></p></section>
+        <section class="zone nom" id="z-nom" aria-label="Nom"><h3><i></i><span>NOM</span><i></i></h3>
+          <div class="champ-nom"><input id="t-nom" maxlength="32" autocomplete="off" spellcheck="false" aria-label="Nom"><button type="button" class="legende-lumineuse" id="t-enregistre">ENREGISTRER</button></div></section>
+      </div>
+      <div class="pan">
+        <div class="duo">
+        <section class="zone wifi" id="z-wifi" aria-label="Wi-fi"><h3><i></i><span>WI-FI</span><i></i></h3>
+          <div class="case-t" id="l-wifi"><button type="button" class="lampe" id="t-wifi" data-c="bleu" aria-label="Changer de Wi-Fi"><i class="verre"></i></button><span class="onglet" id="e-wifi" aria-hidden="true">CHANGER</span></div></section>
+        <section class="zone maj" id="z-maj" aria-label="Mise à jour"><h3><i></i><span>MISE À JOUR</span><i></i></h3>
+          <div class="case-t" id="l-maj"><button type="button" class="lampe" id="t-maj" data-c="vert" aria-label="À jour"><i class="verre"></i></button><span class="onglet" id="e-maj" aria-hidden="true">À JOUR</span></div></section>
+        <section class="zone cote" id="z-cote" aria-label="À traiter" hidden><h3><i></i><span>À TRAITER</span><i></i></h3>
+          <div class="case-t" id="l-cote"><button type="button" class="lampe" id="t-cote" data-c="blanc" aria-label="Remettre à traiter"><i class="verre"></i></button><span class="onglet" aria-hidden="true">REMETTRE</span></div></section>
+        </div>
+        <section class="zone retire" id="z-retire" aria-label="Retirer"><h3><i></i><span>RETIRER</span><i></i></h3>
+          <div class="case-t" id="l-retire"><button type="button" class="lampe sombre" id="t-retire" aria-label="Retirer le module"><i class="verre"></i></button><span class="onglet" aria-hidden="true">LE MODULE</span></div></section>
+      </div>
+    </div>
+  </section></div>
+
+  <!-- derrière la porte : le second volet, la séquence. Un panneau comme elle, avec ses gonds et son loquet -->
+  <div class="decoupe" id="d-sequence"><div class="volet" id="volet">
+    <section class="terminal" id="sequence" aria-labelledby="t-titre-sequence" inert>
+      <div class="face zones">
         <div class="pan">
+          <header class="tete"><h2 class="gravee" id="t-titre-sequence" data-libelle="reglages" tabindex="-1"></h2><p class="afficheur" id="t-dit-sequence" aria-hidden="true"></p></header>
           <!-- où est posé le second détecteur : on allume sa place sur le tracé -->
           <section class="zone detecteur" id="z-detecteur" aria-label="Second détecteur"><h3><i></i><span>DÉTECTEUR 2</span><i></i></h3>
             <div class="trace" id="t-places" role="radiogroup" aria-label="Second détecteur">
@@ -410,38 +449,15 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
             <div class="rang"><div class="case-t"><button type="button" class="lampe" id="t-annule" data-c="blanc" aria-label="Annuler"><i class="verre"></i></button><span class="onglet" aria-hidden="true">ANNULER</span></div><div class="case-t"><button type="button" class="lampe" id="t-applique" data-c="vert" aria-label="Appliquer"><i class="verre"></i></button><span class="onglet" aria-hidden="true">APPLIQUER</span></div></div></section>
         </div>
       </div>
-
-      <div class="face" data-face="liaison">
-        <div class="pan">
-          <section class="zone liaison" id="z-liaison" aria-labelledby="t-lien"><h3><i></i><span id="t-lien" data-libelle="lien"></span><i></i></h3>
-            <div class="fil" id="t-fil" aria-hidden="true"><span>MODULE</span><i><b></b></i><span>SERVEUR</span></div><p class="matricule" id="t-numero"></p></section>
-          <section class="zone nom" id="z-nom" aria-label="Nom"><h3><i></i><span>NOM</span><i></i></h3>
-            <div class="champ-nom"><input id="t-nom" maxlength="32" autocomplete="off" spellcheck="false" aria-label="Nom"><button type="button" class="legende-lumineuse" id="t-enregistre">ENREGISTRER</button></div></section>
-        </div>
-        <div class="pan">
-          <div class="duo">
-          <section class="zone wifi" id="z-wifi" aria-label="Wi-fi"><h3><i></i><span>WI-FI</span><i></i></h3>
-            <div class="case-t" id="l-wifi"><button type="button" class="lampe" id="t-wifi" data-c="bleu" aria-label="Changer de Wi-Fi"><i class="verre"></i></button><span class="onglet" id="e-wifi" aria-hidden="true">CHANGER</span></div></section>
-          <section class="zone maj" id="z-maj" aria-label="Mise à jour"><h3><i></i><span>MISE À JOUR</span><i></i></h3>
-            <div class="case-t" id="l-maj"><button type="button" class="lampe" id="t-maj" data-c="vert" aria-label="À jour"><i class="verre"></i></button><span class="onglet" id="e-maj" aria-hidden="true">À JOUR</span></div></section>
-          <section class="zone cote" id="z-cote" aria-label="À traiter" hidden><h3><i></i><span>À TRAITER</span><i></i></h3>
-            <div class="case-t" id="l-cote"><button type="button" class="lampe" id="t-cote" data-c="blanc" aria-label="Remettre à traiter"><i class="verre"></i></button><span class="onglet" aria-hidden="true">REMETTRE</span></div></section>
-          </div>
-          <section class="zone retire" id="z-retire" aria-label="Retirer"><h3><i></i><span>RETIRER</span><i></i></h3>
-            <div class="case-t" id="l-retire"><button type="button" class="lampe sombre" id="t-retire" aria-label="Retirer le module"><i class="verre"></i></button><span class="onglet" aria-hidden="true">LE MODULE</span></div></section>
-        </div>
-      </div>
-    </div>
-
-  </section></div>
-
-  <i class="ombre-porte" aria-hidden="true"></i>
+    </section>
+    <button type="button" class="loquet" id="loquet-volet" aria-label="Module, ouvrir le volet" title="Module" inert><i class="poussoir"><i></i></i></button>
+    <i class="lueur" aria-hidden="true"></i>
+  </div></div>
+  <!-- l'ombre du volet qui tourne, sur ce qu'il découvre ; les gonds de la porte et ceux du second volet -->
+  <i class="ombre-porte" aria-hidden="true"></i><i class="gonds" aria-hidden="true"></i><i class="gonds du-volet" aria-hidden="true"></i>
   <!-- la porte : la face avant du boîtier, sa tranche ; son revers est rendu d'avance (images/porte) -->
   <div class="battant" id="battant">
 <main class="boitier coffret" id="boitier" aria-labelledby="type nom">
-  <i class="vis" style="--x:0;--y:0;--a:25deg"></i><i class="vis" style="--x:.5;--y:0;--a:80deg"></i><i class="vis" style="--x:1;--y:0;--a:140deg"></i>
-  <i class="vis" style="--x:0;--y:1;--a:100deg"></i><i class="vis" style="--x:.5;--y:1;--a:10deg"></i><i class="vis" style="--x:1;--y:1;--a:60deg"></i>
-
   <!-- la fenêtre : le vrai module vu de dessus, et ce qu'il dit -->
   <section class="fenetre" aria-label="État du module">
     <div class="vitre"><div class="scene" id="vue" role="img"><canvas id="scene"></canvas><canvas class="attente" id="scene-attente" width="960" height="540"></canvas></div></div>
@@ -495,8 +511,13 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
   <button type="button" class="loquet" id="loquet" aria-label="Réglages, ouvrir le boîtier" title="Réglages"><i class="poussoir"><i></i></i></button>
 </main><i class="lueur" aria-hidden="true"></i>
   </div><canvas class="tranche" width="1" height="1" aria-hidden="true"></canvas>
+  <!-- les revers, rendus d'avance : celui de la porte, puis celui du second volet, qui se rabat par-dessus avec son ombre -->
   <div class="film" id="film" aria-hidden="true"></div>
-  <button type="button" class="retour" id="t-retour" aria-label="Fermer le boîtier" title="Fermer" inert></button>
+  <i class="ombre-volet" aria-hidden="true"></i>
+  <div class="film du-volet" id="film-volet" aria-hidden="true"></div>
+  <!-- revenir d'un niveau : tout le volet ouvert, ou sa poignée -->
+  <button type="button" class="revers" id="t-revers" inert></button>
+  <button type="button" class="retour" id="t-retour" inert></button>
 </div>
 </div>
 
@@ -1195,7 +1216,7 @@ var ABSENT = [
 var motOrdre = (o) => o.cmd === "set_config" ? "N\u2019a pas r\xE9pondu \xE0 ton r\xE9glage." : `N\u2019a pas r\xE9pondu \xE0 ton ordre : ${{ release_stop: "r\xE9armer", reset_sequence: "VOIE LIBRE", sim_pass: "test" }[o.cmd] || dans(COTE, o.position) || "commande"}.`;
 function regle(m, x) {
   const e = lis(m, { ...x, perdu: false }), { s, c, actif: actif3, position } = e, v = m.suivi || {}, vus2 = x.vus || {}, { t: t2 } = x;
-  const r = (rang2, niveau, dit, actions, depuis = 0) => ({ id: m.id, rang: rang2, niveau, dit, actions, depuis });
+  const r = (rang2, niveau3, dit, actions, depuis = 0) => ({ id: m.id, rang: rang2, niveau: niveau3, dit, actions, depuis });
   if (e.nonConfirme) return r(1, 1, "L\u2019arr\xEAt n\u2019est pas confirm\xE9. Coupe l\u2019alimentation du module.", [{ genre: "btn", fait: "stop", texte: "Renvoyer l\u2019arr\xEAt", appui: true }]);
   if (e.enLigne && e.arret) {
     const suite2 = s.train ? " Un train est encore sur le switch." : position === "unknown" ? " La table s\u2019est arr\xEAt\xE9e en route." : "";
@@ -1223,6 +1244,10 @@ function regle(m, x) {
   }
   return null;
 }
+var motEtape = (q) => {
+  const passage = q.needed ? `passage ${q.seen || 0} sur ${q.needed}` : "";
+  return q.waiting === "release" ? "attend le d\xE9tecteur 2" : dans({ counting: passage, leaving: passage, clearing: "le train d\xE9gage", homing: "le train d\xE9gage", switching: "changement de voie", returning: "retour" }, q.stage) || "";
+};
 function mots(m, x, r = regle(m, x)) {
   const e = lis(m, { ...x, perdu: false }), q = e.seq || {};
   if (e.genre === "hors") {
@@ -1249,13 +1274,16 @@ function mots(m, x, r = regle(m, x)) {
   }
   if (r?.rang === 3) return "Train bloqu\xE9";
   if (r?.rang === 8) return "Attend la voie libre";
-  if (e.genre === "sequence") {
-    if (q.waiting === "release") return "S\xE9quence, attend le d\xE9tecteur 2";
-    const passage = q.needed ? `S\xE9quence, passage ${q.seen || 0} sur ${q.needed}` : "S\xE9quence";
-    return dans({ counting: passage, leaving: passage, clearing: "S\xE9quence, le train d\xE9gage", homing: "S\xE9quence, le train d\xE9gage", switching: "S\xE9quence, changement de voie", returning: "S\xE9quence, retour" }, q.stage) || "S\xE9quence";
-  }
+  if (e.genre === "sequence") return ["S\xE9quence", motEtape(q)].filter(Boolean).join(", ");
   if (e.genre === "train") return "Train d\xE9tect\xE9";
   return { 9: "Mauvais d\xE9part", 10: "S\xE9quence abandonn\xE9e", 11: "D\xE9tecteur muet" }[r?.rang] || "Pr\xEAt";
+}
+function motsSequence(m, x, r = regle(m, x)) {
+  const e = lis(m, { ...x, perdu: false }), { c } = e, etape = e.seq && ["sequence", "bouge"].includes(e.genre) ? motEtape(e.seq) || "en cours" : "";
+  if (etape && r?.rang !== 3 && r?.rang !== 5) return etape[0].toUpperCase() + etape.slice(1);
+  if (e.genre !== "pret" || r || !m.config) return mots(m, x, r);
+  if (!e.auto) return "En pause, mode MANU";
+  return dans(COTE, c.entry) ? `Attend un train sur ${COTE[c.entry]}` : "Attend un train";
 }
 var placeDe = (c) => c.sensor2 === "zone" ? dans(COTE, c.sensor2Branch) ? "zone-" + c.sensor2Branch : "zone" : c.sensor2 || "off";
 
@@ -2011,17 +2039,6 @@ var siLibre = (f) => (...a) => {
   const n = fige();
   n ? refus(n) : f(...a);
 };
-var faces = [...t("faces").children];
-var rubrique = (m) => m && !aiguillage(m) ? "liaison" : lisAdresse(location).section === "module" ? "liaison" : "conduite";
-radios(t("faces"), faces, (b) => {
-  const f = b.dataset.v;
-  if (!courant || f === rubrique(courant)) return;
-  if (!aiguillage(courant)) return refus("Rien \xE0 r\xE9gler");
-  finEssai();
-  history.replaceState(history.state, "", location.pathname + location.search + lienModule(courant.id, f === "liaison" ? "module" : "sequence"));
-  pose($("zones"), "data-vers", f);
-  change();
-});
 var places = [...t("places").querySelectorAll("[role=radio]")];
 radios(t("places"), places, siLibre((b) => {
   const v = b.dataset.place;
@@ -2150,8 +2167,10 @@ t("essai").addEventListener("click", () => {
   const non2 = nonSuite();
   non2 ? refus(non2) : lanceEssai(courant);
 });
-function quitteTerminal() {
+function quitteSequence() {
   finEssai();
+}
+function quitteTerminal() {
   nomTouche = false;
 }
 var simple = (texte) => /^(Hors ligne|Pas encore vu)/.test(texte) ? "Hors ligne" : texte;
@@ -2167,21 +2186,12 @@ var neuf = (e, oui) => pose(e, "data-neuf", oui);
 function dessineTerminal(m, x) {
   if (courant !== m) nomTouche = false;
   courant = m;
-  const e = lu = lis(m, x), r = x.perdu ? null : regle(m, x), dit = notif(e) || ditIci(m, OU) || ditIci(m, "panneau"), type = sorte(m).nom, estVoie = aiguillage(m), attente = change_(m), envoi = m.envoi?.cle === "reglage";
-  const face = rubrique(m), arret = e.arret || e.nonConfirme;
-  pose($("terminal"), "data-rubrique", face);
-  pose($("terminal"), "data-ton", !e.enLigne ? "hors" : arret ? "arret" : null);
-  for (const c of $("terminal").querySelectorAll("[data-face]")) cache(c, c.dataset.face !== face);
-  coche(faces, faces.find((b) => b.dataset.v === face));
-  neuf(faces[0], attente && face === "liaison");
-  inerte(faces[0], !estVoie);
-  ecrit(t("titre"), type);
-  ecrit(t("nomme"), m.nom || m.titre);
-  affiche(
-    t("dit"),
-    dit || (envoi ? "Envoi\u2026" : x.perdu ? "Serveur injoignable" : e.arret ? "Arr\xEAt d\u2019urgence, r\xE9arme devant" : face === "conduite" && attente && e.genre === "pret" ? "\xC0 appliquer" : face === "liaison" && e.enLigne && !arret && e.maj === null ? "En ligne" : simple(mots(m, x, r))),
-    dit ? "" : x.perdu || arret ? "arret" : !e.enLigne ? "hors" : ""
-  );
+  const e = lu = lis(m, x), r = x.perdu ? null : regle(m, x), dit = notif(e) || ditIci(m, OU) || ditIci(m, "panneau"), estVoie = aiguillage(m), attente = change_(m), envoi = m.envoi?.cle === "reglage";
+  const arret = e.arret || e.nonConfirme, ton = !e.enLigne ? "hors" : arret ? "arret" : null;
+  for (const [ou, repos2] of [["sequence", () => attente && e.genre === "pret" ? "\xC0 appliquer" : motsSequence(m, x, r)], ["module", () => e.enLigne && !arret && e.maj === null ? "En ligne" : mots(m, x, r)]]) {
+    pose($(ou), "data-ton", ton);
+    affiche(t("dit-" + ou), dit || (envoi ? "Envoi\u2026" : x.perdu ? "Serveur injoignable" : e.arret ? "Arr\xEAt d\u2019urgence, r\xE9arme devant" : simple(repos2())), dit ? "" : x.perdu || arret ? "arret" : !e.enLigne ? "hors" : "");
+  }
   peins(m.config ? saisie(m) : {}, m, !!fige());
   const nonReglage = bloque(e, "reglage");
   touche("annule", { on: attente && !envoi, bloquee: !attente || envoi });
@@ -2244,47 +2254,103 @@ function peins(c, m, bloquee) {
 
 // D:/Documents/EasyEDA-Pro/projects/Microcoaster_claude/github/Switch-Track/tools/poste/porte.js
 var boite = $("boite");
-var film = $("film");
-var loquet = $("loquet");
+var poignee = $("t-retour");
 var de = (s) => boite.querySelector(s);
 var calme3 = matchMedia("(prefers-reduced-motion: reduce)");
 var debout = matchMedia("(orientation: portrait)");
 var rad = (a) => a * Math.PI / 180;
 var borne = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 var doux2 = (x) => x * x * (3 - 2 * x);
+var mele = (a, b, t2) => a + (b - a) * t2;
 var EP = 2.4;
 var COIN = 3.4;
 var FIN2 = 180;
-var LOIN = 140;
 var PLANS = { large: { l: 130, p: 300, s: 0.86, mini: 690 }, haute: { l: 62, p: 170, s: 0.84, mini: 292 } };
 var nomPlan = () => debout.matches ? "haute" : "large";
-var monte = "";
+var VOLETS = [
+  { face: $("battant"), film: $("film"), loquet: $("loquet"), get sous() {
+    return $(boite.classList.contains("simple") ? "d-module" : "d-sequence");
+  }, dos: de(".ombre-page"), bord: { large: 0, haute: 0 }, rebord: 198, loin: 140, tient: { large: 0, bord: 0, haute: 14.6 }, noms: () => debout.matches ? "haute" : rogne ? "bord" : "large" },
+  { face: $("volet"), film: $("film-volet"), loquet: $("loquet-volet"), sous: $("d-module"), dos: de(".ombre-volet"), bord: { large: 1.9, haute: 1.35 }, rebord: 172, loin: 50, tient: { large: 20, haute: 12.8 }, noms: () => debout.matches ? "volet-haute" : "volet-large" }
+];
+VOLETS.forEach((v) => {
+  v.lueur = v.face.querySelector(".lueur");
+  v.fini = new Image();
+  v.toile = document.createElement("canvas");
+  v.encre = v.toile.getContext("2d");
+  v.vues = [];
+  v.monte = "";
+  v.posee = -1;
+});
+var largeur = (v) => PLANS[nomPlan()].l - 2 * v.bord[nomPlan()];
+var FACE = { s: 1, x: 0, y: 0 };
+var BANDE = 0.14;
+var BANDE_MAX = 0.3;
 var route = null;
-var recul = 1;
-var glisse = 0;
-var leve = 0;
+var niveau = 0;
+var vise = 0;
+var loin = FACE;
+var pres = FACE;
+var ecart = FACE;
 var rogne = false;
+var mesures = null;
 function cale() {
   if (route) return;
-  const plan = PLANS[nomPlan()], { l, s } = plan, page2 = document.documentElement.clientWidth, cs = getComputedStyle(boite), w = parseFloat(cs.width), mini = page2 < 1250 ? plan.mini : 0, marge = Math.max(7, page2 * 8e-3), total = 2 * w;
-  const juste = (page2 - 2 * marge) / total;
-  recul = Math.min(s, Math.max(juste, mini / w));
+  const plan = PLANS[nomPlan()], { l, s } = plan, html = document.documentElement, page = html.clientWidth, haut = html.clientHeight, cs = getComputedStyle(boite), w = parseFloat(cs.width), h = parseFloat(cs.height), u = w / l;
+  const cadre = boite.parentElement, r = cadre.getBoundingClientRect(), droite2 = r.right, y0 = r.top + parseFloat(getComputedStyle(cadre).paddingTop), milieu = y0 + h / 2;
+  const mini = page < 1250 ? plan.mini : 0, marge = Math.max(7, page * 8e-3), juste = (page - 2 * marge) / (2 * w), recul = Math.min(s, Math.max(juste, mini / w));
   rogne = recul > juste + 2e-3;
-  const u = w / l, r = boite.getBoundingClientRect(), pose2 = boite.classList.contains("ouverte"), droite2 = r.right - (pose2 ? glisse : 0), haut = r.top + r.height / 2 - (pose2 ? leve : 0) - parseFloat(cs.height) * recul / 2;
-  glisse = rogne ? (page2 - w) / 2 - marge : (total * recul - w) / 2;
-  const [tx, ty, h] = l > 100 ? [3.55, 2.7, 5.65] : [2.05, 2.5, 5.35], x = droite2 + glisse - w * recul + tx * u * recul, y = haut + ty * u * recul;
-  glisse += Math.round(x) - x;
-  leve = Math.round(y) - y;
-  boite.style.setProperty("--s", recul.toFixed(4));
-  for (const [k, v] of [["--gou", Math.max(6, u * recul * 1.4)], ["--tl", (w - 2 * tx * u) * recul], ["--th", parseFloat(cs.height) * recul - h * u * recul]]) boite.style.setProperty(k, Math.round(v) + "px");
-  boite.style.setProperty("--tx", glisse + "px");
-  boite.style.setProperty("--ty", leve + "px");
+  loin = { s: recul, x: rogne ? (page - w) / 2 - marge : (2 * w * recul - w) / 2, y: 0 };
+  const tient = Math.max(...VOLETS.map((v) => v.tient[v.noms().replace("volet-", "")] + v.bord[nomPlan()])), dessus = Math.min(de0(".haut").bottom, y0), dessous = haut - marge, libre = dessous - dessus;
+  const z = Math.max(recul, Math.min((page - marge) * (1 - BANDE) / w, (page - marge) / (w + (tient + marge / u) * u), libre / h));
+  const W = w * z, demi = h * z / 2, bout = Math.min(page - marge, page * BANDE_MAX + W);
+  pres = { s: z, x: bout - droite2, y: demi * 2 <= libre ? borne(milieu, dessus + demi, dessous - demi) - milieu : 0 };
+  mesures = { plan, l, w, h, u, droite: droite2, milieu, page, haut, marge, centre: page / 2 };
+  ecart = prendsDuChamp();
   boite.classList.toggle("rogne", rogne);
-  if (monte) monteFilm();
+  const met = (k, v) => boite.style.setProperty(k, v), gx = droite2 + pres.x - W, gy = milieu + pres.y - demi;
+  met("--s", z.toFixed(4));
+  met("--tx", pres.x + "px");
+  met("--ty", pres.y + "px");
+  met("--gou", Math.round(Math.max(6, u * z * 1.4)) + "px");
+  const b = VOLETS[1].bord[nomPlan()], large = l > 100;
+  for (const [n, x0, y1, x1, y2] of [["v", b + (large ? 1.2 : 0.9), b + (large ? 1.2 : 0.9), b + (large ? 7.4 : 5.6), b + (large ? 1.2 : 0.9)], ["m", large ? 3.55 : 2.05, large ? 2.7 : 2.5, large ? 3.55 : 2.05, large ? 2.95 : 2.85]]) {
+    const X = Math.round(gx + x0 * u * z), Y = Math.round(gy + y1 * u * z), sur = n === "v" ? b * u : 0;
+    met(`--${n}x`, (X - gx) / z - sur + "px");
+    met(`--${n}y`, (Y - gy) / z - sur + "px");
+    met(`--${n}l`, Math.round(gx + (l - x1) * u * z) - X + "px");
+    met(`--${n}h`, Math.round(gy + h * z - y2 * u * z) - Y + "px");
+  }
+  met("--colle", colle(scene(VOLETS[0]), pres) + "px");
+  if (VOLETS[0].monte) monteFilm(VOLETS[0]);
+  if (VOLETS[1].monte) monteFilm(VOLETS[1]);
 }
-var oeil = (sc, a) => {
-  const d = doux2(borne(a / LOIN)), s = 1 - (1 - sc.recul) * d;
-  return { d, s, p: sc.plan.p / s, ox: sc.l + (sc.centre - sc.droite - sc.glisse * d) / (s * sc.u) };
+var de0 = (s) => document.querySelector(s).getBoundingClientRect();
+function prendsDuChamp() {
+  const { h, u, milieu, page, haut } = mesures, v = VOLETS[1], sc2 = scene(v), H = h / u - 2 * v.bord[nomPlan()], place = Math.min(milieu + pres.y, haut - milieu - pres.y) - 6, f = { ...pres };
+  const tient = (quoi) => {
+    for (let a = 3; a < FIN2; a += 3) {
+      const oe = oeil({ ...sc2, B: f, C: f }, a, 0), pr = projette(oe, a);
+      if (quoi === "s" ? pr(sc2.l, H / 2, 1)[1] * u * oe.s > place : a < 90 && oe.gond + pr(sc2.l, 0, 1)[0] * u * oe.s > page - 2) return false;
+    }
+    return true;
+  };
+  const cherche = (k, bon, mauvais) => {
+    if (tient(k)) return;
+    for (let i = 0; i < 12; i++) {
+      f[k] = (bon + mauvais) / 2;
+      tient(k) ? bon = f[k] : mauvais = f[k];
+    }
+    f[k] = bon;
+  };
+  cherche("s", pres.s * 0.6, pres.s);
+  cherche("x", pres.x - page * 0.08, pres.x);
+  return f;
+}
+var scene = (v) => ({ ...mesures, v, l: largeur(v), bord: v.bord[nomPlan()], A: v === VOLETS[0] ? FACE : pres, B: v === VOLETS[0] ? loin : ecart, C: pres });
+var oeil = (sc2, a, z) => {
+  const d = doux2(borne(a / sc2.v.loin)), [s, x, y] = ["s", "x", "y"].map((k) => mele(mele(sc2.A[k], sc2.B[k], d), sc2.C[k], z)), gond = sc2.droite + x - (sc2.w - sc2.bord * sc2.u) * s;
+  return { s, x, y, gond, p: sc2.plan.p / s, ox: (sc2.centre - gond) / (s * sc2.u) };
 };
 var vu = ({ p, ox }, a) => {
   const c = Math.cos(rad(a)), n = Math.sin(rad(a));
@@ -2298,17 +2364,27 @@ var projette = ({ p, ox }, a) => {
     return [ox + (x * c - z * n - ox) * f, y * f];
   };
 };
+var POIGNEE = { large: 127.93, bord: 40.16 };
+var colle = (sc2, { s, x }) => {
+  const loin2 = POIGNEE[VOLETS[0].noms()];
+  return loin2 ? Math.max(0, (sc2.marge - (sc2.droite + x - sc2.w * s - loin2 * sc2.u * s)) / s) : 0;
+};
 var PAS = [0, 2, 4.5, 7.5, 11, 15, 20, 26, 33, 41, 50, 60, 71, 82];
-var REVERS = { large: { a0: 89.5, s: 0.57, oxf: 0 }, bord: { a0: 85.8, s: 0.86, oxf: 27 }, haute: { a0: 87.8, s: 0.78, oxf: 12 } };
-var ZONE = { large: [-141, 24], haute: [-72, 14] };
-var nomFilm = () => debout.matches ? "haute" : rogne ? "bord" : "large";
+var REVERS = {
+  large: { l: 130, p: 300, a0: 89.5, s1: 0.57, oxf: 0 },
+  bord: { l: 130, p: 300, a0: 85.8, s1: 0.86, oxf: 27 },
+  haute: { l: 62, p: 170, a0: 87.8, s1: 0.78, oxf: 12 },
+  "volet-large": { l: 126.2, p: 300, a0: 86.6, s: 1, ox: 52, s1: 0.79, oxf: 38.5, loin: 50 },
+  "volet-haute": { l: 59.3, p: 170, a0: 86.7, s: 0.82, ox: 22.5, s1: 0.82, oxf: 22.5, loin: 50 }
+};
 var biais = (l, { es, h }) => Math.atan2(es - l / 2, h);
-for (const [n, r] of Object.entries(REVERS)) {
-  const { l, p } = PLANS[n] || PLANS.large;
+for (const r of Object.values(REVERS)) {
+  const { l, p, s = 1, ox = l / 2, loin: loin2 = 140 } = r;
   r.biais = [...PAS.map((x) => r.a0 + x), FIN2].map((a) => {
-    const d = doux2(borne(a / LOIN));
-    return biais(l, vu({ p: p / (1 - (1 - r.s) * d), ox: l / 2 + (r.oxf - l / 2) * d }, a));
+    const d = doux2(borne(a / loin2));
+    return biais(l, vu({ p: p / mele(s, r.s1, d), ox: mele(ox, r.oxf, d) }, a));
   });
+  r.zone = l > 100 ? [-l - 11, 24] : [-l - 10, 14];
 }
 var image = (n, nom3) => {
   const img = new Image(), f = `images/porte/${n}-${nom3}`;
@@ -2316,60 +2392,69 @@ var image = (n, nom3) => {
   img.draggable = false;
   return [img, f];
 };
-var toile = document.createElement("canvas");
-var encre = toile.getContext("2d");
-var vues = [];
-var finale = new Image();
-var posee = -1;
-function monteFilm() {
-  const n = nomFilm(), l = PLANS[n]?.l ?? 130;
-  if (monte === n) return;
-  monte = n;
-  for (const v of vues) v?.close?.();
-  vues = [];
-  posee = -1;
-  const mienne = vues, lit = (img, i) => img.decode().then(() => createImageBitmap(img)).then((b) => {
-    if (mienne === vues) mienne[i] = b;
+function monteFilm(v) {
+  const n = v.noms();
+  if (v.monte === n) return v.pret;
+  const { l } = REVERS[n];
+  v.monte = n;
+  for (const b of v.vues) b?.close?.();
+  v.vues = [];
+  v.posee = -1;
+  const miennes = v.vues, lit = (img, i) => img.decode().then(() => createImageBitmap(img)).then((b) => {
+    if (miennes === v.vues) miennes[i] = b;
     else b.close();
   }).catch(() => {
   });
   const charge2 = [...PAS, FIN2].map((_, i) => {
     const der = i === PAS.length, [img, f] = image(n, der ? "fin" : i + 1);
     if (der) {
-      const L = (l + 4) * 7;
-      img.sizes = Math.round((l + 4) / l * boite.offsetWidth * recul) + "px";
-      img.srcset = `${f}.webp ${L}w, ${f}-2x.webp ${2 * L}w`;
-      finale = img;
+      const L = Math.round((l + 4) * 7);
+      img.sizes = Math.round((l + 4) * mesures.u * pres.s) + "px";
+      img.srcset = `${f}.webp ${L}w, ${f}-2x.webp ${2 * L}w, ${f}-3x.webp ${3 * L}w`;
+      v.fini = img;
     }
     img.src = f + ".webp";
     return lit(img, i);
   });
-  film.replaceChildren(finale, toile);
-  $("t-retour").replaceChildren(...["survol", "appui"].map((e) => {
+  v.film.replaceChildren(v.fini, v.toile);
+  if (niveau === VOLETS.indexOf(v) + 1) montePoignee(v);
+  return v.pret = Promise.all(charge2);
+}
+function demonte(v) {
+  v.monte = "";
+  for (const b of v.vues) b?.close?.();
+  v.vues = [];
+  v.fini = new Image();
+  v.film.replaceChildren();
+}
+function montePoignee(v) {
+  const n = v.monte;
+  if (!n || poignee.dataset.de === n) return;
+  poignee.dataset.de = n;
+  poignee.replaceChildren(...[...POIGNEE[n] ? ["repos"] : [], "survol", "appui"].map((e) => {
     const [img, f] = image(n, e);
     img.className = e;
     img.srcset = `${f}.webp 1x, ${f}-2x.webp 2x`;
     img.src = f + ".webp";
     return img;
   }));
-  boite.style.setProperty("--gond", `url("${new URL(`images/porte/${n}-gond.webp`, document.baseURI)}")`);
-  return monteFilm.pret = Promise.all(charge2);
 }
-function filme(l, oe) {
-  const b = REVERS[monte].biais, x = biais(l, oe), N2 = b.length - 1;
+function filme(v, l, oe) {
+  const { biais: b, zone: [x0, x1] } = REVERS[v.monte], x = biais(l, oe), N2 = b.length - 1;
   let i = 0;
   while (i < N2 - 1 && b[i + 1] > x) i++;
-  const part = Math.round(borne((b[i] - x) / (b[i] - b[i + 1])) * 24) / 24, ici2 = i + part;
-  if (ici2 === posee || !vues[i] || !vues[i + 1]) return;
-  posee = ici2;
-  const { width: W, height: H } = toile, [x0, x1] = ZONE[l > 100 ? "large" : "haute"], k = W / (x1 - x0), met = (j) => j < N2 ? encre.drawImage(vues[j], 0, 0, W, H) : encre.drawImage(vues[j], (-l - 2 - x0) * k, 0, (l + 4) * k, H);
+  const part2 = Math.round(borne((b[i] - x) / (b[i] - b[i + 1])) * 24) / 24, ici2 = i + part2, { vues: vues2, toile: toile2, encre } = v;
+  if (ici2 === v.posee || !vues2[i] || !vues2[i + 1]) return v.posee === N2;
+  v.posee = ici2;
+  const { width: W, height: H } = toile2, k = W / (x1 - x0), met = (j) => j < N2 ? encre.drawImage(vues2[j], 0, 0, W, H) : encre.drawImage(vues2[j], (-l - 2 - x0) * k, 0, (l + 4) * k, H);
   encre.clearRect(0, 0, W, H);
-  if (part < 1) met(i);
-  if (part) {
-    encre.globalAlpha = part;
+  if (part2 < 1) met(i);
+  if (part2) {
+    encre.globalAlpha = part2;
     met(i + 1);
     encre.globalAlpha = 1;
   }
+  return ici2 === N2;
 }
 var sonde = false;
 function allege() {
@@ -2382,54 +2467,50 @@ function mesure() {
   if (!c) allege();
   else c.getExtension("WEBGL_lose_context")?.loseContext();
 }
-function prepare() {
-  monteFilm();
-  boite.classList.add("prete");
-  mesure();
+function prepare(n = niveau) {
+  const v = VOLETS[n];
+  if (v) {
+    monteFilm(v);
+    mesure();
+  }
 }
 debout.addEventListener("change", cale);
 new ResizeObserver(cale).observe(boite);
 addEventListener("resize", cale);
 addEventListener("porte-posee", cale);
 cale();
-var battant = $("battant");
-var lueur = de(".lueur");
 var tranche = de(".tranche");
 var lame = tranche.getContext("2d", { willReadFrequently: true });
 var ombre = de(".ombre-porte");
-var page = de(".ombre-page");
-var volet = de(".volet");
-var terminal = $("terminal");
-var mobiles = [boite, battant, lueur, tranche, film, ombre, page, volet, terminal];
-var scene = null;
-function installe2() {
-  const plan = PLANS[nomPlan()], { l } = plan, w = boite.offsetWidth, u = w / l, h = boite.offsetHeight / u, ouverte = boite.style.transform;
-  boite.style.transform = "none";
-  const droite2 = boite.getBoundingClientRect().right;
-  boite.style.transform = ouverte;
-  const e = Math.min(devicePixelRatio * recul * u, 11) / u;
-  toile.width = Math.round(film.offsetWidth * e);
-  toile.height = Math.round(film.offsetHeight * e);
-  posee = -1;
+var mobiles = [boite, tranche, ombre, poignee, ...VOLETS.flatMap((v) => [v.face, v.lueur, v.film, v.dos]), ...["d-sequence", "d-module"].flatMap((d) => [$(d), $(d).firstElementChild])];
+var sc = null;
+function installe2(v) {
+  sc = scene(v);
+  sc.haut = sc.h / sc.u - 2 * sc.bord;
+  sc.leger = boite.classList.contains("leger");
+  const e = Math.min(devicePixelRatio * Math.max(sc.B.s, sc.C.s) * sc.u, 11) / sc.u;
+  v.toile.width = Math.round(v.film.offsetWidth * e);
+  v.toile.height = Math.round(v.film.offsetHeight * e);
+  v.posee = -1;
   const n = Math.min(e, 1.5);
   tranche.width = Math.round(tranche.offsetWidth * n);
   tranche.height = Math.round(tranche.offsetHeight * n);
-  scene = { plan, l, u, h, k: n * u, recul, glisse, droite: droite2, centre: document.documentElement.clientWidth / 2, leger: boite.classList.contains("leger") };
+  sc.k = n * sc.u;
 }
 var FACES = 10;
 var ROND = Array.from({ length: FACES + 1 }, (_, i) => {
   const t2 = i / FACES * Math.PI / 2;
   return [Math.cos(t2), Math.sin(t2)];
 });
-function epaisseur(proj, u, k, l, h) {
-  const profil = [...ROND.map(([c, n]) => [l - COIN + COIN * c, -h / 2 + COIN - COIN * n, n]).reverse(), ...ROND.map(([c, n]) => [l - COIN + COIN * c, h / 2 - COIN + COIN * n, -n])], av = profil.map(([x, y]) => proj(x, y, 1)), ar = profil.map(([x, y]) => proj(x, y, -1));
+function epaisseur(proj) {
+  const { u, k, l, haut: h, bord, v: { rebord } } = sc, profil = [...ROND.map(([c, n]) => [l - COIN + COIN * c, -h / 2 + COIN - COIN * n, n]).reverse(), ...ROND.map(([c, n]) => [l - COIN + COIN * c, h / 2 - COIN + COIN * n, -n])], av = profil.map(([x, y]) => proj(x, y, 1)), ar = profil.map(([x, y]) => proj(x, y, -1));
   const { width: W, height: H } = tranche, x0 = Math.min(av[FACES][0], ar[FACES][0]) - 4;
   lame.setTransform(1, 0, 0, 1, 0, 0);
   lame.clearRect(0, 0, W, H);
   lame.setTransform(k, 0, 0, k, -x0 * k, H / 2);
   lame.lineJoin = "round";
   for (let i = 0; i < profil.length - 1; i++) {
-    const n = (profil[i][2] + profil[i + 1][2]) / 2, g = Math.round(198 + (n > 0 ? 34 : 70) * n);
+    const n = (profil[i][2] + profil[i + 1][2]) / 2, g = Math.round(rebord + (n > 0 ? 34 : 70) * n);
     lame.fillStyle = lame.strokeStyle = `rgb(${g},${g + 4},${g + 5})`;
     lame.lineWidth = 0.12;
     lame.beginPath();
@@ -2443,32 +2524,37 @@ function epaisseur(proj, u, k, l, h) {
   lame.beginPath();
   for (const [x, y] of av) lame.lineTo(x, y);
   lame.stroke();
-  tranche.style.transform = `translateX(${x0 * u}px)`;
+  tranche.style.transform = `translateX(${(bord + x0) * u}px)`;
 }
-function dessine(q) {
-  const { l, u, h, k, leger } = scene, a = q * FIN2, oe = oeil(scene, a), { d, s, p, ox } = oe, v = vu(oe, a), c = Math.cos(rad(a)), proj = projette(oe, a), b = Math.max(proj(l, 0, 1)[0], proj(l, 0, -1)[0]), face = v.h < -EP / 2, dos = v.h > EP / 2;
-  const regard = `translateX(${ox * u}px) perspective(${p * u}px) translateX(${-ox * u}px) translateZ(${-EP / 2 * u}px)`, avant2 = (t2) => `${regard} rotateY(${-t2}deg) translateZ(${EP / 2 * u}px)`;
-  boite.style.transform = `translate(${glisse * d}px, ${leve * d}px) scale(${s})`;
-  battant.style.transform = avant2(face ? a : 70);
-  battant.style.opacity = face ? 1 : 3e-3;
-  if (dos) filme(l, v);
-  film.style.transform = `${regard} rotateY(${FIN2 - a}deg) translateZ(${EP / 2 * u}px)`;
-  film.style.opacity = dos ? 1 : 0;
-  const mince = a > 0.5 && v.es > l;
+function dessine(q, z) {
+  const { v, l, u, bord, leger } = sc, a = q * FIN2, oe = oeil(sc, a, z), { s, x, y, p, ox } = oe, oeilV = vu(oe, a), c = Math.cos(rad(a)), proj = projette(oe, a), b = Math.max(proj(l, 0, 1)[0], proj(l, 0, -1)[0]), face = oeilV.h < -EP / 2, dos = oeilV.h > EP / 2;
+  const regard = `translateX(${ox * u}px) perspective(${p * u}px) translateX(${-ox * u}px) translateZ(${-EP / 2 * u}px)`, avant2 = (t2) => `${regard} rotateY(${-t2}deg) translateZ(${EP / 2 * u}px)`, arriere = `${regard} rotateY(${FIN2 - a}deg) translateZ(${EP / 2 * u}px)`;
+  boite.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  v.face.style.transform = avant2(face ? a : 70);
+  v.face.style.opacity = face ? 1 : 3e-3;
+  const enFace = dos && filme(v, l, oeilV);
+  v.film.classList.toggle("net", enFace);
+  v.film.style.transform = arriere;
+  v.film.style.opacity = dos ? 1 : 0;
+  const mince = a > 0.5 && oeilV.es > l;
   tranche.style.opacity = mince ? 1 : 0;
-  if (mince) epaisseur(proj, u, k, l, h);
-  const cache2 = Math.max(0, (b - 1) * u);
-  volet.style.transform = `translateX(${cache2}px)`;
-  terminal.style.transform = `translateX(${-cache2}px) scale(${1 / recul})`;
+  if (mince) epaisseur(proj);
+  const garde2 = bord ? POIGNEE[VOLETS[0].monte] : enFace && z > 0;
+  poignee.style.visibility = garde2 ? "visible" : "hidden";
+  if (garde2) poignee.style.transform = `${bord ? "" : arriere} translateX(${colle(sc, oe)}px)`;
+  const cache2 = Math.max(0, (bord + b - 1) * u);
+  v.sous.style.transform = `translateX(${cache2}px)`;
+  v.sous.firstElementChild.style.translate = `${-cache2}px`;
   ombre.style.transform = `scaleX(${borne(c * 0.95 + 0.13, 0.13)})`;
   ombre.style.opacity = borne(1.15 - q * 1.5);
   if (leger) return;
-  lueur.style.opacity = face ? 0.62 * (1 - c) ** 1.2 : 0;
-  page.style.opacity = borne((a - 95) / 60);
-  page.style.transform = `scaleX(${borne(-c, 0.02)})`;
+  v.lueur.style.opacity = face ? 0.62 * (1 - c) ** 1.2 : 0;
+  v.dos.style.opacity = borne((a - 95) / 60);
+  v.dos.style.transform = `scaleX(${borne(-c, 0.02)})`;
 }
-function range2() {
-  for (const e of mobiles) for (const k of ["transform", "opacity"]) e.style.removeProperty(k);
+function rangeTout() {
+  for (const e of mobiles) for (const k of ["transform", "translate", "opacity", "visibility"]) e?.style.removeProperty(k);
+  for (const v of VOLETS) v.film.classList.remove("net");
 }
 var bezier = (x1, y1, x2, y2) => (x) => {
   let a = 0, b = 1, t2 = x;
@@ -2479,42 +2565,67 @@ var bezier = (x1, y1, x2, y2) => (x) => {
   return 3 * t2 * (1 - t2) ** 2 * y1 + 3 * t2 * t2 * (1 - t2) * y2 + t2 ** 3;
 };
 var elan = bezier(0.34, 0.06, 0.56, 0.95);
-var OUVRE = { duree: 1640, q: (t2) => t2 < 0.09 ? 0.018 * doux2(t2 / 0.09) : t2 < 0.88 ? 0.018 + 0.982 * elan((t2 - 0.09) / 0.79) : 1 - 9e-3 * Math.sin(Math.PI * (t2 - 0.88) / 0.12) * (1 - (t2 - 0.88) / 0.24) };
+var pivote = (t2) => t2 < 0.09 ? 0.018 * doux2(t2 / 0.09) : t2 < 0.88 ? 0.018 + 0.982 * elan((t2 - 0.09) / 0.79) : 1 - 9e-3 * Math.sin(Math.PI * (t2 - 0.88) / 0.12) * (1 - (t2 - 0.88) / 0.24);
 var retour = bezier(0.38, 0.05, 0.52, 0.97);
-var FERME = { duree: 1400, q: (t2) => 1 - retour(t2) };
+var PIVOTE = 1640;
+var REVIENT = 1400;
+var AVANCE = { des: 1290, en: 960 };
+var RECULE = { en: 800, puis: 520 };
+var OUVRE = { duree: AVANCE.des + AVANCE.en, q: (t2) => pivote(borne(t2 / PIVOTE)), z: (t2) => retour(borne((t2 - AVANCE.des) / AVANCE.en)) };
+var FERME = { duree: RECULE.puis + REVIENT, q: (t2) => 1 - retour(borne((t2 - RECULE.puis) / REVIENT)), z: (t2) => 1 - retour(borne(t2 / RECULE.en)) };
 var enRoute2 = () => !!route;
-var pousse = (ms) => {
-  loquet.classList.add("presse");
-  setTimeout(() => loquet.classList.remove("presse"), ms);
+var pousse = (v, ms) => {
+  v.loquet.classList.add("presse");
+  setTimeout(() => v.loquet.classList.remove("presse"), ms);
 };
-function tourne(veut, anime) {
-  if (veut) prepare();
-  boite.classList.toggle("ouverte", veut);
+function ouvreJusqua(n, anime) {
+  vise = n;
   if (route) {
-    route.sens = -route.sens;
+    const monte = route.ouvre === route.sens > 0;
+    if (monte !== vise > route.rang) route.sens = -route.sens;
     return;
   }
-  if (!anime || calme3.matches) return;
-  const moi = route = { ...veut ? OUVRE : FERME, t: 0, sens: 1, avant: 0, temps: [] };
-  boite.classList.add("anime", "prete");
-  installe2();
-  dessine(veut ? 0 : 1);
-  if (veut) pousse(260);
-  let reste = 3, pret = false;
-  Promise.race([monteFilm.pret, new Promise((f) => setTimeout(f, 600))]).then(() => {
-    pret = true;
+  if (n === niveau) return;
+  if (anime && !calme3.matches) return part();
+  niveau = n;
+  range2();
+  if (anime) boite.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+  dispatchEvent(new Event("porte-posee"));
+}
+function range2() {
+  boite.dataset.pose = niveau;
+  delete boite.dataset.tourne;
+  boite.classList.remove("anime");
+  for (let i = 0; i < niveau; i++) monteFilm(VOLETS[i]);
+  if (niveau) montePoignee(VOLETS[niveau - 1]);
+  else if (VOLETS[1].monte) demonte(VOLETS[1]);
+}
+function part() {
+  const ouvre3 = vise > niveau, rang2 = ouvre3 ? niveau : niveau - 1, v = VOLETS[rang2], pret = { oui: false };
+  prepare(rang2);
+  montePoignee(VOLETS[0]);
+  const moi = route = { ...ouvre3 ? OUVRE : FERME, ouvre: ouvre3, rang: rang2, v, t: 0, sens: 1, avant: 0, temps: [] };
+  boite.dataset.tourne = rang2 + 1;
+  delete boite.dataset.pose;
+  boite.classList.add("anime");
+  installe2(v);
+  dessine(moi.q(0), moi.z(0));
+  if (ouvre3) pousse(v, 260);
+  let reste = 3;
+  Promise.race([v.pret, new Promise((f) => setTimeout(f, 600))]).then(() => {
+    pret.oui = true;
   });
   const image2 = (now) => {
     if (route !== moi) return;
     if (reste > 0) reste--;
-    else if (pret || moi.t) {
+    else if (pret.oui || moi.t) {
       const dt = moi.avant ? now - moi.avant : 0;
       moi.avant = now;
       if (dt) moi.temps.push(dt);
       const t2 = moi.t + moi.sens * Math.min(dt, 50);
-      if (!veut && moi.t < moi.duree - 90 && t2 >= moi.duree - 90) pousse(140);
+      if (!ouvre3 && moi.t < moi.duree - 90 && t2 >= moi.duree - 90) pousse(v, 140);
       moi.t = borne(t2, 0, moi.duree);
-      dessine(borne(moi.q(moi.t / moi.duree)));
+      dessine(borne(moi.q(moi.t)), moi.z(moi.t));
       if (moi.t === (moi.sens > 0 ? moi.duree : 0) && dt) return arrive(moi);
     }
     requestAnimationFrame(image2);
@@ -2523,25 +2634,35 @@ function tourne(veut, anime) {
 }
 function arrive(moi) {
   if (route !== moi) return;
+  const ouvert = moi.ouvre === moi.sens > 0;
+  niveau = moi.rang + (ouvert ? 1 : 0);
   route = null;
-  range2();
-  boite.classList.remove("anime");
-  toile.width = toile.height = tranche.width = tranche.height = 1;
+  const { toile: toile2 } = moi.v;
+  toile2.width = toile2.height = tranche.width = tranche.height = 1;
   const l = moi.temps.sort((a, b) => a - b);
   if (l.length > 5 && l[l.length >> 1] > 24) allege();
+  if (document.hidden) niveau = vise;
+  rangeTout();
+  if (niveau !== vise) return part();
+  range2();
   dispatchEvent(new Event("porte-posee"));
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && route) arrive(route);
+  if (document.hidden && route) {
+    route.sens = route.ouvre === vise > route.rang ? 1 : -1;
+    arrive(route);
+  }
 });
+var mouvement = () => route && { rang: route.rang, ouvre: route.ouvre === route.sens > 0 };
+range2();
 
 // D:/Documents/EasyEDA-Pro/projects/Microcoaster_claude/github/Switch-Track/tools/poste/table.js
 var N = 200;
-var AVANCE = 170;
-var toile2 = $("scene-attente");
-var pinceau = toile2.getContext("2d");
+var AVANCE2 = 170;
+var toile = $("scene-attente");
+var pinceau = toile.getContext("2d");
 var calme4 = matchMedia("(prefers-reduced-motion: reduce)");
-var vues2 = [];
+var vues = [];
 var decodees = /* @__PURE__ */ new Map();
 var encours = /* @__PURE__ */ new Set();
 var table = new Table();
@@ -2573,18 +2694,18 @@ var simpleImage = (i) => new Promise((f) => {
   m.src = nom2(i);
 });
 async function lis2(i) {
-  if (vues2[i]) return;
+  if (vues[i]) return;
   if (location.protocol === "file:") {
     if (!charge.suite) {
-      vues2[i] = await simpleImage(i);
+      vues[i] = await simpleImage(i);
       return;
     }
     const l = await lePaquet(Math.floor(i / TRANCHE)), b = l[i % TRANCHE];
     l[i % TRANCHE] = null;
-    vues2[i] ||= b ? await enBlob(b) : await simpleImage(i);
+    vues[i] ||= b ? await enBlob(b) : await simpleImage(i);
   } else try {
     const r = await fetch(nom2(i));
-    if (r.ok) vues2[i] = await r.blob();
+    if (r.ok) vues[i] = await r.blob();
   } catch {
   }
 }
@@ -2609,7 +2730,7 @@ function aVenir(t2) {
   if (table.glisse) {
     const c = Object.assign(new Table(), table, { a: { ...table.a } });
     let avant2 = ici2;
-    for (let d = 8; d <= AVANCE; d += 8) {
+    for (let d = 8; d <= AVANCE2; d += 8) {
       const v = rang(c.valeur(t2 + d)), pas = Math.abs(v - avant2) > 1 ? 2 : 1;
       l.add(Math.round(v / pas) * pas);
       avant2 = v;
@@ -2626,9 +2747,9 @@ function decode(t2) {
   }
   for (const i of voulues) {
     if (encours.size >= 8) break;
-    if (decodees.has(i) || encours.has(i) || !vues2[i]) continue;
+    if (decodees.has(i) || encours.has(i) || !vues[i]) continue;
     encours.add(i);
-    createImageBitmap(vues2[i]).then((b) => {
+    createImageBitmap(vues[i]).then((b) => {
       actif2 ? decodees.set(i, b) : b.close();
     }, () => {
     }).finally(() => {
@@ -2677,10 +2798,10 @@ var repli = {
   // un autre module : sa table est posée d'emblée à sa place
   arrete() {
     actif2 = false;
-    toile2.hidden = true;
+    toile.hidden = true;
     for (const b of decodees.values()) b.close();
     decodees.clear();
-    vues2.length = 0;
+    vues.length = 0;
   }
 };
 
@@ -2703,7 +2824,7 @@ var lu2 = null;
 var vueDe = null;
 var prete = false;
 var demandee = false;
-var ouvert = null;
+var niveau2 = null;
 var parti = false;
 try {
   for (const c of ["microcoaster-pupitre", "microcoaster-pupitre-demo"]) localStorage.removeItem(c);
@@ -2732,40 +2853,75 @@ maintien(stop, { raison: enclenche, fin: () => rearme(courant2, P), court: maint
 aLAppui(stop, () => {
   if (courant2) arrete(courant2);
 });
+var SECTION = [null, "sequence", "module"];
+var niveauDe = (section) => !section ? 0 : section === "module" ? 2 : 1;
+var dedans = () => niveau2 > 0;
+var revient = 0;
+var lance2 = 0;
 var vaA = (section, pousse2) => {
   history[pousse2 ? "pushState" : "replaceState"](pousse2 ? { porte: true } : history.state, "", location.pathname + garde + lienModule(courant2.id, section));
   change();
 };
-$("loquet").addEventListener("click", () => {
-  if (courant2 && !ouvert) vaA(aiguillage(courant2) ? "sequence" : "module", true);
-});
-var ferme = () => {
-  if (!ouvert || !courant2) return;
-  if (history.state?.porte) history.back();
-  else vaA(null);
+var ouvre2 = (n) => {
+  if (courant2 && !revient && n <= 2) vaA(SECTION[aiguillage(courant2) ? n : 2], true);
 };
-$("t-retour").addEventListener("click", ferme);
-boite2.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && e.target.tagName !== "INPUT") ferme();
+var ferme = () => {
+  if (!dedans() || !courant2 || revient) return;
+  if (history.state?.porte) {
+    revient = setTimeout(() => {
+      revient = 0;
+    }, 400);
+    history.back();
+  } else vaA(aiguillage(courant2) ? SECTION[niveau2 - 1] : null);
+};
+for (const e of ["popstate", "hashchange"]) addEventListener(e, () => {
+  clearTimeout(revient);
+  revient = 0;
 });
+$("loquet").addEventListener("click", () => {
+  if (!dedans()) ouvre2(1);
+});
+$("loquet-volet").addEventListener("click", () => {
+  if (niveau2 === 1) ouvre2(2);
+});
+for (const b of ["t-revers", "t-retour"]) $(b).addEventListener("click", ferme);
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !e.defaultPrevented && e.target.tagName !== "INPUT" && !document.querySelector("dialog[open]")) ferme();
+});
+boite2.addEventListener("click", (e) => {
+  const m = mouvement();
+  if (!m || e.target.closest("#stop")) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (performance.now() - lance2 > 320) m.ouvre ? ferme() : ouvre2(m.rang + 1);
+}, true);
 function porte(section) {
-  const veut = !!section, premier = ouvert === null;
-  if (veut === ouvert) return;
-  ouvert = veut;
-  tourne(veut, !premier);
+  const n = niveauDe(section), avant2 = niveau2, simple3 = !!courant2 && !aiguillage(courant2);
+  classe(boite2, "simple", simple3);
+  if (n === avant2) return;
+  niveau2 = n;
+  lance2 = performance.now();
+  ouvreJusqua(simple3 ? Math.min(n, 1) : n, avant2 !== null);
   repli.pause(enRoute2());
-  $("boitier").inert = veut;
-  $("terminal").inert = $("t-retour").inert = !veut;
-  if (!veut) quitteTerminal();
-  if (!premier) (veut ? $("t-titre") : $("loquet")).focus({ preventScroll: true });
+  $("boitier").inert = n > 0;
+  $("sequence").inert = $("loquet-volet").inert = n !== 1;
+  $("module").inert = n !== 2;
+  $("t-revers").inert = $("t-retour").inert = !n;
+  const ou = n === 2 && !simple3 ? "la s\xE9quence" : "la fa\xE7ade";
+  pose($("t-revers"), "aria-label", `Volet ouvert, revenir \xE0 ${ou}`);
+  pose($("t-retour"), "aria-label", n === 2 && !simple3 ? "Refermer le volet" : "Fermer le bo\xEEtier");
+  for (const b of ["t-revers", "t-retour"]) pose($(b), "title", `Revenir \xE0 ${ou}`);
+  if (n !== 1) quitteSequence();
+  if (!n) quitteTerminal();
+  if (avant2 !== null) (n > avant2 ? $(n === 2 ? "t-titre-module" : "t-titre-sequence") : $(n ? "loquet-volet" : "loquet")).focus({ preventScroll: true });
 }
 var approche = () => {
-  if (courant2 && !ouvert) {
+  if (courant2 && !enRoute2()) {
     dessineTerminal(courant2, contexte());
     prepare();
   }
 };
-for (const e of ["pointerenter", "pointerdown", "focus"]) $("loquet").addEventListener(e, approche);
+for (const l of ["loquet", "loquet-volet"]) for (const e of ["pointerenter", "pointerdown", "focus"]) $(l).addEventListener(e, approche);
 porte(adresse.section);
 var repos = window.requestIdleCallback || ((f) => setTimeout(f, 200));
 var dabord = () => courant2 ? repos(() => {
@@ -2776,6 +2932,7 @@ else addEventListener("load", () => setTimeout(dabord, 300));
 addEventListener("porte-posee", () => {
   repli.pause(false);
   change();
+  if (niveau2 === 1) repos(approche, { timeout: 1500 });
 });
 $("circuit").href = $("retour").href = "boitiers.html" + garde;
 addEventListener("pagehide", () => finEssai());
@@ -2785,7 +2942,7 @@ function montreScene(id) {
     window.scene3d?.change();
     repli.change();
   }
-  if (EN_DIRECT && !demandee && !ouvert) {
+  if (EN_DIRECT && !demandee && !dedans()) {
     demandee = true;
     import("../pupitre/scene.js").catch(() => dispatchEvent(new Event("scene-erreur")));
   }
@@ -2801,7 +2958,7 @@ ecoute((msg, m) => {
 var simple2 = (texte) => /^(Hors ligne|Pas encore vu)/.test(texte) ? "Hors ligne" : texte;
 function dessine3() {
   const x = contexte(), { id: voulu, section } = lisAdresse(location);
-  if (enRoute2() && !!section === ouvert) return;
+  if (enRoute2() && niveauDe(section) === niveau2) return;
   if (courant2 && x.recus && !x.perdu && !modules.has(courant2.id)) {
     if (!parti) {
       parti = true;
@@ -2813,6 +2970,7 @@ function dessine3() {
   if (m && !voulu) history.replaceState(history.state, "", location.pathname + garde + lienModule(m.id, section));
   if (courant2 && courant2 !== m) finEssai(courant2);
   courant2 = m;
+  if (m && section && section !== "module" && !aiguillage(m)) return vaA("module");
   porte(m || !x.recus ? section : null);
   const b = $("boitier");
   if (!m) {
@@ -2820,15 +2978,14 @@ function dessine3() {
     ecrit($("nom"), "");
     ecrit($("type"), x.recus ? voulu ? "Introuvable" : "Aucun module" : "\u2026");
     const quoi = !x.recus ? "Liaison avec le serveur\u2026" : x.perdu ? "Serveur injoignable" : voulu ? "Module introuvable" : "Aucun module";
-    affiche($(ouvert ? "t-dit" : "dit"), quoi, x.recus && !x.perdu ? "hors" : "");
-    pose($("terminal"), "data-ton", "hors");
+    for (const [ou, dit2] of [["boitier", "dit"], ["sequence", "t-dit-sequence"], ["module", "t-dit-module"]]) if (!$(ou).inert) affiche($(dit2), quoi, x.recus && !x.perdu ? "hors" : "");
     pose(b, "data-ton", "hors");
     for (const k of [gauche, droite, lib, stop]) classe(k, "eteint", true);
     cache($("doc"), true);
     if (x.recus && !prete) repli.suit({ position: "unknown", moving: false, target: null });
     return;
   }
-  if (ouvert) dessineTerminal(m, x);
+  if (dedans()) dessineTerminal(m, x);
   const e = lu2 = lis(m, x), vrai = lis(m, { ...x, perdu: false }), r = x.perdu ? null : regle(m, { ...x, perdu: false }), dit = notif(vrai) || ditIci(m, "panneau") || ditIci(m, "reglages");
   const rouge = vrai.enLigne && (vrai.arret || vrai.nonConfirme);
   pose(b, "data-ton", x.perdu || !vrai.enLigne ? "hors" : rouge ? "arret" : null);
@@ -2836,7 +2993,7 @@ function dessine3() {
   ecrit($("type"), type);
   ecrit($("nom"), m.nom || m.id);
   if (document.title !== titre) document.title = titre;
-  if (!ouvert) affiche($("dit"), dit || (x.perdu ? "Serveur injoignable" : simple2(mots(m, x, r))), dit ? "" : x.perdu || rouge ? "arret" : !vrai.enLigne ? "hors" : "");
+  if (!dedans()) affiche($("dit"), dit || (x.perdu ? "Serveur injoignable" : simple2(mots(m, x, r))), dit ? "" : x.perdu || rouge ? "arret" : !vrai.enLigne ? "hors" : "");
   const doc = sorte(m).doc;
   cache($("doc"), !doc);
   pose($("doc"), "href", doc || null);

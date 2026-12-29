@@ -14,6 +14,7 @@
 # et un sélecteur qui disparaît sur l'un des deux ne sert à rien.
 D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; mkdir -p "$D/html" "$D/../langues"
 CH="${CHROME:-/c/Program Files/Google/Chrome/Application/chrome.exe}"
+[ -f "$CH" ] || CH="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 B="$(cd "$D" && pwd -W 2>/dev/null || pwd)"
 
 W=300; H=96
@@ -24,7 +25,7 @@ local pt ct bd fd
 if [ "$3" = allumee ]; then
   pt='<i></i>'; ct='#F5F5F7'; bd='#4A4A52'; fd='#17181C'
 else
-  pt='';        ct='#7E7E84'; bd='#2A2A2E';             fd='#0E0F12'
+  pt='';        ct='#B8BEC8'; bd='#3E4148';             fd='#0E0F12'
 fi
 cat > "$D/html/lg-$1.html" <<HTML
 <!doctype html><html lang="fr"><head><meta charset="utf-8">

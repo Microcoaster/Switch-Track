@@ -1,68 +1,172 @@
 <!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0D1117}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
 <canvas id="c"></canvas>
+<script>addEventListener("error",e=>fetch("/fin",{method:"POST",body:JSON.stringify({erreur:e.message+" "+e.lineno})}));addEventListener("unhandledrejection",e=>fetch("/fin",{method:"POST",body:JSON.stringify({erreur:String(e.reason&&e.reason.stack||e.reason)})}))</script>
 <script type="module">
-// L'atelier de la carte seule : la maquette 3D de la carte Switch Track v1.0, sur fond transparent.
+// L'atelier de la carte seule : la maquette 3D de la carte Switch Track v1.0.
+// photos.py ouvre cette page avec ?p=<prises de vue> et range ce qu'elle renvoie.
+//
+//   PHOTOS       : les prises de vue en perspective, sur le fond de la page
+//   ortho(vue)   : les vues à plat (dessus, dessous, chant), à l'échelle, fond transparent
+//   eclate()     : la carte ouverte, ses quatre couches de cuivre
 //   tour(k)      : la carte qui tourne, k de 0 à 1, boucle sans raccord
-//   ortho(vue)   : vues à plat (dessus, dessous, chant) à l'échelle, pour les repères et les cotes
-//   eclate()     : la carte ouverte, ses quatre couches de cuivre en couleurs, les accus dessous
-import * as T from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-const cv=document.getElementById('c');const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
-R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.localClippingEnabled=true;
-const sc=new T.Scene();sc.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture;
-const cle=new T.DirectionalLight('#ffffff',2.2);cle.castShadow=true;cle.shadow.mapSize.set(4096,4096);cle.shadow.bias=-.0004;cle.shadow.normalBias=.05;
-Object.assign(cle.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:600});sc.add(cle,cle.target);
-const contre=new T.DirectionalLight('#cfe0ff',.9);sc.add(contre,contre.target);sc.add(new T.HemisphereLight('#ffffff','#30343c',.35));
-let cam=new T.PerspectiveCamera(24,2,1,3000);
-const taille=(w,h)=>{R.setSize(w,h,false);cv.style.width=w/2+'px';cv.style.height=h/2+'px'};
+//
+// Chaque image est la moyenne de nombreux passages. À chaque passage, la lampe
+// principale se déplace un peu sur sa boîte à lumière (ombres douces), une
+// seconde lampe prend une direction au hasard du ciel (ombres de contact), et le
+// cadrage bouge d'une fraction de point (bords lisses).
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
+import {MAT,CAPOT,accus} from './matieres.js';
+const cv=document.getElementById('c');const R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:false});
+R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace;R.localClippingEnabled=true;
+const sc=new T.Scene();
+// ── le décor que reflètent les métaux : une pièce sombre et deux grands panneaux blancs
+{const s=new T.Scene();s.background=new T.Color(.05,.053,.06);const pan=(w,h,x,y,z,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+ pan(9,5,-3,3,9,4.2);pan(3,9,-10,-2,3,2.4);pan(2.4,8,10,3,2.5,1.5);pan(12,1.6,0,-10,3,1.8);pan(12,2.5,0,10,4,1.4);pan(8,5,2,-2,-9,.5);
+ sc.environment=new T.PMREMGenerator(R).fromScene(s,.012).texture}
+const cle=new T.DirectionalLight('#ffffff',1),ciel=new T.DirectionalLight('#eef3ff',1),liseré=new T.DirectionalLight('#dfe8ff',1);
+for(const l of [cle,ciel]){l.castShadow=true;l.shadow.mapSize.set(4096,4096);l.shadow.bias=-.0003;l.shadow.normalBias=.04;Object.assign(l.shadow.camera,{left:-80,right:80,top:80,bottom:-80,near:1,far:700});sc.add(l,l.target)}
+sc.add(liseré,liseré.target);
+let cam=null;const C=new T.Vector3(47,30,-5);
+const taille=(w,h)=>{R.setPixelRatio(1);R.setSize(w,h,false);cv.style.width=w/2+'px';cv.style.height=h/2+'px'};
+
+// ── la moyenne des passages
+const plein=new FullScreenQuad(new T.ShaderMaterial({uniforms:{t:{value:null},n:{value:1},ex:{value:1}},depthTest:false,depthWrite:false,blending:T.NoBlending,
+  vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`varying vec2 u;uniform sampler2D t;uniform float n,ex;
+  // « neutre » de Khronos : garde les couleurs des pièces, adoucit seulement les reflets
+  vec3 ton(vec3 c){float s=.8-.04,d=.15;float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float e=1.-s;float q=1.-e*e/(p+e-s);c*=q/p;float g=1.-1./(d*(p-q)+1.);return mix(c,vec3(q),g);}
+  void main(){vec4 v=texture2D(t,u)/n;vec3 c=v.a>0.?v.rgb/v.a:vec3(0.);c=ton(c*ex);c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c,v.a);}`}));
+const somme=new FullScreenQuad(new T.ShaderMaterial({uniforms:{t:{value:null}},depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,
+  vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=min(texture2D(t,u),vec4(24.));}'}));
+let ra=null,rb=null;const un=new Float32Array(4);
+const suite=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
+// L : lumiere. dir = direction de la lampe principale, taille = largeur de la boîte, forces
+async function poser(L,n){const {w,h}=R.getSize(new T.Vector2()).toJSON?.()||{w:cv.width,h:cv.height};
+  if(!ra||ra.width!==w||ra.height!==h){ra?.dispose();rb?.dispose();ra=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:4});rb=new T.WebGLRenderTarget(w,h,{type:T.FloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter})}
+  const c=L.c||C,k=new T.Vector3(...L.dir).normalize(),a=new T.Vector3().crossVectors(k,Math.abs(k.z)>.9?new T.Vector3(1,0,0):new T.Vector3(0,0,1)).normalize(),b=new T.Vector3().crossVectors(k,a),hz=new T.Vector3(...(L.haut||[0,0,1]));
+  const ha=new T.Vector3().crossVectors(hz,Math.abs(hz.z)>.9?new T.Vector3(1,0,0):new T.Vector3(0,0,1)).normalize(),hb=new T.Vector3().crossVectors(hz,ha);
+  for(const l of [cle,ciel]){const e=L.champ||80;Object.assign(l.shadow.camera,{left:-e,right:e,top:e,bottom:-e});l.shadow.camera.updateProjectionMatrix()}
+  cle.intensity=L.cle??2.6;ciel.intensity=L.ciel??2.2;liseré.intensity=L.lisere??.5;
+  cle.target.position.copy(c);ciel.target.position.copy(c);liseré.target.position.copy(c);liseré.position.copy(c).addScaledVector(new T.Vector3(...(L.dirl||[.6,.8,.35])).normalize(),300);
+  R.setRenderTarget(rb);R.clear();R.autoClear=true;
+  for(let i=0;i<n;i++){const u=suite(i+1,2),v=suite(i+1,3),p=suite(i+1,5),q=suite(i+1,7),x=suite(i+1,11),y=suite(i+1,13);
+    const r=Math.sqrt(u)*(L.boite??.28),t=v*2*Math.PI;cle.position.copy(k).addScaledVector(a,r*Math.cos(t)).addScaledVector(b,r*Math.sin(t)).normalize().multiplyScalar(300).add(c);
+    const rr=Math.sqrt(p)*.985,tt=q*2*Math.PI;ciel.position.set(0,0,0).addScaledVector(hz,Math.sqrt(1-rr*rr)).addScaledVector(ha,rr*Math.cos(tt)).addScaledVector(hb,rr*Math.sin(tt)).multiplyScalar(300).add(c);
+    cam.setViewOffset(w,h,x-.5,y-.5,w,h);
+    R.setRenderTarget(ra);R.clear();R.render(sc,cam);
+    somme.material.uniforms.t.value=ra.texture;R.autoClear=false;R.setRenderTarget(rb);somme.render(R);R.autoClear=true;
+    if(i%4===3){R.readRenderTargetPixels(rb,0,0,1,1,un);await new Promise(q=>setTimeout(q))}}   // la carte graphique rend par petits paquets
+  cam.clearViewOffset();R.setRenderTarget(null);R.clear();plein.material.uniforms.t.value=rb.texture;plein.material.uniforms.n.value=n;plein.material.uniforms.ex.value=L.ex??1;plein.render(R)}
+
+// ── la maquette
+const im=u=>new Promise((q,x)=>{const i=new Image();i.onload=()=>q(i);i.onerror=()=>x(u);i.src=u});
+const [me,bin,...cuivre]=await Promise.all([fetch('carte.json').then(r=>r.json()),fetch('carte.bin').then(r=>r.arrayBuffer()),...['top','in1','in2','bottom','vtop','vbottom'].map(n=>im('cu/'+n+'.png'))]);
+const ANISO=R.capabilities.getMaxAnisotropy();
+// le cuivre d'une couche, peint dans la couleur voulue ; le vernis laisse deviner le cuivre dessous
+function peindre(i,cu,fond,rgb=true){const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=cu;x.fillRect(0,0,c.width,c.height);
+  if(fond){x.globalCompositeOperation='destination-over';x.fillStyle=fond;x.fillRect(0,0,c.width,c.height)}
+  const t=new T.CanvasTexture(c);t.colorSpace=rgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=ANISO;return t}
+const VERNIS='#0d3f29',SOUS='#072a1b';
+// une face de la carte : le vernis vert, et la dorure (ENIG) partout où le vernis est ouvert sur du cuivre
+const couche=(...f)=>{const c=document.createElement('canvas');c.width=cuivre[0].width;c.height=cuivre[0].height;const x=c.getContext('2d');for(const g of f)g(x,c.width,c.height);return c};
+const vernis=[[0,4],[3,5]].map(([a,b])=>{const cu=cuivre[a],ou=cuivre[b],teinte=(im1,im2,coul)=>couche((x,w,h)=>{x.drawImage(im1,0,0,w,h);if(im2){x.globalCompositeOperation='source-in';x.drawImage(im2,0,0,w,h)}x.globalCompositeOperation='source-in';x.fillStyle=coul;x.fillRect(0,0,w,h)});
+  const face=(fond,vc,nu,or)=>couche((x,w,h)=>{x.fillStyle=fond;x.fillRect(0,0,w,h);x.drawImage(teinte(cu,null,vc),0,0);x.drawImage(teinte(ou,null,nu),0,0);x.drawImage(teinte(cu,ou,or),0,0)});
+  const tx=(c,rgb)=>{const t=new T.CanvasTexture(c);t.colorSpace=rgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=ANISO;return t};
+  // rugosité dans le vert, métal dans le bleu
+  return new T.MeshPhysicalMaterial({map:tx(face(SOUS,VERNIS,'#6d6b50','#d8b25e'),true),metalnessMap:tx(face('#006b00','#006b00','#00b000','#004cff')),roughnessMap:null,bumpMap:tx(face('#000','#fff','#000','#888')),bumpScale:.9,roughness:1,metalness:1,envMapIntensity:.35,clearcoat:.16,clearcoatRoughness:.3,side:T.DoubleSide})});
+for(const m of vernis)m.roughnessMap=m.metalnessMap;
+const tranche=new T.MeshStandardMaterial({color:'#77785f',roughness:.75,envMapIntensity:.4,side:T.DoubleSide});
+function geo(q,garde){const p16=new Int16Array(bin,q.o[0],q.v*3),n8=new Int8Array(bin,q.o[1],q.v*4),pos=new Float32Array(q.v*3),nor=new Float32Array(q.v*3),uv=new Float32Array(q.v*2);
+  for(let i=0;i<q.v*3;i++)pos[i]=(p16[i]+32768)*me.sc+me.off[i%3];
+  for(let i=0;i<q.v;i++){for(let k=0;k<3;k++)nor[i*3+k]=n8[i*4+k]/127;uv[i*2]=(pos[i*3]+.254)/100.508;uv[i*2+1]=(pos[i*3+1]+.254)/60.508}
+  let idx=new Uint32Array(bin,q.o[2],q.i);
+  const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(pos,3));ge.setAttribute('normal',new T.BufferAttribute(nor,3));ge.setAttribute('uv',new T.BufferAttribute(uv,2));
+  if(garde){const s=[];for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;s.push(garde((pos[a]+pos[b]+pos[c])/3,(pos[a+1]+pos[b+1]+pos[c+1])/3,(pos[a+2]+pos[b+2]+pos[c+2])/3,(nor[a+2]+nor[b+2]+nor[c+2])/3))}
+    const ng=Math.max(...s)+1,o=[];for(let g=0;g<ng;g++){const d=o.length;for(let i=0;i<s.length;i++)if(s[i]===g)o.push(idx[i*3],idx[i*3+1],idx[i*3+2]);ge.addGroup(d,o.length-d,g)}idx=new Uint32Array(o)}
+  ge.setIndex(new T.BufferAttribute(idx,1));return ge}
+function modele(coupe,o={}){const g=new T.Group();
+  for(const q of me.g){if(q.n==='holes'||q.n.startsWith('cell_'))continue;let m,ge;
+    if(q.n==='mtl59'){ge=geo(q,(x,y,z,n)=>n>.7?0:(n<-.7?1:2));m=[vernis[0],vernis[1],tranche].map(k=>{const c=k.clone();c.clippingPlanes=coupe||[];return c})}
+    else{const s=MAT[q.n],me_=q.k==2;m=new T.MeshStandardMaterial({color:s?new T.Color(s[2]):new T.Color().setRGB(q.c[0],q.c[1],q.c[2],T.SRGBColorSpace),metalness:s?s[0]:(me_?1:0),roughness:s?s[1]:(me_?.32:.55),envMapIntensity:(s?s[0]:me_)?1:.5,side:T.DoubleSide,clippingPlanes:coupe||[],clipShadows:true});
+      if(q.n===CAPOT.nom){ge=geo(q,(x,y,z)=>CAPOT.dedans(x,y,z)?1:0);const b=m.clone();b.color.set(CAPOT.couleur);b.metalness=CAPOT.metal;b.roughness=CAPOT.rugosite;m=[m,b]}
+      else ge=geo(q)}
+    const ob=new T.Mesh(ge,m);ob.name=q.n;ob.castShadow=q.n!=='mtl58';ob.receiveShadow=true;g.add(ob)}
+  // les marques de la bibliothèque 3D (LCEDA), absentes des vraies pièces, sont recouvertes : x, y, z du centre, largeur, hauteur, face
+  for(const [x,y,z,l,h,rx,c,me_] of [[44.86,53.985,5.55,3.6,1.3,Math.PI/2,'#ececea',0],[85.65,51.785,2.05,4.7,1.7,Math.PI/2,'#2a5f9e',0],[31.37,59.41,3.236,3.5,1.25,0,'#d3d5d8',1],[69.3,7.515,2.3,3.6,1.7,-Math.PI/2,'#2a2b2e',0],[86.05,45.08,1.204,1.6,.5,0,'#1d1e21',0],[18.03,6.87,.765,1,.62,0,'#1d1e21',0]]){
+    const m=new T.Mesh(new T.PlaneGeometry(l,h),new T.MeshStandardMaterial({color:c,metalness:me_,roughness:me_?.22:.45,envMapIntensity:me_?1:.5,side:T.DoubleSide,clippingPlanes:coupe||[]}));m.position.set(x,y,z);m.rotation.x=rx;m.receiveShadow=true;g.add(m)}
+  for(const [x,y] of [[99.375,23.7],[22.325,35.4]]){const m=new T.Mesh(new T.PlaneGeometry(7.4,2.7),new T.MeshStandardMaterial({color:'#1d1e21',roughness:.6,envMapIntensity:.5,side:T.DoubleSide,clippingPlanes:coupe||[]}));m.position.set(x,y,-4.35);m.rotation.set(Math.PI/2,Math.PI/2,0);m.receiveShadow=true;g.add(m)}
+  if(o.accus!==false)g.add(accus(T));return g}
+// les LED : POWER, CHARGE, WIFI, TRAIN, ERR, LEFT, RIGHT
 const LEDS=[['#ffffff',26.8],['#ff3b30',31],['#35e06f',35.2],['#ffffff',39.4],['#ff3b30',43.6],['#35e06f',47.8],['#ffd21f',52]];
-const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.2,'rgba(255,255,255,.6)');g.addColorStop(.5,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
-const tex=n=>new Promise(q=>new T.TextureLoader().load('cu/'+n+'.png',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;q(t)}));
-function modele(me,bin,coupe){const g=new T.Group();
-  for(const q of me.g){if(q.n==='holes')continue;const p16=new Int16Array(bin,q.o[0],q.v*3),n8=new Int8Array(bin,q.o[1],q.v*4),pos=new Float32Array(q.v*3),nor=new Float32Array(q.v*3);
-    for(let i=0;i<q.v*3;i++)pos[i]=(p16[i]+32768)*me.sc+me.off[i%3];for(let i=0;i<q.v;i++)for(let k=0;k<3;k++)nor[i*3+k]=n8[i*4+k]/127;
-    const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(pos,3));ge.setAttribute('normal',new T.BufferAttribute(nor,3));ge.setIndex(new T.BufferAttribute(new Uint32Array(bin,q.o[2],q.i),1));
-    const m=new T.MeshStandardMaterial({color:new T.Color().setRGB(q.c[0],q.c[1],q.c[2],T.SRGBColorSpace),metalness:q.k==2?.9:0,roughness:q.k==2?.3:(q.k==1?.38:.62),side:T.DoubleSide,clippingPlanes:coupe||[],clipShadows:true});
-    if(q.n==='mtl59'){m.color.set('#0a3a25');m.envMapIntensity=.28;m.roughness=.5}
-    const o=new T.Mesh(ge,m);o.name=q.n;o.castShadow=true;o.receiveShadow=true;g.add(o)}
-  return g}
-function leds(g,on){LEDS.forEach(([c,x],i)=>{if(!on.includes(i))return;const s=new T.Sprite(new T.SpriteMaterial({map:halo,color:c,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false}));s.scale.set(7,7,1);s.position.set(x,4.6,1.6);
-    const b=new T.Mesh(new T.BoxGeometry(1.5,.8,.5),new T.MeshStandardMaterial({color:'#fff',emissive:c,emissiveIntensity:3}));b.position.set(x,4.6,.95);g.add(b,s)})}
-const [me,bin,tt]=await Promise.all([fetch('carte.json').then(r=>r.json()),fetch('carte.bin').then(r=>r.arrayBuffer()),Promise.all(['top','in1','in2','bottom'].map(tex))]);
-const pivot=new T.Group();sc.add(pivot);let entier=null,ecl=null;
-const C=new T.Vector3(47,30,-5);   // centre visuel : la carte, son antenne qui dépasse, les accus dessous
-function montreEntier(){if(ecl)ecl.visible=false;if(!entier){entier=modele(me,bin);leds(entier,[0,2,5]);pivot.add(entier)}entier.visible=true}
-window.envoi=async(n,type='image/png')=>{const bl=await new Promise(q=>cv.toBlob(q,type,.95));await fetch('/f?n='+n,{method:'POST',body:bl})};
+const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.42)');g.addColorStop(.5,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
+function leds(g,on){LEDS.forEach(([c,x],i)=>{if(!on.includes(i))return;const s=new T.Sprite(new T.SpriteMaterial({map:halo,color:new T.Color(c).multiplyScalar(1.1),transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false}));s.scale.set(5,5,1);s.position.set(x,4.6,1.5);
+  const b=new T.Mesh(new T.BoxGeometry(1.3,.8,.4),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(2.2)}));b.position.set(x,4.6,.75);g.add(b,s)})}
+const pivot=new T.Group();
+// vus bien à plat, les métaux renvoient tout le panneau du plafond : on baisse leurs reflets
+const reflets=k=>pivot.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.envMapIntensity!=null){m.userData.e??=m.envMapIntensity;m.envMapIntensity=m.userData.e*(m.metalness>.5&&!m.map?k:1)}});sc.add(pivot);let entier=null,ecl=null;
+function montreEntier(){if(ecl)ecl.visible=false;if(!entier){entier=modele();leds(entier,[0,2,5]);pivot.add(entier)}entier.visible=true;pivot.rotation.set(0,0,0);pivot.position.set(0,0,0)}
+// ── le sol du studio : sombre, il s'efface vers les bords et se fond dans la page
+const tailleSol=new T.Vector2(1,1);const sol=new T.Mesh(new T.PlaneGeometry(1400,1400),new T.MeshStandardMaterial({color:'#191e29',roughness:.75,metalness:0,envMapIntensity:.1,transparent:true}));sol.receiveShadow=true;sol.visible=false;sc.add(sol);
+sol.material.onBeforeCompile=s=>{s.uniforms.ra=sol.userData.ra={value:tailleSol};
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec2 ra;').replace('#include <dithering_fragment>','vec2 e=abs(gl_FragCoord.xy/ra-.5)*2.;float fa=smoothstep(1.,.35,e.x)*smoothstep(1.,.3,e.y);gl_FragColor.a*=fa;')};
+window.envoi=async(n)=>{const bl=await new Promise(q=>cv.toBlob(q,'image/png'));await fetch('/f?n='+n,{method:'POST',body:bl})};
+
+// ── les prises de vue. cible, az (0 = depuis +x, -90 = depuis le bord des LED), el, distance, focale
+const PHOTOS={
+  'carte-face':{w:2560,h:1440,vise:[48.5,30.5,-7],az:-114,el:37,d:330,f:15.2,sol:-21.7,L:{dir:[-.55,.35,1],cle:2.7,ciel:1.9,lisere:.6}},
+  'carte-accus':{w:2560,h:1440,retourne:true,vise:[47,31.5,3],az:-66,el:38,d:330,f:15.2,sol:-10.15,L:{dir:[-.6,.3,1],cle:2.4,ciel:1.9,lisere:.6}},
+  'carte-prises':{w:2560,h:1040,vise:[47,44,-5],az:90,el:15,d:420,f:7.6,sol:-21.7,L:{dir:[.35,.75,.75],cle:2.8,ciel:2,lisere:.5,dirl:[-.7,-.5,.6]}},
+};
+// les cinq prises, au milieu de leur face : x, y, z, pour poser leurs noms sur l'image
+const BORNES={'USB-C':[31.5,60.7,1.6],BUTTONS:[45.5,59.7,3.5],'SENSOR 1':[58.2,59.6,4],'SENSOR 2':[70.2,59.6,4],ACTUATOR:[85.5,59.4,5]};
+window.photo=async(nom,n=96)=>{const p={...PHOTOS[nom]};montreEntier();taille(p.w,p.h);
+  if(p.retourne){pivot.rotation.set(Math.PI,0,0);pivot.position.set(0,60,0)}   // posée sur ses connecteurs, accus vers le haut
+  const vis=new T.Vector3(...p.vise);cam=new T.PerspectiveCamera(p.f,p.w/p.h,10,3000);const a=p.az*Math.PI/180,e=p.el*Math.PI/180;cam.up.set(0,0,1);
+  cam.position.set(vis.x+p.d*Math.cos(e)*Math.cos(a),vis.y+p.d*Math.cos(e)*Math.sin(a),vis.z+p.d*Math.sin(e));cam.lookAt(vis);
+  sol.visible=p.sol!=null;if(p.sol!=null){sol.position.set(50,30,p.sol-.02)}
+  if(sol.userData.ra)sol.userData.ra.value.set(p.w,p.h);else tailleSol.set(p.w,p.h);
+  await poser({c:new T.Vector3(50,30,0),...p.L},n);sol.visible=false;
+  if(nom==='carte-prises'){cam.updateMatrixWorld();const o={};for(const k in BORNES){const v=new T.Vector3(...BORNES[k]).project(cam);o[k]=[+((v.x+1)/2).toFixed(4),+((1-v.y)/2).toFixed(4)]}return o}};
+
+// ── vues à plat, à l'échelle : ppm points par mm, marge en mm, pour poser repères et cotes au millimètre
+window.ortho=async(vue,ppm=20,marge=8,n=96)=>{montreEntier();const x0=-6.2-marge,x1=100+marge;let w,h,L;
+  if(vue==='dessus'||vue==='dessous'){const y0=-marge,y1=60.3+marge;w=Math.round((x1-x0)*ppm);h=Math.round((y1-y0)*ppm);const d=vue==='dessus';cam=d?new T.OrthographicCamera(x0,x1,y1,y0,1,2000):new T.OrthographicCamera(-x1,-x0,y1,y0,1,2000);cam.up.set(0,1,0);cam.position.set(0,0,d?500:-500);cam.lookAt(0,0,0);
+    L=d?{dir:[-.5,.6,1],haut:[0,0,1],cle:2.2,ciel:2.1,lisere:.3,dirl:[.6,-.6,.8]}:{dir:[.5,.6,-1],haut:[0,0,-1],cle:2.2,ciel:2.1,lisere:.3,dirl:[-.6,-.6,-.8]}}
+  else{const z0=-22-marge,z1=10.5+marge,av=vue==='chant';w=Math.round((x1-x0)*ppm);h=Math.round((z1-z0)*ppm);cam=av?new T.OrthographicCamera(x0,x1,z1,z0,1,2000):new T.OrthographicCamera(-x1,-x0,z1,z0,1,2000);cam.up.set(0,0,1);cam.position.set(0,av?-500:500,0);cam.lookAt(0,0,0);
+    L={dir:[av?-.4:.4,av?-1:1,.8],haut:[0,av?-.6:.6,.8],cle:2.2,ciel:2.2,lisere:.4,dirl:[av?.8:-.8,av?-.6:.6,-.2]}}
+  taille(w,h);reflets(.62);await poser({c:new T.Vector3(50,30,-3),...L},n);reflets(1);return{w,h,ppm,x0,marge}};
+// ── gros plan à plat, vu de dessus : x, y du centre, largeur et hauteur en mm
+window.gros=async(x,y,l,h,ppm=60,n=96,dessous=false)=>{montreEntier();taille(Math.round(l*ppm),Math.round(h*ppm));cam=dessous?new T.OrthographicCamera(-x-l/2,-x+l/2,y+h/2,y-h/2,1,2000):new T.OrthographicCamera(x-l/2,x+l/2,y+h/2,y-h/2,1,2000);cam.up.set(0,1,0);cam.position.set(0,0,dessous?-500:500);cam.lookAt(0,0,0);reflets(.62);
+  await poser({c:new T.Vector3(x,y,0),dir:dessous?[.5,.6,-1]:[-.5,.6,1],haut:[0,0,dessous?-1:1],cle:2.2,ciel:2.1,lisere:.3,champ:Math.max(l,h)*.9+15},n);reflets(1)};
+// ── la carte ouverte : dessus et composants, quatre couches de cuivre, accus dessous
+const COUL=['#e2504e','#cdb468','#4fb67c','#5a8ce8'];
+window.eclate=async(w=2400,h=2400,n=96,pas=25,az=-.92,elv=30,d=560,cz=-62,fov=22)=>{if(entier)entier.visible=false;pivot.rotation.set(0,0,0);pivot.position.set(0,0,0);taille(w,h);
+  if(!ecl){ecl=new T.Group();pivot.add(ecl);const haut=modele([new T.Plane(new T.Vector3(0,0,1),1.85)],{accus:false});leds(haut,[0,2,5]);ecl.add(haut);
+    for(let i=0;i<4;i++){const z=-1.8-(i+1)*pas,ge=new T.ExtrudeGeometry(coins(100,60,2),{depth:.45,bevelEnabled:false,curveSegments:12});
+      const dal=new T.Mesh(ge,new T.MeshStandardMaterial({color:'#1a2027',roughness:.6,envMapIntensity:.4}));dal.position.set(0,0,z-.5);dal.receiveShadow=dal.castShadow=true;ecl.add(dal);
+      const cu=new T.Mesh(new T.PlaneGeometry(100.508,60.508),new T.MeshStandardMaterial({map:peindre(cuivre[i],COUL[i]),transparent:true,alphaTest:.3,roughness:.5,metalness:.1,envMapIntensity:.5}));cu.position.set(50,30,z);cu.receiveShadow=true;ecl.add(cu)}
+    const ac=accus(T);ac.position.z=-5*pas+6;ecl.add(ac)}
+  ecl.visible=true;const zs=[0,1,2,3].map(i=>-1.8-(i+1)*pas);
+  cam=new T.PerspectiveCamera(fov,w/h,10,4000);const e=elv*Math.PI/180,c=new T.Vector3(47,30,cz);cam.up.set(0,0,1);
+  cam.position.set(c.x+d*Math.cos(e)*Math.cos(az),c.y+d*Math.cos(e)*Math.sin(az),c.z+d*Math.sin(e));cam.lookAt(c);cam.updateMatrixWorld();
+  await poser({c,dir:[-.75,-.55,1],boite:.22,cle:2.6,ciel:2.1,lisere:.4,champ:130},n);
+  const pr=(x,y,z)=>{const v=new T.Vector3(x,y,z).project(cam);return[+((v.x+1)/2*w).toFixed(1),+((1-v.y)/2*h).toFixed(1)]};
+  return{droite:[pr(98.6,57.6,0),...zs.map(z=>pr(98.6,57.6,z))],haut:pr(100,0,-1),couches:zs.map(z=>pr(100,0,z-.2)),bas:pr(94,17.5,-5*pas+6-12.5)}};
+function coins(w,h,r){const s=new T.Shape();s.moveTo(r,0);s.lineTo(w-r,0);s.absarc(w-r,r,r,-Math.PI/2,0);s.lineTo(w,h-r);s.absarc(w-r,h-r,r,0,Math.PI/2);s.lineTo(r,h);s.absarc(r,h-r,r,Math.PI/2,Math.PI);s.lineTo(0,r);s.absarc(r,r,r,Math.PI,1.5*Math.PI);return s}
 // ── la carte qui tourne : un tour complet, et la carte bascule pour montrer le dessous à mi-tour
-window.tour=(k,w=1600,h=900)=>{montreEntier();taille(w,h);cam=new T.PerspectiveCamera(22,w/h,10,3000);
+window.tour=async(k,w=1600,h=900,n=32)=>{montreEntier();taille(w,h);cam=new T.PerspectiveCamera(22,w/h,10,3000);
   const az=k*2*Math.PI-.9,el=(20+34*Math.cos(k*2*Math.PI))*Math.PI/180,d=300;
   cam.up.set(0,0,1);cam.position.set(C.x+d*Math.cos(el)*Math.cos(az),C.y+d*Math.cos(el)*Math.sin(az),C.z+d*Math.sin(el));cam.lookAt(C);
-  const v=new T.Vector3().subVectors(cam.position,C).normalize(),dr=new T.Vector3().crossVectors(new T.Vector3(0,0,1),v).normalize(),ht=new T.Vector3().crossVectors(v,dr);
-  cle.position.copy(C).addScaledVector(v,160).addScaledVector(dr,-150).addScaledVector(ht,190);cle.target.position.copy(C);
-  contre.position.copy(C).addScaledVector(v,-200).addScaledVector(dr,160).addScaledVector(ht,60);contre.target.position.copy(C);R.render(sc,cam)};
-// ── vues à plat, à l'échelle : px par mm connus, pour poser repères et cotes au millimètre
-window.ortho=(vue,ppm=20,marge=8)=>{montreEntier();const x0=-6.2-marge,x1=100+marge;let w,h;
-  if(vue==='dessus'||vue==='dessous'){const y0=-marge,y1=60.3+marge;w=(x1-x0)*ppm;h=(y1-y0)*ppm;taille(w,h);cam=new T.OrthographicCamera(x0,x1,y1,y0,1,2000);
-    if(vue==='dessus'){cam.up.set(0,1,0);cam.position.set(0,0,500);cam.lookAt(0,0,0)}else{cam=new T.OrthographicCamera(-x1,-x0,y1,y0,1,2000);cam.up.set(0,1,0);cam.position.set(0,0,-500);cam.lookAt(0,0,0)}
-    cle.position.set(-40,140,vue==='dessus'?260:-260);cle.target.position.set(50,30,0);contre.position.set(200,-100,vue==='dessus'?200:-200);contre.target.position.set(50,30,0)}
-  else{const z0=-22-marge,z1=10.5+marge;w=(x1-x0)*ppm;h=(z1-z0)*ppm;taille(w,h);cam=new T.OrthographicCamera(x0,x1,z1,z0,1,2000);cam.up.set(0,0,1);cam.position.set(0,-500,0);cam.lookAt(0,0,0);
-    cle.position.set(-60,-260,160);cle.target.position.set(50,30,-5);contre.position.set(220,-200,-60);contre.target.position.set(50,30,-5)}
-  R.render(sc,cam);return{w,h,ppm,x0,marge}};
-// ── la carte ouverte : dessus et composants, quatre couches de cuivre en couleurs, accus dessous
-const COUL=['#ff4d4d','#d4b24a','#3ddc84','#4d8dff'];
-window.eclate=(w=2400,h=2400,pas=25,az=-.92,elv=30,d=560,cz=-62,fov=22)=>{if(entier)entier.visible=false;taille(w,h);
-  if(ecl)pivot.remove(ecl);ecl=new T.Group();pivot.add(ecl);
-  const haut=modele(me,bin,[new T.Plane(new T.Vector3(0,0,1),1.85)]);leds(haut,[0,2,5]);ecl.add(haut);            // tout ce qui est au-dessus du dessous de la carte
-  const bas=modele(me,bin,[new T.Plane(new T.Vector3(0,0,-1),-1.85-5*pas+5*pas)]);                                 // provisoire, réglé plus bas
-  const zs=[];for(let i=0;i<4;i++){const z=-1.8-(i+1)*pas;zs.push(z);
-    const dal=new T.Mesh(new T.BoxGeometry(100,60,.5),new T.MeshStandardMaterial({color:'#0c1210',roughness:.55,metalness:.1,transparent:true,opacity:.9}));dal.position.set(50,30,z-.3);dal.receiveShadow=true;dal.castShadow=true;ecl.add(dal);
-    const cu=new T.Mesh(new T.PlaneGeometry(100.508,60.508),new T.MeshBasicMaterial({map:tt[i],color:COUL[i],transparent:true,alphaTest:.02,side:T.DoubleSide,toneMapped:false}));cu.position.set(50,30,z);ecl.add(cu)}
-  const zb=-(5*pas);bas.traverse(o=>{if(o.isMesh){o.material.clippingPlanes=[];o.visible=o.name.startsWith('cell_')}});bas.position.z=zb+6;ecl.add(bas);
-  cam=new T.PerspectiveCamera(fov,w/h,10,4000);const e=elv*Math.PI/180,c=new T.Vector3(47,30,cz);cam.up.set(0,0,1);
-  cam.position.set(c.x+d*Math.cos(e)*Math.cos(az),c.y+d*Math.cos(e)*Math.sin(az),c.z+d*Math.sin(e));cam.lookAt(c);
-  cle.position.set(-80,-120,260);cle.target.position.copy(c);contre.position.set(260,160,60);contre.target.position.copy(c);R.render(sc,cam);
-  // où tombent, à l'écran, les coins des étages : pour tirer les traits de la légende
-  const pr=(x,y,z)=>{const v=new T.Vector3(x,y,z).project(cam);return[+((v.x+1)/2*100).toFixed(2),+((1-v.y)/2*100).toFixed(2)]};
-  return{haut:pr(100,0,0),couches:zs.map(z=>pr(100,0,z)),bas:pr(92,8,zb-6),g:{haut:pr(0,60,0),couches:zs.map(z=>pr(0,0,z))}}};
-window.pret=true;
+  const v=new T.Vector3().subVectors(cam.position,C).normalize(),dr=new T.Vector3().crossVectors(new T.Vector3(0,0,1),v).normalize(),ht=new T.Vector3().crossVectors(v,dr),D=(a,b,c)=>v.clone().multiplyScalar(a).addScaledVector(dr,b).addScaledVector(ht,c).toArray();
+  await poser({dir:D(.55,-.5,.65),haut:D(.6,0,.8),dirl:D(-.6,.5,.3),cle:2.4,ciel:2.1,lisere:.6},n)};
+
+// ── à la demande de photos.py : ?p=carte-face,ortho:dessus,... et ?n=passages
+const q=new URLSearchParams(location.search),n=+(q.get('n')||96),notes={};
+if(q.get('p')){try{for(const p of q.get('p').split(',')){const [f,...a]=p.split(':');let r=null;
+  if(PHOTOS[f])r=await photo(f,n);else if(f==='ortho'){r=await ortho(a[0],+(a[1]||20),8,n)}else if(f==='gros'){await gros(+a[1],+a[2],+a[3],+a[4],+(a[5]||60),n,a[6]==='b')}else if(f==='eclate')r=await eclate(2400,2400,n);else if(f==='tour'){for(let i=0;i<96;i++){await tour(i/96,1600,900,n);await envoi('tour_'+String(i).padStart(2,'0'))}continue}
+  const nom=PHOTOS[f]?f:(f==='gros'?a[0]:(f==='ortho'?'carte-'+a[0]:'carte-eclatee'));if(r)notes[nom]=r;await envoi(nom)}
+  await fetch('/fin',{method:'POST',body:JSON.stringify(notes)})}catch(e){await fetch('/fin',{method:'POST',body:JSON.stringify({erreur:String(e.stack||e)})})}}
 </script></body></html>

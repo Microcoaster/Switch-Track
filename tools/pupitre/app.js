@@ -12,6 +12,8 @@ const pose = (e, k, v) => { if (v === null || v === false) { if (e.hasAttribute(
 const bloque = (e, oui) => pose(e, 'aria-disabled', oui ? 'true' : null);
 const libre = e => e.getAttribute('aria-disabled') !== 'true';
 const cache = (e, oui) => { if (e.hidden !== !!oui) e.hidden = !!oui; };
+// une clé venue d'un module ne doit jamais tomber sur « constructor » ou « toString »
+const dans = (table, cle) => (Object.hasOwn(table, cle) ? table[cle] : undefined);
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const souvenir = { lit(k, sinon) { try { return JSON.parse(sessionStorage.getItem(k)) ?? sinon; } catch { return sinon; } }, ecrit(k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* pas de mémoire : tant pis */ } } };
 
@@ -22,14 +24,14 @@ const COTE = { left: 'LEFT', right: 'RIGHT' };
 const modules = new Map();     // identifiant → module, dans un ordre qui ne dépend jamais de l'état
 let courant = null;            // module ouvert dans le pupitre
 let page = '';                 // 'modules', 'pupitre' ou 'ajouter'
-let perdu = false, recus = false, programme = null, nommable = false;
+let perdu = false, recus = false, frais = false, programme = null, nommable = false;
 
 function module(id) {
   let m = modules.get(id);
   if (!m) modules.set(id, m = { id, status: null, state: null, config: null, nom: '', table: new Table(), brouillon: souvenir.lit('mc-brouillon-' + id, {}), mot: null, arret: null, maj: null, coince: false, verrou: 0, absent: 0, vuEtat: 0 });
   return m;
 }
-const sorte = m => TYPES[m.id.slice(3, 5)] || { type: m.status?.type || '', nom: m.status?.name || 'Module' };
+const sorte = m => TYPES[m.id.slice(3, 5)] || { type: m.status?.type || '', nom: String(m.status?.name || 'Module') };
 const aiguillage = m => sorte(m).type === 'switch-track';
 function nomDe(m) {
   if (m.nom) return m.nom;
@@ -48,17 +50,20 @@ function range() {
 // Ce qu'il y a à dire d'un module. Le premier cas vrai l'emporte.
 function lis(m) {
   const s = m.state || {}, c = m.config || {}, enLigne = !perdu && !!m.status?.online, arret = !!s.stopped;
-  const position = COTE[s.position] ? s.position : 'unknown', bouge = enLigne && !arret && !!s.moving, cible = bouge ? s.target : null;
+  const position = dans(COTE, s.position) ? s.position : 'unknown', bouge = enLigne && !arret && !!s.moving, cible = bouge && dans(COTE, s.target) ? s.target : null;
   const seq = enLigne && !arret && (s.sequence || (s.lock === 'sequence' ? {} : null)), train = enLigne && (!!s.train || !!s.inside || s.lock === 'train');
   const nonConfirme = enLigne && !arret && !!m.arret?.echec;
   const genre = perdu ? 'perdu' : !enLigne ? 'hors' : nonConfirme ? 'nonconfirme' : arret ? 'arret' : m.maj !== null ? 'maj' : bouge ? 'bouge' : position === 'unknown' ? 'inconnu' : seq ? 'sequence' : train ? 'train' : 'pret';
   const auto = c.mode === 'auto';
-  const mauvaisCote = genre === 'pret' && auto && COTE[c.entry] && c.entry !== position;
-  return { m, s, c, genre, enLigne, arret, nonConfirme, position, bouge, cible, seq, train, auto, mauvaisCote,
+  const mauvaisCote = genre === 'pret' && auto && dans(COTE, c.entry) && c.entry !== position;
+  // après un réarmement, en AUTO : le prochain passage ne lancera pas de séquence, sauf si VOIE LIBRE lève cette attente
+  const ignorePassage = enLigne && !arret && auto && !!s.waitingFirstPass;
+  return { m, s, c, genre, enLigne, arret, nonConfirme, position, bouge, cible, seq, train, auto, mauvaisCote, ignorePassage,
     mort: !enLigne, fige: !enLigne || arret || nonConfirme, occupe: bouge || !!seq || train };
 }
 
 // ───────────── les ordres ─────────────
+const vers = e => (e.cible ? 'Vers ' + COTE[e.cible] : 'En mouvement');
 const RAISONS = { train: 'Un train est sur l\'aiguillage', sequence: 'Une séquence est en cours. Maintiens VOIE LIBRE pour l\'arrêter', moving: 'La table bouge déjà', busy: 'Le module est occupé', updating: 'Une mise à jour est en cours', muet: 'Le module ne répond pas', debit: 'Trop vite. Recommence dans une seconde', stopped: 'La table est bloquée', bad_config: 'Le module n\'accepte pas ce réglage' };
 const COURTES = { train: 'Train sur l\'aiguillage', sequence: 'Séquence en cours', moving: 'La table bouge déjà', busy: 'Module occupé', updating: 'Mise à jour en cours', muet: 'Pas de réponse', debit: 'Trop vite', stopped: 'Arrêt d\'urgence' };
 const acks = [], attentes = new Map(), ordresVus = new Map();   // ordresVus : numéro → commande, vu passer sur le flux
@@ -89,26 +94,39 @@ function secoue(b) { if (!b) return; b.classList.remove('secoue'); void b.offset
 async function commande(m, ordre, bouton, propre = {}) {
   m.mot = null;
   const r = await envoie(m, ordre);
-  if (!r.ok) { dire(m, propre[r.raison] || RAISONS[r.raison] || RAISONS.busy, COURTES[r.raison] || COURTES.busy); secoue(bouton); }
+  if (!r.ok) { dire(m, dans(propre, r.raison) || dans(RAISONS, r.raison) || RAISONS.busy, dans(COURTES, r.raison) || COURTES.busy); secoue(bouton); }
   return r;
 }
 
 // L'arrêt part à l'appui et repart tant que le module n'a pas dit « arrêté » : quatre envois, puis on le dit.
-function arrete(m) {
-  const e = lis(m);
-  if (!e.enLigne) { dire(m, 'Coupe l\'alimentation du module', 'Coupe l\'alimentation'); return; }
-  if (e.arret || (m.arret && !m.arret.echec)) return;
-  finEssai(m);
+// Il ne dépend ni du dessin ni du flux : il part même si le serveur semble perdu, car l'ordre peut encore passer.
+const ordreStop = m => { poste('/ordre', { id: m.id, ordre: { cmd: 'stop' } }).catch(() => {}); };
+function lanceArret(m) {
+  const sur = frais && !perdu, enLigne = !!m.status?.online;
+  if (sur && !enLigne) return ordreStop(m);
+  if (sur && (m.state?.stopped || (m.arret && !m.arret.echec))) return;
+  clearTimeout(m.arret?.minuteur);
   const a = m.arret = { envois: 0, echec: false, minuteur: 0 };
   const tir = () => {
     if (m.arret !== a) return;
     if (a.envois === 4) { a.echec = true; return dessine(); }
     a.envois++; a.minuteur = setTimeout(tir, 500);
-    poste('/ordre', { id: m.id, ordre: { cmd: 'stop' } }).catch(() => {});
+    ordreStop(m);
   };
-  tir(); dessine();
+  tir();
 }
-const toutArreter = () => { if (!perdu) for (const m of modules.values()) if (m.status?.online) arrete(m); };
+function arrete(m) {
+  lanceArret(m);
+  finEssai(m);
+  if (perdu) dire(m, 'Arrêt tenté. Coupe aussi l\'alimentation', 'Coupe l\'alimentation');
+  else if (!m.status?.online) dire(m, 'Coupe l\'alimentation du module', 'Coupe l\'alimentation');
+  dessine();
+}
+// Tous les ordres partent d'abord, on dessine après : un module illisible ne doit priver aucun autre de son arrêt.
+const toutArreter = () => {
+  for (const m of modules.values()) try { lanceArret(m); } catch (e) { console.error(m.id, e); }
+  finEssai(); dessine();
+};
 const change = (m, position, bouton) => { const e = lis(m); if (!e.fige) commande(m, { cmd: 'set_position', position }, bouton); };
 const rearme = (m, bouton) => { const e = lis(m); return e.enLigne && e.arret ? commande(m, { cmd: 'release_stop' }, bouton) : null; };
 
@@ -154,11 +172,11 @@ function lampe(b, p, e) {
   bloque(b, !vivant); pose(b, 'aria-pressed', !e.mort && !e.bouge && e.position === p);
 }
 function dessineTuile(m) {
-  let x = tuiles.get(m.id); if (!x) tuiles.set(m.id, x = nouvelleTuile(m));
+  const avant = tuiles.get(m.id), neuve = !avant || avant.illisible, x = neuve ? nouvelleTuile(m) : avant;
   const e = lis(m), nom = nomDe(m), mot = m.mot && Date.now() < m.mot.fin && !['hors', 'perdu', 'nonconfirme'].includes(e.genre) ? m.mot.court : '';
   const q = e.seq || {}, compte = ['counting', 'leaving'].includes(q.stage) && q.needed && q.waiting !== 'release' ? ` · ${q.seen} sur ${q.needed}` : '';
   const [dit, ton] = mot ? [mot, 'fort'] : { perdu: ['Serveur perdu', 'gris'], hors: ['Hors ligne\nVérifie son alimentation', 'gris'], nonconfirme: ['Arrêt non confirmé', 'fort'], arret: ['Arrêt d\'urgence', 'fort'], maj: [`Mise à jour ${m.maj} %`, 'fort'],
-    bouge: ['Vers ' + COTE[e.cible], 'fort'], inconnu: ['Position inconnue', 'defaut'], sequence: ['Séquence' + compte, 'fort'], train: ['Train détecté', 'fort'], pret: ['Prêt', ''] }[e.genre];
+    bouge: [vers(e), 'fort'], inconnu: ['Position inconnue', 'defaut'], sequence: ['Séquence' + compte, 'fort'], train: ['Train détecté', 'fort'], pret: ['Prêt', ''] }[e.genre];
   x.t.className = `tuile ${e.arret && !e.mort || e.nonConfirme ? 'arret' : ''} ${e.genre === 'inconnu' ? 'inconnu' : ''} ${e.mort ? 'hors' : ''}`;
   ecrit(x.nom, nom); pose(x.nom, 'title', nom); pose(x.nom, 'aria-label', `${nom}, ${dit.replace('\n', '. ')}. Ouvrir le pupitre`);
   ecrit(x.etat, dit); x.etat.className = 't-etat ' + ton; x.etat.style.whiteSpace = dit.includes('\n') ? 'pre-line' : '';
@@ -171,10 +189,19 @@ function dessineTuile(m) {
   const part = e.genre === 'maj' ? m.maj : total ? 100 * Math.min(1, ((q.phase === 'after' ? c.before : 0) + (q.seen || 0)) / total) : 0;
   cache(x.avance, !(e.genre === 'maj' || e.seq)); x.avance.style.setProperty('--p', part);
   peintTuile(m, x);
+  if (neuve) { avant?.t.remove(); tuiles.set(m.id, x); }
+}
+// Un module dont l'état ne se dessine pas ne doit pas emporter les autres : il garde une tuile nue, avec son identifiant.
+function dessineTuileSure(m) {
+  try { dessineTuile(m); } catch (e) {
+    const avant = tuiles.get(m.id); if (avant?.illisible) return;
+    console.error(m.id, e); avant?.t.remove();
+    tuiles.set(m.id, { illisible: true, t: el('article', { class: 'tuile inconnu' }, el('div', { class: 't-vue' }), el('div', { class: 't-pied' }, el('div', { class: 't-dit' }, el('h2', { text: 'Module illisible' }), el('p', { class: 't-etat gris', text: m.id })))) });
+  }
 }
 // La table glisse dans la tuile grâce à une planche de 24 images, sans moteur 3D.
 function peintTuile(m, x = tuiles.get(m.id)) {
-  if (!x || !aiguillage(m)) return;
+  if (!x || x.illisible || !aiguillage(m)) return;
   const k = m.table.valeur() ?? .5, grand = modules.size <= 2 && IMAGES[k] && !m.table.glisse, i = Math.round(k * (FILM - 1));
   x.fixe.style.backgroundImage = grand ? `url("${IMAGES[k]}")` : ''; x.fixe.style.visibility = grand ? '' : 'hidden'; x.film.style.visibility = grand ? 'hidden' : '';
   x.film.style.backgroundPosition = `${(i % 4) / 3 * 100}% ${Math.floor(i / 4) / 5 * 100}%`;
@@ -188,7 +215,7 @@ function dessineModules() {
   pose(grille, 'data-n', n > 12 ? 13 : n > 6 ? 7 : n > 4 ? 5 : n || 1);
   for (const [id, x] of tuiles) if (!modules.has(id)) { x.t.remove(); tuiles.delete(id); }
   if (!recus) { if (!grille.querySelector('.os')) grille.replaceChildren(...[0, 1, 2].map(() => el('div', { class: 'os' }))); pose(grille, 'data-n', 3); }
-  else { grille.querySelectorAll('.os').forEach(o => o.remove()); liste.forEach((m, i) => { dessineTuile(m); const t = tuiles.get(m.id).t; if (grille.children[i] !== t) grille.insertBefore(t, grille.children[i] || null); }); }
+  else { grille.querySelectorAll('.os').forEach(o => o.remove()); liste.forEach((m, i) => { dessineTuileSure(m); const t = tuiles.get(m.id).t; if (grille.children[i] !== t) grille.insertBefore(t, grille.children[i] || null); }); }
   const vide = recus && !n; cache($('vide'), !vide); cache($('m-titre'), vide); cache(grille, vide);
 
   const arretes = de('arret'), nonConf = de('nonconfirme'), enLigne = tous.filter(e => e.enLigne), hors = de('hors'), bande = !perdu && arretes.length >= 2 && arretes.length + nonConf.length === enLigne.length;
@@ -220,11 +247,11 @@ function etatConsole(e) {
     case 'nonconfirme': return ['Arrêt non confirmé', 'Coupe l\'alimentation du module'];
     case 'arret': return ['Arrêt d\'urgence', e.position === 'unknown' ? 'La table s\'est arrêtée en route' : 'La table est bloquée'];
     case 'maj': return ['Mise à jour', `${m.maj} %`];
-    case 'bouge': return ['Vers ' + COTE[e.cible], !e.seq ? '' : q.stage === 'returning' ? 'Retour au départ' : 'Changement de voie'];
+    case 'bouge': return [vers(e), !e.seq ? '' : q.stage === 'returning' ? 'Retour au départ' : 'Changement de voie'];
     case 'inconnu': return ['Position inconnue', 'Choisis LEFT ou RIGHT'];
-    case 'sequence': return ['Séquence', { counting: passage, clearing: 'Le train dégage', homing: 'Le train dégage', switching: 'Changement de voie', returning: 'Retour au départ', leaving: q.waiting === 'release' ? 'Attend le détecteur 2' : passage }[q.stage] || ''];
+    case 'sequence': return ['Séquence', dans({ counting: passage, clearing: 'Le train dégage', homing: 'Le train dégage', switching: 'Changement de voie', returning: 'Retour au départ', leaving: q.waiting === 'release' ? 'Attend le détecteur 2' : passage }, q.stage) || ''];
     case 'train': return ['Train détecté', 'La table attend qu\'il soit passé'];
-    default: return ['Prêt', e.mauvaisCote ? (etroit ? `Départ sur ${COTE[c.entry]}` : `La séquence part de ${COTE[c.entry]}, la table est sur ${COTE[e.position]}`) : e.auto ? 'Attend le train' : `Voie ${COTE[e.position]}`];
+    default: return ['Prêt', e.mauvaisCote ? (etroit ? `Départ sur ${COTE[c.entry]}` : `La séquence part de ${COTE[c.entry]}, la table est sur ${COTE[e.position]}`) : e.ignorePassage ? 'Ignore le prochain passage' : e.auto ? 'Attend le train' : `Voie ${COTE[e.position]}`];
   }
 }
 
@@ -232,7 +259,7 @@ function etatConsole(e) {
 let rubanFait = '';
 function dessineRuban(e) {
   const { c } = e, q = e.seq || {}, montre = e.auto && !e.fige && e.genre !== 'maj', sortie = c.sensor2 === 'release', apres = c.after > 0 || sortie;
-  const i = ETAPES[q.stage] ?? -1, attend = q.stage === 'clearing' || q.stage === 'homing';
+  const i = dans(ETAPES, q.stage) ?? -1, attend = q.stage === 'clearing' || q.stage === 'homing';
   const pips = (n, vus) => n > 4 ? `${vus}/${n}` : [n, vus];
   const blocs = !montre ? [] : [
     ['AVANT', pips(c.before, i < 0 ? 0 : i === 0 ? q.seen || 0 : c.before)], ['CHANGEMENT'],
@@ -268,7 +295,7 @@ function dessineConsole() {
   const vivant = !fige && genre !== 'maj', mode = $('b-mode');
   bloque(mode, mort || genre === 'maj'); mode.classList.toggle('eteint', mort || genre === 'maj'); pose(mode, 'aria-checked', e.auto);
   document.querySelectorAll('#crans b').forEach(b => b.classList.toggle('la', !mort && (b.dataset.m === 'auto') === e.auto));
-  const retenu = vivant && !!e.s.lock && e.s.lock !== 'none' && e.s.lock !== 'stopped', coince = retenu && (m.coince || (e.s.lock === 'train' && Date.now() - m.verrou > (e.c.timeoutS || 30) * 1000)), lib = $('b-libre');
+  const retenu = vivant && (e.ignorePassage || !!e.s.lock && e.s.lock !== 'none' && e.s.lock !== 'stopped'), coince = retenu && (m.coince || (e.s.lock === 'train' && Date.now() - m.verrou > (e.c.timeoutS || 30) * 1000)), lib = $('b-libre');
   if (!essaiLampes) { lib.classList.toggle('faible', retenu && !coince); lib.classList.toggle('vite', coince); lib.classList.toggle('eteint', !vivant); }
   bloque(lib, !retenu);
   const stop = $('b-stop'), bas = !mort && (e.arret || !!m.arret);
@@ -277,7 +304,7 @@ function dessineConsole() {
 
   // la vue
   $('vue').classList.toggle('hors', mort);
-  pose($('vue'), 'aria-label', 'Switch Track vu de dessus, ' + (mort ? 'hors ligne' : e.bouge ? 'la table va vers ' + COTE[e.cible] : e.position === 'unknown' ? 'position inconnue' : 'voie ' + COTE[e.position]));
+  pose($('vue'), 'aria-label', 'Switch Track vu de dessus, ' + (mort ? 'hors ligne' : e.bouge ? 'la table bouge, ' + vers(e).toLowerCase() : e.position === 'unknown' ? 'position inconnue' : 'voie ' + COTE[e.position]));
   dessineRoute(e); dessineDetecteurs(e);
   window.scene3d?.etat({ enLigne: e.enLigne, position: e.position, target: e.cible, moving: e.bouge, train: e.train, erreur: genre === 'inconnu', stopped: e.arret });
 
@@ -293,7 +320,9 @@ const trace = (pts, f) => 'M' + pts.map(p => f(p).map(v => v.toFixed(1)).join(' 
 function poseCalque() {
   const w = vue.clientWidth, h = vue.clientHeight; if (!w || !h) return;
   plan = cadrage(w, h); route.setAttribute('viewBox', `0 0 ${w} ${h}`); routeAvant = '';
-  for (const p of ['left', 'right']) { const n = $('n-' + p), [x, y] = plan.ecran(PLAQUES[p]); n.style.transform = `translate(${Math.max(8, Math.round(x - 12 - n.offsetWidth))}px, ${Math.round(y - 12)}px)`; }
+  // sur un cadre étroit, une plaque qui mordrait sur sa voie se décale en hauteur, là où le dessin est vide
+  const bord = innerWidth < 1280 ? 6 : 8, decale = innerWidth <= 640 ? { left: -34, right: 26 } : { left: 0, right: 0 };
+  for (const p of ['left', 'right']) { const n = $('n-' + p), [x, y] = plan.ecran(PLAQUES[p]), g = Math.round(x - 12 - n.offsetWidth); n.style.transform = `translate(${Math.max(bord, g)}px, ${Math.min(h - n.offsetHeight - 6, Math.round(y - n.offsetHeight / 2) + (g < bord ? decale[p] : 0))}px)`; }
   poseDet($('det1'), DET1); dessineConsole();
 }
 function poseDet(d, xy) { const [x, y] = plan.ecran(xy), l = d.offsetWidth || 20; d.style.transform = `translate(${Math.min(vue.clientWidth - l - 8, Math.round(x - l / 2))}px, ${Math.round(y - 10)}px)`; }
@@ -310,19 +339,19 @@ function dessineRoute(e) {
   route.setAttribute('class', 'route ' + etat);
 }
 let survol = null;
-const placeDe = c => c.sensor2 === 'zone' ? (COTE[c.sensor2Branch] ? 'zone-' + c.sensor2Branch : 'zone') : c.sensor2 || 'off';
+const placeDe = c => c.sensor2 === 'zone' ? (dans(COTE, c.sensor2Branch) ? 'zone-' + c.sensor2Branch : 'zone') : c.sensor2 || 'off';
 function dessineDetecteurs(e) {
   if (!plan) return;
   const m = e.m, d = $('det2'), choisi = placeDe({ ...m.config, ...m.brouillon }), p = survol || choisi, t = Date.now();
-  cache(d, !PLACES2[p]);
-  if (PLACES2[p]) { d.classList.toggle('loin', p === 'release'); ecrit(d, p === 'release' ? '2 →' : '2'); d.classList.toggle('pas-encore', p !== placeDe(m.config || {})); poseDet(d, PLACES2[p]); }
+  const ou2 = dans(PLACES2, p); cache(d, !ou2);
+  if (ou2) { d.classList.toggle('loin', p === 'release'); ecrit(d, p === 'release' ? '2 →' : '2'); d.classList.toggle('pas-encore', p !== placeDe(m.config || {})); poseDet(d, ou2); }
   $('det1').classList.toggle('vu', !e.mort && (e.train && e.s.inside !== 2 || t < (m.eclat1 || 0))); d.classList.toggle('vu', !e.mort && !d.classList.contains('pas-encore') && t < (m.eclat2 || 0));
 }
 function eclat(m, n) { m['eclat' + n] = Date.now() + 1600; if (m.id === courant) { if (n === 1) window.scene3d?.passage(); $('det' + n).classList.remove('vu'); void $('det' + n).offsetWidth; } setTimeout(dessine, 1650); }
 
 // ── réglages
 const PASSETEMPS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600];
-const PHRASES = { off: 'Le détecteur 1 compte les passages.', 'zone-left': 'Voie directe : le module sait quand le train a quitté la table.', 'zone-right': 'Voie déviée : le module sait quand le train a quitté la table.', direction: 'Juste après le détecteur 1 : le module connaît le sens du train.', release: 'Plus loin sur le circuit : quand il voit le train, la table revient.', zone: 'Sur les deux voies.' };
+const PHRASES = { off: 'Le détecteur 1 compte les passages.', 'zone-left': 'Voie directe : le module sait quand le train a quitté la table.', 'zone-right': 'Voie déviée : le module sait quand le train a quitté la table.', direction: 'Juste après le détecteur 1 : le module connaît le sens du train.', release: 'Plus loin sur le circuit : quand il voit le train, la table revient.' };
 const places = [...document.querySelectorAll('[data-place]')], lignes = Object.fromEntries([...document.querySelectorAll('.ligne')].map(l => [l.dataset.champ, l]));
 const change1 = (m, champs) => {
   for (const [k, v] of Object.entries(champs)) if (m.config?.[k] === v) delete m.brouillon[k]; else m.brouillon[k] = v;
@@ -331,22 +360,13 @@ const change1 = (m, champs) => {
 const saisie = m => ({ ...m.config, ...m.brouillon });
 const reglable = () => { const m = mod(); return m && m.config && !lis(m).fige && !m.envoi ? m : null; };
 
-function phraseSequence(c) {
-  const b = t => el('b', { text: t }), fois = n => b(`${n} fois`), t = ['Le train passe ', fois(c.before), ...(COTE[c.entry] ? [' sur ', b(COTE[c.entry])] : []), ', la table change de voie'];
-  if (c.sensor2 === 'release') t.push(c.returnHome ? ', puis revient quand le détecteur 2 voit le train.' : ' et y reste.');
-  else if (!c.after) t.push(' et y reste.');
-  else t.push(', il repasse ', fois(c.after), c.returnHome ? ', puis la table revient.' : ', puis la table reste en place.');
-  return t;
-}
-let phraseAvant = '';
 function dessineReglages(e) {
   const m = e.m, c = saisie(m), d = m.brouillon, touche = Object.keys(d).length > 0, choisi = placeDe(c), sortie = c.sensor2 === 'release', bl = e.fige || !m.config;
   $('reglages').classList.toggle('bloque', bl);
   const foyer = places.find(p => p.dataset.place === choisi) || places[0];
   for (const p of places) { pose(p, 'aria-checked', p.dataset.place === choisi); p.tabIndex = p === foyer ? 0 : -1; bloque(p, bl); }
   $('s-det').classList.toggle('change', 'sensor2' in d || 'sensor2Branch' in d);
-  ecrit($('det-dit'), m.config ? PHRASES[choisi] || '' : '');
-  $('tag-auto').classList.toggle('on', e.auto && !e.mort);
+  cache($('det-dit'), !m.config || choisi !== 'zone');
   for (const [k, l] of Object.entries(lignes)) {
     l.classList.toggle('change', k in d); l.querySelectorAll('button').forEach(b => bloque(b, bl));
     const o = l.querySelector('output'); if (o) { const v = c[k]; ecrit(o, v === undefined ? '' : k === 'timeoutS' ? `${v} s` : String(v)); const [moins, plus] = l.querySelectorAll('button'), [bas, haut] = k === 'timeoutS' ? [5, 600] : [k === 'before' ? 1 : 0, 9]; bloque(moins, bl || v <= bas); bloque(plus, bl || v >= haut); }
@@ -354,12 +374,11 @@ function dessineReglages(e) {
   lignes.entry.querySelectorAll('button').forEach(b => pose(b, 'aria-pressed', c.entry === b.dataset.v));
   cache(lignes.after.querySelector('em'), !sortie); cache(lignes.after.querySelector('.pas'), sortie);
   const retour = $('r-home'); pose(retour, 'aria-checked', !!c.returnHome && (c.after > 0 || sortie)); bloque(retour, bl || (!c.after && !sortie));
-  const marque = JSON.stringify([c.before, c.after, c.entry, c.returnHome, sortie]); if (m.config && marque !== phraseAvant) { phraseAvant = marque; $('seq-dit').replaceChildren(...phraseSequence(c)); }
 
   // test : l'ESP32 nu seulement, la carte du produit n'a pas cet ordre
   cache($('s-test'), m.status?.hw !== 'devkit' && !(e.mort && m.devkit));
   const sims = document.querySelectorAll('[data-sim]'); cache(sims[1], !m.config || m.config.sensor2 === 'off'); sims.forEach(b => bloque(b, bl || e.genre === 'maj' || !!essai));
-  const seq = $('b-seq'); cache(seq, !e.auto); ecrit(seq, essai?.m === m ? 'Arrêter le test' : 'Séquence'); bloque(seq, bl || (!essai && (e.mauvaisCote || e.occupe || e.genre !== 'pret')));
+  const seq = $('b-seq'); cache(seq, !e.auto); ecrit(seq, essai?.m === m ? 'Arrêter le test' : 'Séquence'); bloque(seq, bl || (!essai && (e.mauvaisCote || e.ignorePassage || e.occupe || e.genre !== 'pret')));
 
   const pied = $('pied'), fait = m.pied && Date.now() < m.pied.fin ? m.pied : null, plein = touche || !!fait;
   pied.className = `pied ${plein ? 'plein' : ''} ${fait?.refus ? 'refus' : ''}`;
@@ -368,6 +387,7 @@ function dessineReglages(e) {
 }
 
 for (const p of places) {
+  p.title = PHRASES[p.dataset.place];
   p.addEventListener('click', () => { const m = reglable(); if (!m || !libre(p)) return; const v = p.dataset.place; change1(m, v.startsWith('zone-') ? { sensor2: 'zone', sensor2Branch: v.slice(5) } : { sensor2: v, sensor2Branch: v === placeDe(m.config) ? m.config.sensor2Branch : 'any' }); });
   const voit = oui => () => { survol = oui && libre(p) && p.dataset.place !== 'off' ? p.dataset.place : null; const m = mod(); if (m) dessineDetecteurs(lis(m)); };
   p.addEventListener('mouseenter', voit(true)); p.addEventListener('mouseleave', voit(false));
@@ -391,7 +411,7 @@ $('r-ok').addEventListener('click', async () => {
   m.envoi = true; m.pied = null; dessine();
   const r = await envoie(m, { cmd: 'set_config', ...envoye }); m.envoi = false;
   if (r.ok) { Object.assign(m.config, envoye); change1(m, envoye); }
-  m.pied = { texte: r.ok ? 'Enregistré' : RAISONS[r.raison] || RAISONS.busy, refus: !r.ok, fin: Date.now() + (r.ok ? 2000 : 4000) };
+  m.pied = { texte: r.ok ? 'Enregistré' : dans(RAISONS, r.raison) || RAISONS.busy, refus: !r.ok, fin: Date.now() + (r.ok ? 2000 : 4000) };
   if (r.ok) annonce('Enregistré'); dessine(); if (r.ok && la && document.activeElement === document.body) $('r-home').focus({ preventScroll: true }); setTimeout(dessine, (r.ok ? 2000 : 4000) + 30);
 });
 
@@ -506,13 +526,14 @@ function boite(titre, texte, corps, boutons) {
   d.replaceChildren(h, ...(texte ? [el('p', { text: texte })] : []), ...corps, erreur, actions); d.showModal();
 }
 $('boite').addEventListener('click', e => { if (e.target === $('boite')) $('boite').close(); });
-const ECHECS = { code: 'Ce n\'est pas le bon code. Vérifie l\'étiquette du module.', bloque: 'Trop d\'essais. Attends cinq minutes.', debit: 'Trop vite. Attends une seconde, puis recommence.', hors_ligne: 'Le module est hors ligne.', nom: 'Ce nom est trop long.', programme: 'Aucune mise à jour prête sur ce PC.' };
-const demande = async (chemin, corps) => { try { const r = await poste(chemin, corps); return r.ok ? r : ECHECS[r.corps?.erreur] || 'Le serveur n\'a pas accepté. Réessaie.'; } catch { return 'Serveur perdu.'; } };
+const ECHECS = { code: 'Ce n\'est pas le bon code. Vérifie l\'étiquette du module.', bloque: 'Trop d\'essais. Attends cinq minutes.', debit: 'Trop vite. Attends une seconde, puis recommence.', hors_ligne: 'Le module est hors ligne.', en_ligne: 'Le module est revenu en ligne. Ferme cette fenêtre et recommence.', inconnu: 'Ce module est déjà retiré.', local: 'Fais-le depuis le PC du serveur.', nom: 'Ce nom est trop long.', programme: 'Aucune mise à jour prête sur ce PC.' };
+const demande = async (chemin, corps) => { try { const r = await poste(chemin, corps); return r.ok ? r : dans(ECHECS, r.corps?.erreur) || 'Le serveur n\'a pas accepté. Réessaie.'; } catch { return 'Serveur perdu.'; } };
 const parEntree = champ => champ.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('boite').querySelector('.actions .plein').click(); } });
 function boiteRetire(m) {
-  // le nouveau serveur demande le code de l'étiquette : lui seul prouve que le module est à soi
+  // en ligne, le module efface ses réglages : il faut le code de son étiquette, qui prouve qu'il est à soi. Éteint, le serveur l'oublie, sans code.
+  if (!m.status?.online) return boite(`Retirer ${nomDe(m)} ?`, 'Il est hors ligne : son Wi-Fi et ses réglages resteront dans le module.', [], [['Annuler', ''], ['Retirer', 'plein', () => demande('/module/retirer', { id: m.id })]]);
   const code = el('input', { class: 'champ code', inputmode: 'numeric', maxlength: '9', placeholder: '1234 5678', autocomplete: 'off' }); parEntree(code);
-  boite(`Retirer ${nomDe(m)} ?`, lis(m).enLigne ? 'Son Wi-Fi et ses réglages seront effacés.' : 'Il est hors ligne : son Wi-Fi et ses réglages resteront dans le module.',
+  boite(`Retirer ${nomDe(m)} ?`, 'Son Wi-Fi et ses réglages seront effacés.',
     nommable ? [el('label', { text: 'Code du module' }, code)] : [], [['Annuler', ''], ['Retirer', 'plein', () => demande('/oublier', nommable ? { id: m.id, code: code.value.replace(/\D/g, '') } : { id: m.id })]]);
 }
 function boiteNom(m) {
@@ -534,7 +555,7 @@ function routage() {
   courant = nouveau;
   cache($('p-modules'), page !== 'modules'); cache($('p-pupitre'), page !== 'pupitre'); cache($('p-ajouter'), page !== 'ajouter');
   if (page === 'pupitre' && modules.has(id)) {
-    if (vueDe !== id) { vueDe = id; ditAvant = routeAvant = rubanFait = phraseAvant = ''; window.scene3d?.change(); const k = modules.get(id).table.valeur() ?? .5; pose($('attente'), 'src', IMAGES[k] || IMAGES[.5]); }
+    if (vueDe !== id) { vueDe = id; ditAvant = routeAvant = rubanFait = ''; window.scene3d?.change(); const k = modules.get(id).table.valeur() ?? .5; pose($('attente'), 'src', IMAGES[k] || IMAGES[.5]); }
     if (!sceneDemandee) { sceneDemandee = true; import('./scene.js').catch(() => dispatchEvent(new Event('scene-erreur'))); }
     requestAnimationFrame(() => { poseCalque(); });
     if (avant !== page + courant) essaieLampes();
@@ -556,7 +577,12 @@ let anime = false;
 function bougeTuiles() { let encore = false; if (page === 'modules') for (const m of modules.values()) { peintTuile(m); encore ||= m.table.glisse; } if (encore) requestAnimationFrame(bougeTuiles); else anime = false; }
 
 // ───────────── liaison avec le serveur ─────────────
-function apprend(m, sujet, contenu) {
+// D'un message, on ne garde que des valeurs simples (texte, nombre, oui ou non). Seule la séquence est un objet, de valeurs simples elle aussi.
+const objet = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const plat = o => Object.fromEntries(Object.entries(objet(o) ? o : {}).filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v)));
+const net = (sujet, o) => (sujet === 'state' && objet(o.sequence) ? { ...plat(o), sequence: plat(o.sequence) } : plat(o));
+function apprend(m, sujet, brut) {
+  const contenu = net(sujet, brut);
   if (sujet === 'status') { if (contenu?.online && !m.status?.online) m.maj = null; if (contenu?.hw) m.devkit = contenu.hw === 'devkit'; m.status = contenu; m.absent = 0; if (!contenu?.online) finEssai(m); }
   if (sujet === 'state') {
     if (contenu?.lock !== m.state?.lock || !m.verrou) m.verrou = Date.now(); if (!contenu?.lock || contenu.lock === 'none') m.coince = false;
@@ -568,8 +594,9 @@ function apprend(m, sujet, contenu) {
   if (sujet === 'config') { m.config = contenu; for (const k in m.brouillon) if (contenu?.[k] === m.brouillon[k]) delete m.brouillon[k]; }
   if (sujet === 'nom') m.nom = typeof contenu?.nom === 'string' ? contenu.nom : '';
 }
-function recu({ id, sujet, contenu }) {
-  if (!ID.test(id) || contenu === null || typeof contenu !== 'object') return;
+function recu({ id, sujet, contenu: brut }) {
+  if (!ID.test(id) || !objet(brut)) return;
+  const contenu = net(sujet, brut);
   const neuf = !modules.has(id); if (neuf && !['status', 'state', 'config', 'nom'].includes(sujet)) return;
   const m = module(id); if (neuf) range();
   apprend(m, sujet, contenu);
@@ -577,8 +604,8 @@ function recu({ id, sujet, contenu }) {
   if (sujet === 'ack') {
     acks.push(contenu); if (acks.length > 20) acks.shift(); attentes.get(contenu.id)?.(contenu);
     const non = contenu.status === 'rejected' || contenu.status === 'failed', quoi = ordresVus.get(contenu.id);
-    if (non && quoi === 'update') { m.maj = null; dire(m, contenu.status === 'failed' ? 'La mise à jour n\'a pas abouti' : RAISONS[contenu.reason] || RAISONS.busy, 'Mise à jour refusée'); }
-    if (non && quoi === 'forget') dire(m, RAISONS[contenu.reason] || RAISONS.busy, COURTES[contenu.reason] || COURTES.busy);
+    if (non && quoi === 'update') { m.maj = null; dire(m, contenu.status === 'failed' ? 'La mise à jour n\'a pas abouti' : dans(RAISONS, contenu.reason) || RAISONS.busy, 'Mise à jour refusée'); }
+    if (non && quoi === 'forget') dire(m, dans(RAISONS, contenu.reason) || RAISONS.busy, dans(COURTES, contenu.reason) || COURTES.busy);
   }
   if (sujet === 'event') {
     const f = contenu.event;
@@ -593,16 +620,22 @@ function recu({ id, sujet, contenu }) {
   if (neuf) routage(); else dessine();
 }
 function depart(d) {
+  frais = true;
   for (const m of modules.values()) if (!Object.hasOwn(d, m.id)) { m.status = { online: false }; m.absent = Date.now() + 30000; }   // le serveur redémarre : le module a 30 s pour revenir
-  for (const [id, v] of Object.entries(d)) if (ID.test(id) && v) { const m = module(id); for (const s of ['status', 'state', 'config']) if (v[s]) apprend(m, s, v[s]); if (typeof v.nom === 'string') m.nom = v.nom; }
+  for (const [id, v] of Object.entries(d)) if (ID.test(id) && v) { const m = module(id); m.maj = null; for (const s of ['status', 'state', 'config']) if (v[s]) apprend(m, s, v[s]); if (typeof v.nom === 'string') m.nom = v.nom; }
   range(); if (perdu) gardeImages(); recus = true; perdu = false; routage();
 }
-let flux = null;
+// Un navigateur n'ouvre que six liaisons vers un même serveur, et chaque flux en garde une : six onglets ouverts, et plus aucun
+// ordre ne partirait. Un onglet caché rend donc la sienne, et la reprend, avec l'état du moment, quand on y revient.
+let flux = null, reprise = 0;
 function relie() {
+  clearTimeout(reprise); flux?.close(); flux = null; frais = false;
+  if (document.hidden) return finEssai();
   flux = new EventSource('/flux');
   flux.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m.depart) depart(m.depart); else if (m.oublie) { modules.delete(m.oublie); souvenir.ecrit('mc-brouillon-' + m.oublie, null); routage(); } else if (m.id) recu(m); };
-  flux.onerror = () => { if (!perdu) { perdu = true; recus = true; finEssai(); } dessine(); if (flux.readyState === EventSource.CLOSED) setTimeout(relie, 3000); };
+  flux.onerror = () => { if (!perdu) { perdu = true; recus = true; finEssai(); } dessine(); if (flux?.readyState === EventSource.CLOSED) reprise = setTimeout(relie, 3000); };
 }
+document.addEventListener('visibilitychange', relie);
 const voitProgramme = () => fetch('/infos').then(r => r.ok ? r.json() : null).then(i => { programme = i?.firmware?.version || null; if (i && 'banc' in i) nommable = true; }).catch(() => {});
 // le serveur sait-il retenir un nom ? L'ancien répond 404 sans un mot.
 const voitNoms = () => poste('/module/nom', {}).then(r => { nommable = r.code !== 404 || !!r.corps; }).catch(() => {});

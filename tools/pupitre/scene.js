@@ -53,7 +53,7 @@ function pose(P,s){let vu=false;for(let i=0;i<NW;i++){const so=s-i*LW,R=pt(P,so+
     else{const th=Math.atan2(dy,dx);g.rotation.set(0,0,th);if(bo)bo.rotation.set(0,0,Math.atan2(a2[1]-a1[1],a2[0]-a1[0])-th)}
     const x=at(P,so)[0];g.visible=x>-700&&x<1150;vu=vu||g.visible}return vu}
 // ── détecteur : un boîtier au bord de la voie, côté lancement
-const DX=292;const det=new T.Mesh(new T.BoxGeometry(9,5,2.6),M('#1b1b1d',.2,.55));det.position.set(DX,Y0,94.6);det.castShadow=true;sc.add(det);
+const DX=267;const det=new T.Mesh(new T.BoxGeometry(9,5,2.6),M('#1b1b1d',.2,.55));det.position.set(DX,Y0,94.6);det.castShadow=true;sc.add(det);
 const mLed=new T.MeshStandardMaterial({color:'#2c3038',emissive:'#f3efe8',emissiveIntensity:0});const led=new T.Mesh(new T.SphereGeometry(1.5,16,12),mLed);led.position.set(DX,Y0-15.5,ZR-.4);led.visible=false;sc.add(led);
 const lum=new T.PointLight('#f3efe8',0,90,1.6);lum.position.set(DX,Y0-20,ZR+10);sc.add(lum);
 const ss=u=>u*u*(3-2*u),acc=u=>u*u,lam=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));

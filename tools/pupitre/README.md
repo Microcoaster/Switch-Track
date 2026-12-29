@@ -10,6 +10,8 @@ node serveur.js
 
 Puis ouvrir `http://localhost:8080/pupitre/`. Le pupitre passe par le serveur du banc d'essai (`tools/banc`), qui lui transmet l'état des modules et envoie ses ordres. Il ne décide rien : un voyant change quand le module confirme, jamais au clic.
 
+Un onglet caché se débranche du serveur et reprend l'état du moment quand on y revient : un navigateur n'ouvre que six liaisons vers le même serveur, et l'arrêt d'urgence doit toujours en trouver une libre. L'arrêt est envoyé même si la page croit le serveur perdu.
+
 ## Ce qu'on y voit
 
 - **Modules** : tous les modules, chacun avec son image, son état et ses deux voies. « Tout arrêter » enclenche l'arrêt d'urgence de tous les modules en ligne.

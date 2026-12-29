@@ -19,8 +19,8 @@ export const ROUTES = {
   right: { sortie: [dev(45), dev(2)], table: COURBE, commun: COMMUN },
 };
 export const PLAQUES = { left: [93, Y0], right: [110, 335] };              // les bouts de voie que désignent LEFT et RIGHT
-export const DET1 = [292, Y0];
-export const PLACES2 = { direction: [316, Y0], 'zone-left': [112, Y0], 'zone-right': dev(34), release: [322, Y0] };
+export const DET1 = [267, Y0];
+export const PLACES2 = { direction: [292, Y0], 'zone-left': [112, Y0], 'zone-right': dev(34), release: [322, Y0] };
 
 // Le cadrage ne dépend que de la taille du cadre : jamais de ce qui est ouvert ou choisi.
 export function cadrage(w, h) {

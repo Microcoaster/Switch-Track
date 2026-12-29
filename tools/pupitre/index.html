@@ -111,16 +111,16 @@
       <button class="coup" id="b-stop" aria-label="Arrêt d'urgence">
         <svg viewBox="0 0 160 160" aria-hidden="true">
           <defs>
-            <path id="arc-h" d="M25 80A55 55 0 0 1 135 80"/>
-            <radialGradient id="g-champi" cx="45%" cy="38%" r="62%"><stop offset="0" stop-color="#e8493e"/><stop offset=".55" stop-color="#cc2a20"/><stop offset="1" stop-color="#9c170f"/></radialGradient>
+            <path id="arc-h" d="M21.7 80A58.3 58.3 0 0 1 138.3 80"/>
+            <radialGradient id="g-champi" cx="45%" cy="38%" r="62%"><stop offset="0" stop-color="#f2645a"/><stop offset=".55" stop-color="#cc2a20"/><stop offset="1" stop-color="#9c170f"/></radialGradient>
           </defs>
           <circle class="collier" cx="80" cy="80" r="79"/>
           <circle cx="80" cy="80" r="74.5" fill="none" stroke="#131416" stroke-width="1.4"/>
           <text><textPath href="#arc-h" startOffset="50%" text-anchor="middle">ARRÊT D'URGENCE</textPath></text>
-          <circle cx="80" cy="80" r="46" fill="#0c0c0d"/>
+          <circle cx="80" cy="80" r="54" fill="#0c0c0d"/>
           <g class="champignon">
-            <circle class="dome" cx="80" cy="80" r="42"/>
-            <g class="fleches"><path d="M57.3 71.7A24.2 24.2 0 0 1 98.5 64.4"/><path d="M99.6 57.4 98.8 65.2 91 64.4"/><path d="M102.7 88.3A24.2 24.2 0 0 1 61.5 95.6"/><path d="M60.4 102.6 61.2 94.8 69 95.6"/></g>
+            <circle class="dome" cx="80" cy="80" r="50"/>
+            <g class="fleches"><g transform="translate(-16 -16) scale(1.2)"><path d="M57.3 71.7A24.2 24.2 0 0 1 98.5 64.4"/><path d="M99.6 57.4 98.8 65.2 91 64.4"/><path d="M102.7 88.3A24.2 24.2 0 0 1 61.5 95.6"/><path d="M60.4 102.6 61.2 94.8 69 95.6"/></g></g>
           </g>
         </svg>
       </button>
@@ -141,8 +141,8 @@
         <div class="s-titre"><h2 id="t-det">Second détecteur</h2><button class="choix" role="radio" data-place="off">Aucun</button></div>
         <div class="plan">
           <svg viewBox="0 0 344 128" aria-hidden="true">
-            <g class="voie"><path d="M8 44H270M292 44H336"/><path d="M112 48C84 50 52 76 12 104"/><path class="coupe" d="M268 51 275 37M287 51 294 37"/></g>
-            <rect x="112" y="30" width="64" height="28" rx="6"/>
+            <g class="voie"><path d="M8 44H270M292 44H336"/><path d="M112 53C88 58 54 69 12 104"/><path class="coupe" d="M268 51 275 37M287 51 294 37"/></g>
+            <rect x="112" y="30" width="64" height="28" rx="6"/><path class="voie" d="M112 44H176M176 44C152 44 132 49 112 53"/>
           </svg>
           <span class="d1" aria-hidden="true">1</span>
           <button class="place p-directe" role="radio" data-place="zone-left"><i>2</i><span>Directe</span></button>
@@ -150,17 +150,16 @@
           <button class="place p-apres" role="radio" data-place="direction"><i>2</i><span>Juste après</span></button>
           <button class="place p-loin" role="radio" data-place="release"><i>2</i><span>Plus loin</span></button>
         </div>
-        <p class="phrase" id="det-dit"></p>
+        <p class="phrase" id="det-dit" hidden>Sur les deux voies.</p>
       </div>
 
       <div class="section" id="s-seq">
-        <div class="s-titre"><h2>Séquence automatique</h2><span class="tag" id="tag-auto">AUTO</span></div>
+        <div class="s-titre"><h2>Séquence automatique</h2></div>
         <div class="ligne" data-champ="entry"><span id="l-entry">Départ</span><div class="seg" role="group" aria-labelledby="l-entry"><button data-v="left">LEFT</button><button data-v="right">RIGHT</button><button data-v="any">Les deux</button></div></div>
         <div class="ligne" data-champ="before"><span>Passages avant</span><div class="pas"><button data-d="-1" aria-label="Moins de passages avant">−</button><output></output><button data-d="1" aria-label="Plus de passages avant">+</button></div></div>
         <div class="ligne" data-champ="after"><span>Passages après</span><em hidden>Jusqu'au détecteur 2</em><div class="pas"><button data-d="-1" aria-label="Moins de passages après">−</button><output></output><button data-d="1" aria-label="Plus de passages après">+</button></div></div>
         <div class="ligne" data-champ="returnHome"><span id="l-home">Retour au départ</span><button class="bascule" id="r-home" role="switch" aria-checked="false" aria-labelledby="l-home"><i></i></button></div>
         <div class="ligne" data-champ="timeoutS"><span>Attente maximale</span><div class="pas"><button data-d="-1" aria-label="Réduire l'attente maximale">−</button><output></output><button data-d="1" aria-label="Augmenter l'attente maximale">+</button></div></div>
-        <p class="phrase" id="seq-dit"></p>
       </div>
 
       <div class="section" id="s-test">

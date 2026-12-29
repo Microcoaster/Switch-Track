@@ -1,5 +1,5 @@
 /* Le pupitre d'un module : un boîtier d'opérateur.
-   .boitier.coffret  le boîtier (6 .vis)   .fenetre  la vue 3D + l'afficheur
+   .boitier.coffret  le boîtier   .fenetre  la vue 3D + l'afficheur
    .plaque   la plaque gravée : header + 6 .case (étiquette + une commande)
    Commandes : .lampe [data-p] (.on .vite .lent .eteint .faible .tient .envoi)
                .selecteur [aria-checked]   .coup (.bas .tient .eteint)
@@ -46,11 +46,6 @@ button[aria-disabled="true"] { cursor: default; }
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(168deg, #dfe2e3, var(--coffret) 38%, var(--coffret-2));
   box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(0,0,0,.22), inset 0 0 0 1px rgba(0,0,0,.25), 0 2px 0 #7d8385, 0 30px 60px -18px rgba(0,0,0,.85), 0 8px 18px rgba(0,0,0,.5); }
-.vis { --d: calc(var(--u) * 2.5); position: absolute; width: var(--d); height: var(--d); border-radius: 50%;
-  left: calc(var(--marge) * .5 - var(--d) / 2 + (100% - var(--marge)) * var(--x)); top: calc(var(--marge) * .5 - var(--d) / 2 + (100% - var(--marge)) * var(--y));
-  background: radial-gradient(circle at 38% 30%, #f2f3f3, #8d9395 55%, #555b5e); box-shadow: 0 1px 1px rgba(255,255,255,.7), 0 -1px 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.35); }
-.vis::before, .vis::after { content: ""; position: absolute; left: 50%; top: 50%; width: 62%; height: 13%; background: #2a2e30; border-radius: 1px; transform: translate(-50%, -50%) rotate(var(--a)); box-shadow: 0 1px 0 rgba(255,255,255,.3); }
-.vis::after { transform: translate(-50%, -50%) rotate(calc(var(--a) + 90deg)); }
 
 /* le loquet : un poussoir rectangulaire en métal gris, strié, dans son cadre affleurant. Tout tombe sur des pixels entiers (--p le pas des stries, --t leur trait, --b le cadre) */
 .loquet { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: var(--flanc); height: calc(var(--u) * 24); display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
@@ -159,7 +154,6 @@ button[aria-disabled="true"] { cursor: default; }
   .cadre { width: min(100% - 16px, 640px, (100dvh - 108px) * .585); margin: auto; padding: 6px 0 14px; }
   .boitier { --u: calc(100cqw / 62); --marge: calc(var(--u) * 4); --flanc: calc(var(--u) * 7.8); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
   .vitre { aspect-ratio: 16 / 9.4; }
-  .boitier > .vis:nth-of-type(2), .boitier > .vis:nth-of-type(5) { display: none; }
   .plaque h1 { font-size: calc(var(--u) * 3.15); }
   .reperes { padding: 0 calc(var(--u) * 1.1); }
   .case { min-height: calc(var(--u) * 22); }

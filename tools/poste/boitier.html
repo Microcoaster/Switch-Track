@@ -24,7 +24,7 @@
 <div class="boite" id="boite">
   <!-- derrière la porte : le terminal de configuration (terminal.js, terminal.css) -->
   <i class="ombre-page" aria-hidden="true"></i><div class="caisse" aria-hidden="true"><i class="fond"></i></div>
-  <section class="terminal" id="terminal" aria-labelledby="t-titre" inert>
+  <div class="volet"><section class="terminal" id="terminal" aria-labelledby="t-titre" inert>
     <header>
       <div class="titre"><h2 id="t-titre" tabindex="-1">…</h2><p id="t-nomme"></p></div>
       <p class="afficheur" id="t-dit" aria-hidden="true"></p>
@@ -79,7 +79,7 @@
       </div>
     </div>
 
-  </section>
+  </section></div>
 
   <i class="ombre-porte" aria-hidden="true"></i>
   <!-- la porte : la face avant du boîtier, sa tranche ; son revers est filmé (images/porte) -->
@@ -139,8 +139,8 @@
 
   <!-- le loquet de la porte, pris dans la tôle : une pression, et le boîtier s'ouvre sur ses réglages -->
   <button type="button" class="loquet" id="loquet" aria-label="Réglages, ouvrir le boîtier" title="Réglages"><i class="poussoir"><i></i></i></button>
-</main><i class="lueur" aria-hidden="true"></i><i class="tranche" aria-hidden="true"></i>
-  </div>
+</main><i class="lueur" aria-hidden="true"></i>
+  </div><i class="tranche" aria-hidden="true"></i>
   <div class="film" id="film" aria-hidden="true"></div>
   <button type="button" class="retour" id="t-retour" aria-label="Fermer le boîtier" title="Fermer" inert></button>
 </div>

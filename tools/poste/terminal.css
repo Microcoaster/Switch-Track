@@ -1,21 +1,24 @@
 /* Le boîtier ouvert : la porte sur ses gonds, et derrière elle le terminal de configuration.
    .boite (.prete .anime .ouverte)   .caisse  le boîtier, et .ombre-porte dedans   .battant  la porte (.boitier .tranche .lueur)   .film  son revers
-   .terminal  l'intérieur : .plaquettes (les deux rubriques), .afficheur, .zone (une couleur --z par groupe)   .retour  la poignée, sur la porte
+   .volet  ce que la porte en découvre   .terminal  l'intérieur : .plaquettes (les deux rubriques), .afficheur, .zone (une couleur --z par groupe)   .retour  la poignée, sur la porte
    .case-t  une commande et son .onglet   .roue  roue codeuse   .choix  repères du sélecteur   .levier  interrupteur à levier   .leger  la porte sans ses lumières, sur une machine lente */
 /* Tout se passe dans une seule scène. .boite est la prise de vue : elle recule d'un cran (--s) quand la porte s'ouvre, le boîtier et sa porte
-   gardent leur place l'un par rapport à l'autre, vus par le même œil, et la porte tourne sur ses gonds, au bord gauche. Les mouvements : porte.js. */
-.boite { --u: calc(100cqw / 130); --s: .55; --tx: 0px; --ty: 0px; position: relative; transform-origin: 100% 50%; }
+   gardent leur place l'un par rapport à l'autre, vus par le même œil, et la porte tourne sur ses gonds, au bord gauche. Les mouvements : porte.js.
+   Rien n'est confié à la profondeur du navigateur : des feuilles à plat, empilées dans un ordre écrit ici, et c'est porte.js qui dit laquelle on voit.
+   Boîtier fermé, l'intérieur et le revers n'existent pas à l'écran, et aucun calque ne reste en mémoire : la face avant est une page ordinaire. */
+.boite { --u: calc(100cqw / 130); --s: .55; --tx: 0px; --ty: 0px; position: relative; isolation: isolate; transform-origin: 100% 50%; }
 html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte dépasse : elle ne fait pas défiler la page */
 .boite.ouverte { transform: translate(var(--tx), var(--ty)) scale(var(--s)); }
 
 /* ───────────── la porte ───────────── */
-.battant { position: relative; transform-origin: 0 50%; transform-style: preserve-3d; } .ouverte .battant { transform: rotateY(-155deg); visibility: hidden; }
-.battant > * { backface-visibility: hidden; }
-.tranche { position: absolute; left: 100%; top: calc(var(--u) * 2.4); bottom: calc(var(--u) * 2.4); width: calc(var(--u) * 2.4); transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(90deg, #eceeee, #b3b9ba 14%, #959b9d 58%, #17191a 61% 80%, #7d8386 83%); }   /* la tôle repliée, et le joint noir */
-.lueur { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(6,9,10,.62), rgba(6,9,10,.9)); }
-.battant, .ombre-page, .caisse, .terminal, .ombre-porte, .film { pointer-events: none; } .battant > .boitier, .ouverte .terminal { pointer-events: auto; }
+.caisse, .ombre-page { z-index: 0; } .volet { z-index: 1; } .ombre-porte { z-index: 2; } .tranche { z-index: 3; } .battant { z-index: 4; } .film { z-index: 5; } .retour { z-index: 6; }
+.battant { position: relative; transform-origin: 0 50%; } .ouverte:not(.anime) .battant { visibility: hidden; }
+.tranche { position: absolute; left: 0; top: calc(var(--u) * 2.4); bottom: calc(var(--u) * 2.4); width: calc(var(--u) * 2.4); transform-origin: 0 50%; visibility: hidden; background: linear-gradient(90deg, #eceeee, #b3b9ba 14%, #959b9d 58%, #17191a 61% 80%, #7d8386 83%); }   /* la tôle repliée, et le joint noir */
+.lueur { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); pointer-events: none; opacity: 0; background: #06090a; }
+.volet { position: absolute; inset: 0; overflow: clip; }   /* il s'arrête au bord de la porte : ce qu'elle cache n'est pas dessiné */
+.battant, .ombre-page, .caisse, .volet, .terminal, .ombre-porte, .film { pointer-events: none; } .battant > .boitier, .ouverte .terminal { pointer-events: auto; }
 /* le revers de la porte, ses contacts et son câblage : des vues du même objet, une par angle, que porte.js enchaîne */
-.film { position: absolute; left: calc(var(--u) * var(--fx)); top: var(--fy); width: calc(var(--u) * var(--fl)); height: var(--fh); visibility: hidden; } .film img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform-origin: calc(var(--fx) / var(--fl) * -100%) 50%; } .film img:last-child { opacity: 1; }
+.film { position: absolute; left: calc(var(--u) * var(--fx)); top: var(--fy); width: calc(var(--u) * var(--fl)); height: var(--fh); visibility: hidden; } .film > * { position: absolute; inset: 0; width: 100%; height: 100%; } .film canvas, .anime .film img { visibility: hidden; } .anime .film canvas { visibility: visible; }
 .boite { --fx: -124; --fl: 132; --fy: -5%; --fh: 110%; }
 .ombre-page { position: absolute; right: 100%; top: 0; bottom: 0; width: calc(var(--u) * 116); border-radius: calc(var(--u) * 3.4); transform-origin: 100% 50%; visibility: hidden; box-shadow: 0 30px 60px -18px rgba(0,0,0,.85), 0 8px 18px rgba(0,0,0,.5); }
 /* la poignée de la porte, dessinée sur le revers : seule sa barre bouge, vers le pointeur puis vers la tôle */
@@ -31,12 +34,12 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .caisse::before { content: ""; position: absolute; inset: calc(var(--u) * 1.35); border-radius: calc(var(--u) * 2.2); background: #0c0e0f; box-shadow: 0 0 0 calc(var(--u) * .22) #22272a, 0 1px 0 calc(var(--u) * .3) rgba(255,255,255,.55); }
 .fond { position: absolute; inset: calc(var(--u) * 1.6); border: solid; border-width: calc(var(--u) * 1.1) calc(var(--u) * 1.95) calc(var(--u) * 1.35) calc(var(--u) * 1.95); border-color: #3d4447 #5d6568 #81898b #2e3436; border-radius: calc(var(--u) * 1.9); background: linear-gradient(170deg, #2a3033, #1a1f21) padding-box; }
 .fond::after { content: ""; position: absolute; inset: 0; box-shadow: inset calc(var(--u) * .9) calc(var(--u) * 1.3) calc(var(--u) * 2.2) rgba(0,0,0,.75), inset 0 0 0 1px rgba(0,0,0,.6); }
-:is(.prete, .ouverte) :is(.terminal, .film, .ombre-porte), :is(.anime, .ouverte) .ombre-page, .anime .battant { visibility: visible; }
-/* fermée mais prête : chaque calque de l'ouverture est déjà peint, il n'attend que de bouger. Ouverte et posée, l'image redevient nette */
-.prete:not(.ouverte), .anime, :is(.prete:not(.ouverte), .anime) .battant { will-change: transform; } :is(.prete:not(.ouverte), .anime) :is(.film img, .ombre-porte, .ombre-page) { will-change: transform, opacity; } :is(.prete:not(.ouverte), .anime) .lueur { will-change: opacity; } .prete:not(.ouverte):not(.anime) .film img { opacity: 0; } .prete:not(.ouverte):not(.anime) .ombre-porte { opacity: 0; }
+.ouverte :is(.terminal, .film, .ombre-page), .anime :is(.terminal, .ombre-porte, .ombre-page, .tranche) { visibility: visible; }
+/* des calques seulement pendant que la porte tourne : une poignée, et rien une fois posée, l'image redevient nette */
+.anime, .anime :is(.battant, .volet, .terminal, .tranche) { will-change: transform; } .anime .lueur { will-change: opacity; } .anime :is(.ombre-porte, .ombre-page) { will-change: transform, opacity; }
 /* rien ne clignote derrière une porte fermée, ni pendant qu'elle tourne */
 .boite:not(.ouverte) .terminal *, .boite:not(.ouverte) .terminal *::before, .anime *, .anime *::before { animation-play-state: paused !important; }
-.leger :is(.lueur, .ombre-page, .tranche) { display: none; } .leger .battant { transform-style: flat; backface-visibility: hidden; }
+.leger :is(.lueur, .ombre-page, .tranche) { display: none; }
 /* l'ombre que la porte laisse dedans : elle se retire vers les gonds à mesure qu'elle s'ouvre */
 .ombre-porte { position: absolute; inset: calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1.9); visibility: hidden; transform-origin: 0 50%; transform: scaleX(.13); opacity: 0; background: linear-gradient(90deg, rgba(2,4,5,.84), rgba(2,4,5,.74) 62%, transparent); }
 

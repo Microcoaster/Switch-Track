@@ -1,7 +1,8 @@
 // L'ouverture du boîtier. Tout dépend d'un seul nombre, l'angle de la porte : la porte elle-même, la lumière sur sa face, l'ombre qu'elle laisse
-// dedans, son revers, et la prise de vue qui recule. Les images clés sont calculées d'avance, le navigateur les joue sans nous.
-// Pour que ça glisse aussi sur une petite machine : seulement des transformations et des opacités, peu de calques, tous peints à l'avance pendant
-// que la page se repose (prepare), et rien d'autre ne travaille tant que la porte tourne (enRoute).
+// dedans, son revers, et la prise de vue qui recule. Une seule horloge, une seule fonction (dessine) : à chaque image, tout est posé ensemble.
+// La règle : boîtier fermé, rien n'existe derrière la face avant. Des calques gardés prêts sous la porte remplissaient la mémoire graphique, le
+// navigateur lâchait alors des morceaux de la face et le terminal se voyait au travers. Pendant le mouvement il reste une poignée de feuilles à plat,
+// dans un ordre fixe, et le terminal est coupé au bord de la porte : la face et lui ne se superposent jamais.
 import { $ } from './outils.js';
 
 const boite = $('boite'), film = $('film'), loquet = $('loquet'), de = s => boite.querySelector(s);
@@ -23,10 +24,10 @@ const bord = (plan, a) => { const { l, ox } = plan, p = oeil(plan, a), f = p / (
 // La prise de vue recule juste assez pour que le boîtier et sa porte grande ouverte tiennent ensemble dans la page, bien au milieu. Sur un petit
 // écran le boîtier resterait illisible : il garde sa largeur mini, et la porte, à la même taille, sort de l'écran à gauche (rogne).
 // Le terminal, lui, est dessiné à sa taille réelle (terminal.css annule le recul) : on le cale sur un pixel entier, ses textes restent nets.
-let monte = '', pistes = null, jeu = [];
-let cadrage = '', recul = 1, glisse = 0, leve = 0, rogne = false;
+let monte = '', route = null;
+let recul = 1, glisse = 0, leve = 0, rogne = false;
 function cale() {
-  if (jeu.length) return;
+  if (route) return;
   const plan = PLANS[nomPlan()], { l, s } = plan, page = document.documentElement.clientWidth, cs = getComputedStyle(boite), w = parseFloat(cs.width), mini = page < 1250 ? plan.mini : 0, marge = Math.max(7, page * .008), total = (1 + bord(plan, FIN) / l) * w;
   const juste = (page - 2 * marge) / total; recul = Math.min(s, Math.max(juste, mini / w)); rogne = recul > juste + .002;
   const u = w / l, r = boite.getBoundingClientRect(), pose = boite.classList.contains('ouverte'), droite = r.right - (pose ? glisse : 0), haut = r.top + r.height / 2 - (pose ? leve : 0) - parseFloat(cs.height) * recul / 2;
@@ -34,104 +35,109 @@ function cale() {
   glisse += Math.round(x) - x; leve = Math.round(y) - y;
   boite.style.setProperty('--s', recul.toFixed(4)); for (const [k, v] of [['--gou', Math.max(6, u * recul * 1.4)], ['--tl', (w - 2 * tx * u) * recul], ['--th', parseFloat(cs.height) * recul - h * u * recul]]) boite.style.setProperty(k, Math.round(v) + 'px');
   boite.style.setProperty('--tx', glisse + 'px'); boite.style.setProperty('--ty', leve + 'px'); boite.classList.toggle('rogne', rogne);
-  const vu = [w, recul, glisse, leve].map(v => v.toFixed(2)).join(); if (vu !== cadrage) { cadrage = vu; pistes = null; }
-  if (monte) { monteFilm(); (self.requestIdleCallback || setTimeout)(() => { if (!jeu.length) partition(); }); }
+  if (monte) monteFilm();
 }
 
 // ───────────── les vues du revers ─────────────
-// La dernière, celle qui reste à l'écran, existe en deux définitions : le navigateur prend la bonne. Les autres ne font que passer.
+// Un seul calque pour toutes : un dessin (toile) où porte.js pose la vue de l'angle du moment. La dernière reste ensuite à l'écran comme une image
+// ordinaire, en deux définitions : le navigateur prend la bonne.
 // Il y a trois revers : large, le même avec sa poignée près des gonds (bord, quand la porte sort de l'écran), et haute.
 const LARGEURS = { large: 924, bord: 924, haute: 462 }, nomFilm = () => (debout.matches ? 'haute' : rogne ? 'bord' : 'large');
 
 // les vues de passage ne couvrent que la largeur occupée par la porte à cet angle ; FL la largeur du film, X1 ce qui déborde à droite des gonds (terminal.css)
 const FL = { large: 132, bord: 132, haute: 66 }, X1 = { large: 8, bord: 8, haute: 6 }, etendue = (plan, a) => Math.min(plan.l > 100 ? 124 : 60, Math.ceil(bord(plan, a) + 4));
 const image = (n, nom) => { const img = new Image(), f = `images/porte/${n}-${nom}`; img.alt = ''; img.draggable = false; return [img, f]; };
+const toile = document.createElement('canvas'), encre = toile.getContext('2d'); let vues = [], finale = new Image();
 function monteFilm() {
   const n = nomFilm(); if (monte === n) return;
-  monte = n;
-  const l = Math.round(film.offsetWidth * recul);
-  film.replaceChildren(...VUES.map((_, i, { length }) => { const [img, f] = image(n, i + 1); if (i < length - 1) { const g = etendue(PLANS[nomPlan()], VUES[i]); img.style.cssText = `left:auto;right:0;width:${(100 * (g + X1[n]) / FL[n]).toFixed(3)}%;transform-origin:${(100 * g / (g + X1[n])).toFixed(3)}% 50%`; } else { img.sizes = l + 'px'; img.srcset = `${f}.webp ${LARGEURS[n]}w, ${f}-2x.webp ${2 * LARGEURS[n]}w`; } img.src = f + '.webp'; return img; }));
+  monte = n; for (const v of vues) v?.close?.(); vues = [];
+  const mienne = vues, lit = (img, i) => img.decode().then(() => createImageBitmap(img)).then(b => { if (mienne === vues) mienne[i] = b; else b.close(); }).catch(() => {});
+  const charge = VUES.map((_, i, { length }) => { const [img, f] = image(n, i + 1); if (i === length - 1) { img.sizes = Math.round(film.offsetWidth * recul) + 'px'; img.srcset = `${f}.webp ${LARGEURS[n]}w, ${f}-2x.webp ${2 * LARGEURS[n]}w`; finale = img; } img.src = f + '.webp'; return lit(img, i); });
+  film.replaceChildren(finale, toile);
   // la barre de la poignée, sortie sous le pointeur, enfoncée sous le doigt
   $('t-retour').replaceChildren(...['survol', 'appui'].map(e => { const [img, f] = image(n, e); img.className = e; img.srcset = `${f}.webp 1x, ${f}-2x.webp 2x`; img.src = f + '.webp'; return img; }));
-  pistes = null;
-  return Promise.all([...film.children, ...$('t-retour').children].map(i => i.decode().catch(() => {})));
+  return monteFilm.pret = Promise.all(charge);
+}
+// la vue la plus proche de l'angle, étirée jusqu'au bord exact de la porte
+function filme(plan, a, face) {
+  let i = VUES.length - 1; while (i && a < (VUES[i - 1] + VUES[i]) / 2) i--;
+  const n = monte, v = vues[i], { width: W, height: H } = toile; encre.setTransform(1, 0, 0, 1, 0, 0); encre.clearRect(0, 0, W, H); if (!v) return;
+  const gond = W * (FL[n] - X1[n]) / FL[n], g = (i < VUES.length - 1 ? etendue(plan, VUES[i]) : FL[n] - X1[n]) / FL[n] * W, k = borne(bord(plan, Math.max(a, face + .15)) / bord(plan, VUES[i]), .05, 3);
+  encre.setTransform(k, 0, 0, 1, gond * (1 - k), 0); encre.drawImage(v, gond - g, 0, g + X1[n] / FL[n] * W, H);
 }
 // Sans accélération graphique, chaque calque coûte cher : la porte tourne alors sans ses jeux de lumière. On le sait en demandant au navigateur
 // un dessin accéléré ; et si une ouverture a traîné quand même, les suivantes sont allégées aussi.
 let sonde = false;
-function allege() { boite.classList.add('leger'); pistes = null; }
+function allege() { boite.classList.add('leger'); }
 function mesure() { if (sonde) return; sonde = true; const c = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true }); if (!c) allege(); else c.getExtension('WEBGL_lose_context')?.loseContext(); }
-// Tout est monté, décodé et peint d'avance, derrière la porte fermée.
-export function prepare() { monteFilm(); boite.classList.add('prete'); mesure(); if (!jeu.length) partition(); }
+// Les vues sont chargées et décodées d'avance, sans rien afficher.
+export function prepare() { monteFilm(); boite.classList.add('prete'); mesure(); }
 debout.addEventListener('change', cale);
 new ResizeObserver(cale).observe(boite); addEventListener('resize', cale); addEventListener('porte-posee', cale); cale();
 
-// ───────────── les images clés, de fermée (0) à ouverte (1) ─────────────
-const PAS = 60;
-function partition() {
-  if (pistes) return pistes;
-  const plan = PLANS[nomPlan()], vues = VUES, face = 90 - Math.atan(plan.ox / oeil(plan, 90)) * 180 / Math.PI, u = boite.offsetWidth / plan.l, x = plan.ox * u,   // l'angle où elle est vue par la tranche
-     fin = FIN, images = [...film.children], n = Array.from({ length: PAS + 1 }, (_, i) => i / PAS);
-  const suite = f => n.map(q => ({ offset: q, ...f(q * fin, q) })), saut = (de_, a) => {   // visible entre deux angles, sans fondu
-    const k = [], u = borne(de_ / fin), v = borne(a / fin), o = de_ <= 0 ? 1 : 0;
-    k.push({ offset: 0, opacity: o }); if (de_ > 0) k.push({ offset: u, opacity: 0 }, { offset: u, opacity: 1 }); if (a < fin) k.push({ offset: v, opacity: 1 }, { offset: v, opacity: 0 }); k.push({ offset: 1, opacity: a < fin ? 0 : 1 }); return k; };
-  pistes = [
-    [boite, suite((a, q) => ({ transform: `translate(${glisse * doux(q)}px, ${leve * doux(q)}px) scale(${1 - (1 - recul) * doux(q)})` }))],
-    [$('battant'), suite(a => ({ transform: `translateX(${x}px) perspective(${oeil(plan, a) * u}px) translateX(${-x}px) rotateY(${-a}deg)` }))], [de('.tranche'), saut(0, face)],
-    [de('.lueur'), suite(a => ({ opacity: .8 * (1 - Math.cos(rad(a))) ** 1.3 }))],
-  ];
-  // l'ombre portée dedans : son bord suit celui de la porte
-  pistes.push([de('.ombre-porte'), suite((a, q) => ({ transform: `scaleX(${borne(Math.cos(rad(a)) * .95 + .13, .13)})`, opacity: 1 - q }))]);
-  pistes.push([de('.ombre-page'), suite(a => ({ opacity: borne((a - 74) / 24), transform: `scaleX(${borne(bord(plan, a) / bord(plan, fin), .02)})` }))]);
-  vues.forEach((v, i) => {
-    const debut = i ? (vues[i - 1] + v) / 2 : face, stop = i < vues.length - 1 ? (v + vues[i + 1]) / 2 : 999, r = bord(plan, v);
-    pistes.push([images[i], saut(debut, stop)], [images[i], suite(a => ({ transform: `scaleX(${a < debut - 3 ? 1 : borne(bord(plan, Math.max(a, face + .15)) / r, .05, 3)})` }))]);
-  });
-  if (boite.classList.contains('leger')) pistes = pistes.filter(([e]) => !e.matches('.lueur, .ombre-page, .tranche'));
-  return pistes;
+// ───────────── une image du mouvement, de fermée (0) à ouverte (1) ─────────────
+const battant = $('battant'), lueur = de('.lueur'), tranche = de('.tranche'), ombre = de('.ombre-porte'), page = de('.ombre-page'), volet = de('.volet'), terminal = $('terminal'), mobiles = [boite, battant, lueur, tranche, ombre, page, volet, terminal];
+let scene = null;
+function installe() {   // ce qui ne change pas pendant que la porte tourne : mesuré une fois
+  const plan = PLANS[nomPlan()], u = boite.offsetWidth / plan.l, e = Math.min(devicePixelRatio * recul, 2200 / film.offsetWidth);
+  toile.width = Math.round(film.offsetWidth * e); toile.height = Math.round(film.offsetHeight * e);
+  scene = { plan, u, x: plan.ox * u, face: 90 - Math.atan(plan.ox / oeil(plan, 90)) * 180 / Math.PI, leger: boite.classList.contains('leger'), avant: null };   // face : l'angle où la porte est vue par la tranche
 }
+function dessine(q) {
+  const { plan, u, x, face, leger } = scene, a = q * FIN, d = doux(q), devant = a < face, b = bord(plan, a), v = devant ? a : face;
+  const porte = `translateX(${x}px) perspective(${oeil(plan, v) * u}px) translateX(${-x}px) rotateY(${-v}deg)`;
+  boite.style.transform = `translate(${glisse * d}px, ${leve * d}px) scale(${1 - (1 - recul) * d})`;
+  // la face avant jusqu'à la tranche, le revers ensuite. Effacée, elle reste peinte (.003 ne se voit pas) : au retour elle est là d'un coup
+  battant.style.transform = porte; battant.style.opacity = devant ? 1 : .003;
+  if (devant) { if (scene.avant !== true) encre.clearRect(0, 0, toile.width, toile.height); } else filme(plan, a, face);
+  scene.avant = devant;
+  // le terminal s'arrête au bord de la porte (3,6 : l'arrondi de son coin, vu sous cet angle)
+  const cache = devant ? Math.max(0, (-b - 3.6 * Math.cos(rad(a))) * u) : 0; volet.style.transform = `translateX(${cache}px)`; terminal.style.transform = `translateX(${-cache}px) scale(${1 / recul})`;
+  ombre.style.transform = `scaleX(${borne(Math.cos(rad(a)) * .95 + .13, .13)})`; ombre.style.opacity = 1 - q;
+  if (leger) return;
+  lueur.style.opacity = .7 * (1 - Math.cos(rad(v))) ** 1.3;
+  tranche.style.transform = `${porte} translateX(${plan.l * u}px) rotateY(90deg)`; tranche.style.opacity = devant && a > 2 ? 1 : 0;
+  page.style.opacity = borne((a - 74) / 24); page.style.transform = `scaleX(${borne(b / bord(plan, FIN), .02)})`;
+}
+function range() { for (const e of mobiles) for (const k of ['transform', 'opacity']) e.style.removeProperty(k); }
 
 // ───────────── le geste ─────────────
 const bezier = (x1, y1, x2, y2) => x => { let a = 0, b = 1, t = x; for (let i = 0; i < 24; i++) { t = (a + b) / 2; (3 * t * (1 - t) ** 2 * x1 + 3 * t * t * (1 - t) * x2 + t ** 3 < x) ? a = t : b = t; } return 3 * t * (1 - t) ** 2 * y1 + 3 * t * t * (1 - t) * y2 + t ** 3; };
-const trace = f => `linear(${Array.from({ length: 61 }, (_, i) => f(i / 60).toFixed(4)).join(',')})`;
 // le loquet saute et la porte se décolle d'un doigt ; puis elle prend son élan et se pose en douceur contre sa butée
-const elan = bezier(.42, .02, .24, 1), OUVRE = { duration: 1320, easing: trace(t => (t < .1 ? .016 * doux(t / .1) : .016 + .984 * elan((t - .1) / .9))) };
+const elan = bezier(.42, .02, .24, 1), OUVRE = { duree: 1320, q: t => (t < .1 ? .016 * doux(t / .1) : .016 + .984 * elan((t - .1) / .9)) };
 // au retour, elle revient sans hâte et le loquet la reprend
-const retour = bezier(.45, .04, .32, 1), FERME = { duration: 1080, easing: trace(t => 1 - retour(t)) };
-let suivi = 0, partie = true;
-export const enRoute = () => jeu.length > 0;
+const retour = bezier(.45, .04, .32, 1), FERME = { duree: 1080, q: t => 1 - retour(t) };
+export const enRoute = () => !!route;
 const pousse = ms => { loquet.classList.add('presse'); setTimeout(() => loquet.classList.remove('presse'), ms); };
-function pose(veut) { boite.classList.toggle('ouverte', veut); }
-
-// le rythme réel de la porte, compté sans rien dessiner
-function cadence(moi) {
-  const temps = []; let avant = 0;
-  const pas = t => { if (moi !== suivi || !jeu.length) { temps.sort((a, b) => a - b); if (temps.length > 5 && temps[temps.length >> 1] > 24) setTimeout(allege); return; } if (avant) temps.push(t - avant); avant = t; requestAnimationFrame(pas); };
-  requestAnimationFrame(pas);
-}
 
 export function tourne(veut, anime) {
   if (veut) prepare();
-  if (jeu.length) {   // changé d'avis en route : la porte repart d'où elle est
-    pose(veut);
-    if (partie) for (const a of jeu) a.reverse();
-    else { suivi++; for (const a of jeu) a.cancel(); jeu = []; boite.classList.remove('anime'); dispatchEvent(new Event('porte-posee')); }   // elle n'avait pas encore bougé
-    return;
-  }
-  pose(veut);
-  if (!anime || calme.matches || !boite.animate) return;
-  boite.classList.add('anime', 'prete');
-  const l = partition(), o = veut ? OUVRE : FERME, moi = ++suivi;
-  try { jeu = l.map(([e, k]) => e.animate(k, { duration: o.duration, easing: o.easing, fill: 'both' })); }
-  catch { jeu = l.map(([e, k]) => e.animate(k, { duration: o.duration, easing: 'ease-in-out', direction: veut ? 'normal' : 'reverse', fill: 'both' })); }
-  // le loquet s'enfonce, les couches se peignent ; la porte ne part qu'ensuite, d'un trait
-  partie = false; for (const a of jeu) a.pause();
-  let reste = 3; const part = () => { if (moi !== suivi) return; if (reste--) return requestAnimationFrame(part); partie = true; for (const a of jeu) a.play(); cadence(moi); };
-  requestAnimationFrame(part);
-  if (veut) pousse(260); else setTimeout(() => pousse(140), o.duration - 90);
-  Promise.all(jeu.map(a => a.finished)).then(() => {
-    if (moi !== suivi) return;
-    for (const a of jeu) a.cancel(); jeu = [];
-    boite.classList.remove('anime'); dispatchEvent(new Event('porte-posee'));
-  }).catch(() => {});
+  boite.classList.toggle('ouverte', veut);
+  if (route) { route.sens = -route.sens; return; }   // changé d'avis en route : la porte repart d'où elle est
+  if (!anime || calme.matches) return;
+  const moi = route = { ...(veut ? OUVRE : FERME), t: 0, sens: 1, avant: 0, temps: [] };
+  boite.classList.add('anime', 'prete'); installe(); dessine(veut ? 0 : 1);
+  if (veut) pousse(260);
+  // le loquet s'enfonce, les vues finissent de se décoder (la première fois seulement) ; la porte ne part qu'ensuite, d'un trait
+  let reste = 3, pret = false; Promise.race([monteFilm.pret, new Promise(f => setTimeout(f, 600))]).then(() => { pret = true; });
+  const image = now => {
+    if (route !== moi) return;
+    if (reste > 0) reste--;
+    else if (pret || moi.t) {
+      const dt = moi.avant ? now - moi.avant : 0; moi.avant = now; if (dt) moi.temps.push(dt);
+      // à l'heure, quel que soit l'écran (60 ou 240 images par seconde) ; après un accroc, elle reprend où elle était au lieu de sauter
+      const t = moi.t + moi.sens * Math.min(dt, 50); if (!veut && moi.t < moi.duree - 90 && t >= moi.duree - 90) pousse(140);
+      moi.t = borne(t, 0, moi.duree); dessine(borne(moi.q(moi.t / moi.duree)));
+      if (moi.t === (moi.sens > 0 ? moi.duree : 0) && dt) return arrive(moi);
+    }
+    requestAnimationFrame(image);
+  };
+  requestAnimationFrame(image);
 }
+function arrive(moi) {
+  if (route !== moi) return;
+  route = null; range(); boite.classList.remove('anime');
+  const l = moi.temps.sort((a, b) => a - b); if (l.length > 5 && l[l.length >> 1] > 24) allege();   // elle a traîné : la prochaine sera plus légère
+  dispatchEvent(new Event('porte-posee'));
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && route) arrive(route); });   // page cachée : la porte se pose

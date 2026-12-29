@@ -16,7 +16,7 @@ from PIL import Image
 import rendre
 from rendre import DEPOT, ICI, TYPES
 
-IMAGES = ['module', 'module-large', 'table-left', 'table-right', 'verin', 'verin-right', 'eclate', 'carte-montee', 'cablage', 'detecteur', 'train', 'circuit']
+IMAGES = ['module', 'module-large', 'table-left', 'table-right', 'verin', 'verin-right', 'carte-montee', 'cablage', 'detecteur', 'train', 'circuit']
 LARGEUR, PASSES, QUALITE = 2560, 2000, 90
 SORTIE = os.path.join(DEPOT, 'docs', 'img', '3d')
 PUPITRE = os.path.join(DEPOT, 'tools', 'pupitre', 'images')

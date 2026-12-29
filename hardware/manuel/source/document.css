@@ -26,7 +26,7 @@ b { font-weight: 650; }
 a { color: inherit; text-decoration: underline; text-decoration-color: #aaa; text-underline-offset: .18em; text-decoration-thickness: .4pt; }
 code { font: 450 .88em var(--code); white-space: nowrap; }
 pre { margin: 0 0 4mm; padding: 3mm 4mm; background: var(--fond); font: 400 8pt/1.55 var(--code); white-space: pre-wrap; break-inside: avoid; }
-p:has(+ pre) { break-after: avoid; }
+p:has(+ pre), p:has(+ table) { break-after: avoid; }
 .saut { break-after: page; }
 
 /* ───── titres ───── */
@@ -90,10 +90,10 @@ ol.sommaire li::before { content: none; }
 ol.sommaire a { display: flex; gap: 4mm; align-items: baseline; padding: 1.15mm 0; text-decoration: none; }
 ol.sommaire .num { width: 9mm; color: #8c8c8c; font-weight: 500; font-variant-numeric: tabular-nums; }
 ol.sommaire .pg { margin-left: auto; font-variant-numeric: tabular-nums; }
-ol.sommaire .n1 { border-top: .4pt solid var(--filet); font-weight: 600; margin-top: 1.1mm; padding-top: .7mm; }
+ol.sommaire .n1 { border-top: .4pt solid var(--filet); font-weight: 600; margin-top: .5mm; padding-top: .5mm; }
 ol.sommaire .n2 { font-size: 8.8pt; color: #333; }
 ol.sommaire .n1 { break-after: avoid; }
-ol.sommaire .n2 a { padding: .35mm 0; }
+ol.sommaire .n2 a { padding: .25mm 0; }
 .deux ol.sommaire { columns: 2; column-gap: 10mm; }
 
 /* ───── couverture ───── */

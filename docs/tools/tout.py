@@ -23,7 +23,7 @@ FAMILLES = {
               ['schemas/sources/refaire.py', 'scene3d/couches.py fixe']),
     'schemas': ('les sept schémas, en français et en anglais, clairs et sombres', '1 min', 'docs/img/schemas, docs/en/img/schemas', (),
                 ['schemas/tout.py']),
-    'module': ('le module en 3D, douze images', '2 min', 'docs/img/3d', ('modules',),
+    'module': ('le module en 3D, onze images', '2 min', 'docs/img/3d', ('modules',),
                ['scene3d/images.py']),
     'carte': ('la carte seule en 3D, cinq images', '1 min', 'docs/img/3d', ('modules', 'pygerber'),
               ['atelier/photos.py']),

@@ -55,7 +55,7 @@ A detector, at the bottom of the track, sees the magnet glued under the train go
 
 ## Its parts {#pieces}
 
-!figure fig-eclate l150 | docs/img/3d/eclate.jpg | Exploded view, without the wires: the two moving tracks, the chassis and its actuator, the board with its cells, its support, then the legs and the base.
+They can be seen on the whole module (figure [[fig-module]]) and, for the board and its support, from the rear (figure [[fig-montee]]).
 
 | Part | What it does |
 |---|---|
@@ -293,7 +293,7 @@ The `OFF` / `ON` switch cuts the ESP32 and the output of the cells. On `OFF`, th
 
 ## Fitting the cells {#accus}
 
-!figure fig-dessous l140 | docs/img/3d/carte-dessous.jpg | The underside of the board carries the two holders and their 18650 cells, fitted head to tail.
+!figure fig-dessous l88 | docs/img/3d/carte-dessous.jpg | The underside of the board carries the two holders and their 18650 cells, fitted head to tail.
 
 1. Measure each cell: more than 3.0 V, and less than 0.1 V between the two.
 2. Power switch on `OFF`, USB unplugged.
@@ -314,7 +314,7 @@ The charger only sees the total voltage of the two cells. The ESP32 measures eac
 | 0 | 1 | locked, charger stopped | off |
 | 1 | 1 | allowed | steady while charging |
 
-!figure fig-charge | docs/img/schemas/charge.png | How a charge runs, cell by cell. Until `IO17` and `IO2` are both at 1, nothing charges, even with the cable plugged in; charging stops at 4.20 V at rest and resumes below 4.15 V. Calculated sequence, time axis not to scale.
+!figure fig-charge l146 | docs/img/schemas/charge.png | How a charge runs, cell by cell. Until `IO17` and `IO2` are both at 1, nothing charges, even with the cable plugged in; charging stops at 4.20 V at rest and resumes below 4.15 V. Calculated sequence, time axis not to scale.
 
 Rules to follow:
 
@@ -796,8 +796,8 @@ The board keeps the name **v1.0** until it is first manufactured.
 
 | Edition | Date | Contents |
 |---|---|---|
-| A | 27 December 2026 | Description of the board. |
-| B | 29 December 2026 | Mounting, wiring, programs, operating pages, troubleshooting. Board up to date. `carte-v1` firmware: charging, calibration, self-tuning. |
+| A | 27&nbsp;Dec&nbsp;2026 | Description of the board. |
+| B | 29&nbsp;Dec&nbsp;2026 | Mounting, wiring, programs, operating pages, troubleshooting. Board up to date. `carte-v1` firmware: charging, calibration, self-tuning. |
 
 ## Licences {#licences}
 

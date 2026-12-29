@@ -55,7 +55,7 @@ Un détecteur, au fond de la voie, voit passer l'aimant collé sous le train. Le
 
 ## Ses pièces {#pieces}
 
-!figure fig-eclate l150 | docs/img/3d/eclate.jpg | Vue éclatée, sans les fils : les deux voies mobiles, le châssis et son vérin, la carte avec ses accus, son support, puis les pieds et le socle.
+Elles se voient sur le module entier (figure [[fig-module]]) et, pour la carte et son support, vues de l'arrière (figure [[fig-montee]]).
 
 | Pièce | Son rôle |
 |---|---|
@@ -293,7 +293,7 @@ L'interrupteur `OFF` / `ON` coupe l'ESP32 et la sortie des accus. Sur `OFF`, les
 
 ## Mettre les accus {#accus}
 
-!figure fig-dessous l140 | docs/img/3d/carte-dessous.jpg | Le dessous de la carte porte les deux supports et leurs accus 18650, montés tête-bêche.
+!figure fig-dessous l88 | docs/img/3d/carte-dessous.jpg | Le dessous de la carte porte les deux supports et leurs accus 18650, montés tête-bêche.
 
 1. Mesurer chaque accu : plus de 3,0 V, et moins de 0,1 V d'écart entre les deux.
 2. Interrupteur sur `OFF`, USB débranché.
@@ -314,7 +314,7 @@ Le chargeur ne voit que la tension totale des deux accus. L'ESP32, lui, mesure c
 | 0 | 1 | bloquée, chargeur arrêté | éteinte |
 | 1 | 1 | permise | fixe pendant la charge |
 
-!figure fig-charge | docs/img/schemas/charge.png | Le déroulement d'une charge, accu par accu. Tant que `IO17` et `IO2` ne sont pas toutes deux à 1, rien ne charge, même câble branché ; la charge s'arrête à 4,20 V au repos et reprend sous 4,15 V. Séquence calculée, axe du temps sans échelle.
+!figure fig-charge l146 | docs/img/schemas/charge.png | Le déroulement d'une charge, accu par accu. Tant que `IO17` et `IO2` ne sont pas toutes deux à 1, rien ne charge, même câble branché ; la charge s'arrête à 4,20 V au repos et reprend sous 4,15 V. Séquence calculée, axe du temps sans échelle.
 
 Règles à suivre :
 
@@ -796,8 +796,8 @@ La carte garde le nom **v1.0** jusqu'à sa première fabrication.
 
 | Édition | Date | Contenu |
 |---|---|---|
-| A | 27 décembre 2026 | Description de la carte. |
-| B | 29 décembre 2026 | Montage, câblage, programmes, pages de conduite, dépannage. Carte à jour. Firmware `carte-v1` : charge, étalonnage, auto-réglage. |
+| A | 27/12/2026 | Description de la carte. |
+| B | 29/12/2026 | Montage, câblage, programmes, pages de conduite, dépannage. Carte à jour. Firmware `carte-v1` : charge, étalonnage, auto-réglage. |
 
 ## Licences {#licences}
 

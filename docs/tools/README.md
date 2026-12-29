@@ -31,7 +31,7 @@ Les durées sont celles d'un PC avec carte graphique.
 |---|---|---|---|
 | `fonds` | [`schemas/sources/refaire.py`](schemas/README.md#les-fonds-tirés-de-la-carte), `scene3d/couches.py fixe` | Le cuivre et la carte à plat, dans `schemas/sources/`. Ils servent aux schémas. | 1 à 2 min |
 | `schemas` | [`schemas/tout.py`](schemas/README.md) | Les sept schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 1 min |
-| `module` | [`scene3d/images.py`](scene3d/README.md) | Douze vues du module, dans `docs/img/3d/`. | 2 min |
+| `module` | [`scene3d/images.py`](scene3d/README.md) | Onze vues du module, dans `docs/img/3d/`. | 2 min |
 | `carte` | `atelier/photos.py` | Les cinq images de la carte seule, `carte-*` et `commandes`, dans `docs/img/3d/`. | 1 min |
 | `ecrans` | `captures.py` | Les écrans de l'application, dans `docs/img/interface/`. | 1 min |
 | `pupitre` | `scene3d/images.py pupitre` | Les images fixes de `tools/pupitre/images/`. | 1 min |

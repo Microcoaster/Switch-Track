@@ -72,13 +72,12 @@ The 3D model uses the parts of the MicroCoaster kit: rails, legs, ground plates,
 <p align="center"><img src="docs/img/3d/module.jpg" alt="The Switch Track module at an angle: two tracks side by side on a four-legged frame, the board hanging underneath" width="100%"></p>
 <p align="center"><em>Figure 7. The module on its own, table to the left: the straight track is in line and the board hangs under the frame.</em></p>
 
-<p align="center"><img src="docs/img/3d/eclate.jpg" alt="Exploded view of the module, its parts stacked from top to bottom" width="100%"></p>
-<p align="center"><em>Figure 8. Exploded view, wires left out: the two moving tracks, the frame with its actuator, the board with its cells, its support, then the legs and the base.</em></p>
+**The table** is the only part that moves, with the actuator rod. It carries the two tracks and slides on a fixed frame, held by four legs on a base. The walkway, behind the track, does not move.
 
 **The board** hangs under the track, in a printed support that three lugs screw to the frame. Four M3 screws hold it. Its two cells are underneath, over empty space, and its connectors open towards the rear of the module.
 
 <p align="center"><img src="docs/img/3d/carte-montee.jpg" alt="The rear of the module, the board housed in its support under the track" width="100%"></p>
-<p align="center"><em>Figure 9. Rear of the module: the board and its cells sit in the support under the frame, connectors facing out.</em></p>
+<p align="center"><em>Figure 8. Rear of the module: the board and its cells sit in the support under the frame, connectors facing out.</em></p>
 
 **The actuator** has two wires and its own end stops: at the end of its travel, it cuts out by itself. Its wires make a soft loop behind the board, up to the `ACTUATOR` terminal.
 
@@ -86,22 +85,22 @@ The 3D model uses the parts of the MicroCoaster kit: rails, legs, ground plates,
   <img src="docs/img/3d/verin.jpg" alt="The electric actuator under the table, rod extended" width="49%">
   <img src="docs/img/3d/verin-right.jpg" alt="The electric actuator under the table, rod retracted" width="49%">
 </p>
-<p align="center"><em>Figure 10. The actuator from the side, with legs, base and board hidden. On the left, rod extended, table at <code>LEFT</code>; on the right, rod retracted, table at <code>RIGHT</code>.</em></p>
+<p align="center"><em>Figure 9. The actuator from the side, with legs, base and board hidden. On the left, rod extended, table at <code>LEFT</code>; on the right, rod retracted, table at <code>RIGHT</code>.</em></p>
 
 **The detector** sits flush at the bottom of the track, between the rails, on the common side: every train goes past it, whichever branch it uses. It sees the magnet fixed under the train. Its three wires run down behind the board, to the `SENSOR 1` terminal.
 
 <p align="center"><img src="docs/img/3d/detecteur.jpg" alt="The module from behind, a small detector between the rails and its three wires down to the board" width="100%"></p>
-<p align="center"><em>Figure 11. The train detector sits between the rails, at the entrance of the switch. The walkway is hidden to show it.</em></p>
+<p align="center"><em>Figure 10. The train detector sits between the rails, at the entrance of the switch. The walkway is hidden to show it.</em></p>
 
 <p align="center"><img src="docs/img/3d/cablage.jpg" alt="The actuator and detector wires connected to the board terminals" width="100%"></p>
-<p align="center"><em>Figure 12. The wiring: the actuator goes to <code>ACTUATOR</code> (red and black), the detector to <code>SENSOR 1</code> (yellow, red and black).</em></p>
+<p align="center"><em>Figure 11. The wiring: the actuator goes to <code>ACTUATOR</code> (red and black), the detector to <code>SENSOR 1</code> (yellow, red and black).</em></p>
 
 ## The control board
 
 A single board does everything: it powers the actuator, charges and protects the cells, reads the detectors and the buttons, and carries the ESP32. The connectors are on one edge, the LEDs and the controls on the other.
 
 <p align="center"><img src="docs/img/3d/carte-dessus.jpg" alt="The control board from above, with all its parts" width="100%"></p>
-<p align="center"><em>Figure 13. The v1.0 control board from above: ESP32 on the left, connectors along the top, LEDs and power switch along the bottom.</em></p>
+<p align="center"><em>Figure 12. The v1.0 control board from above: ESP32 on the left, connectors along the top, LEDs and power switch along the bottom.</em></p>
 
 | | The board in figures |
 |---|---|
@@ -120,7 +119,7 @@ Each function has its own area, framed and named on the circuit:
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/reperes-dark.png">
   <img src="docs/en/img/schemas/reperes.png" alt="Top view of the board, each functional area linked to its name" width="100%">
 </picture>
-<p align="center"><em>Figure 14. The functions of the board, each with its part reference. The ESP32 antenna overhangs on the left; both cells are underneath.</em></p>
+<p align="center"><em>Figure 13. The functions of the board, each with its part reference. The ESP32 antenna overhangs on the left; both cells are underneath.</em></p>
 
 <details>
 <summary><b>The main chips</b></summary>
@@ -142,7 +141,7 @@ Each function has its own area, framed and named on the circuit:
 </details>
 
 <p align="center"><img src="docs/img/3d/carte-detail.jpg" alt="Close-up of the board, the ESP32 in the foreground" width="100%"></p>
-<p align="center"><em>Figure 15. The board up close: the ESP32 in the foreground; at the back, the H-bridge, next to the 470 µF capacitor and the <code>ACTUATOR</code> terminal.</em></p>
+<p align="center"><em>Figure 14. The board up close: the ESP32 in the foreground; at the back, the H-bridge, next to the 470 µF capacitor and the <code>ACTUATOR</code> terminal.</em></p>
 
 ### Dimensions
 
@@ -152,13 +151,13 @@ To design an enclosure, allow 32 mm in height and leave the antenna clear: it o
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/cotes-dark.png">
   <img src="docs/en/img/schemas/cotes.png" alt="Dimensioned drawing of the board, top view and end view" width="100%">
 </picture>
-<p align="center"><em>Figure 16. Board dimensions in millimetres: from above on the left, from its right-hand end on the right. Connector and control positions are counted from the left edge. Heights marked ≈ come from the 3D model, with the cells fitted.</em></p>
+<p align="center"><em>Figure 15. Board dimensions in millimetres: from above on the left, from its right-hand end on the right. Connector and control positions are counted from the left edge. Heights marked ≈ come from the 3D model, with the cells fitted.</em></p>
 
 <p align="center"><img src="docs/img/3d/carte-dessous.jpg" alt="The underside of the board, with two cylindrical cells in their holders" width="100%"></p>
-<p align="center"><em>Figure 17. The underside of the board carries the two 18650 holders and their cells, fitted head to tail.</em></p>
+<p align="center"><em>Figure 16. The underside of the board carries the two 18650 holders and their cells, fitted head to tail.</em></p>
 
 <p align="center"><img src="docs/anim/carte.webp" alt="The board turns around and shows both sides" width="100%"></p>
-<p align="center"><em>Figure 18. The control board in 3D, through one full turn: components and connectors on one side, the two cells on the other.</em></p>
+<p align="center"><em>Figure 17. The control board in 3D, through one full turn: components and connectors on one side, the two cells on the other.</em></p>
 
 ### The four layers
 
@@ -168,10 +167,10 @@ The copper is spread over four sheets. Power tracks are 1 mm wide almost everyw
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/couches-dark.png">
   <img src="docs/en/img/schemas/couches.png" alt="Exploded view of the board: components, solder mask, four copper layers, holders and cells" width="100%">
 </picture>
-<p align="center"><em>Figure 19. The board opened up, with its levels in their real order: components, green solder mask and silkscreen, four copper layers, bottom solder mask, holders and cells. Copper is shown in its own colour, the insulator in beige; the gaps are enlarged, the circuit board itself is only 1.6 mm thick. Layer 1 carries the components, power and signals; layer 2 is one unbroken ground plane; layer 3 carries signals and part of the 3.3 V; layer 4 carries the power from the cells and USB, and signals.</em></p>
+<p align="center"><em>Figure 18. The board opened up, with its levels in their real order: components, green solder mask and silkscreen, four copper layers, bottom solder mask, holders and cells. Copper is shown in its own colour, the insulator in beige; the gaps are enlarged, the circuit board itself is only 1.6 mm thick. Layer 1 carries the components, power and signals; layer 2 is one unbroken ground plane; layer 3 carries signals and part of the 3.3 V; layer 4 carries the power from the cells and USB, and signals.</em></p>
 
 <p align="center"><img src="docs/anim/couches.webp" alt="The board opens level by level, from the components to the cells, then closes again" width="60%"></p>
-<p align="center"><em>Figure 20. The board opens level by level, then goes back together: components, green solder mask, four copper layers, bottom solder mask, holders and cells.</em></p>
+<p align="center"><em>Figure 19. The board opens level by level, then goes back together: components, green solder mask, four copper layers, bottom solder mask, holders and cells.</em></p>
 
 The board was reviewed several times, then its files were checked: 0 errors in the electrical check of the schematic, 0 errors in the check of the layout, and 113 nets out of 113 found again in the copper of the Gerber files. Every choice and every correction is in the [design report](hardware/RAPPORT_SwitchTrack_v1.0.md) (in French). The board can also be viewed [in 3D in a browser](hardware/vue3d/SwitchTrack_3D.html), once downloaded: rotate it, zoom in and read the part names.
 
@@ -183,7 +182,7 @@ The board has two sources, USB-C and the cells. A selector goes from one to the 
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/energie-dark.png">
   <img src="docs/en/img/schemas/energie.png" alt="Diagram of the power path, from USB and the cells to the actuator, the sensors and the ESP32" width="100%">
 </picture>
-<p align="center"><em>Figure 21. The power path. USB takes priority. The charger only runs when the ESP32 gives both permissions, <code>IO17</code> and <code>IO2</code> (dashed). Current limits are calculated values.</em></p>
+<p align="center"><em>Figure 20. The power path. USB takes priority. The charger only runs when the ESP32 gives both permissions, <code>IO17</code> and <code>IO2</code> (dashed). Current limits are calculated values.</em></p>
 
 Five protections surround the cells. None depends on the firmware:
 
@@ -201,7 +200,7 @@ Charging two lithium cells in series without watching each of them is dangerous.
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/charge-dark.png">
   <img src="docs/en/img/schemas/charge.png" alt="How a charge runs over time: voltage of each cell and state of the two permissions" width="100%">
 </picture>
-<p align="center"><em>Figure 22. How a charge runs, cell by cell. The program measures each cell and only allows charging from 3.00 V up. It takes 5 to 6 h, 12 h at most, stops at 4.20 V at rest and resumes below 4.15 V. Calculated sequence, time axis not to scale.</em></p>
+<p align="center"><em>Figure 21. How a charge runs, cell by cell. The program measures each cell and only allows charging from 3.00 V up. It takes 5 to 6 h, 12 h at most, stops at 4.20 V at rest and resumes below 4.15 V. Calculated sequence, time axis not to scale.</em></p>
 
 The board's own program, `carte-v1`, applies these rules. Before the first charge, it requires the cell reading to be calibrated with a multimeter. Each time USB is plugged in, it tries the two permissions one after the other: if a lock lets current through, it allows nothing. It cuts the charge during a move, an emergency stop or an update.
 
@@ -215,13 +214,13 @@ When the cells run low, the module gives a warning below 7.2 V, refuses to move
 The connector edge, seen from the front as when plugging in a cable: the order is reversed compared with the top view.
 
 <p align="center"><img src="docs/img/3d/carte-prises.jpg" alt="The edge of the board that carries the five connectors" width="100%"></p>
-<p align="center"><em>Figure 23. The connector edge, from left to right: <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> and USB-C.</em></p>
+<p align="center"><em>Figure 22. The connector edge, from left to right: <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> and USB-C.</em></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/ports-dark.png">
   <img src="docs/en/img/schemas/ports.png" alt="The five connectors of the board and the role of each of their pins" width="100%">
 </picture>
-<p align="center"><em>Figure 24. The five connectors, pin by pin, in the order of the top view. <code>BUTTONS</code> is a JST XH connector with a 2.5 mm pitch; both <code>SENSOR</code> connectors are 3.5 mm screw terminals, <code>ACTUATOR</code> a 5 mm one. A sensor pulls <code>S</code> to 0 V when a train passes. Voltages and currents are calculated; <code>OUT1</code> and <code>OUT2</code> are not printed on the circuit.</em></p>
+<p align="center"><em>Figure 23. The five connectors, pin by pin, in the order of the top view. <code>BUTTONS</code> is a JST XH connector with a 2.5 mm pitch; both <code>SENSOR</code> connectors are 3.5 mm screw terminals, <code>ACTUATOR</code> a 5 mm one. A sensor pulls <code>S</code> to 0 V when a train passes. Voltages and currents are calculated; <code>OUT1</code> and <code>OUT2</code> are not printed on the circuit.</em></p>
 
 | Connector | What to plug in |
 |---|---|
@@ -261,7 +260,7 @@ A Hall sensor must accept 2.7 V and have an open-collector output. The common 5
 The opposite edge carries seven LEDs, the main switch and the `SWITCH` button:
 
 <p align="center"><img src="docs/img/3d/commandes.jpg" alt="Close-up of the LEDs, the switch and the buttons of the board" width="100%"></p>
-<p align="center"><em>Figure 25. The front edge of the board: seven LEDs, the <code>OFF</code> / <code>ON</code> switch and the <code>SWITCH</code> button; above, <code>BOOT</code> and <code>RESET</code>. The lit LEDs are an illustration.</em></p>
+<p align="center"><em>Figure 24. The front edge of the board: seven LEDs, the <code>OFF</code> / <code>ON</code> switch and the <code>SWITCH</code> button; above, <code>BOOT</code> and <code>RESET</code>. The lit LEDs are an illustration.</em></p>
 
 | LED | Colour | On | Blinking |
 |---|---|---|---|
@@ -290,7 +289,7 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/brochage-dark.png">
   <img src="docs/en/img/schemas/brochage.png" alt="The ESP32 from above, each pin linked to the signal it drives or reads" width="100%">
 </picture>
-<p align="center"><em>Figure 26. The 38 pads of the ESP32 on the v1.0 board. The arrow gives the signal direction; a diamond marks the pins read at start-up, a circle the input-only ones.</em></p>
+<p align="center"><em>Figure 25. The 38 pads of the ESP32 on the v1.0 board. The arrow gives the signal direction; a diamond marks the pins read at start-up, a circle the input-only ones.</em></p>
 
 <details>
 <summary><b>The pin table</b></summary>
@@ -600,7 +599,7 @@ First setup goes over Bluetooth, in Chrome or Edge, with **Ajouter un module** (
   <img src="docs/img/interface/ajouter-wifi.png" alt="Window for adding a module: list of Wi-Fi networks" width="32%">
   <img src="docs/img/interface/ajouter-pret.png" alt="Window for adding a module: the module is ready, field for its name" width="32%">
 </p>
-<p align="center"><em>Figure 27. Adding a module: its eight-digit code, the Wi-Fi network picked among those it can hear, then its name once it is connected to the server.</em></p>
+<p align="center"><em>Figure 26. Adding a module: its eight-digit code, the Wi-Fi network picked among those it can hear, then its name once it is connected to the server.</em></p>
 
 Without Bluetooth, on an iPhone for instance, a module that knows no Wi-Fi creates its own network, with a settings page.
 
@@ -609,27 +608,27 @@ Without Bluetooth, on an iPhone for instance, a module that knows no Wi-Fi creat
 Each module has its operator box. The circuit page shows them all; a click opens the one of a module.
 
 <p align="center"><img src="docs/img/interface/circuit.png" alt="Web page showing ten small operator boxes, one per module" width="100%"></p>
-<p align="center"><em>Figure 28. The circuit page: each module is a miniature operator box showing its current track. Here, ten simulated modules, one offline and one in emergency stop.</em></p>
+<p align="center"><em>Figure 27. The circuit page: each module is a miniature operator box showing its current track. Here, ten simulated modules, one offline and one in emergency stop.</em></p>
 
 `LEFT` and `RIGHT` choose the track. A light changes when the module has confirmed, never on the click. `MODE` goes from manual to automatic. `VOIE LIBRE` (track clear), held for one second, tells the module that the train is gone.
 
 <p align="center"><img src="docs/img/interface/boitier.png" alt="Operator box on screen: the switch from above, two track buttons, a selector and a red mushroom button" width="100%"></p>
-<p align="center"><em>Figure 29. A module's operator box: the switch from above, the <code>LEFT</code> and <code>RIGHT</code> tracks, the mode, <code>VOIE LIBRE</code> (track clear) and the emergency stop.</em></p>
+<p align="center"><em>Figure 28. A module's operator box: the switch from above, the <code>LEFT</code> and <code>RIGHT</code> tracks, the mode, <code>VOIE LIBRE</code> (track clear) and the emergency stop.</em></p>
 
 The red mushroom button acts as soon as it is pressed. Holding it for one second resets it.
 
 <p align="center"><img src="docs/img/interface/boitier-arret.png" alt="The same box, emergency stop engaged, track buttons off" width="100%"></p>
-<p align="center"><em>Figure 30. Emergency stop engaged: the track controls stay off until it is reset.</em></p>
+<p align="center"><em>Figure 29. Emergency stop engaged: the track controls stay off until it is reset.</em></p>
 
 ### Setting it up
 
 The latch, on the right of the box, opens the door on two panels. Nothing goes to the module before **APPLIQUER** (apply).
 
 <p align="center"><img src="docs/img/interface/boitier-sequence.png" alt="The box, door open, on the sequence settings" width="100%"></p>
-<p align="center"><em>Figure 31. Door open, <code>SÉQUENCE</code> panel: where the second detector sits and how the automatic mode runs.</em></p>
+<p align="center"><em>Figure 30. Door open, <code>SÉQUENCE</code> panel: where the second detector sits and how the automatic mode runs.</em></p>
 
 <p align="center"><img src="docs/img/interface/boitier-module.png" alt="The box, door open, on the module settings" width="100%"></p>
-<p align="center"><em>Figure 32. Door open, <code>MODULE</code> panel: server link, name, Wi-Fi, update and removal.</em></p>
+<p align="center"><em>Figure 31. Door open, <code>MODULE</code> panel: server link, name, Wi-Fi, update and removal.</em></p>
 
 With the factory settings, the automatic sequence starts with the table on `RIGHT`. In automatic mode with the table on `LEFT`, the display shows "Mauvais départ" (wrong start): change track, or change `DÉPART` (start).
 
@@ -637,7 +636,7 @@ With the factory settings, the automatic sequence starts with the table on `RIGH
   <img src="docs/img/interface/circuit-telephone.png" alt="The circuit page on a phone screen" width="26%">
   <img src="docs/img/interface/boitier-telephone.png" alt="A module's operator box on a phone screen" width="42.4%">
 </p>
-<p align="center"><em>Figure 33. The same two pages at phone width.</em></p>
+<p align="center"><em>Figure 32. The same two pages at phone width.</em></p>
 
 <details>
 <summary><b>Other screens</b></summary>
@@ -645,16 +644,16 @@ With the factory settings, the automatic sequence starts with the table on `RIGH
 <br>
 
 <p align="center"><img src="docs/img/interface/boitier-hors-ligne.png" alt="The box of an offline module, grey picture and lamps out" width="100%"></p>
-<p align="center"><em>Figure 34. Module offline: the picture turns grey and the lamps go out.</em></p>
+<p align="center"><em>Figure 33. Module offline: the picture turns grey and the lamps go out.</em></p>
 
 <p align="center"><img src="docs/img/interface/boitier-mise-a-jour.png" alt="The box during an update, progress shown on the display" width="100%"></p>
-<p align="center"><em>Figure 35. An update in progress, in demo mode: the display shows how far it has got.</em></p>
+<p align="center"><em>Figure 34. An update in progress, in demo mode: the display shows how far it has got.</em></p>
 
 <p align="center"><img src="docs/img/interface/pupitre.png" alt="The first console, with the 3D model of the switch and its buttons" width="100%"></p>
-<p align="center"><em>Figure 36. The first console, with the live 3D model.</em></p>
+<p align="center"><em>Figure 35. The first console, with the live 3D model.</em></p>
 
 <p align="center"><img src="docs/img/interface/banc.png" alt="The test bench page, with the list of messages exchanged" width="100%"></p>
-<p align="center"><em>Figure 37. The test bench page: commands sent to a simulated module and its replies.</em></p>
+<p align="center"><em>Figure 36. The test bench page: commands sent to a simulated module and its replies.</em></p>
 
 </details>
 

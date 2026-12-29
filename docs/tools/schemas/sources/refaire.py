@@ -7,8 +7,8 @@
 
   cuivre-1.png à cuivre-4.png   le cuivre de chaque couche, en gris, 24 points par mm, trous percés.
                                 Tiré des Gerber par ../../atelier/cuivre.py (pygerber).
-  couches.png, couches.json     les quatre couches l'une sur l'autre, en 3D, et où poser leurs repères.
-                                Rendues par ../../scene3d/couches.py à partir des quatre cuivres.
+  couches.png, couches.json     la carte ouverte en étages, en 3D, et où poser leurs repères.
+                                Rendue par ../../scene3d/couches.py à partir des cuivres et du modèle 3D.
   carte-dessus.png, carte-prises.png
                                 la carte vue de dessus sans perspective, et son bord des prises de plus
                                 près, fond transparent. Tirées du modèle 3D par ../../atelier/photos.py.

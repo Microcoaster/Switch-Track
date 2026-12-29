@@ -227,7 +227,7 @@ Positions in millimetres, from the bottom left corner of the board seen from abo
 <div class="colonnes c23"><div>
 !fin
 
-!figure fig-couches | docs/img/schemas/couches.png | The four copper layers, in their real order and drawn from the Gerber files: top, ground, signals and 3.3 V, bottom. The gaps are enlarged.
+!figure fig-couches | docs/img/schemas/couches.png | The board opened up, with its levels in their real order: components, solder mask, four copper layers drawn from the Gerber files, holders and cells. The gaps are enlarged; the circuit board is only 1.6 mm thick.
 
 !html
 </div><div>

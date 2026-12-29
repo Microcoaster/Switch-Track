@@ -172,12 +172,12 @@ Le cuivre est réparti sur quatre feuilles. Les pistes de puissance font 1 mm d
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/couches-dark.png">
-  <img src="docs/img/schemas/couches.png" alt="Les quatre feuilles de cuivre de la carte, écartées et superposées" width="100%">
+  <img src="docs/img/schemas/couches.png" alt="La carte en vue éclatée : composants, vernis, quatre couches de cuivre, supports et accus" width="100%">
 </picture>
-<p align="center"><em>Figure 20. Les quatre couches de cuivre, dans leur ordre réel et tirées des fichiers Gerber : le cuivre en orange, le circuit en vert ; l'écart est agrandi, l'ensemble ne fait que 1,6 mm. La couche 1 porte les composants, la puissance et des signaux ; la 2 est un plan de masse d'un seul tenant ; la 3 porte des signaux et une partie du 3,3 V ; la 4 porte la puissance des accus et de l'USB, et des signaux.</em></p>
+<p align="center"><em>Figure 20. La carte ouverte, dans l'ordre réel de ses étages : composants, vernis vert et sérigraphie, quatre couches de cuivre, vernis du dessous, supports et accus. Le cuivre est couleur cuivre, l'isolant beige ; l'écart est agrandi, le circuit ne fait que 1,6 mm d'épaisseur. La couche 1 porte les composants, la puissance et des signaux ; la 2 est un plan de masse d'un seul tenant ; la 3 porte des signaux et une partie du 3,3 V ; la 4 porte la puissance des accus et de l'USB, et des signaux.</em></p>
 
-<p align="center"><img src="docs/anim/couches.webp" alt="La carte s'ouvre en quatre couches de cuivre superposées, puis se referme" width="100%"></p>
-<p align="center"><em>Figure 21. Les quatre couches de cuivre s'écartent, puis se referment : dessus, masse, signaux et 3,3 V, dessous.</em></p>
+<p align="center"><img src="docs/anim/couches.webp" alt="La carte s'ouvre en étages, des composants aux accus, puis se referme" width="60%"></p>
+<p align="center"><em>Figure 21. La carte s'ouvre étage par étage, puis se remonte : composants, vernis vert, quatre couches de cuivre, vernis du dessous, supports et accus.</em></p>
 
 La carte a été relue plusieurs fois, puis ses fichiers contrôlés : 0 erreur au contrôle électrique du schéma, 0 erreur au contrôle du tracé, et 113 liaisons sur 113 retrouvées dans le cuivre des Gerber. Chaque choix et chaque correction sont dans le [rapport de conception](hardware/RAPPORT_SwitchTrack_v1.0.md). La carte se regarde aussi [en 3D dans un navigateur](hardware/vue3d/SwitchTrack_3D.html), à télécharger d'abord : elle tourne, zoome et nomme ses composants.
 

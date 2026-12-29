@@ -27,7 +27,7 @@ Il faut Python 3.10 ou plus, Pillow (`pip install pillow`), et Edge ou Chrome. R
 | `reperes` | où est chaque fonction sur la carte | placement, sérigraphie |
 | `ports` | les cinq prises, broche par broche | placement, netlist |
 | `cotes` | la carte et ses dimensions | contour, perçages, placement, sérigraphie |
-| `couches` | les quatre couches de cuivre, l'une sur l'autre | `sources/couches.png` et `couches.json` |
+| `couches` | la carte ouverte : composants, vernis, quatre couches de cuivre, accus | `sources/couches.png` et `couches.json` |
 | `brochage` | les 38 pastilles de l'ESP32 | netlist, programme de test |
 | `energie` | le chemin de l'énergie | rien : valeurs écrites, source en tête du fichier |
 | `charge` | le déroulement d'une charge | rien : valeurs écrites, source en tête du fichier |
@@ -44,17 +44,22 @@ Un schéma est refusé quand ce qu'il écrit n'est plus ce que disent ces fichie
 | Fichier | Ce que c'est |
 |---|---|
 | `cuivre-1.png` à `cuivre-4.png` | le cuivre de chaque couche, tiré des Gerber, trous percés (`refaire.py cuivre`, demande `pygerber`) |
-| `couches.png`, `couches.json` | les quatre cuivres empilés en 3D, et la place de leurs repères (`refaire.py couches`, passe par `../scene3d/couches.py`) |
+| `couches.png`, `couches.json` | la carte ouverte en étages, en 3D, et la place de leurs repères (`refaire.py couches`, passe par `../scene3d/couches.py`) |
 | `carte-dessus.png`, `carte-prises.png` | la carte en 3D, vue sans perspective (`refaire.py carte`, passe par `../atelier/photos.py`) |
 | `fabrication.py` | contour, perçages, placement, netlist et sérigraphie de `hardware/fabrication`, en millimètres |
 
 ## L'animation des couches
 
-`docs/anim/couches.webp` montre la même pile qui s'ouvre et se referme, sans aucun texte :
+`docs/anim/couches.webp` montre la même carte qui s'ouvre et se referme, sans aucun texte :
 
     python docs/tools/scene3d/couches.py film
 
-Elle part des mêmes `cuivre-1.png` à `cuivre-4.png` : si la carte change, lancer `refaire.py` d'abord. `--brouillon --sortie <dossier>` donne un essai en quelques secondes. Il faut ce que demande `../scene3d/rendre.py`.
+Elle part des mêmes `cuivre-1.png` à `cuivre-4.png` : si la carte change, lancer `refaire.py` d'abord. `--brouillon --sortie <dossier>` donne un essai en quelques secondes. Il faut ce que demande `../scene3d/rendre.py`, et `pygerber` au premier passage.
+
+Pour changer de couleurs, donner la même palette aux deux, puis refaire le schéma. Les palettes sont décrites dans `../scene3d/README.md`.
+
+    python docs/tools/scene3d/couches.py --palette teintes
+    python docs/tools/schemas/tout.py couches
 
 ## Ajouter un schéma
 

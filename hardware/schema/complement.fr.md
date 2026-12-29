@@ -227,7 +227,7 @@ Positions en millimètres, depuis le coin bas gauche de la carte vue de dessus. 
 <div class="colonnes c23"><div>
 !fin
 
-!figure fig-couches | docs/img/schemas/couches.png | Les quatre couches de cuivre, dans leur ordre réel et tirées des Gerber : dessus, masse, signaux et 3,3 V, dessous. L'écart entre elles est agrandi.
+!figure fig-couches | docs/img/schemas/couches.png | La carte ouverte, dans l'ordre réel de ses étages : composants, vernis, quatre couches de cuivre tirées des Gerber, supports et accus. L'écart est agrandi, le circuit ne fait que 1,6 mm.
 
 !html
 </div><div>

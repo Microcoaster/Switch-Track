@@ -172,12 +172,12 @@ The copper is spread over four sheets. Power tracks are 1 mm wide almost everyw
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/couches-dark.png">
-  <img src="docs/en/img/schemas/couches.png" alt="The four copper sheets of the board, spread out one above the other" width="100%">
+  <img src="docs/en/img/schemas/couches.png" alt="Exploded view of the board: components, solder mask, four copper layers, holders and cells" width="100%">
 </picture>
-<p align="center"><em>Figure 20. The four copper layers, in their real order and drawn from the Gerber files: copper in orange, circuit in green; the gaps are enlarged, the whole stack is only 1.6 mm thick. Layer 1 carries the components, power and signals; layer 2 is a single unbroken ground plane; layer 3 carries signals and part of the 3.3 V; layer 4 carries power from the cells and USB, and signals.</em></p>
+<p align="center"><em>Figure 20. The board opened up, with its levels in their real order: components, green solder mask and silkscreen, four copper layers, bottom solder mask, holders and cells. Copper is shown in its own colour, the insulator in beige; the gaps are enlarged, the circuit board itself is only 1.6 mm thick. Layer 1 carries the components, power and signals; layer 2 is one unbroken ground plane; layer 3 carries signals and part of the 3.3 V; layer 4 carries the power from the cells and USB, and signals.</em></p>
 
-<p align="center"><img src="docs/anim/couches.webp" alt="The board opens into four stacked copper layers, then closes again" width="100%"></p>
-<p align="center"><em>Figure 21. The four copper layers move apart, then close again: top, ground, signals and 3.3 V, bottom.</em></p>
+<p align="center"><img src="docs/anim/couches.webp" alt="The board opens level by level, from the components to the cells, then closes again" width="60%"></p>
+<p align="center"><em>Figure 21. The board opens level by level, then goes back together: components, green solder mask, four copper layers, bottom solder mask, holders and cells.</em></p>
 
 The board was reviewed several times, then its files were checked: 0 errors in the electrical check of the schematic, 0 errors in the check of the layout, and 113 nets out of 113 found again in the copper of the Gerber files. Every choice and every correction is in the [design report](hardware/RAPPORT_SwitchTrack_v1.0.md) (in French). The board can also be viewed [in 3D in a browser](hardware/vue3d/SwitchTrack_3D.html), once downloaded: rotate it, zoom in and read the part names.
 

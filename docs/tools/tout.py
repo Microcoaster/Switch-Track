@@ -33,7 +33,7 @@ FAMILLES = {
                 ['scene3d/images.py pupitre']),
     'vue3d': ('la vue 3D de la carte, à ouvrir dans un navigateur', '1 min', 'hardware/vue3d', ('modules', 'pygerber', 'node'),
               ['atelier/vue3d.py']),
-    'animations': ('les quatre animations', '20 min', 'docs/anim', ('modules', 'numpy', 'node'),
+    'animations': ('les quatre animations', '20 min', 'docs/anim', ('modules', 'numpy', 'pygerber', 'node'),
                    ['scene3d/monter.py tout', 'scene3d/couches.py film']),
     'documents': ('le manuel, la fiche et le schéma en PDF, avec les images du moment', '1 à 2 min', 'hardware/manuel, hardware/schema', ('pymupdf',),
                   ['../../hardware/manuel/source/construire.py']),

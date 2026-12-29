@@ -645,7 +645,7 @@ Pastilles rondes sur le dessus, nom gravé à côté. Les positions partent du c
 
 ## Couches du circuit {#donnees-couches}
 
-!figure fig-couches l105 | docs/img/schemas/couches.png | Les quatre couches de cuivre, dans leur ordre réel et tirées des Gerber ; l'écart entre elles est agrandi, l'ensemble ne fait que 1,6 mm.
+!figure fig-couches l105 | docs/img/schemas/couches.png | La carte ouverte, dans l'ordre réel de ses étages : composants, vernis, quatre couches de cuivre tirées des Gerber, supports et accus. L'écart est agrandi, le circuit ne fait que 1,6 mm.
 
 | Couche | Ce qu'elle porte |
 |---|---|

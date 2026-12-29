@@ -645,7 +645,7 @@ Round pads on the top side, name printed next to them. Positions start from the 
 
 ## Circuit layers {#donnees-couches}
 
-!figure fig-couches l105 | docs/img/schemas/couches.png | The four copper layers, in their real order and drawn from the Gerber files; the gaps are enlarged, the whole stack is only 1.6 mm thick.
+!figure fig-couches l105 | docs/img/schemas/couches.png | The board opened up, with its levels in their real order: components, solder mask, four copper layers drawn from the Gerber files, holders and cells. The gaps are enlarged; the circuit board is only 1.6 mm thick.
 
 | Layer | What it carries |
 |---|---|

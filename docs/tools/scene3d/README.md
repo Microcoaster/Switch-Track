@@ -56,6 +56,28 @@ Les pièces : `chassis`, `passerelle`, `pieds_droite`, `pieds_gauche`, `socle`, 
 python docs/tools/scene3d/monter.py tout
 ```
 
+## La carte ouverte
+
+`couches.py` ouvre la carte en étages : composants, vernis et sérigraphie, quatre couches de cuivre, vernis du dessous, supports et accus. Tout se referme ensuite par le chemin inverse, sur la carte finie.
+
+```
+python docs/tools/scene3d/couches.py film                        docs/anim/couches.webp
+python docs/tools/scene3d/couches.py fixe                        les fonds du schéma, puis lancer schemas/tout.py couches
+python docs/tools/scene3d/couches.py film --brouillon --sortie dossier/
+python docs/tools/scene3d/couches.py --instant 4.4 --sortie dossier/
+```
+
+`--palette` change les couleurs, pour le film comme pour l'image fixe :
+
+| Palette | Cuivre | Isolant |
+| --- | --- | --- |
+| `logique`, par défaut | couleur cuivre | beige-vert, comme la fibre de verre |
+| `actuelle` | couleur cuivre | vert sombre |
+| `teintes` | une teinte par couche ; le schéma la rappelle par une pastille | gris sombre |
+| `cuivre-uni` | couleur cuivre | brun |
+
+Le vernis reste vert et les pastilles dorées. La palette par défaut est la ligne `PALETTE` de `couches.py`, où se règlent aussi l'écart de chaque étage (`ETAGES`) et le rythme (`REPOS`, `TRAJET`, `RETARD`, `TIENT`). En mouvement, chaque image est la moyenne de neuf poses : c'est le flou d'un film. La qualité du WebP baisse d'elle-même jusqu'à tenir sous 3,45 Mo.
+
 ## Fichiers
 
 | Fichier | Rôle |
@@ -63,6 +85,7 @@ python docs/tools/scene3d/monter.py tout
 | `rendre.py`, `page.html` | La commande, et la page qu'elle ouvre. |
 | `images.py` | Refait les images fixes du dépôt, sauf celles de la carte seule (`../atelier/photos.py`). |
 | `monter.py` | Refait les animations du dépôt. |
+| `couches.py`, `couches.html` | La carte ouverte en étages : l'animation et le fond du schéma. |
 | `studio.js` | Lumière, fond, ombres, caméra. |
 | `matieres.js` | Les matières de la carte et les accus. |
 | `circuit.js`, `pieces/` | La voie, le spike, les supports, le train. |

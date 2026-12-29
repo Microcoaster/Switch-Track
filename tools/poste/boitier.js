@@ -9,11 +9,14 @@ import { branche, finEssai, arrete, choisitMode, choisitVoie, dire, ditIci, libe
 import { allume } from './vues/pieces.js';
 import { dessineTerminal, quitteTerminal } from './terminal.js';
 import { affiche, notif } from './afficheur.js';
-import { tourne, prepare } from './porte.js';
+import { tourne, prepare, enRoute } from './porte.js';
 import { repli } from './table.js';
 
 const adresse = lisAdresse(location), demo = adresse.demo, suite = demo ? '?demo=1' : '', garde = demo && adresse.cas ? suite + '&cas=' + adresse.cas : suite;   // garde : la même démonstration d'une page à l'autre
 ouvreMemoire(demo);
+// Le module vu de dessus : 201 vues du modèle 3D, rendues d'avance (table.js). La 3D en direct figeait la page plusieurs secondes en se chargeant ;
+// true la remet, à la place des vues, une fois chargée.
+const EN_DIRECT = false;
 
 const gauche = $('left'), droite = $('right'), lib = $('libre'), boite = $('boite'), mode = $('mode'), stop = $('stop');
 const P = { ou: 'panneau' };
@@ -42,7 +45,7 @@ function porte(section) {
   const veut = !!section, premier = ouvert === null;
   if (veut === ouvert) return;
   ouvert = veut;
-  tourne(veut, !premier);
+  tourne(veut, !premier); repli.pause(enRoute());
   $('boitier').inert = veut; $('terminal').inert = $('t-retour').inert = !veut;
   if (!veut) quitteTerminal();
   if (!premier) (veut ? $('t-titre') : $('loquet')).focus({ preventScroll: true });
@@ -51,13 +54,18 @@ function porte(section) {
 const approche = () => { if (courant && !ouvert) { dessineTerminal(courant, contexte()); prepare(); } };
 for (const e of ['pointerenter', 'pointerdown', 'focus']) $('loquet').addEventListener(e, approche);
 porte(adresse.section);
+// La page affichée et au repos, l'intérieur se dessine derrière la porte fermée : la première ouverture n'a plus rien à préparer.
+const repos = window.requestIdleCallback || (f => setTimeout(f, 200));
+const dabord = () => (courant ? repos(() => { if (!enRoute()) approche(); }, { timeout: 1500 }) : setTimeout(dabord, 150));
+if (document.readyState === 'complete') setTimeout(dabord, 300); else addEventListener('load', () => setTimeout(dabord, 300));
+addEventListener('porte-posee', () => { repli.pause(false); change(); });
 $('circuit').href = $('retour').href = 'boitiers.html' + garde;
 addEventListener('pagehide', () => finEssai());
 
 // ───────────── la vue 3D ─────────────
 function montreScene(id) {
   if (vueDe !== id) { vueDe = id; window.scene3d?.change(); repli.change(); }
-  if (!demandee && !ouvert) { demandee = true; import('../pupitre/scene.js').catch(() => dispatchEvent(new Event('scene-erreur'))); }
+  if (EN_DIRECT && !demandee && !ouvert) { demandee = true; import('../pupitre/scene.js').catch(() => dispatchEvent(new Event('scene-erreur'))); }
 }
 addEventListener('scene-prete', () => { prete = true; repli.arrete(); change(); });
 ecoute((msg, m) => { if (msg.sujet === 'event' && msg.contenu.event === 'train_pass' && m === courant) window.scene3d?.passage(); });
@@ -67,6 +75,7 @@ ecoute((msg, m) => { if (msg.sujet === 'event' && msg.contenu.event === 'train_p
 const simple = texte => (/^(Hors ligne|Pas encore vu)/.test(texte) ? 'Hors ligne' : texte);
 function dessine() {
   const x = contexte(), { id: voulu, section } = lisAdresse(location);
+  if (enRoute() && !!section === ouvert) return;   // la porte tourne : la page attend qu'elle soit posée
   // retiré d'ici, ou depuis un autre écran : il n'y a plus rien à conduire
   if (courant && x.recus && !x.perdu && !modules.has(courant.id)) { if (!parti) { parti = true; location.replace('boitiers.html' + garde); } return; }
   const m = (voulu && modules.get(voulu)) || (!voulu && modules.values().next().value) || null;

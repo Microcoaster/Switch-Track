@@ -16,4 +16,4 @@ tools/pupitre/switch.glb
 tools/pupitre/carte.bin
 
 # Poste : paquet des 201 vues pour la démo ouverte en simple fichier (refait par le script de démo)
-tools/poste/images/table/vues.js
+tools/poste/images/table/vues-*.js

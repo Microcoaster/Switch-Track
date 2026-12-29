@@ -1,4 +1,4 @@
-// L'afficheur du boîtier : une ligne de terminal. Tout ce que la page a à dire passe par elle, et par rien d'autre.
+// L'afficheur du boîtier : une ligne, au milieu de l'écran. Tout ce que la page a à dire passe par elle, et par rien d'autre.
 import { $, pose } from './outils.js';
 
 // Les phrases des modules partagés, ramenées à la largeur de l'écran.
@@ -24,24 +24,16 @@ export function notif(e) {
   return recue?.texte || '';
 }
 
-// ───────────── la frappe ─────────────
-const calme = matchMedia('(prefers-reduced-motion: reduce)'), lignes = new Map();
-function ligne(p) {
-  let l = lignes.get(p);
-  if (!l) { const s = document.createElement('span'), c = document.createElement('i'); s.className = 'tape'; c.className = 'curseur'; p.replaceChildren(s, c); lignes.set(p, l = { s, texte: null, suite: 0 }); }
-  return l;
-}
-// Le texte se tape en moins de 0,4 s ; ce qui est commun avec l'ancien reste en place.
+// ───────────── l'écran : le texte change d'un coup, en un très court fondu ─────────────
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
 export function affiche(p, brut, ton = '') {
-  const l = ligne(p), texte = court(brut);
+  const texte = court(brut); let s = p.firstElementChild;
+  if (!s) { s = document.createElement('span'); s.className = 'texte'; p.replaceChildren(s); }
   pose(p, 'data-ton', ton || (GRAVE.test(texte) ? 'arret' : null));
-  if (l.texte === texte) return;
-  const avant = l.s.textContent; l.texte = texte; p.dataset.texte = texte; $('a-etat').textContent = texte;
+  if (p.dataset.texte === texte) return;
+  const premier = p.dataset.texte === undefined; p.dataset.texte = texte; s.textContent = texte;
   p.style.setProperty('--n', Math.max(texte.length, 16));
-  cancelAnimationFrame(l.suite);
-  if (calme.matches || !p.offsetParent) { l.s.textContent = texte; return; }
-  let k = 0; while (k < avant.length && avant[k] === texte[k]) k++;
-  const pas = Math.min(20, 360 / Math.max(1, texte.length - k)), t0 = performance.now(), deja = k;
-  const frappe = t => { const n = Math.min(texte.length, deja + 1 + Math.floor((t - t0) / pas)); l.s.textContent = texte.slice(0, n); if (n < texte.length) l.suite = requestAnimationFrame(frappe); };
-  frappe(t0);
+  if (p.closest('[inert]')) return;   // derrière la porte, on se prépare sans rien dire
+  $('a-etat').textContent = texte;
+  if (!premier && !calme.matches) s.animate?.([{ opacity: .25 }, { opacity: 1 }], 120);
 }

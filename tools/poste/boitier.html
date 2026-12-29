@@ -73,24 +73,24 @@
           <section class="zone cote" id="z-cote" aria-label="À traiter" hidden><h3><i></i><span>À TRAITER</span><i></i></h3>
             <div class="case-t" id="l-cote"><button type="button" class="lampe" id="t-cote" data-c="blanc" aria-label="Remettre à traiter"><i class="verre"></i></button><span class="onglet" aria-hidden="true">REMETTRE</span></div></section>
           </div>
-          <section class="zone retire" id="z-retire" aria-label="Module"><h3><i></i><span>MODULE</span><i></i></h3>
-            <div class="case-t" id="l-retire"><button type="button" class="discret" id="t-retire" aria-label="Retirer le module"><i></i></button><span class="onglet" aria-hidden="true">RETIRER LE MODULE</span></div></section>
+          <section class="zone retire" id="z-retire" aria-label="Retirer"><h3><i></i><span>RETIRER</span><i></i></h3>
+            <div class="case-t" id="l-retire"><button type="button" class="lampe sombre" id="t-retire" aria-label="Retirer le module"><i class="verre"></i></button><span class="onglet" aria-hidden="true">LE MODULE</span></div></section>
         </div>
       </div>
     </div>
 
   </section>
 
-  <i class="penombre" aria-hidden="true"><i class="ombre-porte"></i><i class="voile"></i></i>
+  <i class="ombre-porte" aria-hidden="true"></i>
   <!-- la porte : la face avant du boîtier, sa tranche ; son revers est filmé (images/porte) -->
-  <div class="battant" id="battant"><i class="dos" aria-hidden="true"></i>
+  <div class="battant" id="battant">
 <main class="boitier coffret" id="boitier" aria-labelledby="type nom">
   <i class="vis" style="--x:0;--y:0;--a:25deg"></i><i class="vis" style="--x:.5;--y:0;--a:80deg"></i><i class="vis" style="--x:1;--y:0;--a:140deg"></i>
   <i class="vis" style="--x:0;--y:1;--a:100deg"></i><i class="vis" style="--x:.5;--y:1;--a:10deg"></i><i class="vis" style="--x:1;--y:1;--a:60deg"></i>
 
   <!-- la fenêtre : le vrai module vu de dessus, et ce qu'il dit -->
   <section class="fenetre" aria-label="État du module">
-    <div class="vitre"><div class="scene" id="vue" role="img"><canvas class="attente" id="scene-attente" width="960" height="540"></canvas><canvas id="scene"></canvas></div></div>
+    <div class="vitre"><div class="scene" id="vue" role="img"><canvas id="scene"></canvas><canvas class="attente" id="scene-attente" width="960" height="540"></canvas></div></div>
     <p class="afficheur" id="dit" aria-hidden="true"></p>
   </section>
 
@@ -138,11 +138,11 @@
   </section>
 
   <!-- le loquet de la porte, pris dans la tôle : une pression, et le boîtier s'ouvre sur ses réglages -->
-  <button type="button" class="loquet" id="loquet" aria-label="Ouvrir le boîtier, réglages"><i class="poussoir"><i></i></i><span aria-hidden="true">RÉGLAGES</span></button>
-</main><i class="lueur" aria-hidden="true"></i><i class="eclat" aria-hidden="true"><i class="reflet"></i></i><i class="tranche" aria-hidden="true"></i>
+  <button type="button" class="loquet" id="loquet" aria-label="Réglages, ouvrir le boîtier" title="Réglages"><i class="poussoir"><i></i></i></button>
+</main><i class="lueur" aria-hidden="true"></i><i class="tranche" aria-hidden="true"></i>
   </div>
   <div class="film" id="film" aria-hidden="true"></div>
-  <button type="button" class="retour" id="t-retour" aria-label="Refermer le boîtier" inert></button>
+  <button type="button" class="retour" id="t-retour" aria-label="Fermer le boîtier" title="Fermer" inert></button>
 </div>
 </div>
 

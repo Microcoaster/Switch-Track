@@ -1,39 +1,45 @@
 /* Le boîtier ouvert : la porte sur ses gonds, et derrière elle le terminal de configuration.
-   .boite (.prete .anime .ouverte)   .caisse  le boîtier, et .penombre dedans   .battant  la porte (.boitier .dos .tranche .lueur)   .film  son revers
+   .boite (.prete .anime .ouverte)   .caisse  le boîtier, et .ombre-porte dedans   .battant  la porte (.boitier .tranche .lueur)   .film  son revers
    .terminal  l'intérieur : .plaquettes (les deux rubriques), .afficheur, .zone (une couleur --z par groupe)   .retour  la poignée, sur la porte
-   .case-t  une commande et son .onglet   .roue  roue codeuse   .choix  repères du sélecteur   .levier  interrupteur à levier   .discret  retirer */
+   .case-t  une commande et son .onglet   .roue  roue codeuse   .choix  repères du sélecteur   .levier  interrupteur à levier   .leger  la porte sans ses lumières, sur une machine lente */
 /* Tout se passe dans une seule scène. .boite est la prise de vue : elle recule d'un cran (--s) quand la porte s'ouvre, le boîtier et sa porte
-   gardent leur place l'un par rapport à l'autre, et la porte tourne sur ses gonds, au bord gauche. Les mouvements : porte.js. */
-.boite { --u: calc(100cqw / 130); --s: .82; --angle: -101deg; --ox: 13; position: relative; perspective: calc(var(--u) * 900); perspective-origin: calc(var(--u) * var(--ox)) 42%; transform-origin: 100% 50%; }
+   gardent leur place l'un par rapport à l'autre, vus par le même œil (perspective, fond et parois de .fond compris), et la porte tourne sur ses gonds, au bord gauche. Les mouvements : porte.js. */
+.boite { --u: calc(100cqw / 130); --s: .76; --tx: 0px; --angle: -108deg; --ox: 65; position: relative; perspective: calc(var(--u) * 2200); perspective-origin: calc(var(--u) * var(--ox)) 45%; transform-origin: 100% 50%; }
 html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte dépasse : elle ne fait pas défiler la page */
-.boite.ouverte { transform: scale(var(--s)); }
+.boite.ouverte { transform: translateX(var(--tx)) scale(var(--s)); }
 
 /* ───────────── la porte ───────────── */
 .battant { position: relative; transform-origin: 0 50%; transform-style: preserve-3d; } .ouverte .battant { transform: rotateY(var(--angle)); visibility: hidden; }
 .battant > * { backface-visibility: hidden; }
-.dos { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); transform: translateZ(calc(var(--u) * -2.4)); background: #6a7174; }   /* l'épaisseur, vue dans les coins arrondis */
 .tranche { position: absolute; left: 100%; top: calc(var(--u) * 2.4); bottom: calc(var(--u) * 2.4); width: calc(var(--u) * 2.4); transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(90deg, #eceeee, #b3b9ba 14%, #959b9d 58%, #17191a 61% 80%, #7d8386 83%); }   /* la tôle repliée, et le joint noir */
 .lueur { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(6,9,10,.62), rgba(6,9,10,.9)); }
-.eclat { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); overflow: hidden; pointer-events: none; } .reflet { position: absolute; inset: 0; opacity: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.55) 47%, rgba(255,255,255,.2) 56%, transparent 68%); }
-.battant, .ombre-page, .caisse, .terminal, .penombre, .film { pointer-events: none; } .battant > .boitier, .ouverte .terminal { pointer-events: auto; }
+.battant, .ombre-page, .caisse, .terminal, .ombre-porte, .film { pointer-events: none; } .battant > .boitier, .ouverte .terminal { pointer-events: auto; }
 /* le revers de la porte, ses contacts et son câblage : des vues du même objet, une par angle, que porte.js enchaîne */
 .film { position: absolute; left: calc(var(--u) * var(--fx)); top: var(--fy); width: calc(var(--u) * var(--fl)); height: var(--fh); visibility: hidden; } .film img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform-origin: calc(var(--fx) / var(--fl) * -100%) 50%; } .film img:last-child { opacity: 1; }
-.boite { --fx: -36; --fl: 46; --fy: -14%; --fh: 132%; }
-.ombre-page { position: absolute; right: 100%; top: 4%; bottom: -5%; width: calc(var(--u) * 30); transform-origin: 100% 50%; visibility: hidden; background: linear-gradient(270deg, rgba(0,0,0,.65), transparent); filter: blur(calc(var(--u) * 1.4)); }
-.retour { position: absolute; left: calc(var(--u) * -27.6); top: 32.4%; width: calc(var(--u) * 8.4); height: 37.4%; border-radius: calc(var(--u) * .8); visibility: hidden; touch-action: manipulation; } .ouverte .retour { visibility: visible; } .retour:hover { background: linear-gradient(105deg, rgba(255,255,255,.2), transparent); } .retour:active { background: rgba(0,0,0,.18); } .retour:focus-visible { outline-offset: 0; }
+.boite { --fx: -50; --fl: 60; --fy: -5%; --fh: 111%; }
+.ombre-page { position: absolute; right: 100%; top: 3%; bottom: -7%; width: calc(var(--u) * 52); transform-origin: 100% 50%; visibility: hidden; background: radial-gradient(100% 50% at 100% 50%, rgba(0,0,0,.6), rgba(0,0,0,.42) 45%, transparent); }
+/* la poignée de la porte, dessinée sur le revers : seule sa barre bouge, vers le pointeur puis vers la tôle */
+.retour { position: absolute; left: calc(var(--u) * -44.48); top: 38.82%; width: calc(var(--u) * 8.57); height: 28.92%; visibility: hidden; cursor: pointer; touch-action: manipulation; } .retour::before { content: ""; position: absolute; inset: -10px -8px; }
+.ouverte:not(.anime) .retour { visibility: visible; } .retour img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .09s; pointer-events: none; } .retour:is(:hover, :focus-visible) .survol, .retour:active .appui { opacity: 1; } .retour:active .survol { opacity: 0; } .retour:focus-visible { outline-offset: 2px; border-radius: 4px; }
+@media (hover: none) { .retour:hover:not(:active) .survol { opacity: 0; } }
 
 /* ───────────── la caisse : un cadre en tôle, quatre parois, et le fond en retrait ───────────── */
-.caisse { position: absolute; inset: 0; visibility: hidden; border-radius: calc(var(--u) * 3.4); background: linear-gradient(168deg, #dfe2e3, #c3c8c9 38%, #9da3a5);
+.caisse { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); background: linear-gradient(168deg, #dfe2e3, #c3c8c9 38%, #9da3a5);
   box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(0,0,0,.25), inset 0 0 0 1px rgba(0,0,0,.25), 0 2px 0 #7d8385, 0 30px 60px -18px rgba(0,0,0,.85), 0 8px 18px rgba(0,0,0,.5); }
 .caisse::before { content: ""; position: absolute; inset: calc(var(--u) * 1.35); border-radius: calc(var(--u) * 2.2); background: #0c0e0f; box-shadow: 0 0 0 calc(var(--u) * .22) #22272a, 0 1px 0 calc(var(--u) * .3) rgba(255,255,255,.55); }
-.fond { position: absolute; inset: calc(var(--u) * 1.6); border: solid; border-width: calc(var(--u) * 2.3) calc(var(--u) * 2.6) calc(var(--u) * 2) calc(var(--u) * 1.5); border-color: #3d4447 #5d6568 #81898b #2e3436; border-radius: calc(var(--u) * 1.9); background: linear-gradient(170deg, #2a3033, #1a1f21) padding-box; }
+.fond { position: absolute; inset: calc(var(--u) * 1.6); border: solid; border-width: calc(var(--u) * 1.1) calc(var(--u) * 1.95) calc(var(--u) * 1.35) calc(var(--u) * 1.95); border-color: #3d4447 #5d6568 #81898b #2e3436; border-radius: calc(var(--u) * 1.9); background: linear-gradient(170deg, #2a3033, #1a1f21) padding-box; }
 .fond::after { content: ""; position: absolute; inset: 0; box-shadow: inset calc(var(--u) * .9) calc(var(--u) * 1.3) calc(var(--u) * 2.2) rgba(0,0,0,.75), inset 0 0 0 1px rgba(0,0,0,.6); }
-:is(.ouverte, .anime, .prete) :is(.caisse, .terminal) { visibility: visible; } .anime .ombre-page, .ouverte .ombre-page, .anime .film, .ouverte .film, .anime .penombre, .ouverte .penombre { visibility: visible; } .anime .battant { visibility: visible; }
+:is(.prete, .ouverte) :is(.terminal, .film, .ombre-porte), :is(.anime, .ouverte) .ombre-page, .anime .battant { visibility: visible; }
+/* fermée mais prête : chaque calque de l'ouverture est déjà peint, il n'attend que de bouger. Ouverte et posée, l'image redevient nette */
+.prete:not(.ouverte), .anime, :is(.prete:not(.ouverte), .anime) .battant { will-change: transform; } :is(.prete:not(.ouverte), .anime) :is(.film img, .ombre-porte, .ombre-page) { will-change: transform, opacity; } :is(.prete:not(.ouverte), .anime) .lueur { will-change: opacity; } .prete:not(.ouverte):not(.anime) .film img { opacity: 0; } .prete:not(.ouverte):not(.anime) .ombre-porte { opacity: 0; }
+/* rien ne clignote derrière une porte fermée, ni pendant qu'elle tourne */
+.boite:not(.ouverte) .terminal *, .boite:not(.ouverte) .terminal *::before, .anime *, .anime *::before { animation-play-state: paused !important; }
+.leger :is(.lueur, .ombre-page, .tranche) { display: none; } .leger .battant { transform-style: flat; backface-visibility: hidden; }
 /* l'ombre que la porte laisse dedans : elle se retire vers les gonds à mesure qu'elle s'ouvre */
-.penombre { position: absolute; inset: calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1.9); visibility: hidden; overflow: hidden; } .voile { position: absolute; inset: 0; background: #04070a; opacity: 0; } .ombre-porte { position: absolute; inset: 0; width: 125%; transform-origin: 0 50%; transform: scaleX(.13); opacity: .42; background: linear-gradient(90deg, rgba(2,4,5,.8), rgba(2,4,5,.66) 60%, transparent); }
+.ombre-porte { position: absolute; inset: calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1.9); visibility: hidden; transform-origin: 0 50%; transform: scaleX(.13); opacity: .5; background: linear-gradient(90deg, rgba(2,4,5,.84), rgba(2,4,5,.74) 62%, transparent); }
 
 /* ───────────── le terminal ───────────── */
-.terminal { --k: calc(1 / var(--s)); --u: calc(100cqw / 130 / var(--s)); position: absolute; inset: calc(100cqw / 130 * 3.9) calc(100cqw / 130 * 4.2) calc(100cqw / 130 * 3.6) calc(100cqw / 130 * 3.1); visibility: hidden; display: grid; gap: calc(var(--u) * 1.3); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.2);
+.terminal { --k: calc(1 / var(--s)); --u: calc(100cqw / 130 / .82); position: absolute; inset: calc(100cqw / 130 * 3.9) calc(100cqw / 130 * 4.2) calc(100cqw / 130 * 3.6) calc(100cqw / 130 * 3.1); visibility: hidden; display: grid; gap: calc(var(--u) * 1.3); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.2);
   grid-template: "tete" auto "zones" minmax(0, 1fr) / minmax(0, 1fr); }
 .terminal header { grid-area: tete; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 2.4); min-width: 0; }
 .titre { padding-left: calc(var(--u) * .5); max-width: calc(var(--u) * 36); min-width: 0; } .terminal h2 { font: 800 calc(var(--u) * 2.5)/1.1 var(--titre); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; outline: none; } #t-nomme { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 clamp(11.5px * var(--k), calc(var(--u) * 1.5), 18px * var(--k))/1.25 var(--texte); color: #b9bfbf; }
@@ -112,10 +118,9 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .legende-lumineuse:active { transform: scale(.97); } .legende-lumineuse[aria-disabled="true"] { background: linear-gradient(#2b3134, #1c2022); color: #8d9597; box-shadow: 0 0 0 2px #0a0c0d, 0 0 0 3px #6d7376, inset 0 1px 0 rgba(255,255,255,.14); }
 
 
-/* ───────────── retirer : un petit poussoir noir, cerclé d'un filet rouge ───────────── */
-.discret { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); min-width: calc(40px * var(--k)); min-height: calc(40px * var(--k)); padding: calc(var(--u) * .5); border-radius: 50%; background: linear-gradient(160deg, #8d9496, #d9dcdc 35%, #7b8284); box-shadow: 0 0 0 1px #0a0c0d, 0 calc(var(--u) * .4) calc(var(--u) * .8) rgba(0,0,0,.55); touch-action: manipulation; }
-.discret i { display: block; height: 100%; border-radius: 50%; background: radial-gradient(circle at 50% 28%, #474e51, #1f2426 60%, #15191a); box-shadow: 0 0 0 calc(var(--u) * .22) #0a0c0d, inset 0 0 0 calc(var(--u) * .24) #b8443a, inset 0 0 0 calc(var(--u) * .42) #101314, inset 0 calc(var(--u) * .8) calc(var(--u) * .7) rgba(255,255,255,.1); transition: transform .1s, filter .1s; }
-.discret:hover:not([aria-disabled="true"]) i { filter: brightness(1.25); } .discret:active:not([aria-disabled="true"]) i { transform: scale(.93); filter: brightness(.8); } .discret.eteint { filter: saturate(.2) brightness(.7); }
+/* ───────────── retirer : le même bouton que les autres, éteint : capuchon noir, filet rouge ───────────── */
+.lampe.sombre { --c: #2c3235; } .retire .lampe { --d: calc(var(--u) * 8.4); } .retire .case-t { gap: calc(var(--u) * .7); padding-top: calc(var(--u) * .7); }
+.sombre .verre { background: radial-gradient(circle closest-side, #30373a, #23292b 62%, #171b1d); box-shadow: inset 0 0 0 max(1.5px * var(--k), calc(var(--u) * .24)) #c24a3f; } .sombre:hover:not([aria-disabled="true"]) .verre { filter: brightness(1.2); }
 
 /* d'une rubrique à l'autre, les zones arrivent du côté de la touche ; l'intérieur s'éclaire quand la porte s'écarte */
 .zones[data-vers] .face .pan { animation: arrive .3s cubic-bezier(.2,.8,.3,1) backwards; } .zones[data-vers] .pan + .pan { animation-delay: .05s; } @keyframes arrive { from { opacity: 0; transform: translateX(calc(var(--u) * var(--cote, 6))); } } .zones[data-vers="conduite"] { --cote: -6; }
@@ -132,9 +137,9 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 
 /* ───────────── téléphone : les zones défilent, l'écran reste dessous ───────────── */
 @media (orientation: portrait) {
-  .boite { --u: calc(100cqw / 62); --s: .86; --angle: -98.3deg; --ox: 6.2; perspective: calc(var(--u) * 430); --fx: -13; --fl: 21; --fy: -14%; --fh: 132%; }
-  .terminal { --u: calc(100cqw / 62 / var(--s)); --m: calc(100cqw / 62); inset: calc(var(--m) * 2.5) calc(var(--m) * 2.7) calc(var(--m) * 2.4) calc(var(--m) * 2.2); gap: calc(var(--u) * 1.3); padding: calc(var(--u) * .9); grid-template: "tete" auto "zones" minmax(0, 1fr) "dit" calc(var(--u) * 6.6) / minmax(0, 1fr); }
-  .caisse::before { inset: calc(var(--u) * .9); } .fond { inset: calc(var(--u) * 1.1); border-width: calc(var(--u) * 1.4) calc(var(--u) * 1.6) calc(var(--u) * 1.3) calc(var(--u) * 1.1); } .penombre { inset: calc(var(--u) * 1.1); } .ombre-page { width: calc(var(--u) * 12); }
+  .boite { --u: calc(100cqw / 62); --s: .82; --angle: -102deg; --ox: 31; perspective: calc(var(--u) * 1050); --fx: -18; --fl: 26; }
+  .terminal { --u: calc(100cqw / 62 / .86); --m: calc(100cqw / 62); inset: calc(var(--m) * 2.5) calc(var(--m) * 2.7) calc(var(--m) * 2.4) calc(var(--m) * 2.2); gap: calc(var(--u) * 1.3); padding: calc(var(--u) * .9); grid-template: "tete" auto "zones" minmax(0, 1fr) "dit" calc(var(--u) * 6.6) / minmax(0, 1fr); }
+  .caisse::before { inset: calc(var(--u) * .9); } .fond { inset: calc(var(--u) * 1.1); border-width: calc(var(--u) * 1.4) calc(var(--u) * .95) calc(var(--u) * 1.75); } .ombre-porte { inset: calc(var(--u) * 1.1); } .ombre-page { width: calc(var(--u) * 19); }
   .terminal header { display: contents; } .titre { grid-area: tete; max-width: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; align-self: start; gap: calc(var(--u) * 1.4); padding: 0 calc(var(--u) * .6); margin-bottom: calc(max(42px * var(--k) * var(--k), var(--u) * 7.2) + var(--u) * 1.4); } .terminal h2 { font-size: calc(var(--u) * 2.8); } #t-nomme { font-size: calc(var(--u) * 2.1); }
   .plaquettes { grid-area: tete; align-self: end; display: grid; grid-template-columns: 1fr 1fr; } .plaquettes button { height: max(42px * var(--k), calc(var(--u) * 7.2)); padding: 0; font-size: calc(var(--u) * 2); } .terminal .afficheur { --taille: calc(var(--u) * 2.2); grid-area: dit; height: auto; }
   .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.5); pointer-events: auto; } .face { height: auto; min-height: 100%; display: flex; flex-direction: column; } .face .pan { display: contents; } .test { order: 2; } .zones[data-vers] .zone { animation: arrive .3s cubic-bezier(.2,.8,.3,1) backwards; }
@@ -142,20 +147,23 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
   .onglet, .choix button, .levier > span { font-size: calc(var(--u) * 1.6); } .trace { flex: none; height: calc(var(--u) * 26); } .place .lampe { --d: calc(var(--u) * 5.8); } :is(.place, .fixe) .onglet { top: calc(var(--u) * 3.9); padding-inline: calc(var(--u) * .6); }
   .rang { padding-top: calc(var(--u) * 1.4); } .validation .rang { padding-inline: 6%; }
   .grille { grid-template: none; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: calc(var(--u) * 2.2); padding-block: calc(var(--u) * 1.5) 0; } .grille .case-t, .grille .case-t:nth-child(-n+2) { grid-column: auto; padding: 0; } .grille .case-t:last-child { grid-column: 1 / -1; }
-  .choix { width: calc(var(--u) * 16.4); } .terminal .selecteur { --d: calc(var(--u) * 8); } .roue { width: calc(var(--u) * 17); min-height: calc(44px * var(--k)); } .levier i { scale: 1.2; } .levier { gap: calc(var(--u) * 2.7); min-height: calc(44px * var(--k)); } :is(.test, .validation) .lampe { --d: calc(var(--u) * 7.6); } .duo .lampe { --d: calc(var(--u) * 8); }
+  .choix { width: calc(var(--u) * 16.4); } .terminal .selecteur { --d: calc(var(--u) * 8); } .roue { width: calc(var(--u) * 17); min-height: calc(44px * var(--k)); } .levier i { scale: 1.2; } .levier { gap: calc(var(--u) * 2.7); min-height: calc(44px * var(--k)); } :is(.test, .validation) .lampe { --d: calc(var(--u) * 7.6); } :is(.duo, .retire) .lampe { --d: calc(var(--u) * 8); }
   .coupe { transform: translate(82px) scale(.7, 1) translate(-83px); }
-  .retour { left: calc(var(--u) * -11.3); top: 39.2%; width: calc(var(--u) * 11.6); height: 23.6%; }
+  .retour { left: calc(var(--u) * -13.71); top: 43.02%; width: calc(var(--u) * 8.19); height: 18.71%; }
   .fil { padding-block: calc(var(--u) * 2); } .fil span { width: calc(var(--u) * 12.4); font-size: calc(var(--u) * 1.7); } .matricule { font-size: calc(var(--u) * 1.9); } .duo { flex: 1 0 auto; } .duo .case-t, .retire .case-t { padding-top: calc(var(--u) * 1.4); }
+}
+/* petit écran d'ordinateur : le texte garde sa taille, les blancs se resserrent */
+@media (orientation: landscape) and (max-width: 1150px) and (min-height: 521px) {
+  .grille { grid-template-rows: 1.5fr 1fr; padding-top: calc(var(--u) * .3); } .grille .case-t { gap: calc(var(--u) * .6); padding-bottom: 0; } .grille .case-t:nth-child(-n+2) { padding-bottom: calc(var(--u) * .4); } .sequence .onglet { letter-spacing: .03em; padding-inline: calc(var(--u) * .6); }
 }
 /* téléphone couché : les zones défilent aussi, les légendes gardent leur taille */
 @media (orientation: landscape) and (max-height: 520px) {
-  .retour { left: calc(var(--u) * -31.6); width: calc(var(--u) * 12.6); }
   .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.5); } .face { height: auto; min-height: 100%; } .zone, .duo, .test, .validation { flex: 1 0 auto; } .trace { flex: none; height: calc(118px * var(--k)); } .place .onglet, .fixe .onglet { top: calc(var(--u) * 3); } .rang .onglet { font-size: calc(8.5px * var(--k)); padding-inline: 3px; }
   .grille { grid-template: none; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: calc(12px * var(--k)); padding-block: calc(8px * var(--k)) 4px; } .grille .case-t, .grille .case-t:nth-child(-n+2) { grid-column: auto; padding: 0; } .grille .case-t:last-child { grid-column: 1 / -1; } .roue { width: calc(84px * var(--k)); } .levier { gap: calc(9px * var(--k)); } .validation .rang { padding-inline: 0; }
   #l-returnHome .onglet { letter-spacing: 0; padding-inline: 3px; font-size: calc(9px * var(--k)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .levier b::before, .levier b::after, .discret i { transition: none; } .zones[data-vers] .face .pan, .zones[data-vers] .zone { animation: none; }
+  .levier b::before, .levier b::after, .retour img { transition: none; } .zones[data-vers] .face .pan, .zones[data-vers] .zone { animation: none; }
   /* sans clignotement : une veilleuse, cerclée de blanc */
   .terminal .lampe.lent .verre::before { animation: none; opacity: .5; } .terminal .lampe.lent::after { opacity: 1; background: #fff; }
 }

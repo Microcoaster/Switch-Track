@@ -238,69 +238,51 @@ new GLTFLoader().load(new URL('switch.glb',import.meta.url).href,gl=>{const root
       const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(pos,3));ge.setAttribute('normal',new T.BufferAttribute(nor,3));ge.setIndex(new T.BufferAttribute(new Uint32Array(bin,q.o[2],q.i),1));
       const m=new T.MeshStandardMaterial({color:new T.Color().setRGB(q.c[0],q.c[1],q.c[2],T.SRGBColorSpace),metalness:q.k==2?.85:0,roughness:q.k==2?.32:(q.k==1?.45:.7),side:T.DoubleSide});
       const o=new T.Mesh(ge,m);o.castShadow=true;o.receiveShadow=true;carte.add(o)}
-    // la carte tient dans le logement libre de la base, sous la table : 60 mm en travers, 100 mm en long, les LED et les boutons tournés vers la sortie.
-    // Elle est portée par quatre entretoises M3 vissées dans le fond de la base, les deux logements d'accus pendus dessous.
-    const FP=window.FP||10;carte.rotation.z=Math.PI/2;carte.position.set(245,345,33.2);sc.add(carte);window.carte=carte;poseLeds(carte);
-    {// le berceau imprimé de la carte : un cadre sous les quatre bords, quatre pieds vissés sur la plateforme du bloc, la carte vissée dessus par ses quatre trous.
-      const mP=new T.MeshStandardMaterial({color:'#17181a',roughness:.62}),mE=new T.MeshStandardMaterial({color:'#9a9da3',metalness:.8,roughness:.35});
-      const bx=(x0,x1,y0,y1,z0,z1,m=mP)=>{const o=new T.Mesh(new T.BoxGeometry(y1-y0,x1-x0,z1-z0),m);o.position.set(245-(y0+y1)/2,345+(x0+x1)/2,(z0+z1)/2);o.castShadow=true;o.receiveShadow=true;sc.add(o);return o};
-      const cy=(x,y,z,r,h,m=mE)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,h,20),m);o.rotation.x=Math.PI/2;o.position.set(245-y,345+x,z);o.castShadow=true;sc.add(o)};
-      bx(-2.5,102.5,-2.5,3,29.2,33.2);bx(-2.5,102.5,57,62.5,29.2,33.2);bx(-2.5,7,3,57,29.2,33.2);bx(93,102.5,3,57,29.2,33.2);
-      bx(-2.5,102.5,-2.5,-.4,33.2,35.6);bx(8,50,60.4,62.5,33.2,35.6);                                  // rebords qui calent la carte
-      for(const [x,y] of [[4,4],[96,4],[4,56],[96,56]])cy(x,y,35.6,2.6,1.6);                               // les quatre vis de la carte
-      // quatre pieds qui enfourchent les deux barres de la plateforme du bloc (dessus à 7 mm), chacun serré par une vis
-      for(const x of [40,65])for(const y of [.25,59.75]){bx(x-3,x+3,y-2.75,y+2.75,9.4,29.2);bx(x-7.5,x+7.5,y-3.5,y+3.5,7,9.6);bx(x-7.5,x-4.6,y-3.5,y+3.5,2.6,7);bx(x+4.6,x+7.5,y-3.5,y+3.5,2.6,7);cy(x-5.6,y,10,1.5,1);cy(x+5.6,y,10,1.5,1)}
-      bx(40-3,65+3,-2.5,-.2,16,18.5);bx(40-3,65+3,60.2,62.5,16,18.5);                                     // une entretoise entre les deux pieds de chaque côté
-      // les câbles : deux fils du vérin jusqu'au bornier ACTUATOR, le câble du détecteur jusqu'au bornier SENSOR 1, tenus par des clips le long de la structure
-      // les câbles : des tronçons droits et des coudes nets, couchés dans une goulotte fixée au berceau
-      const cab=(pts,r,c,ray=2.6)=>{const P=pts.map(p=>new T.Vector3(...p)),cp=new T.CurvePath();let d=P[0].clone();
-        for(let k=1;k<P.length-1;k++){const a=P[k-1],b=P[k],e=P[k+1],l1=b.distanceTo(a),l2=b.distanceTo(e),rr=Math.min(ray,l1*.45,l2*.45),p1=b.clone().lerp(a,rr/l1),p2=b.clone().lerp(e,rr/l2);
-          cp.add(new T.LineCurve3(d,p1));cp.add(new T.QuadraticBezierCurve3(p1,b,p2));d=p2}
-        cp.add(new T.LineCurve3(d,P[P.length-1]));const o=new T.Mesh(new T.TubeGeometry(cp,pts.length*26,r,12),new T.MeshStandardMaterial({color:c,roughness:.5}));o.castShadow=true;sc.add(o)};
-      const wb=(x0,x1,y0,y1,z0,z1)=>{const o=new T.Mesh(new T.BoxGeometry(x1-x0,y1-y0,z1-z0),mP);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.castShadow=true;o.receiveShadow=true;sc.add(o)};
-      // ── le câblage, visible : les fils courent à plat sur une fine tablette le long du bord des borniers, tenus par de petits cavaliers, et tournent à angle net dans chaque bornier.
-      const XA=177.6,XB=182.4,ZT=35.5,ZW=36.5;                                                                 // tablette : bords et dessus ; hauteur des fils
+    // la carte est suspendue SOUS la table mobile, accrochée aux deux traverses du châssis : entre le vérin (à gauche) et les deux pieds de la voie commune (à droite),
+    // les LED, l'interrupteur et le bouton vers l'avant, les borniers vers l'arrière. Rien dessous : les deux accus pendent à l'air libre.
+    sc.traverse(o=>{if(o.name==='Lineare_Muster_04')o.visible=false});                                           // les restes de l'ancien support de piles, derrière la traverse
+    const CX=179.3,CY=367.05,CZ=45.8;carte.position.set(CX,CY,CZ);sc.add(carte);window.carte=carte;poseLeds(carte);
+    {const mP=new T.MeshStandardMaterial({color:'#17181a',roughness:.62}),mE=new T.MeshStandardMaterial({color:'#9a9da3',metalness:.8,roughness:.35});
+      const wb=(x0,x1,y0,y1,z0,z1,m=mP)=>{const o=new T.Mesh(new T.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.castShadow=true;o.receiveShadow=true;sc.add(o);return o};
+      const bx=(x0,x1,y0,y1,z0,z1)=>wb(CX+x0,CX+x1,CY+y0,CY+y1,z0,z1);                                          // en repère de la carte
+      const vis=(x,y,z,r,h,axe)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,h,20),mE);if(axe==='z')o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;sc.add(o)};
+      // le berceau : un cadre mince sous les quatre bords de la carte
+      bx(-2.5,91,-2.5,3,CZ-3,CZ);bx(-2.5,91,57,62.5,CZ-3,CZ);bx(-2.5,7,3,57,CZ-3,CZ);bx(85,91,3,57,CZ-3,CZ);
+      bx(91,98.5,-.4,3,CZ-3,CZ);bx(91,98.5,57,61,CZ-3,CZ);bx(92.5,98.5,3,57,CZ-3,CZ);                             // le bout droit, rétréci pour passer entre les deux pieds
+      bx(-2.5,91,-2.5,-.4,CZ,CZ+1.6);bx(8,24,60.4,62.5,CZ,CZ+1.6);                                              // rebords qui calent la carte, sans cacher les LED ni les borniers
+      for(const [x,y] of [[4,4],[96,4],[4,56],[96,56]])vis(CX+x,CY+y,CZ+2.4,2.6,1.6,'z');                       // les quatre vis de la carte
+      // quatre suspentes : chacune monte du cadre jusque sous une traverse du châssis et s'y visse
+      // trois suspentes montent du cadre jusque sous les traverses du châssis et s'y vissent ; à droite, deux colliers serrent le cadre sur les pieds de la voie
+      for(const [x,y0,y1] of [[185.5,362.5,366.4],[185.5,427.7,431.6],[246.5,427.7,431.6]]){wb(x-2.2,x+2.2,y0,y1,CZ-3,63);wb(x-3.2,x+3.2,y0-.6,y1+.6,62.2,63);vis(x,(y0+y1)/2,CZ-3.4,2.3,.9,'z')}
+      wb(270.6,285.4,354.4,366.6,CZ-3,CZ-.6);wb(270.6,285.4,427.6,439.6,CZ-3,CZ-.6);vis(286,360.5,CZ-1.8,1.6,1.2,'x');vis(286,433.6,CZ-1.8,1.6,1.2,'x');
       const mF=new T.MeshStandardMaterial({color:'#c9ccd2',metalness:.9,roughness:.3});
       // un fil : au besoin un départ en courbe (Bézier), puis des tronçons droits reliés par des coudes de rayon net
       const fil=(pts,r,c,ray,dep)=>{const P=pts.map(p=>new T.Vector3(...p)),cp=new T.CurvePath();let d=P[0].clone();
         if(dep)cp.add(new T.CubicBezierCurve3(...dep.map(p=>new T.Vector3(...p)),d.clone()));
         for(let k=1;k<P.length-1;k++){const a=P[k-1],b=P[k],e=P[k+1],l1=b.distanceTo(a),l2=b.distanceTo(e),rr=Math.min(ray,l1*.45,l2*.45),p1=b.clone().lerp(a,rr/l1),p2=b.clone().lerp(e,rr/l2);
           cp.add(new T.LineCurve3(d,p1));cp.add(new T.QuadraticBezierCurve3(p1,b,p2));d=p2}
-        cp.add(new T.LineCurve3(d,P[P.length-1]));const o=new T.Mesh(new T.TubeGeometry(cp,pts.length*40+(dep?80:0),r,14),new T.MeshStandardMaterial({color:c,roughness:.45}));o.castShadow=true;sc.add(o)};
-      const lisse=(pts,r,c)=>{const o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'centripetal'),pts.length*30,r,14),new T.MeshStandardMaterial({color:c,roughness:.45}));o.castShadow=true;sc.add(o)};
-      const embout=(y,r)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,1.7,14),mF);o.rotation.z=Math.PI/2;o.position.set(184.9,y,ZW);sc.add(o)};
-      const cavY=(y,x0,x1,h)=>{wb(x0-.6,x1+.6,y-.8,y+.8,ZW+h,ZW+h+.6);wb(x0-.6,x0,y-.8,y+.8,ZT,ZW+h);wb(x1,x1+.6,y-.8,y+.8,ZT,ZW+h)};   // cavalier en travers d'un fil qui file en y
-      const cavX=(x,y0,y1,h)=>{wb(x-.8,x+.8,y0-.6,y1+.6,ZW+h,ZW+h+.6);wb(x-.8,x+.8,y0-.6,y0,ZT,ZW+h);wb(x-.8,x+.8,y1,y1+.6,ZT,ZW+h)};
-      // la tablette : une lame de 0,7 mm le long du bord des borniers ; trois pattes la tiennent au berceau
-      wb(XA,XB,366,455,ZT-.7,ZT);for(const y of [372,415,444])wb(XA,182.5,y-1.5,y+1.5,29.2,ZT-.7);
-      // vérin : les deux fils partent du bout de fil d'origine, font une boucle franche jusqu'à la tablette, la suivent côte à côte, puis tournent chacun dans son trou du bornier ACTUATOR
-      fil([[179.35,452,ZW],[179.35,428.1,ZW],[187.5,428.1,ZW]],.75,'#b11919',2.6,[[161.05,447.9,47.5],[161.05,469,47.5],[179.35,465.5,ZW]]);
-      fil([[180.85,452,ZW],[180.85,432.5,ZW],[187.5,432.5,ZW]],.75,'#18181a',2.6,[[159.55,447.9,47.5],[159.55,472.5,47.5],[180.85,469,ZW]]);
-      wb(158.3,162.3,447.7,450.4,46.2,48.8);      embout(432.5,1.0);embout(428.1,1.0);cavY(448,179.35-.75,180.85+.75,.75);cavY(438,179.35-.75,180.85+.75,.75);
-      // détecteur de passage : logé au milieu du petit tronçon fixe de sortie, plaqué sous l'auge entre les deux rails.
-      // Son câble file sous l'auge, descend en courbe douce juste après la table, passe sous la carte (là où il n'y a pas d'accu) et ressort devant SENSOR 1,
-      // où la gaine s'arrête et trois fils se séparent (S jaune, 3V rouge, G noir). Il ne touche plus au pied du support.
-      const q=new URLSearchParams(location.search),xs=+(q.get('xs')||271),ys=+(q.get('ys')||Y0),zs=+(q.get('zs')||91.6),XC=180.1,YC=368,ZU=28;
+        cp.add(new T.LineCurve3(d,P[P.length-1]));const o=new T.Mesh(new T.TubeGeometry(cp,pts.length*40+(dep?80:0),r,14),new T.MeshStandardMaterial({color:c,roughness:.45}));o.castShadow=true;sc.add(o);(window.FILS=window.FILS||[]).push(pts)};
+      const YB=CY+57.5,ZW=CZ+3.3,TX=x=>CX+x;                                                                    // les trous des borniers, la hauteur des fils
+      const embout=(x,r)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,1.7,14),mF);o.position.set(x,CY+60.1,ZW);sc.add(o)};
+      // ── le vérin : ses deux fils sortent à la hauteur de la carte et longent son bord arrière sur une fine tablette, jusqu'au bornier ACTUATOR
+      const Y1=CY+65.3,Y2=CY+66.9;
+      wb(177,TX(90),CY+64.7,CY+68.3,ZW-1.45,ZW-.75);wb(TX(52),TX(90),CY+68.3,CY+71.6,ZW-1.45,ZW-.75);for(const x of [196,225,258])wb(x-1.5,x+1.5,CY+62.5,CY+64.7,CZ-3,ZW-.75);   // la tablette et ses trois pattes
+      fil([[167,453.2,48.6],[178.2,453.2,ZW],[178.2,Y1,ZW],[TX(83.1),Y1,ZW],[TX(83.1),YB,ZW]],.75,'#b11919',2.4,[[161.05,447.9,47.5],[161.05,451.5,47.5],[163,453.2,48]]);
+      fil([[166,454.8,48.6],[179.8,454.8,ZW],[179.8,Y2,ZW],[TX(87.5),Y2,ZW],[TX(87.5),YB,ZW]],.75,'#18181a',2.4,[[159.55,447.9,47.5],[159.55,452.5,47.5],[162,454.8,48]]);
+      wb(158.3,162.3,447.7,450.4,46.2,48.8);embout(TX(83.1),1.0);embout(TX(87.5),1.0);
+      for(const x of [200,240]){wb(x-.8,x+.8,CY+64.1,CY+68.1,ZW+.75,ZW+1.35);wb(x-.8,x+.8,CY+64.1,CY+64.5,ZW-.75,ZW+.75);wb(x-.8,x+.8,CY+67.7,CY+68.1,ZW-.75,ZW+.75)}   // deux cavaliers
+      // ── le détecteur de passage : logé au milieu du petit tronçon fixe de sortie, plaqué sous l'auge entre les deux rails.
+      // Ses trois fils (S jaune, 3V rouge, G noir) sortent du flanc de l'auge, descendent le long du pied de la voie, passent derrière la carte et entrent dans le bornier SENSOR 1.
+      const q=new URLSearchParams(location.search),ys=+(q.get('ys')||Y0);
       {const mC=new T.MeshStandardMaterial({color:'#565b65',roughness:.5,metalness:.15}),bo=(a,b,c,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(a,b,c),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;sc.add(o)};
         bo(11,6.6,1.0,267,ys,100.0,mC);bo(4,4,.25,268.5,ys,100.55,new T.MeshStandardMaterial({color:'#15161a',roughness:.4}));                        // la face du capteur, affleurante au fond de l'auge, entre les deux rails
         for(const sx of [-4.2,4.2]){const o=new T.Mesh(new T.CylinderGeometry(.8,.8,.3,14),mF);o.rotation.x=Math.PI/2;o.position.set(267+sx,ys,100.6);sc.add(o)}
         }
-      // les trois fils du détecteur (S jaune, 3V rouge, G noir), d'un seul tenant, sans jamais traverser le bloc des accus :
-      // du bornier ils longent le bord, plongent au coin, passent sous la carte dans la bande libre côté antenne (y = 362, le bloc des accus commence à 366),
-      // remontent le couloir entre le bloc des accus et le pied du berceau, sortent de sous la carte, montent droit le long d'une tige jusqu'à la voie, puis filent dessous jusqu'au capteur.
-      const XT=264.5,YF=427.4,YU=362,XK=240.5,ZS=27.4;   // la tige est tout à droite, après le bouton SWITCH, au bord de la passerelle : elle ne cache ni les LED ni l'interrupteur
-      wb(XT-1.2,XT+1.2,YF+.6,YF+3,25.8,108.5);                                                                       // la tige, du berceau jusqu'au bord de la passerelle
-      wb(246.5,XT-1.2,YF+.6,YF+3,29.2,31.6);                                                                         // un seul bras droit, du berceau à la tige
-      for(const z of [90,68,46])wb(XT-1.9,XT+1.9,YF-.8,YF+.6,z-.7,z+.7);                                             // trois brides sur la tige
-      for(const [d,yt,c] of [[-1.1,399.7,'#d9b21c'],[0,403.2,'#b11919'],[1.1,406.7,'#18181a']])
-        fil([[XT+d,404.6,90.5],[XT+d,404.6,98.6],[XT+d,YF,98.6],[XT+d,YF,ZS-d],[XK,YF,ZS-d],[XK,YU,ZS-d],[XC-d,YU,ZS-d],[XC-d,YU,ZW],[XC-d,yt,ZW],[187.5,yt,ZW]],.5,c,2.2);
-      wb(XT-1.9,XT+1.9,403.3,405.9,88,91.6);                                                                         // la sortie de fils du capteur, sous la voie
-      for(const [y,h] of [[415,102.5],[422,107.5]]){wb(XT-1.9,XT+1.9,y-.7,y+.7,97.5,98);wb(XT-1.9,XT-1.65,y-.7,y+.7,98,h);wb(XT+1.65,XT+1.9,y-.7,y+.7,98,h)}   // deux suspentes sous la passerelle
-      for(const y of [400,420]){wb(XK-1.3,XK+1.3,y-.8,y+.8,ZS-2.2,ZS-1.7);wb(XK-1.3,XK-.7,y-.8,y+.8,ZS-1.7,31.6);wb(XK+.7,XK+1.3,y-.8,y+.8,ZS-1.7,31.6)}
-      for(const x of [228,202]){wb(x-.8,x+.8,YU-1.3,YU+1.3,ZS-2.2,ZS-1.7);wb(x-.8,x+.8,YU-1.3,YU-.7,ZS-1.7,31.6);wb(x-.8,x+.8,YU+.7,YU+1.3,ZS-1.7,31.6)}   // deux étriers sous la carte
-      {const y=377;wb(XK-1.3,XK+1.3,y-.8,y+.8,ZS-2.2,ZS-1.7);wb(XK-1.3,XK-.7,y-.8,y+.8,ZS-1.7,31.6);wb(XK+.7,XK+1.3,y-.8,y+.8,ZS-1.7,31.6)}                   // un étrier dans le couloir
-      for(const y of [399.7,403.2,406.7])embout(y,.75);
-      cavY(384,XC-1.6,XC+1.6,.5);
+      const ZD=96.5,XD=267.2,ZH=ZW+9.5,Y3=CY+70;
+      for(const [d,lx,c] of [[1.1,54.7,'#d9b21c'],[0,58.2,'#b11919'],[-1.1,61.7,'#18181a']]){const yl=Y3+.9*d;
+        fil([[XD+d,386.4,ZD],[XD+d,382.5-d,ZD],[XD+d,382.5-d,ZH+d],[XD+d,yl,ZH+d],[XD+d,yl,ZW],[TX(lx),yl,ZW],[TX(lx),YB,ZW]],.5,c,2.2);embout(TX(lx),.75)}
+      wb(XD-1.9,XD+1.9,384.6,386.4,ZD-1.6,ZD+1.6);                                                              // la sortie de fils du capteur, au flanc de l'auge
+      wb(XD-2.3,XD+2.3,381,Y3+1.6,ZH-2.4,ZH-1.8);wb(XD-.7,XD+.7,Y3+1.6,Y3+2.8,ZW-.75,ZH-1.8);wb(XD-.7,XD+.7,396.4,397.6,ZH-1.8,73.4);   // une fine gouttière porte les fils au-dessus de la carte : un montant à l'arrière, une suspente sous la voie
       {const bb=new T.Box3(),sz=new T.Vector3();sc.traverse(o=>{if(o.isMesh){bb.setFromObject(o);bb.getSize(sz);if(sz.length()<25&&bb.min.x>100&&bb.max.x<300&&bb.min.y>466&&bb.min.z>20&&bb.max.z<120)o.visible=false}})}   // une petite pièce du modèle flottait seule, hors du bloc
       sc.traverse(o=>{if(o.isMesh){let p=o;while(p){if(p.name&&p.name.startsWith('Part5^LA')){o.visible=false;break}p=p.parent}}});   // le bout de nappe du modèle est remplacé par les deux vrais fils
       }

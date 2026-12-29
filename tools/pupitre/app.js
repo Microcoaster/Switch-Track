@@ -300,7 +300,7 @@ function dessineConsole() {
   bloque(lib, !retenu);
   const stop = $('b-stop'), bas = !mort && (e.arret || !!m.arret);
   stop.classList.toggle('bas', bas); stop.classList.toggle('eteint', mort);
-  pose(stop, 'aria-label', e.arret && !mort ? 'Arrêt d\'urgence, enclenché' : 'Arrêt d\'urgence');
+  pose(stop, 'aria-label', e.arret && !mort ? 'Arrêt d\'urgence, enclenché. Maintenir une seconde pour réarmer' : 'Arrêt d\'urgence');
 
   // la vue
   $('vue').classList.toggle('hors', mort);
@@ -462,6 +462,8 @@ const maintiens = () => { const m = mod(); if (m) dire(m, 'Maintiens une seconde
 maintien($('b-libre'), { peut: () => libre($('b-libre')), fin: () => { const m = mod(); if (m && libre($('b-libre'))) commande(m, { cmd: 'reset_sequence' }, $('b-libre')).then(r => { if (r.ok) m.coince = false; }); }, court: maintiens });
 const tourne = oui => $('b-stop').classList.toggle('tourne', oui);
 maintien($('b-rearme'), { debut: () => tourne(true), abandon: () => tourne(false), court: maintiens, fin: async () => { const m = mod(); if (m) await rearme(m, null); if (document.activeElement === $('b-rearme') || document.activeElement === document.body) $('b-stop').focus({ preventScroll: true }); setTimeout(() => tourne(false), 150); } });
+// Déjà arrêté : tenir le coup-de-poing une seconde le réarme, comme le bouton du haut. L'appui qui arrête ne réarme jamais.
+maintien($('b-stop'), { peut: () => { const m = mod(); return !!m && lis(m).arret; }, debut: () => tourne(true), abandon: () => tourne(false), court: maintiens, fin: async () => { const m = mod(); if (m) await rearme(m, null); setTimeout(() => tourne(false), 150); } });
 aLAppui($('b-stop'), () => { const m = mod(); if (m) arrete(m); });
 aLAppui($('b-stop2'), () => { const m = mod(); if (m) arrete(m); });
 aLAppui($('tout'), toutArreter);

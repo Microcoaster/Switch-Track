@@ -26,6 +26,7 @@ const char *positionName(Position p) {
 void SwitchTrack::begin(Position remembered, const CircuitConfig &circuit, bool stopped) {
   stopped_ = stopped;
   seq_.configure(circuit);
+  seq_.halt(stopped);
   pinMode(PIN_SENSOR[0], INPUT_PULLUP);
   pinMode(PIN_SENSOR[1], INPUT_PULLUP);
   pinMode(PIN_LED_LEFT, OUTPUT);
@@ -50,12 +51,14 @@ void SwitchTrack::emergencyStop() {
   stopped_ = true;
   // La table s'arrête là où elle est : sa position n'est plus connue.
   if (moving_) finish(false);
+  seq_.halt(true);
   changed_ = true;
 }
 
 void SwitchTrack::releaseStop() {
   if (!stopped_) return;
   stopped_ = false;
+  seq_.halt(false);
   changed_ = true;
 }
 

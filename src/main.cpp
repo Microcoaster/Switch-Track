@@ -16,6 +16,7 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include "config.h"
+#include "guard.h"
 #include "link.h"
 #include "pairing.h"
 #include "switch_track.h"
@@ -51,18 +52,7 @@ String wifiChangeId;      // ordre de changement de Wi-Fi en attente de son rés
 uint32_t heldMs = 0;      // durée de l'appui en cours sur le bouton, pour le voyant
 uint32_t simBlockMs = 0;  // ESP32 nu : durée pendant laquelle faire semblant d'être occupé
 
-// Les derniers ordres traités. Un ordre déjà vu (renvoi du serveur, message
-// « retenu » par erreur) n'est pas exécuté une seconde fois.
-String seenIds[8];
-uint8_t seenNext = 0;
-bool alreadySeen(const String &id) {
-  if (id.isEmpty()) return false;
-  for (const String &s : seenIds)
-    if (s == id) return true;
-  seenIds[seenNext] = id;
-  seenNext = (seenNext + 1) % 8;
-  return false;
-}
+SeenIds seenIds;          // les derniers ordres traités (voir guard.h)
 uint32_t lastState = 0;
 const char *pendingOutcome = nullptr;   // résultat de la dernière mise à jour, à annoncer une fois relié
 bool stateDirty = true;
@@ -158,8 +148,12 @@ void sendConfig() {
 // Rend la raison du refus, ou nullptr si tout est bon.
 const char *applyConfig(JsonDocument &d) {
   // Jamais pendant un mouvement, une séquence, ou avec un train sur l'aiguillage :
-  // changer les réglages ferait oublier ce train.
-  if (track.busy()) return "busy";
+  // changer les réglages ferait oublier ce train. Pendant un arrêt d'urgence,
+  // seul le mode peut changer.
+  bool onlyMode = !d["mode"].isNull();
+  for (const char *k : {"entry", "before", "after", "returnHome", "clearMs", "minGapMs", "timeoutS", "sensor2", "pairMs", "sensor2Branch"})
+    if (!d[k].isNull()) onlyMode = false;
+  if (const char *why = configRefusal(track.stopped(), track.busy(), onlyMode)) return why;
   CircuitConfig c = track.sequence().config();
   // Un champ présent mais du mauvais type est une erreur, pas un champ ignoré.
   for (const char *k : {"mode", "entry", "sensor2", "sensor2Branch"})
@@ -210,7 +204,8 @@ const char *applyConfig(JsonDocument &d) {
   if (d["returnHome"].is<bool>()) c.returnHome = d["returnHome"];
   if (!c.valid()) return "bad_config";
   settings.saveCircuit(c);
-  track.setCircuit(c);
+  if (track.stopped()) track.setMode(c.mode);  // un train présent garde le verrou
+  else track.setCircuit(c);
   configDirty = true;
   return nullptr;
 }
@@ -281,19 +276,21 @@ void onCommand(const char *json, size_t len) {
   }
   String id = d["id"] | "";
   const char *cmd = d["cmd"] | "";
-  if (id.length() > 40) {
-    Serial.println("[cmd] id too long, message ignored");
-    return;
-  }
-  if (alreadySeen(id)) {
-    Serial.printf("[cmd] %s already handled, ignored\n", id.c_str());
-    return;
-  }
-  // L'arrêt d'urgence passe avant tout, même pendant une mise à jour.
-  if (!strcmp(cmd, "stop")) {
-    emergencyStop("server");
-    sendAck(id, "done");
-    return;
+  switch (admit(seenIds, id.c_str(), cmd)) {
+    case Admission::Stop:
+      // L'arrêt d'urgence passe avant tout, même pendant une mise à jour et
+      // même si son numéro a déjà servi.
+      emergencyStop("server");
+      if (id.length() <= ID_MAX) sendAck(id, "done");
+      return;
+    case Admission::TooLong:
+      Serial.println("[cmd] id too long, message ignored");
+      return;
+    case Admission::Duplicate:
+      Serial.printf("[cmd] %s already handled, ignored\n", id.c_str());
+      return;
+    case Admission::Execute:
+      break;
   }
   if (update_.waiting || update_.running) {
     sendAck(id, "rejected", "updating");

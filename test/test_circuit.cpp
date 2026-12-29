@@ -1,8 +1,9 @@
-// Essais de la logique de circuit, sur PC. Voir test/README.md pour les lancer.
+// Essais de la logique de circuit et du tri des ordres, sur PC. Voir test/README.md pour les lancer.
 // Un faux aiguillage (1,2 s par mouvement) remplace la carte ; le temps est simulé.
 #include <cstdio>
 #include <string>
 #include "../src/circuit.h"
+#include "../src/guard.h"
 
 static int failures = 0, checks = 0;
 #define CHECK(cond) do { checks++; if (!(cond)) { failures++; printf("    ECHEC ligne %d : %s\n", __LINE__, #cond); } } while (0)
@@ -14,6 +15,7 @@ struct Bench {
   bool moving = false, failNextMove = false;
   bool held = false;         // un détecteur reste actif (aimant arrêté dessus)
   bool neverArrives = false; // la table part mais n'arrive jamais
+  bool stopped = false;      // arrêt d'urgence, comme SwitchTrack
   uint8_t target = 0;
   uint32_t moveStart = 0;
   int moves = 0;
@@ -27,7 +29,8 @@ struct Bench {
       seq.tick(now, position, moving, held);
       uint8_t t;
       if (seq.takeMove(t)) {
-        if (failNextMove) { failNextMove = false; seq.moveFailed(); }
+        if (stopped) seq.moveFailed();
+        else if (failNextMove) { failNextMove = false; seq.moveFailed(); }
         else { moving = true; target = t; moveStart = now; moves++; }
       }
       for (SeqEvent e; (e = seq.takeEvent()) != SeqEvent::None;) {
@@ -40,9 +43,16 @@ struct Bench {
   }
   bool pass() { seq.observe(position, moving); bool c = seq.pass(now); step(0); return c; }
   void pulse(uint8_t sensor) { seq.observe(position, moving); seq.pulse(sensor, now); step(0); }
+  // Arrêt d'urgence et réarmement, comme SwitchTrack::emergencyStop() et releaseStop().
+  void stop() {
+    stopped = true;
+    if (moving) { moving = false; position = 0; seq.moveFailed(); }
+    seq.halt(true); step(0);
+  }
+  void release() { stopped = false; seq.halt(false); step(0); }
   // Un ordre manuel : accepté seulement si rien ne l'interdit.
   bool manual(uint8_t t) {
-    if (moving || seq.locked()) return false;
+    if (stopped || moving || seq.locked()) return false;
     moving = true; target = t; moveStart = now; return true;
   }
 };
@@ -655,6 +665,130 @@ static void zoneBranch() {
   CircuitConfig bad = k; bad.branch = 3; CHECK(!bad.valid());
 }
 
+static void emergencyStop() {
+  printf("Arret d'urgence pendant une sequence\n");
+  // Pendant le comptage : la séquence est abandonnée, le train garde le verrou.
+  Bench b(automatic(2), 2);
+  b.pass(); b.step(500);
+  CHECK(b.seq.stage() == Stage::Counting);
+  b.stop();
+  CHECK(!b.seq.inSequence() && b.seq.trainPresent() && b.seq.locked());
+  CHECK(b.events == "started cancelled ");
+  b.release();
+  CHECK(b.seq.locked() && !b.manual(1));     // réarmé : le train est toujours là
+  b.step(60000);
+  CHECK(b.moves == 0 && b.position == 2 && !b.seq.locked());   // la table n'a jamais bougé seule
+  b.pass(); b.step(3000); b.pass(); b.step(3400);              // le train suivant relance une séquence normale
+  CHECK(b.position == 1 && b.moves == 1);
+
+  // Le train repasse juste après le réarmement : il était déjà là, il ne lance rien.
+  Bench c(automatic(1), 2);
+  c.pass(); c.step(300); c.stop(); c.step(300); c.release(); c.step(300);
+  CHECK(c.pass() && !c.seq.inSequence() && c.seq.locked());
+  c.step(10000); CHECK(c.moves == 0 && !c.seq.locked());
+  c.pass(); CHECK(c.seq.inSequence());       // la voie s'est libérée entre-temps : train suivant
+
+  // Un train passe pendant l'arrêt : compté, verrouillé, mais aucune séquence, même après.
+  Bench d(automatic(1), 2);
+  d.stop(); d.step(5000);
+  CHECK(d.pass() && d.seq.count() == 1 && d.seq.locked() && !d.seq.inSequence());
+  d.release(); d.step(20000);
+  CHECK(d.moves == 0 && d.events.empty());
+
+  // Train entre les deux détecteurs : le verrou tient tout l'arrêt, et sa sortie ne lance rien.
+  Bench e(with2(Sensor2Role::Zone, automatic(1)), 2);
+  e.pulse(1); e.step(500); e.stop(); e.step(60000);
+  CHECK(e.seq.inside() && e.seq.locked());
+  e.release(); e.step(1000);
+  CHECK(e.seq.inside() && e.seq.locked() && !e.manual(1));
+  e.pulse(2); e.step(20000);
+  CHECK(e.seq.count() == 1 && e.moves == 0 && !e.seq.locked());
+
+  // Train vu à moitié : son passage est compté après le réarmement, sans lancer de séquence.
+  Bench f(with2(Sensor2Role::Direction, automatic(1)), 2);
+  f.pulse(1); f.step(100); f.stop(); f.step(100); f.release(); f.step(20000);
+  CHECK(f.seq.count() == 1 && f.moves == 0 && !f.seq.inSequence());
+
+  // À chaque étape suivante : abandon, et plus un mouvement après le réarmement.
+  for (uint32_t at : {500u, 2500u, 4000u}) {                   // dégagement, changement de voie, attente du retour
+    Bench g(automatic(1), 2);
+    g.pass(); g.step(at); g.stop();
+    int before = g.moves;
+    CHECK(!g.seq.inSequence());
+    g.step(3000); g.release(); g.step(60000);
+    CHECK(g.moves == before && !g.seq.locked());
+  }
+
+  // Deux arrêts de suite, ou un arrêt sans séquence : rien de plus à dire.
+  Bench h(automatic(1), 2);
+  h.stop(); h.stop(); h.release(); h.step(100);
+  CHECK(h.events.empty() && h.manual(1));
+
+  // « La voie est libre » après le réarmement : la main est rendue.
+  Bench i(with2(Sensor2Role::Zone, automatic(1)), 2);
+  i.pulse(1); i.stop(); i.release(); i.seq.cancel(); i.step(10);
+  CHECK(!i.seq.locked() && i.manual(1));
+}
+
+static void modeWhileStopped() {
+  printf("Changer de mode pendant un arret d'urgence\n");
+  CHECK(configRefusal(false, false, false) == nullptr);        // hors arrêt : comme avant
+  CHECK(!strcmp(configRefusal(false, true, true), "busy"));
+  CHECK(configRefusal(true, false, true) == nullptr);          // arrêté : le mode seul
+  CHECK(configRefusal(true, true, true) == nullptr);           // même avec un train sur l'aiguillage
+  CHECK(!strcmp(configRefusal(true, false, false), "stopped"));
+  CHECK(!strcmp(configRefusal(true, true, false), "stopped"));
+
+  Bench b(with2(Sensor2Role::Zone, automatic(1)), 2);
+  b.pulse(1); b.step(200); b.stop();
+  b.seq.setMode(CircuitMode::Manual); b.step(10000);
+  CHECK(b.seq.config().mode == CircuitMode::Manual && b.seq.config().before == 1);
+  CHECK(b.seq.inside() && b.seq.locked());   // le train n'est pas oublié
+  b.seq.setMode(CircuitMode::Auto); b.release(); b.step(5000);
+  CHECK(b.seq.config().mode == CircuitMode::Auto && b.seq.locked() && b.moves == 0);
+  b.pulse(2); b.step(10000);
+  CHECK(b.moves == 0 && !b.seq.locked());
+}
+
+static void admission() {
+  printf("Tri des ordres\n");
+  SeenIds seen;
+  CHECK(admit(seen, "x", "get_state") == Admission::Execute);
+  CHECK(admit(seen, "x", "get_state") == Admission::Duplicate);
+  CHECK(admit(seen, "x", "stop") == Admission::Stop);          // l'arrêt passe avec un numéro déjà vu
+  CHECK(admit(seen, "x", "stop") == Admission::Stop);          // et autant de fois qu'on le demande
+  CHECK(admit(seen, "x", "release_stop") == Admission::Duplicate);
+  CHECK(admit(seen, "y", "stop") == Admission::Stop);
+  std::string id40(40, 'a'), id41(41, 'a');
+  CHECK(admit(seen, id40.c_str(), "get_state") == Admission::Execute);
+  CHECK(admit(seen, id40.c_str(), "get_state") == Admission::Duplicate);
+  CHECK(admit(seen, id41.c_str(), "get_state") == Admission::TooLong);
+  CHECK(admit(seen, id41.c_str(), "stop") == Admission::Stop);
+  CHECK(admit(seen, "", "get_state") == Admission::Execute && admit(seen, "", "get_state") == Admission::Execute);
+  CHECK(admit(seen, "z", "stopper") == Admission::Execute);
+  for (char c = '0'; c < '8'; c++) { char s[2] = {c, 0}; seen.seen(s); }
+  CHECK(admit(seen, "x", "get_state") == Admission::Execute);  // la mémoire garde les huit derniers
+}
+
+static void codeGuard() {
+  printf("Essais de code d'appairage\n");
+  CodeGuard g;
+  uint32_t now = 0xFFFFFFFFu - 9000;         // le compteur de temps repasse par zéro pendant l'essai
+  CHECK(!g.waiting() && !g.locked());
+  g.wrong(now); CHECK(g.waiting() && !g.locked());
+  g.tick(now + 1999); CHECK(g.waiting());
+  g.tick(now + 2000); CHECK(!g.waiting());
+  g.right();
+  for (int i = 1; i <= 9; i++) { g.wrong(now); CHECK(g.waiting() && !g.locked()); now += 2000; g.tick(now); CHECK(!g.waiting()); }
+  g.wrong(now);
+  CHECK(g.locked() && g.secondsLeft(now) == 300);
+  g.tick(now + 299999); CHECK(g.locked() && g.secondsLeft(now + 299999) == 1);
+  g.tick(now + 300000); CHECK(!g.locked() && !g.waiting() && g.secondsLeft(now + 300000) == 0);
+  now += 300000;
+  g.wrong(now); CHECK(g.waiting() && !g.locked());             // dix nouveaux essais
+  g.right(); CHECK(!g.waiting());
+}
+
 static void limits() {
   printf("Réglages refusés\n");
   CircuitConfig c;
@@ -684,6 +818,7 @@ int main() {
   latePass(); timeouts(); failAndCancel(); wraparound();
   longIdle(); heldSensor(); pulsesWhileMoving(); cancelEverywhere(); moveTrouble();
   zoneBranch(); zoneHard(); directionHard(); releaseHard(); entries(); queues(); longChatter(); limits();
+  emergencyStop(); modeWhileStopped(); admission(); codeGuard();
   printf("\n%d verifications, %d echec(s)\n", checks, failures);
   return failures ? 1 : 0;
 }

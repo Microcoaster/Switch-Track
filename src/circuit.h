@@ -127,6 +127,14 @@ class Sequencer {
   // train que le module croyait sur l'aiguillage, et ignore un détecteur resté
   // actif jusqu'à ce qu'il se relâche.
   void cancel();
+  // Arrêt d'urgence (vrai) puis réarmement (faux). La séquence en cours est
+  // abandonnée, quelle que soit son étape, et aucune autre ne démarre. Un train
+  // présent n'est pas oublié : il garde le verrou, et ses passages sont comptés.
+  // Au réarmement, ce train-là ne lance rien non plus : la table ne repart que
+  // sur ordre, ou au passage d'un train arrivé après.
+  void halt(bool on);
+  // Change seulement le mode, sans rien oublier de ce que voient les détecteurs.
+  void setMode(CircuitMode m);
 
   // Vrai une seule fois quand la logique veut changer de voie.
   bool takeMove(uint8_t &target);
@@ -183,6 +191,8 @@ class Sequencer {
   uint32_t moveAskedAt_ = 0;
   Direction lastDirection_ = Direction::Unknown;
   uint8_t passesPending_ = 0;
+  bool halted_ = false;       // arrêt d'urgence en cours
+  bool mustClear_ = false;    // réarmé : attend que la voie se libère avant toute séquence
   uint32_t waitFrom_ = 0;     // début de l'attente du passage suivant
 
   bool wantMove_ = false;

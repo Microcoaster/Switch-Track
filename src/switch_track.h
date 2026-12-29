@@ -25,7 +25,8 @@ class SwitchTrack {
   bool moving() const { return moving_; }
 
   // Arrêt d'urgence : coupe le vérin tout de suite, où que soit la table, et
-  // refuse tout mouvement (ordre, bouton ou séquence) jusqu'au réarmement.
+  // refuse tout mouvement (ordre, bouton ou séquence) jusqu'au réarmement. Une
+  // séquence en cours est abandonnée ; un train présent garde le verrou.
   void emergencyStop();
   void releaseStop();
   bool stopped() const { return stopped_; }
@@ -35,6 +36,8 @@ class SwitchTrack {
   // La logique de circuit : ce que le module fait seul quand un train passe.
   const Sequencer &sequence() const { return seq_; }
   void setCircuit(const CircuitConfig &c) { seq_.configure(c); }
+  // Manuel ou automatique, seul réglage permis pendant un arrêt d'urgence.
+  void setMode(CircuitMode m) { seq_.setMode(m); }
   // Vrai tant qu'un changement de réglages ou un redémarrage serait dangereux.
   bool busy() const { return moving_ || seq_.locked(); }
   void cancelSequence() { seq_.cancel(); }

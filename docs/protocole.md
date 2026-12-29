@@ -13,7 +13,7 @@ Version 1 du protocole MicroCoaster. Il vaut pour tous les modules (aiguillage, 
 
 Chaque module a deux numéros :
 
-- un **code d'appairage** de huit chiffres, du genre `1234 5678`, tiré au hasard à son premier démarrage. C'est le seul que voit l'utilisateur : il sert à confirmer « c'est bien ce module-là » quand on l'ajoute à son compte. Il ne circule jamais dans les messages ;
+- un **code d'appairage** de huit chiffres, du genre `1234 5678`, tiré au hasard à son premier démarrage. C'est le seul que voit l'utilisateur : il sert à confirmer « c'est bien ce module-là » quand on l'ajoute à son compte. Il ne circule que dans deux cas : le module le donne au serveur en se connectant (c'est son mot de passe), et l'utilisateur le tape pour les deux ordres qui l'exigent (`set_wifi`, `forget`) ;
 - un **identifiant technique** tiré de son adresse matérielle, par exemple `MC-ST-A1B2C3`. Il range les messages, personne n'a à le taper. Tous les sujets du module commencent par `mc/v1/<identifiant>/`.
 
 Dans la WebApp, le module s'appelle par son nom, « Switch Track ».
@@ -62,7 +62,7 @@ Si le module disparaît (coupure de courant, Wi-Fi perdu), **le serveur publie l
 
 Chaque ordre porte un **numéro `id`** choisi par celui qui l'envoie. La réponse reprend ce numéro : on sait toujours à quel ordre elle correspond.
 
-Ce numéro ne doit **jamais resservir** (40 caractères au plus). Le module retient les derniers numéros traités et ignore, sans répondre, un ordre qu'il a déjà vu : un message renvoyé deux fois par le réseau, ou publié « retenu » par erreur, n'est pas exécuté deux fois. Un ordre ne se publie jamais en « retenu ». Un message de plus de 1024 octets est ignoré.
+Ce numéro ne doit **jamais resservir** (40 caractères au plus). Le module retient les derniers numéros traités et ignore, sans répondre, un ordre qu'il a déjà vu : un message renvoyé deux fois par le réseau, ou publié « retenu » par erreur, n'est pas exécuté deux fois. **`stop` est la seule exception** : il est exécuté même si son numéro a déjà servi, car s'arrêter deux fois est sans danger. Un ordre ne se publie jamais en « retenu », et un numéro ne doit pas pouvoir se deviner : le banc tire un identifiant au hasard (UUID). Un message de plus de 1024 octets est ignoré.
 
 ```json
 {"id": "a41", "cmd": "set_position", "position": "right"}
@@ -79,15 +79,15 @@ Le module répond en **deux temps** :
 |---|---|
 | `accepted` | Ordre reçu, le mouvement commence. |
 | `done` | Terminé. Arrive seul si le module était déjà dans la position demandée. |
-| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `sequence` (une séquence est en cours), `moving` (un mouvement est en cours), `updating` (une mise à jour est en cours), `busy` (mouvement, séquence ou train en cours, ou programme à l'essai), `bad_position`, `bad_config`, `bad_request`, `code` (code d'appairage manquant ou faux), `unknown_command`. |
+| `rejected` | Refusé, avec `reason` : `train` (un train est sur l'aiguillage), `sequence` (une séquence est en cours), `moving` (un mouvement est en cours), `updating` (une mise à jour est en cours), `busy` (mouvement, séquence ou train en cours, ou programme à l'essai), `stopped` (arrêt d'urgence enclenché), `bad_position`, `bad_config`, `bad_request`, `code` (code d'appairage manquant ou faux), `unknown_command`. |
 | `failed` | Le mouvement a commencé mais n'a pas abouti, avec `reason`. |
 
 | Ordre | Champs | Effet |
 |---|---|---|
 | `set_position` | `position` : `left`, `right` ou `toggle` | Change de voie. |
 | `get_state` | | Fait republier `state`. |
-| `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence, un mouvement, ou tant qu'un train est sur l'aiguillage ; refusé (`bad_config`) si une valeur sort des limites ou n'a pas le bon type. Dans ce cas rien n'est changé. |
-| `stop` | | Arrêt d'urgence : coupe le vérin tout de suite, où que soit la table, puis refuse tout mouvement (ordre, bouton, séquence) jusqu'au réarmement. Accepté à tout moment, même pendant une mise à jour. Si la table bougeait, l'ordre en cours se termine par `failed` (`stopped`) et la position devient `unknown`. L'arrêt est retenu : une coupure de courant ne le lève pas. |
+| `set_config` | Un ou plusieurs réglages du circuit (voir plus bas) | Change les réglages et les garde en mémoire. Refusé (`busy`) pendant une séquence, un mouvement, ou tant qu'un train est sur l'aiguillage ; refusé (`bad_config`) si une valeur sort des limites ou n'a pas le bon type. Dans ce cas rien n'est changé. Pendant un arrêt d'urgence, seul `mode` peut changer, et seul : un `set_config` qui contient autre chose est refusé (`stopped`). |
+| `stop` | | Arrêt d'urgence : coupe le vérin tout de suite, où que soit la table, puis refuse tout mouvement (ordre, bouton, séquence) jusqu'au réarmement. Accepté à tout moment, même pendant une mise à jour. Si la table bougeait, l'ordre en cours se termine par `failed` (`stopped`) et la position devient `unknown`. Une séquence en cours est abandonnée, mais un train présent n'est pas oublié (voir « L'arrêt d'urgence »). L'arrêt est retenu : une coupure de courant ne le lève pas. |
 | `release_stop` | | Réarme après un arrêt d'urgence. Sur le module, un appui de 2 à 5 s sur le bouton fait de même. |
 | `reset_sequence` | | « La voie est libre » : abandonne la séquence en cours, oublie le train que le module croyait sur l'aiguillage, passe outre un détecteur resté actif, et rend la main. C'est à l'utilisateur de s'assurer que la voie est vraiment libre. |
 | `update` | `url`, `size`, `sha256` | Installe un nouveau programme (voir « Les mises à jour »). |
@@ -107,6 +107,19 @@ Le module répond en **deux temps** :
 L'arrêt d'urgence publie `emergency_stop`, et son réarmement `stop_released`. Un ordre de voie reçu entre les deux est refusé avec la raison `stopped`.
 
 Pendant une séquence, d'autres faits sont publiés de la même façon : `sequence_started`, `sequence_switched`, `sequence_done`, `sequence_timeout`, `sequence_failed`, `sequence_cancelled`.
+
+## L'arrêt d'urgence
+
+`stop` fait quatre choses, tout de suite :
+
+1. le vérin est coupé, où que soit la table ;
+2. la séquence en cours est abandonnée, quelle que soit son étape, même si elle ne faisait que compter (`sequence_cancelled`, ou `sequence_failed` si la table bougeait) ;
+3. un train présent sur l'aiguillage **garde le verrou** : le module ne l'oublie pas ;
+4. plus rien ne bouge jusqu'au réarmement. Les passages sont encore comptés et publiés, mais n'en lancent aucune.
+
+Pendant l'arrêt, l'opérateur peut passer de `auto` à `manual` ou l'inverse (`set_config` avec `mode` seul). Tout autre réglage est refusé (`stopped`).
+
+`release_stop` rend la main, sans rien faire bouger. **Même en mode automatique, la table ne repart pas toute seule** : un train qui était là au réarmement ne lance pas de séquence en repartant. Il faut un ordre, ou le passage d'un train arrivé une fois l'aiguillage libre.
 
 ## Les passages de train
 
@@ -208,7 +221,7 @@ Cette logique est écrite à part (`src/circuit.cpp`) et essayée sur PC, sans c
 Le programme du module se remplace à distance, sans câble.
 
 ```json
-{"id": "u7", "cmd": "update", "url": "http://192.168.1.23:8080/firmware.bin", "size": 1204208, "sha256": "604c765d…"}
+{"id": "u7", "cmd": "update", "url": "http://192.168.1.10:8081/firmware.bin", "size": 1204208, "sha256": "604c765d…"}
 ```
 
 1. Le module répond `accepted`, puis télécharge le fichier en publiant `{"event": "update_progress", "percent": 40}` tous les 10 %. Pendant ce temps il refuse tout autre ordre (`updating`).
@@ -254,7 +267,7 @@ Service `6d630001-7377-4d43-8f1a-0c0a57e20001`, trois caractéristiques :
 | Demandes | `…0003…` | Écriture, par la page. |
 | Réponses | `…0004…` | Notification, par le module. |
 
-Toute demande porte le code d'appairage. Sans le bon code, le module répond `{"err": "code"}` et ne fait rien.
+Toute demande porte le code d'appairage. Sans le bon code, le module répond `{"err": "code"}` et ne fait rien. La demande suivante attend alors 2 secondes avant d'être traitée, sans réponse particulière. Au dixième code faux, le module répond `{"err": "locked", "s": 300}` et refuse tout, même avec le bon code, pendant 5 minutes (`s` : secondes restantes). Un bon code remet le compte à zéro. Débrancher le module aussi.
 
 | Demande | Réponses du module |
 |---|---|
@@ -265,7 +278,7 @@ Toute demande porte le code d'appairage. Sans le bon code, le module répond `{"
 
 ### En secours
 
-Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi crée un réseau `MicroCoaster-SwitchTrack-5678` avec une page de réglage. Un appui de 10 secondes sur le bouton efface les réglages.
+Si le navigateur ne sait pas faire de Bluetooth (iPhone), le module sans Wi-Fi crée un réseau `MicroCoaster-SwitchTrack-5678` avec une page de réglage. Ce réseau n'a pas de mot de passe : la page ne montre donc pas le code d'appairage, et n'accepte pas de programme. Un appui de 10 secondes sur le bouton efface les réglages.
 
 Un module qui connaît déjà un Wi-Fi ne retourne jamais seul en mode réglage : si ce Wi-Fi est absent (box pas encore rallumée après une coupure), il réessaie toutes les 15 secondes, sans limite. Pour lui donner un autre Wi-Fi, voir « Changer de Wi-Fi, oublier un module ».
 
@@ -302,6 +315,29 @@ Un appui de 5 à 10 secondes sur le bouton rallume le Bluetooth pour 2 minutes, 
 | 5 à 10 s | scintille | Rallume le Bluetooth 2 minutes. |
 | 10 s | | Efface tout. |
 
+## Sécurité
+
+Ce qui suit vaut pour le programme de ce dépôt et pour le banc d'essai (`tools/banc`). Il n'y a pas encore de comptes ni de chiffrement : c'est une protection pour le réseau de la maison, pas pour un produit vendu.
+
+**Se connecter au serveur.** Le module se présente avec son identifiant technique, à la fois comme nom de client et comme nom d'utilisateur, et son code d'appairage comme mot de passe. Le serveur retient une empreinte de ce code **à la première visite**, puis l'exige. Un code retenu n'est jamais remplacé ; il est oublié avec le module (`forget`). Dix codes faux pour un module, depuis une même adresse, et cette adresse ne peut plus se présenter comme lui pendant 5 minutes.
+
+**Qui publie quoi.** Un module ne publie que sur ses propres sujets, jamais sur `cmd`, et ne s'abonne qu'à son propre `cmd`. Personne sur le réseau ne peut envoyer un ordre : seul le serveur le fait. Un ordre « retenu » est toujours refusé. Un message de module fait 2048 octets au plus.
+
+**Ce qu'une page peut demander** (`POST /ordre`, JSON) : `stop`, `release_stop`, `reset_sequence`, `get_state`, `set_position`, `set_config`, et `sim_pass` sur un ESP32 nu. Le serveur reconstruit l'ordre avec les seuls champs connus et choisit son numéro. Le reste passe par des demandes à part :
+
+| Demande | Corps | Effet |
+|---|---|---|
+| `/module/nom` | `id`, `nom` (32 caractères au plus) | Donne un nom au module. Vide : son nom d'origine. |
+| `/module/wifi` | `id`, `ssid`, `pass`, `code` | Change de Wi-Fi. |
+| `/oublier` | `id`, `code` | Oublie le module. |
+| `/maj` | `id` | Installe le programme compilé sur ce PC. L'adresse et l'empreinte viennent du serveur. |
+
+Le code est tapé par l'utilisateur : le serveur le vérifie, ne le fournit jamais et ne le renvoie jamais.
+
+**Cadence.** Cinq ordres par seconde et par module, un seul changement de réglages par seconde. `stop` n'est jamais freiné.
+
+**L'arrêt envoyé par le réseau peut se perdre** (Wi-Fi coupé, serveur arrêté). Une page doit attendre l'`ack` et le dire s'il ne vient pas. Ce ne doit jamais être le seul moyen d'arrêter le module.
+
 ## Ce que le module retient
 
 | Gardé après une coupure de courant | Oublié |
@@ -315,7 +351,10 @@ Si le courant est coupé **pendant** un mouvement, la position est `unknown` au 
 ## Ce qui n'est pas encore fait
 
 - **Liaison chiffrée.** Les messages passent en clair : à n'utiliser que sur le réseau de la maison pour l'instant.
-- **Contrôle du code d'appairage** par le serveur, et rattachement du module à un compte. Le banc d'essai accepte tout le monde.
+- **Rattachement du module à un compte.** Le serveur contrôle le code du module, mais retient celui de la première visite : quelqu'un du réseau qui se présente avant le vrai module, avec son identifiant, prend sa place jusqu'à ce qu'on l'efface. Quiconque ouvre la page du banc sur ce PC commande tous les modules.
+- **Le code d'appairage circule en clair** sur le réseau à chaque connexion du module. Qui écoute le Wi-Fi de la maison peut le lire. Il faudra une liaison chiffrée, et un secret propre à la liaison, distinct du code de l'étiquette.
+- **Quatre chiffres du code sont publics** : ils sont dans le nom Bluetooth et dans celui du Wi-Fi de réglage. Il en reste quatre à deviner, soit 10 000 essais ; avec le blocage de 5 minutes, il faut quelques jours à portée d'un module dont le Bluetooth est allumé.
+- **Le Wi-Fi de réglage est ouvert** : à portée, n'importe qui peut choisir le Wi-Fi et le serveur d'un module qui n'en a pas encore.
 - **Code QR** sur le module, pour ne même pas taper le code : la page le lirait dans l'adresse (`?code=`), c'est prévu côté page.
 - **Le mot de passe du Wi-Fi circule en clair**, dans le Bluetooth comme dans l'ordre `set_wifi`, protégé seulement par la courte portée ou le réseau de la maison, et par le code. À chiffrer avant toute vente.
 - **Mises à jour signées.** L'empreinte protège d'un fichier abîmé, pas d'un fichier malveillant : quiconque peut publier sur le serveur peut faire installer un programme. À signer, et à télécharger en liaison chiffrée, avant toute vente.

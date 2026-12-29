@@ -7,7 +7,7 @@ namespace {
 WiFiClient net;
 PubSubClient mqtt(net);
 WiFiManager wm;
-WiFiManagerParameter *pHost, *pPort, *pCode;
+WiFiManagerParameter *pHost, *pPort;
 Link::CommandHandler *handler = nullptr;
 bool mustSave = false;
 volatile uint8_t lastReason = 0;   // pourquoi le Wi-Fi a refusé, d'après l'ESP32
@@ -28,13 +28,17 @@ void Link::begin(Settings &settings, CommandHandler onCommand) {
   snprintf(port, sizeof(port), "%u", settings.serverPort);
   pHost = new WiFiManagerParameter("host", "Server address", settings.serverHost.c_str(), 63);
   pPort = new WiFiManagerParameter("port", "Server port", port, 5);
-  static String codeHtml;
-  codeHtml = "<p>Switch Track &middot; pairing code <b style='font-size:1.3em;letter-spacing:.08em'>" + settings.pairCodeSpaced() + "</b></p>";
-  pCode = new WiFiManagerParameter(codeHtml.c_str());
   wm.addParameter(pHost);
   wm.addParameter(pPort);
-  wm.addParameter(pCode);
   wm.setSaveParamsCallback([]() { mustSave = true; });
+  // Ce Wi-Fi de réglage est ouvert à qui passe : sa page ne montre pas le code
+  // d'appairage, et la page d'envoi de programme de la bibliothèque est fermée
+  // (le premier gestionnaire déclaré pour une adresse est celui qui répond).
+  wm.setWebServerCallback([]() {
+    auto closed = []() { wm.server->send(404, "text/plain", "not available"); };
+    wm.server->on("/update", closed);
+    wm.server->on("/u", closed);
+  });
   wm.setConfigPortalBlocking(false);
   wm.setTitle("MicroCoaster");
   wm.setHostname(settings.moduleId.c_str());

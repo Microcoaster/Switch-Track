@@ -2,7 +2,7 @@
 
 Chaque comportement du module, avec l'essai qui le couvre. Trois niveaux :
 
-- **PC** : la logique de circuit seule, temps simulé (`test/test_circuit.cpp`, 249 vérifications). Tourne à chaque pull request.
+- **PC** : la logique de circuit seule, temps simulé (`test/test_circuit.cpp`, 322 vérifications). Tourne à chaque pull request.
 - **ESP32** : le vrai programme sur un ESP32 nu, à travers le banc (`tools/banc/essais.js`, 149 vérifications, dont 19 pour le Wi-Fi et le bouton et 7 pour la mise à jour). Le vérin est simulé (1,2 s par mouvement).
 - **Non essayé** : dit clairement, avec la raison.
 

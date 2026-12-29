@@ -99,14 +99,18 @@ void Pairing::say(const String &json) {
 }
 
 void Pairing::handle(const String &json, uint32_t now) {
+  if (guard_.locked()) return say("{\"err\":\"locked\",\"s\":" + String(guard_.secondsLeft(now)) + "}");
   JsonDocument d;
   if (deserializeJson(d, json)) return say("{\"err\":\"unreadable\"}");
   String code = d["code"] | "";
   code.replace(" ", "");
   if (code != settings_->pairCode) {
-    Serial.println("[pairing] wrong code");
+    guard_.wrong(now);
+    Serial.println(guard_.locked() ? "[pairing] wrong code, locked for 5 minutes" : "[pairing] wrong code");
+    if (guard_.locked()) return say("{\"err\":\"locked\",\"s\":" + String(guard_.secondsLeft(now)) + "}");
     return say("{\"err\":\"code\"}");
   }
+  guard_.right();
   const char *op = d["op"] | "";
   if (!strcmp(op, "scan")) {
     WiFi.scanDelete();
@@ -129,6 +133,7 @@ void Pairing::handle(const String &json, uint32_t now) {
 }
 
 void Pairing::loop(uint32_t now) {
+  guard_.tick(now);
   if (!active_) return;
 
   // Le Bluetooth ne sert qu'à la mise en route. Une fois le module relié au
@@ -151,7 +156,7 @@ void Pairing::loop(uint32_t now) {
 
   String msg;
   xSemaphoreTake(lock, portMAX_DELAY);
-  if (hasInbox) {
+  if (hasInbox && !guard_.waiting()) {  // après un mauvais code, la demande attend
     msg = inbox;
     hasInbox = false;
   }

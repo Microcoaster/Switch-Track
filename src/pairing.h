@@ -1,11 +1,14 @@
 // Mise en route par Bluetooth.
 // La page « Ajouter un module » se connecte au module, lui demande la liste
 // des Wi-Fi qu'il voit, puis lui envoie le Wi-Fi choisi et l'adresse du serveur.
-// Rien n'est accepté sans le code d'appairage à huit chiffres du module.
+// Rien n'est accepté sans le code d'appairage à huit chiffres du module. Après
+// un mauvais code, la demande suivante attend 2 secondes ; au bout de dix, le
+// module refuse tout pendant 5 minutes.
 // Le dialogue est décrit dans docs/protocole.md.
 #pragma once
 #include <Arduino.h>
 #include "config.h"
+#include "guard.h"
 #include "link.h"
 
 class Pairing {
@@ -30,4 +33,5 @@ class Pairing {
   bool scanning_ = false;
   bool watchingJoin_ = false, watchingServer_ = false;
   uint32_t serverSince_ = 0;
+  CodeGuard guard_;
 };

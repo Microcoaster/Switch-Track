@@ -93,6 +93,21 @@ void Sequencer::cancel() {
   if (inSequence()) stop(SeqEvent::Cancelled);
 }
 
+void Sequencer::halt(bool on) {
+  if (on == halted_) return;
+  halted_ = on;
+  if (!on) {
+    mustClear_ = true;  // levé par tick() dès qu'aucun train n'est sur l'aiguillage
+  } else if (inSequence()) {
+    stop(SeqEvent::Cancelled);
+  }
+}
+
+void Sequencer::setMode(CircuitMode m) {
+  if (m == CircuitMode::Manual && inSequence()) stop(SeqEvent::Cancelled);
+  cfg_.mode = m;
+}
+
 // Les échéances proches se comparent en signé : c'est juste quand le compteur
 // de millisecondes repasse par zéro (tous les 49 jours). L'anti-rebond, lui,
 // mesure un âge qui peut dépasser 24 jours : il se calcule en non signé.
@@ -208,8 +223,9 @@ void Sequencer::countPass(uint32_t now, Direction d) {
     case Stage::Idle:
       // Une séquence ne démarre que table immobile, dans une position connue et,
       // si une position de départ est exigée, dans celle-là. Sinon le passage
-      // est traité comme en mode manuel.
-      if (cfg_.passesBeforeSwitch() && (position_ == 1 || position_ == 2) && (cfg_.entry == 0 || position_ == cfg_.entry) && !moving_) {
+      // est traité comme en mode manuel. Jamais pendant un arrêt d'urgence, ni
+      // pour un train qui était déjà là au réarmement.
+      if (!halted_ && !mustClear_ && cfg_.passesBeforeSwitch() && (position_ == 1 || position_ == 2) && (cfg_.entry == 0 || position_ == cfg_.entry) && !moving_) {
         home_ = position_;
         seen_ = 1;
         left_ = 0;
@@ -275,6 +291,7 @@ void Sequencer::tick(uint32_t now, uint8_t position, bool moving, bool sensorAct
     }
   }
   if (present_ && !active && !inside_ && !half_ && (int32_t)(now - clearAt_) >= 0) present_ = false;
+  if (!halted_ && !present_) mustClear_ = false;
 
   switch (stage_) {
     case Stage::Idle:

@@ -2,16 +2,22 @@
 //
 //   node essais.js <identifiant du module> [socle] [broches] [sequences] [detecteurs] [arret] [entretien] [maj]
 //
-// Sans nom de partie, tout est lancé sauf « maj ». Le banc doit tourner et le
-// module être en ligne, en programme « devkit » (les passages de train sont
-// simulés par l'ordre sim_pass). « maj » installe le programme compilé sur ce
-// PC : le module redémarre.
+// Sans nom de partie, tout est lancé sauf « entretien » et « maj ». Le banc doit
+// tourner en mode essais (« npm run start:essais ») et le module être en ligne,
+// en programme « devkit » (les passages de train sont simulés par l'ordre
+// sim_pass). « maj » installe le programme compilé sur ce PC : le module
+// redémarre. « entretien » demande le code du module, dans la variable
+// d'environnement CODE : le banc ne le fournit plus.
 const mqtt = require('mqtt');
 const id = process.argv[2];
-if (!/^[A-Za-z0-9-]{1,40}$/.test(id || '')) { console.log('Usage : node essais.js <identifiant du module> [socle] [broches] [sequences] [detecteurs] [maj]'); process.exit(2); }
+if (!/^MC-[A-Z]{2}-[0-9A-F]{6}$/.test(id || '')) { console.log('Usage : node essais.js <identifiant du module> [socle] [broches] [sequences] [detecteurs] [arret] [entretien] [maj]'); process.exit(2); }
 const parties = process.argv.slice(3).length ? process.argv.slice(3) : ['socle', 'broches', 'sequences', 'detecteurs', 'arret'];
 const BANC = process.env.BANC || 'http://127.0.0.1:8080';
-const c = mqtt.connect(process.env.MQTT || 'mqtt://127.0.0.1:1883'), b = `mc/v1/${id}/`;
+const CODE = (process.env.CODE || '').replace(/\s/g, '');
+if (parties.includes('entretien') && !/^\d{8}$/.test(CODE)) { console.log('La partie « entretien » demande le code du module : variable d\'environnement CODE (huit chiffres).'); process.exit(2); }
+// Le compte d'essai : il n'existe que si le banc est en mode essais.
+const relie = () => mqtt.connect(process.env.MQTT || 'mqtt://127.0.0.1:1883', { clientId: 'banc-' + Math.random().toString(36).slice(2, 12), username: 'banc', password: process.env.MC_BANC_PASSE || 'banc' });
+const c = relie(), b = `mc/v1/${id}/`;
 const t0 = Date.now(), vus = [], faits = [], acks = [];
 let n = 0, etat = {}, conf = {}, statut = {}, ko = 0, total = 0, etats = 0;
 const dit = s => console.log(((Date.now() - t0) / 1000).toFixed(1).padStart(6) + ' s  ' + s);
@@ -36,9 +42,9 @@ c.on('message', (t, p) => {
   if (s === 'ack') { acks.push({ ...m, t: Date.now() }); const v = vus.find(x => x.id === m.id); if (v && m.status !== 'accepted') v.r(m.status + (m.reason ? ' (' + m.reason + ')' : '')); }
 });
 // Remet le module dans un état connu : plus de séquence, plus de train, réglages manuels.
-const raz = async () => { await jusqua(() => !etat.moving, 3000); await ordre({ cmd: 'reset_sequence' }); await jusqua(() => !etat.moving, 3000); const r = await ordre(MANUEL); if (r !== 'done') dit('!! remise a zero : ' + r); await attend(300); };
-// Un ordre passé par le banc, qui y joint le code d'appairage du module.
-const parBanc = async o => { const r = await (await fetch(BANC + '/ordre', { method: 'POST', body: JSON.stringify({ id, ordre: o }) })).json(); return r.envoye.id; };
+const raz = async () => { await ordre({ cmd: 'release_stop' }); await jusqua(() => !etat.moving, 3000); await ordre({ cmd: 'reset_sequence' }); await jusqua(() => !etat.moving, 3000); const r = await ordre(MANUEL); if (r !== 'done') dit('!! remise a zero : ' + r); await attend(300); };
+// Une demande faite au banc, comme le ferait une page.
+const demande = async (chemin, corps) => { const r = await fetch(BANC + chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); return { statut: r.status, ...await r.json() }; };
 const reponse = (i, statuts, ms) => jusqua(() => acks.some(a => a.id === i && statuts.includes(a.status)), ms).then(() => { const a = acks.filter(x => x.id === i).pop(); return a ? a.status + (a.reason ? ' (' + a.reason + ')' : '') : 'sans reponse'; });
 const MANUEL = { cmd: 'set_config', mode: 'manual', entry: 'right', before: 1, after: 1, returnHome: true, sensor2: 'off', sensor2Branch: 'any', clearMs: 2000, minGapMs: 400, timeoutS: 30, pairMs: 1000 };
 
@@ -179,6 +185,28 @@ async function arret() {
   verifie('... position inconnue, plus de mouvement', await jusqua(() => etat.position === 'unknown' && etat.moving === false, 1500));
   await ordre({ cmd: 'release_stop' });
   verifie('... apres rearmement, un ordre recale la table', await ordre({ cmd: 'set_position', position: 'left' }) === 'done' && await jusqua(() => etat.position === 'left', 1500));
+
+  dit('--- Arret avec un numero d\'ordre deja vu');
+  const vu = 'e' + lancement + '-dejavu';
+  await brut(JSON.stringify({ id: vu, cmd: 'get_state' })); await attend(400);
+  acks.length = 0;
+  await brut(JSON.stringify({ id: vu, cmd: 'stop' }));
+  verifie('le module s\'arrete quand meme, et le dit', await jusqua(() => etat.stopped === true && acks.some(a => a.id === vu && a.status === 'done'), 1500));
+  verifie('... un autre ordre avec ce numero reste ignore', (await brut(JSON.stringify({ id: vu, cmd: 'get_state' })), await ordre({ cmd: 'release_stop' }) === 'done') && acks.filter(a => a.id === vu).length === 1);
+
+  dit('--- Arret pendant le comptage d\'une sequence');
+  await ordre({ ...MANUEL, mode: 'auto', before: 2, entry: 'left' }); await attend(300);
+  await det(1); await jusqua(() => (etat.sequence || {}).stage === 'counting', 1500);
+  faits.length = 0;
+  await ordre({ cmd: 'stop' });
+  verifie('la sequence est abandonnee, le train reste la', await jusqua(() => etat.stopped === true && !etat.sequence && etat.train === true, 1500) && faits.includes('sequence_cancelled'));
+  verifie('reglage refuse pendant l\'arret (stopped)', await ordre({ cmd: 'set_config', before: 1 }) === 'rejected (stopped)');
+  verifie('mode et autre reglage ensemble : refuse', await ordre({ cmd: 'set_config', mode: 'manual', before: 1 }) === 'rejected (stopped)');
+  verifie('mode seul : accepte pendant l\'arret, train toujours la', await ordre({ cmd: 'set_config', mode: 'manual' }) === 'done' && await jusqua(() => conf.mode === 'manual', 1500) && conf.before === 2);
+  verifie('... et retour en automatique', await ordre({ cmd: 'set_config', mode: 'auto' }) === 'done' && await jusqua(() => conf.mode === 'auto', 1500));
+  await det(1); await attend(500); await det(1); await ordre({ cmd: 'release_stop' }); await attend(6000);   // assez de passages pour une séquence entière
+  verifie('rearme en automatique : la table ne bouge pas toute seule', etat.position === 'left' && !etat.moving && !etat.sequence && etat.lock === 'none');
+  await raz();
 }
 
 async function entretien() {
@@ -201,21 +229,22 @@ async function entretien() {
   verifie('changement de Wi-Fi avec un faux code : refuse', await ordre({ cmd: 'set_wifi', ssid: 'MC-essai-absent', code: '00000000' }) === 'rejected (code)');
   verifie('oubli sans code : refuse', await ordre({ cmd: 'forget' }) === 'rejected (code)');
   verifie('oubli avec un faux code : refuse, module toujours la', await ordre({ cmd: 'forget', code: '00000000' }) === 'rejected (code)' && statut.online === true);
-  verifie('changement de Wi-Fi sans nom de reseau : refuse', await reponse(await parBanc({ cmd: 'set_wifi', ssid: '' }), ['rejected'], 3000) === 'rejected (bad_request)');
+  verifie('changement de Wi-Fi sans nom de reseau : refuse', await ordre({ cmd: 'set_wifi', ssid: '', code: CODE }) === 'rejected (bad_request)');
+  verifie('le banc refuse un faux code sans deranger le module', (await demande('/module/wifi', { id, ssid: 'MC-essai-absent', code: CODE === '00000000' ? '11111111' : '00000000' })).statut === 403);
   await det(1);
-  verifie('changement de Wi-Fi refuse avec un train sur l\'aiguillage', await reponse(await parBanc({ cmd: 'set_wifi', ssid: 'MC-essai-absent' }), ['rejected'], 3000) === 'rejected (busy)');
+  verifie('changement de Wi-Fi refuse avec un train sur l\'aiguillage', await ordre({ cmd: 'set_wifi', ssid: 'MC-essai-absent', code: CODE }) === 'rejected (busy)');
   await raz();
   // Un Wi-Fi qui n'existe pas : le module doit revenir seul à l'ancien.
-  const w0 = Date.now(), w = await parBanc({ cmd: 'set_wifi', ssid: 'MC-essai-absent', pass: '' });
+  const w0 = Date.now(), w = (await demande('/module/wifi', { id, ssid: 'MC-essai-absent', pass: '', code: CODE })).id;
   verifie('Wi-Fi inexistant : ordre accepte, le module quitte son Wi-Fi', await reponse(w, ['accepted'], 3000) === 'accepted' && await jusqua(() => statut.online === false, 8000));
   verifie('... il revient seul a l\'ancien en ' + (await jusqua(() => statut.online === true, 70000) ? Math.round((Date.now() - w0) / 1000) : '?') + ' s', statut.online === true);
   verifie('... et dit que le changement a echoue', await reponse(w, ['failed', 'done'], 5000) === 'failed (wifi)');
   verifie('... reglages et position intacts, ordres acceptes', conf.mode === 'manual' && etat.position === 'left' && await ordre({ cmd: 'set_position', position: 'right' }) === 'done');
   // Oubli d'un module éteint : ses traces disparaissent du serveur.
-  const faux = 'MC-ST-ESSAI-OUBLI';
+  const faux = 'MC-ST-00F0FF';
   await new Promise(r => c.publish(`mc/v1/${faux}/status`, '{"online":false}', { retain: true, qos: 1 }, r));
-  await fetch(BANC + '/oublier', { method: 'POST', body: JSON.stringify({ id: faux }) }); await attend(500);
-  const reste = await new Promise(r => { const c2 = mqtt.connect(process.env.MQTT || 'mqtt://127.0.0.1:1883'); let vu = false; c2.on('message', (t, p) => { if (p.length) vu = true; }); c2.on('connect', () => { c2.subscribe(`mc/v1/${faux}/#`); setTimeout(() => { c2.end(); r(vu); }, 800); }); });
+  await attend(200); await demande('/oublier', { id: faux, code: '12345678' }); await attend(500);
+  const reste = await new Promise(r => { const c2 = relie(); let vu = false; c2.on('message', (t, p) => { if (p.length) vu = true; }); c2.on('connect', () => { c2.subscribe(`mc/v1/${faux}/#`); setTimeout(() => { c2.end(); r(vu); }, 800); }); });
   verifie('module eteint oublie : plus aucune trace sur le serveur', reste === false);
   faits.length = 0;
   verifie('le Bluetooth s\'eteint seul 2 minutes apres (' + (await jusqua(() => faits.includes('setup_closed'), Math.max(1000, 200000 - (Date.now() - ouvert))) ? Math.round((Date.now() - ouvert) / 1000) : '?') + ' s)', faits.includes('setup_closed'));
@@ -343,15 +372,15 @@ async function detecteurs() {
 async function maj() {
   dit('=== MISE A JOUR A DISTANCE');
   await ordre({ ...MANUEL, mode: 'auto' }); await ordre({ cmd: 'set_position', position: 'right' }); await det(1); await attend(200);
-  const demande = async abime => (await fetch(BANC + '/maj', { method: 'POST', body: JSON.stringify({ id, abime }) })).json();
-  acks.length = 0; await demande(false);
+  const installe = abime => demande('/maj', { id, abime });
+  acks.length = 0; await installe(false);
   verifie('mise a jour refusee pendant une sequence', await jusqua(() => acks.some(a => a.status === 'rejected' && a.reason === 'busy'), 3000));
   await ordre({ cmd: 'reset_sequence' }); await ordre(MANUEL); await attend(2300);
-  acks.length = 0; faits.length = 0; await demande(true);
+  acks.length = 0; faits.length = 0; await installe(true);
   verifie('fichier a la mauvaise empreinte refuse', await jusqua(() => acks.some(a => a.status === 'failed' && a.reason === 'checksum'), 60000));
   verifie('le module marche toujours ensuite', await ordre({ cmd: 'get_state' }) === 'done');
   acks.length = 0; faits.length = 0; statut = {};
-  const version = (await demande(false)).envoye.version;
+  const version = (await installe(false)).version;
   await jusqua(() => faits.includes('update_progress'), 5000);
   verifie('ordre refuse pendant la mise a jour', await ordre({ cmd: 'set_position', position: 'toggle' }) === 'rejected (updating)');
   verifie('telechargement et installation', await jusqua(() => acks.some(a => a.status === 'done'), 90000));
@@ -359,7 +388,8 @@ async function maj() {
   verifie('version confirmee', await jusqua(() => faits.includes('update_done') && statut.trial !== true, 20000));
 }
 
-c.on('connect', async () => {
+c.on('error', e => { console.log(`Liaison refusée par le banc (${e.message}). Il doit tourner en mode essais : npm run start:essais`); process.exit(2); });
+c.once('connect', async () => {
   c.subscribe(b + '#'); await attend(700);
   if (!statut.online) { console.log(`Le module ${id} n'est pas en ligne sur ce banc.`); process.exit(2); }
   const toutes = { socle, broches, sequences, detecteurs, arret, entretien, maj };

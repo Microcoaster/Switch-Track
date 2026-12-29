@@ -169,6 +169,10 @@ export function file(modules, x) {
 }
 
 // ───────────── l'état en quelques mots ─────────────
+const motEtape = q => {
+  const passage = q.needed ? `passage ${q.seen || 0} sur ${q.needed}` : '';
+  return q.waiting === 'release' ? 'attend le détecteur 2' : dans({ counting: passage, leaving: passage, clearing: 'le train dégage', homing: 'le train dégage', switching: 'changement de voie', returning: 'retour' }, q.stage) || '';
+};
 export function mots(m, x, r = regle(m, x)) {
   const e = lis(m, { ...x, perdu: false }), q = e.seq || {};
   if (e.genre === 'hors') {
@@ -190,13 +194,18 @@ export function mots(m, x, r = regle(m, x)) {
   }
   if (r?.rang === 3) return 'Train bloqué';
   if (r?.rang === 8) return 'Attend la voie libre';
-  if (e.genre === 'sequence') {
-    if (q.waiting === 'release') return 'Séquence, attend le détecteur 2';
-    const passage = q.needed ? `Séquence, passage ${q.seen || 0} sur ${q.needed}` : 'Séquence';
-    return dans({ counting: passage, leaving: passage, clearing: 'Séquence, le train dégage', homing: 'Séquence, le train dégage', switching: 'Séquence, changement de voie', returning: 'Séquence, retour' }, q.stage) || 'Séquence';
-  }
+  if (e.genre === 'sequence') return ['Séquence', motEtape(q)].filter(Boolean).join(', ');
   if (e.genre === 'train') return 'Train détecté';
   return { 9: 'Mauvais départ', 10: 'Séquence abandonnée', 11: 'Détecteur muet' }[r?.rang] || 'Prêt';
+}
+
+// Le petit écran de la séquence : l'étape en cours, ou ce qu'elle attend pour partir.
+export function motsSequence(m, x, r = regle(m, x)) {
+  const e = lis(m, { ...x, perdu: false }), { c } = e, etape = e.seq && ['sequence', 'bouge'].includes(e.genre) ? motEtape(e.seq) || 'en cours' : '';
+  if (etape && r?.rang !== 3 && r?.rang !== 5) return etape[0].toUpperCase() + etape.slice(1);
+  if (e.genre !== 'pret' || r || !m.config) return mots(m, x, r);
+  if (!e.auto) return 'En pause, mode MANU';
+  return dans(COTE, c.entry) ? `Attend un train sur ${COTE[c.entry]}` : 'Attend un train';
 }
 
 // La séquence, étape par étape. Au repos en AUTO, c'est le programme ; pendant, on voit où en est le train.

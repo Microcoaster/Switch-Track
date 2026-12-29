@@ -11,13 +11,12 @@ ouvreMemoire(demo);
 $('ajouter').href = './' + (demo ? '?demo=1' : '') + '#/ajouter';
 
 // ───────────── une miniature ─────────────
-const VIS = [[0, 0, 25], [1, 0, 140], [0, 1, 100], [1, 1, 60]], tuiles = new Map();
+const tuiles = new Map();
 const voie = p => el('span', { class: 'voie' }, el('i', { class: 'lampe', 'data-p': p }, el('i', { class: 'verre' })), el('span', { text: COTE[p] }));
 function nouvelle(m) {
   const t = { type: el('span', { class: 'mini-type' }), nom: el('span', { class: 'mini-nom' }), left: voie('left'), right: voie('right'), mot: el('span', { class: 'mot' }), voies: el('span', { class: 'voies' }), vue: el('img', { alt: '', draggable: 'false' }) };
   t.voies.append(t.left, t.right);
   t.a = el('a', { class: 'mini coffret', href: 'boitier.html' + suite + lienModule(m.id) },
-    ...VIS.map(([x, y, a]) => el('i', { class: 'vis', style: `--x:${x};--y:${y};--a:${a}deg` })),
     el('span', { class: 'hublot' }, t.vue),
     el('span', { class: 'plaquette' }, el('span', { class: 'mini-tete' }, t.type, t.nom), el('span', { class: 'mini-etat' }, t.voies, t.mot)));
   t.li = el('li', {}, t.a);

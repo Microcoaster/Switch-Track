@@ -1,34 +1,67 @@
-/* Le boîtier ouvert : la porte sur ses gonds, et derrière elle le terminal de configuration.
-   .boite (.prete .anime .ouverte)   .caisse  le boîtier, et .ombre-porte dedans   .battant  la porte (.boitier .tranche .lueur)   .film  son revers
-   .volet  ce que la porte en découvre   .terminal  l'intérieur : .plaquettes (les deux rubriques), .afficheur, .zone (une couleur --z par groupe)   .retour  la poignée, sur la porte
-   .case-t  une commande et son .onglet   .roue  roue codeuse   .choix  repères du sélecteur   .levier  interrupteur à levier   .leger  la porte sans ses lumières, sur une machine lente */
-/* Tout se passe dans une seule scène. .boite est la prise de vue : elle recule d'un cran (--s) quand la porte s'ouvre, le boîtier et sa porte
-   gardent leur place l'un par rapport à l'autre, vus par le même œil, et la porte tourne d'un demi-tour sur ses gonds, au bord gauche. Les mouvements : porte.js.
+/* Le boîtier ouvert : un objet à deux volets sur leurs gonds, comme un livre rigide. La porte découvre la séquence, posée sur le second volet ; lui découvre le module.
+   .boite [data-pose="0|1|2"] au repos, le nombre de volets ouverts   .boite.anime [data-tourne="1|2"] pendant qu'un volet tourne, lequel   (porte.js)
+   .caisse  le boîtier, et .ombre-porte dedans   .battant  la porte   .volet  le second volet   .tranche  l'épaisseur de celui qui tourne   .film  leurs revers
+   .decoupe  ce qu'un volet découvre, coupé à son bord   .terminal  un intérieur : .tete (nom gravé et petit écran), .zone (une couleur --z par groupe)
+   .revers  tout le volet ouvert, qui ramène en arrière   .retour  sa poignée   .simple  un module sans séquence, donc sans second volet
+   .case-t  une commande et son .onglet   .roue  roue codeuse   .choix  repères du sélecteur   .levier  interrupteur à levier   .leger  sans jeux de lumière, sur une machine lente */
+/* Tout se passe dans une seule scène. .boite est la prise de vue : elle recule d'un cran quand un volet tourne, puis revient de près (--s, --tx, --ty) ; le boîtier et ses
+   volets gardent leur place l'un par rapport à l'autre, vus par le même œil, et chacun tourne d'un demi-tour sur ses gonds, au bord gauche. Les mouvements : porte.js.
    Rien n'est confié à la profondeur du navigateur : des feuilles à plat, empilées dans un ordre écrit ici, et c'est porte.js qui dit laquelle on voit.
-   Boîtier fermé, l'intérieur et le revers n'existent pas à l'écran, et aucun calque ne reste en mémoire : la face avant est une page ordinaire. */
-.boite { --u: calc(100cqw / 130); --s: .55; --tx: 0px; --ty: 0px; position: relative; isolation: isolate; transform-origin: 100% 50%; }
-html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte dépasse : elle ne fait pas défiler la page */
-.boite.ouverte { transform: translate(var(--tx), var(--ty)) scale(var(--s)); }
+   Ce qu'un volet fermé cache n'existe pas à l'écran, et aucun calque ne reste en mémoire : boîtier fermé, la face avant est une page ordinaire. */
+.boite { --u: calc(100cqw / 130); --s: 1; --tx: 0px; --ty: 0px; --colle: 0px; position: relative; isolation: isolate; transform-origin: 100% 50%; }
+html { overflow: hidden auto; } body { overflow: clip; }   /* un volet ouvert dépasse : il ne fait pas défiler la page */
+.boite:is([data-pose="1"], [data-pose="2"]) { transform: translate(var(--tx), var(--ty)) scale(var(--s)); }
 
-/* ───────────── la porte ───────────── */
-.caisse, .ombre-page { z-index: 0; } .volet { z-index: 1; } .gonds, .ombre-porte { z-index: 2; } .tranche { z-index: 3; } .battant { z-index: 4; } .film { z-index: 5; } .retour { z-index: 6; }
-.battant { position: relative; transform-origin: 0 50%; } .ouverte:not(.anime) .battant { visibility: hidden; }
-.tranche { position: absolute; left: 0; top: -35%; width: calc(var(--u) * 12); height: 170%; visibility: hidden; pointer-events: none; }   /* la tôle repliée : l'épaisseur de la porte, dessinée par porte.js */
+/* ───────────── les feuilles, de bas en haut ───────────── */
+.caisse, .ombre-page { z-index: 0; } #d-module { z-index: 1; } #d-sequence { z-index: 2; } .ombre-porte { z-index: 3; } .gonds { z-index: 4; } .tranche { z-index: 5; } .battant { z-index: 6; } #film { z-index: 7; } .ombre-volet { z-index: 8; } #film-volet { z-index: 11; } .revers { z-index: 12; } .retour { z-index: 13; }
+[data-tourne="2"] .retour { z-index: 7; } [data-tourne="2"] .gonds.du-volet { z-index: 8; } [data-tourne="2"] .tranche { z-index: 9; } [data-tourne="2"] #d-sequence { z-index: 10; }   /* le second volet passe par-dessus la porte ouverte */
+/* ce qui existe : au repos, puis pendant que l'un ou l'autre tourne */
+:is(.decoupe, .ombre-page, .ombre-porte, .ombre-volet, .gonds, .film, .tranche, .revers, .retour), .boite:not([data-pose="0"], [data-tourne="1"]) .battant { visibility: hidden; }
+[data-pose="1"] :is(#d-sequence, .gonds:not(.du-volet), #film, .ombre-page, .revers, .retour), [data-tourne="1"] :is(#d-sequence, .gonds:not(.du-volet), #film, .ombre-page, .ombre-porte, .tranche),
+[data-pose="2"] :is(#d-module, .gonds, #film, #film-volet, .ombre-page, .ombre-volet, .revers, .retour), [data-tourne="2"] :is(#d-module, #d-sequence, .gonds, #film, #film-volet, .ombre-page, .ombre-porte, .ombre-volet, .tranche),
+.simple:is([data-pose="1"], [data-tourne="1"]) #d-module { visibility: visible; } .simple #d-sequence { display: none; }
+/* des calques seulement pendant qu'un volet tourne : une poignée, et rien une fois posé, l'image redevient nette */
+.anime, .anime .tranche, .anime .retour, [data-tourne="1"] :is(.battant, #film, #d-sequence, .volet), [data-tourne="2"] :is(.volet, .film, #d-module, #module), .simple[data-tourne="1"] :is(#d-module, #module) { will-change: transform; }
+.anime .lueur { will-change: opacity; } .anime .ombre-porte, [data-tourne="1"] .ombre-page, [data-tourne="2"] .ombre-volet { will-change: transform, opacity; }
+/* rien ne clignote derrière un volet fermé, ni pendant qu'il tourne */
+.boite:not([data-pose="1"]) #sequence *, .boite:not([data-pose="1"]) #sequence *::before, .boite:not([data-pose="2"], .simple) #module *, .boite:not([data-pose="2"], .simple) #module *::before, .anime *, .anime *::before { animation-play-state: paused !important; }
+.leger :is(.lueur, .ombre-page, .ombre-volet) { display: none; }
+
+/* ───────────── les volets ───────────── */
+.battant, .volet { transform-origin: 0 50%; } .battant { position: relative; }
+.tranche { position: absolute; left: 0; top: -35%; width: calc(var(--u) * 12); height: 170%; pointer-events: none; }   /* la tôle repliée : l'épaisseur du volet, dessinée par porte.js */
 .lueur { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); pointer-events: none; opacity: 0; background: #06090a; }
-.volet { position: absolute; inset: 0; overflow: clip; }   /* il s'arrête au bord de la porte : ce qu'elle cache n'est pas dessiné */
-.battant, .ombre-page, .caisse, .gonds, .volet, .terminal, .ombre-porte, .film { pointer-events: none; } .battant > .boitier, .ouverte .terminal { pointer-events: auto; }
-/* le revers de la porte, ses contacts et son câblage : une feuille posée sur la porte et qui tourne avec elle, au même gond. --fx et --fl : ce qu'elle couvre ; --l : la porte */
-.film { position: absolute; left: calc(var(--u) * var(--fx)); top: var(--fy); width: calc(var(--u) * var(--fl)); height: var(--fh); visibility: hidden; transform-origin: calc(var(--u) * var(--fx) * -1) 50%; } .film > * { position: absolute; inset: 0; width: 100%; height: 100%; } .film img { left: calc(var(--u) * (-2 - var(--l) - var(--fx))); width: calc(var(--u) * (var(--l) + 4)); } .film canvas, .anime .film img { visibility: hidden; } .anime .film canvas { visibility: visible; }
-.boite { --l: 130; --fx: -141; --fl: 165; --fy: -5%; --fh: 110%; --hg: 8.6; }
-/* sur la caisse, le canon des deux charnières et leur lame ; l'autre lame est vissée à la porte. La porte fermée les cache */
-.gonds { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--u) * 3.2); visibility: hidden; } .gonds::before, .gonds::after { content: ""; position: absolute; left: 0; top: 17%; translate: 0 -50%; width: 100%; height: calc(var(--u) * var(--hg)); background: var(--gond) 0 0 / 100% 100% no-repeat; } .gonds::after { top: 83%; }
-.ombre-page { position: absolute; right: 100%; top: 0; bottom: 0; width: calc(var(--u) * var(--l)); border-radius: calc(var(--u) * 3.4); transform-origin: 100% 50%; visibility: hidden; box-shadow: 0 30px 60px -18px rgba(0,0,0,.85), 0 8px 18px rgba(0,0,0,.5); }
-/* la poignée de la porte, dessinée sur le revers : seule sa barre bouge, vers le pointeur puis vers la tôle */
-.retour { position: absolute; left: calc(var(--u) * -127.93); top: 35.39%; width: calc(var(--u) * 8.02); height: 29.22%; visibility: hidden; cursor: pointer; touch-action: manipulation; } .retour::before { content: ""; position: absolute; inset: -10px -8px; }
-.ouverte:not(.anime) .retour { visibility: visible; } .retour img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .09s; pointer-events: none; } .retour:is(:hover, :focus-visible) .survol, .retour:active .appui { opacity: 1; } .retour:active .survol { opacity: 0; } .retour:focus-visible { outline-offset: 2px; border-radius: 4px; }
-@media (hover: none) { .retour:hover:not(:active) .survol { opacity: 0; } }
+.decoupe { position: absolute; inset: 0; overflow: clip; } [data-tourne="2"] #d-sequence { overflow: visible; }   /* il s'arrête au bord du volet : ce qu'il cache n'est pas dessiné */
+.battant, .ombre-page, .ombre-volet, .caisse, .gonds, .decoupe, .volet, .terminal, .ombre-porte, .film { pointer-events: none; }
+.battant > .boitier, .boite[data-pose="1"] #volet, .boite[data-pose="1"] #sequence, .boite:is([data-pose="2"], .simple[data-pose="1"]) #module { pointer-events: auto; } .anime :is(.battant, .caisse, .film) { pointer-events: auto; }   /* en route, un appui n'importe où sur l'objet le fait repartir en arrière */
+/* le second volet : une tôle grise, comme la porte, couverte d'une plaque sombre ; il affleure dans la caisse. --bx son retrait */
+.boite { --bx: calc(var(--u) * 1.9); --flanc-v: calc(var(--u) * 7); }
+.volet { position: absolute; inset: var(--bx); border-radius: calc(var(--u) * 2.4); background: linear-gradient(170deg, #3b4346, #2b3235 45%, #20272a); box-shadow: inset 0 0 0 calc(var(--u) * .42) #a9b0b2, inset 0 calc(var(--u) * .42) 0 calc(var(--u) * .16) rgba(255,255,255,.5), inset 0 0 0 calc(var(--u) * .62) #0b0e0f, inset 0 calc(var(--u) * 1) calc(var(--u) * .2) calc(var(--u) * -.2) rgba(255,255,255,.12); }
+.volet .lueur { border-radius: inherit; }
+/* le revers d'un volet, ses contacts et son câblage : une feuille posée sur lui et qui tourne avec lui, au même gond. --fx et --fl : ce qu'elle couvre ; --l : le volet ; --b : son retrait dans la caisse */
+.film { --b: 0px; position: absolute; left: calc(var(--b) + var(--u) * var(--fx)); top: calc(var(--b) - (100% - var(--b) * 2) * .05); width: calc(var(--u) * var(--fl)); height: calc((100% - var(--b) * 2) * 1.1); transform-origin: calc(var(--u) * var(--fx) * -1) 50%; } .film.du-volet { --b: var(--bx); }
+.film > * { position: absolute; inset: 0; width: 100%; height: 100%; } .film img { left: calc(var(--u) * (-2 - var(--l) - var(--fx))); width: calc(var(--u) * (var(--l) + 4)); }
+/* il tourne : le dessin de porte.js ; à plat, l'image nette */
+.film canvas, [data-tourne="1"] #film:not(.net) img, [data-tourne="2"] #film-volet:not(.net) img { visibility: hidden; } [data-tourne="1"] #film:not(.net) canvas, [data-tourne="2"] #film-volet:not(.net) canvas { visibility: visible; }
+.boite { --l: 130; --fx: -141; --fl: 165; --hg: 8.6; } .film.du-volet, .ombre-volet { --l: 126.2; --fx: -137.2; --fl: 161.2; }
+/* sur la caisse, le canon des deux charnières et leur lame ; l'autre lame est vissée au volet. Fermé, il les cache */
+.gonds { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--u) * 3.2); } .gonds.du-volet { left: var(--bx); top: var(--bx); bottom: var(--bx); } .gonds::before, .gonds::after { content: ""; position: absolute; left: 0; top: 17%; translate: 0 -50%; width: 100%; height: calc(var(--u) * var(--hg)); background: url("images/porte/large-gond.webp") 0 0 / 100% 100% no-repeat; } .gonds::after { top: 83%; }
+/* l'ombre d'un volet ouvert : celle de la porte sur le fond de la page, celle du second volet sur la porte */
+.ombre-page, .ombre-volet { position: absolute; right: 100%; top: 0; bottom: 0; width: calc(var(--u) * var(--l)); border-radius: calc(var(--u) * 3.4); transform-origin: 100% 50%; box-shadow: 0 30px 60px -18px rgba(0,0,0,.85), 0 8px 18px rgba(0,0,0,.5); }
+.ombre-volet { right: calc(100% - var(--bx)); top: var(--bx); bottom: var(--bx); background: rgba(2,4,5,.5); box-shadow: 0 0 calc(var(--u) * 1.4) rgba(2,4,5,.75), 0 calc(var(--u) * .9) calc(var(--u) * 1.6) rgba(2,4,5,.55); }
 
-.rogne .retour { left: calc(var(--u) * -40.16); top: 30.47%; height: 29.21%; }   /* la porte sort de l'écran : sa poignée est près des gonds */
+/* ───────────── revenir : tout le volet ouvert est un bouton, et sa poignée aussi ───────────── */
+/* sous le pointeur, une lumière rasante passe sur la tôle et la poignée sort d'un cran ; le dessin, lui, ne change pas */
+.revers { position: absolute; left: calc(var(--u) * var(--l) * -1); top: 0; bottom: 0; width: calc(var(--u) * var(--l)); border-radius: calc(var(--u) * 3.4); cursor: pointer; touch-action: manipulation; } [data-pose="2"]:not(.simple) .revers { width: calc(var(--u) * var(--l) + var(--bx)); }
+.revers::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .16s; background: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.13)); } [data-pose="2"]:not(.simple) .revers::before { inset: var(--bx) 0; border-radius: calc(var(--u) * 2.4); }
+.revers:is(:hover, :focus-visible)::before { opacity: 1; } .revers:active::before { opacity: .3; } .revers:focus-visible { outline: none; } .revers:focus-visible::before { box-shadow: inset 0 0 0 3px #0b0f11, inset 0 0 0 7px #fff, inset 0 0 0 10px #0b0f11; }
+/* la poignée, dessinée sur le revers (ses places : rendu-porte) : seule sa barre bouge, vers le pointeur puis vers la tôle. --colle : de près, celle de la porte large s'arrête au bord de la page */
+.retour { position: absolute; left: calc(var(--u) * var(--px)); top: var(--py); width: calc(var(--u) * var(--pl)); height: var(--ph); transform: translateX(var(--colle)); transform-origin: calc(var(--u) * var(--px) * -1) 50%; cursor: pointer; touch-action: manipulation; } .retour::before { content: ""; position: absolute; inset: -10px -8px; }
+.boite { --px: -127.93; --py: 35.39%; --pl: 8.02; --ph: 29.22%; } .rogne { --px: -40.16; --py: 30.47%; --ph: 29.21%; }
+[data-pose="2"]:not(.simple) .retour { left: calc(var(--bx) + var(--u) * var(--px)); --px: -18.62; --py: calc(var(--bx) + (100% - var(--bx) * 2) * .4415); --pl: 7.39; --ph: calc((100% - var(--bx) * 2) * .1887); }
+.retour img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .09s; pointer-events: none; } .retour .repos { opacity: 1; border-radius: calc(var(--u) * .3); box-shadow: calc(var(--u) * .5) calc(var(--u) * .7) calc(var(--u) * 1.1) rgba(20,26,30,.5); }
+:is(.retour:hover, .retour:focus-visible, .revers:hover + .retour, .revers:focus-visible + .retour) .survol, .retour:active .appui, .revers:active + .retour .appui { opacity: 1; } :is(.retour:active, .revers:active + .retour) .survol { opacity: 0; } .retour:focus-visible { outline-offset: 2px; border-radius: 4px; }
+@media (hover: none) { .retour:hover:not(:active) .survol, .revers:hover:not(:active) + .retour .survol, .revers:hover:not(:active, :focus-visible)::before { opacity: 0; } }
 
 /* ───────────── la caisse : un cadre en tôle, quatre parois, et le fond en retrait ───────────── */
 .caisse { position: absolute; inset: 0; border-radius: calc(var(--u) * 3.4); background: linear-gradient(168deg, #dfe2e3, #c3c8c9 38%, #9da3a5);
@@ -36,35 +69,29 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .caisse::before { content: ""; position: absolute; inset: calc(var(--u) * 1.35); border-radius: calc(var(--u) * 2.2); background: #0c0e0f; box-shadow: 0 0 0 calc(var(--u) * .22) #22272a, 0 1px 0 calc(var(--u) * .3) rgba(255,255,255,.55); }
 .fond { position: absolute; inset: calc(var(--u) * 1.6); border: solid; border-width: calc(var(--u) * 1.1) calc(var(--u) * 1.95) calc(var(--u) * 1.35) calc(var(--u) * 1.95); border-color: #3d4447 #5d6568 #81898b #2e3436; border-radius: calc(var(--u) * 1.9); background: linear-gradient(170deg, #2a3033, #1a1f21) padding-box; }
 .fond::after { content: ""; position: absolute; inset: 0; box-shadow: inset calc(var(--u) * .9) calc(var(--u) * 1.3) calc(var(--u) * 2.2) rgba(0,0,0,.75), inset 0 0 0 1px rgba(0,0,0,.6); }
-.ouverte :is(.terminal, .film, .ombre-page, .gonds), .anime :is(.terminal, .film, .ombre-porte, .ombre-page, .tranche, .gonds) { visibility: visible; }
-/* des calques seulement pendant que la porte tourne : une poignée, et rien une fois posée, l'image redevient nette */
-.anime, .anime :is(.battant, .volet, .terminal, .tranche, .film) { will-change: transform; } .anime .lueur { will-change: opacity; } .anime :is(.ombre-porte, .ombre-page) { will-change: transform, opacity; }
-/* rien ne clignote derrière une porte fermée, ni pendant qu'elle tourne */
-.boite:not(.ouverte) .terminal *, .boite:not(.ouverte) .terminal *::before, .anime *, .anime *::before { animation-play-state: paused !important; }
-.leger :is(.lueur, .ombre-page) { display: none; }
-/* l'ombre que la porte laisse dedans : elle se retire vers les gonds à mesure qu'elle s'ouvre */
-.ombre-porte { position: absolute; inset: calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1.9); visibility: hidden; transform-origin: 0 50%; transform: scaleX(.13); opacity: 0; background: linear-gradient(90deg, rgba(2,4,5,.84), rgba(2,4,5,.74) 62%, transparent); }
+/* l'ombre que laisse dedans le volet qui tourne : elle se retire vers les gonds à mesure qu'elle s'ouvre */
+.ombre-porte { position: absolute; inset: calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1.9); transform-origin: 0 50%; transform: scaleX(.13); opacity: 0; background: linear-gradient(90deg, rgba(2,4,5,.84), rgba(2,4,5,.74) 62%, transparent); }
 
 /* ───────────── le terminal ───────────── */
-/* Le recul de la scène y est annulé : il est mis en page à sa taille réelle, calé sur des pixels entiers, et ses textes restent nets.
+/* L'échelle de la scène y est annulée : il est mis en page à la taille qu'il a de près, calé sur des pixels entiers, et ses textes restent nets.
    Une seule grille pour tout : --gou  la gouttière, autour et entre les zones   --mar  la marge dans une zone, la même des quatre côtés
    --t1  étiquettes   --t2  titres   --t3  écran, chiffres, nom du module
    Une zone, c'est un bandeau, puis des rangées : une commande de hauteur --l, --g dessous, une étiquette de hauteur --e. D'une zone à l'autre les rangées tombent en face. */
-.terminal { --c: calc(100cqw / 130); --u: calc(var(--c) * var(--s) / .82); --mar: calc(var(--u) * 1.25); --t1: clamp(10px, calc(var(--u) * 1.32), 15px); --t2: clamp(11.5px, calc(var(--u) * 1.65), 20px); --t3: clamp(14px, calc(var(--u) * 2.1), 25px);
+.terminal { --c: calc(100cqw / 130); --u: calc(var(--c) * var(--s) / .82); --mar: calc(var(--u) * 1.25); --t1: clamp(10px, calc(var(--u) * 1.32), 24px); --t2: clamp(11.5px, calc(var(--u) * 1.65), 30px); --t3: clamp(14px, calc(var(--u) * 2.1), 38px);
   --l: calc(var(--u) * 5.1); --g: calc(var(--u) * .65); --e: calc(var(--t1) + var(--u) * 1.05); --h: max(32px, calc(var(--u) * 4.9)); --bas: var(--u);
-  position: absolute; left: calc(var(--c) * 3.55); top: calc(var(--c) * 2.7); width: var(--tl); height: var(--th); transform: scale(calc(1 / var(--s))); transform-origin: 0 0; visibility: hidden; display: grid; gap: var(--gou); padding: var(--gou);
-  grid-template: "tete" auto "zones" minmax(0, 1fr) / minmax(0, 1fr); }
-.terminal header { grid-area: tete; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--gou) * 2); min-width: 0; }
-.titre { max-width: calc(var(--u) * 36); min-width: 0; display: grid; align-content: space-between; } .terminal h2 { font: 800 calc(var(--u) * 2.4)/1.1 var(--titre); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; outline: none; } #t-nomme { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--t2)/1.25 var(--texte); color: #b9bfbf; }
-.terminal .afficheur { --taille: var(--t3); margin: 0; min-width: 0; height: var(--h); padding: 0 var(--mar); border-radius: calc(var(--u) * .6); box-shadow: inset 0 2px 5px #000, 0 0 0 1px #0a0c0d, 0 0 0 calc(var(--u) * .22) #3b4245; }
-/* deux plaquettes gravées et rivetées : celle qui est en service est en aluminium clair, l'autre anodisée */
-.plaquettes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gou); } .plaquettes button { position: relative; height: var(--h); padding: 0 calc(var(--u) * 2.8); border-radius: calc(var(--u) * .6); font: 800 var(--t2)/1 var(--titre); letter-spacing: .07em; white-space: nowrap; color: #98a0a2; background: linear-gradient(170deg, #3a4245, #272d30); box-shadow: 0 0 0 1px #0a0c0d, inset 0 1px 0 rgba(255,255,255,.18), 0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(0,0,0,.6); transition: color .15s; }
-.plaquettes button:hover { color: #fff; } .plaquettes button:active { transform: translateY(1px); } .plaquettes [aria-checked="true"], .plaquettes [aria-checked="true"]:hover { color: #15191b; background: linear-gradient(170deg, #e6e9e9, #aeb4b5); text-shadow: 0 1px 0 rgba(255,255,255,.6); box-shadow: 0 0 0 1px #0a0c0d, inset 0 1px 0 #fff, 0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(0,0,0,.6); }
-.plaquettes button::before { --rivet: radial-gradient(circle at 40% 35%, #f2f3f3, #70787a 60%, #3c4346 62%, transparent 66%); content: ""; position: absolute; inset: 0 calc(var(--u) * .95); background: var(--rivet) 0 50% / calc(var(--u) * .95) calc(var(--u) * .95) no-repeat, var(--rivet) 100% 50% / calc(var(--u) * .95) calc(var(--u) * .95) no-repeat; }
-.plaquettes [data-neuf]::after { content: ""; position: absolute; right: calc(var(--u) * -.35); top: calc(var(--u) * -.35); width: calc(var(--u) * 1); height: calc(var(--u) * 1); border-radius: 50%; background: #ffc04a; box-shadow: 0 0 calc(var(--u) * 1) var(--right), 0 0 0 1px rgba(0,0,0,.55); } .plaquettes [aria-disabled="true"] { opacity: .45; }
+  position: absolute; transform: scale(calc(1 / var(--s))); transform-origin: 0 0; padding: var(--gou); }
+#sequence { left: var(--vx); top: var(--vy); width: var(--vl); height: var(--vh); } #module { left: var(--mx); top: var(--my); width: var(--ml); height: var(--mh); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--gou); }
+/* en tête : le nom gravé, une plaque d'aluminium rivetée, et le petit écran */
+.tete { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; gap: calc(var(--gou) * 1.2); height: var(--h); min-width: 0; }
+.gravee { --rivet: radial-gradient(circle closest-side at 44% 40%, #fff, #c9cecf 45%, #7d8587 85%, #3c4346 92% 104%, #0000 112%); position: relative; display: grid; place-items: center; padding: 0 calc(var(--u) * 2.8); border-radius: calc(var(--u) * .6); outline: none; font: 800 var(--t2)/1 var(--titre); letter-spacing: .07em; white-space: nowrap; color: #15191b; background: linear-gradient(170deg, #e6e9e9, #aeb4b5); text-shadow: 0 1px 0 rgba(255,255,255,.6); box-shadow: 0 0 0 1px #0a0c0d, inset 0 1px 0 #fff, 0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(0,0,0,.6); }
+.gravee::before { content: ""; position: absolute; inset: 0 calc(var(--u) * .95); background: var(--rivet) 0 50% / calc(var(--u) * .95) calc(var(--u) * .95) no-repeat, var(--rivet) 100% 50% / calc(var(--u) * .95) calc(var(--u) * .95) no-repeat; }
+.terminal .afficheur { --taille: var(--t3); margin: 0; min-width: 0; height: auto; padding: 0 var(--mar); border-radius: calc(var(--u) * .6); box-shadow: inset 0 2px 5px #000, 0 0 0 1px #0a0c0d, 0 0 0 calc(var(--u) * .22) #3b4245; }
+/* le loquet du second volet : le même poussoir que celui de la porte, plus petit */
+.volet .loquet { width: var(--flanc-v); height: calc(var(--u) * 19); --p: calc(var(--u) * .78); --l: calc(var(--u) * 4.4); }
+@supports (width: round(1.5px, 1px)) { .volet .loquet { --p: max(3px, round(calc(var(--u) * .78), 1px)); --l: round(calc(var(--u) * 4.4), 2px); } }
 
 /* ───────────── les zones ───────────── */
-.zones { grid-area: zones; min-height: 0; min-width: 0; } .face { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gou); } .face[hidden] { display: none; }
+.zones { height: 100%; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gou); }
 .pan { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--gou); }
 .zone { --z: #28505f; --filet: rgba(255,255,255,.34); position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--bas); padding: var(--mar); border-radius: calc(var(--u) * 1.3);
   background: linear-gradient(168deg, rgba(255,255,255,.1), transparent 45%, rgba(0,0,0,.2)), var(--z); box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.4), 0 0 0 1px #0a0c0d, 0 calc(var(--u) * .4) calc(var(--u) * .9) rgba(0,0,0,.55); }
@@ -78,13 +105,13 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .onglet { display: grid; place-items: center; height: var(--e); padding: 0 calc(var(--u) * .8); border-radius: calc(var(--u) * .35); background: #101314; color: #f6f5f0; font: 700 var(--t1)/1 var(--texte); letter-spacing: .05em; white-space: nowrap; box-shadow: 0 1px 0 rgba(255,255,255,.2), inset 0 1px 2px #000; }
 .case-t { position: relative; flex: 1; min-width: 0; display: grid; grid-template: var(--l) var(--e) / minmax(0, 1fr); gap: var(--g); place-items: center; }
 .rang { display: flex; }
-.grille { flex: 1; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / repeat(6, minmax(0, 1fr)); } .grille .case-t { grid-area: 3 / span 2; } .grille :is(#l-entry, #l-returnHome) { grid-area: 1 / span 3; }
+.grille { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto auto / repeat(6, minmax(0, 1fr)); } .grille .case-t { grid-area: 3 / span 2; } .grille :is(#l-entry, #l-returnHome) { grid-area: 1 / span 3; align-content: center; }
 /* AVANT et APRÈS comptent des passages : un seul titre pour les deux, entre deux filets */
-.couple { grid-area: 2 / 1 / 3 / 5; align-self: end; display: flex; align-items: center; gap: calc(var(--u) * .9); margin: 0 calc(var(--u) * 1) calc(var(--u) * .55); font: 700 var(--t1)/1 var(--texte); letter-spacing: .05em; color: #fff; } .couple::before, .couple::after { content: ""; flex: 1; height: calc(var(--u) * .55); border: solid rgba(255,255,255,.5); border-width: 1px 0 0 1px; translate: 0 50%; } .couple::after { border-width: 1px 1px 0 0; }
+.couple { grid-area: 2 / 1 / 3 / 5; display: flex; align-items: center; gap: calc(var(--u) * .9); margin: 0 calc(var(--u) * 1) calc(var(--u) * .55); font: 700 var(--t1)/1 var(--texte); letter-spacing: .05em; color: #fff; } .couple::before, .couple::after { content: ""; flex: 1; height: calc(var(--u) * .55); border: solid rgba(255,255,255,.5); border-width: 1px 0 0 1px; translate: 0 50%; } .couple::after { border-width: 1px 1px 0 0; }
 .terminal .lampe { --d: var(--l); }
 .lampe[data-c="blanc"] { --c: #eef3f5; } .lampe[data-c="bleu"] { --c: #58a6ff; } .lampe[data-c="rouge"] { --c: #ff4a3c; } .lampe[data-c="ambre"] { --c: var(--right); } .lampe[data-c="vert"] { --c: var(--left); }
 .duo { flex: 1; min-width: 0; min-height: 0; display: flex; gap: var(--gou); }
-[data-face="liaison"] { --l: calc(var(--u) * 7.2); --g: var(--u); } [data-face="liaison"] .pan { display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); } [data-face="liaison"] .case-t { grid-template-rows: minmax(0, 1fr) var(--e); }
+#module .zones { --l: calc(var(--u) * 7.2); --g: var(--u); } #module .pan { display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); } #module .case-t { grid-template-rows: minmax(0, 1fr) var(--e); }
 
 /* le tracé : deux voies, y1 et y2, sur la première et la dernière rangée */
 .trace { --y1: calc(var(--l) / 2); --y2: calc(100% - var(--e) - var(--g) - var(--l) / 2); position: relative; flex: 1; min-height: 0; }
@@ -140,9 +167,6 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .lampe.sombre { --c: #2c3235; }
 .sombre .verre { background: radial-gradient(circle closest-side, #30373a, #23292b 62%, #171b1d); box-shadow: inset 0 0 0 max(1.5px, calc(var(--u) * .24)) #c24a3f; } .sombre:hover:not([aria-disabled="true"]) .verre { filter: brightness(1.2); }
 
-/* d'une rubrique à l'autre, les zones arrivent du côté de la touche ; l'intérieur s'éclaire quand la porte s'écarte */
-.zones[data-vers] .face .pan { animation: arrive .3s cubic-bezier(.2,.8,.3,1) backwards; } .zones[data-vers] .pan + .pan { animation-delay: .05s; } @keyframes arrive { from { opacity: 0; transform: translateX(calc(var(--u) * var(--cote, 6))); } } .zones[data-vers="conduite"] { --cote: -6; }
-
 /* ───────────── les fenêtres : une plaque de plus, posée devant ───────────── */
 .fenetre-service { width: min(440px, 100vw - 24px); margin: auto; padding: 24px; border: 0; border-radius: 12px; color: var(--grave); background: linear-gradient(170deg, var(--plaque-2), var(--plaque) 55%); box-shadow: 0 0 0 1px #000, inset 0 0 0 7px transparent, 0 0 0 7px #bfc4c5, 0 0 0 8px #6f7577, 0 30px 70px #000; }
 .fenetre-service::backdrop { background: rgba(8,10,11,.72); }
@@ -153,29 +177,29 @@ html { overflow: hidden auto; } body { overflow: clip; }   /* la porte ouverte d
 .secret { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; } .fenetre-service .actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 .fenetre-service .btn { min-height: 44px; padding: 0 18px; border-radius: 3px; background: linear-gradient(#f4f3ee, #cfd0cb); color: #101416; font: 700 14px/1 var(--texte); letter-spacing: .03em; box-shadow: 0 0 0 1px #000, inset 0 1px 0 #fff; } .fenetre-service .btn.trait { background: linear-gradient(#3a4144, #262b2e); color: var(--grave); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255,255,255,.2); } .fenetre-service .btn[aria-disabled] { opacity: .6; }
 
-/* ───────────── téléphone : les zones défilent, l'écran reste dessous ───────────── */
+/* ───────────── téléphone : une colonne ; si l'écran est trop petit, les zones défilent sous l'en-tête ───────────── */
 @media (orientation: portrait) {
-  .boite { --u: calc(100cqw / 62); --s: .82; --l: 62; --fx: -72; --fl: 86; --hg: 9.2; }
-  .terminal { --c: calc(100cqw / 62); --u: calc(var(--c) * var(--s) / .86); --mar: calc(var(--u) * 1.5); --bas: calc(var(--u) * 1.6); --t1: max(10px, calc(var(--u) * 1.65)); --t2: max(12px, calc(var(--u) * 2.1)); --t3: max(14px, calc(var(--u) * 2.4)); --l: calc(var(--u) * 7); --e: calc(var(--t1) + var(--u) * 1.3); --g: calc(var(--u) * .9); --h: max(42px, calc(var(--u) * 7.2)); left: calc(var(--c) * 2.05); top: calc(var(--c) * 2.5); grid-template: "tete" auto "zones" minmax(0, 1fr) "dit" calc(var(--u) * 6.6) / minmax(0, 1fr); }
+  .boite { --u: calc(100cqw / 62); --l: 62; --fx: -72; --fl: 86; --hg: 9.2; --bx: calc(var(--u) * 1.35); --flanc-v: calc(var(--u) * 5.4); --px: -13.95; --py: 42.33%; --pl: 6.96; --ph: 14.3%; } .film.du-volet, .ombre-volet { --l: 59.3; --fx: -69.3; --fl: 83.3; }
+  .gonds::before, .gonds::after { background-image: url("images/porte/haute-gond.webp"); }
+  .terminal { --c: calc(100cqw / 62); --u: calc(var(--c) * var(--s) / .86); --mar: calc(var(--u) * 1.4); --bas: calc(var(--u) * 1.1); --t1: max(10px, calc(var(--u) * 1.65)); --t2: max(12px, calc(var(--u) * 2.1)); --t3: max(14px, calc(var(--u) * 2.4)); --l: calc(var(--u) * 7); --e: calc(var(--t1) + var(--u) * 1.1); --g: calc(var(--u) * .7); --h: max(34px, calc(var(--u) * 6.1)); --lr: clamp(35px, calc(var(--u) * 6.5), 48px); }
   .caisse::before { inset: calc(var(--u) * .9); } .fond { inset: calc(var(--u) * 1.1); border-width: calc(var(--u) * 1.4) calc(var(--u) * .95) calc(var(--u) * 1.75); } .ombre-porte { inset: calc(var(--u) * 1.1); }
-  .terminal header { display: contents; } .titre { grid-area: tete; max-width: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; align-self: start; gap: calc(var(--u) * 1.4); margin-bottom: calc(var(--h) + var(--gou)); } .terminal h2 { font-size: calc(var(--u) * 2.8); }
-  .plaquettes { grid-area: tete; align-self: end; display: grid; } .plaquettes button { padding: 0; } .terminal .afficheur { grid-area: dit; height: auto; }
-  .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.5); pointer-events: auto; } .face { height: auto; min-height: 100%; display: flex; flex-direction: column; } .face .pan { display: contents; } .test { order: 2; } .zones[data-vers] .zone { animation: arrive .3s cubic-bezier(.2,.8,.3,1) backwards; }
-  .zone, .test, .validation { flex: 1 0 auto; } .zone h3 i { height: calc(var(--u) * 1.2); }
-  .trace { --l: calc(var(--u) * 6); flex: none; height: calc((var(--l) + var(--g) + var(--e)) * 2 + var(--u) * 2.4); } .fixe { --x: 58%; } :is(.place, .fixe, .rang) .onglet { padding-inline: calc(var(--u) * .6); }
-  .grille { grid-template: none; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: calc(var(--u) * 2.2); } .grille .case-t, .grille :is(#l-entry, #l-returnHome) { grid-area: auto; } .couple, .grille #l-timeoutS { grid-area: auto / 1 / auto / -1; } .couple { margin: 0 calc(var(--u) * 5) calc(var(--u) * -1); }
-  .terminal .selecteur { --d: var(--l); } .grille #l-entry { column-gap: calc(var(--u) * .9); } .roue { width: calc(var(--u) * 17); height: 44px; } .grille :is(#l-before, #l-after, #l-timeoutS) { grid-template-rows: 44px var(--e); } .levier { gap: calc(var(--u) * 1.4); }
-  .boite .retour { left: calc(var(--u) * -13.95); top: 42.33%; width: calc(var(--u) * 6.96); height: 14.3%; }
-  .champ-nom { margin-bottom: 0; } .fil { padding-block: calc(var(--u) * .6); } .fil span { width: calc(var(--u) * 12.4); } .duo { flex: 1 0 auto; } [data-face="liaison"] .case-t { grid-template-rows: var(--l) var(--e); }
+  .volet .loquet { height: calc(var(--u) * 17); --p: calc(var(--u) * .72); --l: calc(var(--u) * 3.8); } .volet .loquet::before { content: ""; position: absolute; inset: -12px -6px -12px -6px; }
+  .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.5); display: flex; flex-direction: column; } .zones .pan { display: contents; } .test { order: 2; }
+  .zone, .test, .validation { flex: 1 0 auto; } .zone h3 i { height: calc(var(--u) * 1.2); } .gravee { padding-inline: calc(var(--u) * 2.9); }
+  .trace { --l: calc(var(--u) * 6); flex: none; height: calc((var(--l) + var(--g) + var(--e)) * 2 + var(--u) * 1); } .fixe { --x: 58%; } :is(.place, .fixe, .rang) .onglet { padding-inline: calc(var(--u) * .6); }
+  .grille { grid-template-rows: none; row-gap: calc(var(--u) * .9); } .couple { margin: 0 calc(var(--u) * 2) calc(var(--u) * -.5); }
+  .terminal .selecteur { --d: var(--l); } .grille #l-entry { column-gap: calc(var(--u) * .7); } .roue { width: calc(var(--u) * 12.9); height: var(--lr); padding: calc(var(--u) * .4); gap: calc(var(--u) * .3); grid-template-columns: 1fr .85fr 1fr; } #t-timeoutS { grid-template-columns: 1fr 1.75fr 1fr; } #t-timeoutS output { font-size: max(12px, calc(var(--u) * 2.1)); } .grille :is(#l-before, #l-after, #l-timeoutS) { grid-template-rows: var(--lr) var(--e); } .levier { gap: calc(var(--u) * 1.1); }
+  .champ-nom { margin-bottom: 0; } .fil { padding-block: calc(var(--u) * .6); } .fil span { width: calc(var(--u) * 12.4); } .duo { flex: 1 0 auto; } #module .case-t { grid-template-rows: var(--l) var(--e); }
+  [data-pose="2"]:not(.simple) .retour { --px: -11.69; --py: calc(var(--bx) + (100% - var(--bx) * 2) * .353); --pl: 6.36; --ph: calc((100% - var(--bx) * 2) * .1235); }
 }
-/* téléphone couché : les zones défilent aussi, les légendes gardent leur taille */
+/* téléphone couché : les légendes gardent leur taille */
 @media (orientation: landscape) and (max-height: 520px) {
-  .terminal { --t1: 10px; --t2: 11.5px; --t3: 14px; --l: 30px; --g: 5px; --e: 17px; --mar: 8px; --bas: 7px; } .terminal header { gap: var(--gou); } .plaquettes button { padding: 0 8px; letter-spacing: .03em; } .plaquettes button::before { content: none; }
-  .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.3); } .face { height: auto; min-height: 100%; } .zone, .duo, .test, .validation { flex: 1 0 auto; } .trace { flex: none; height: 118px; } :is(.rang, .place, .fixe) .onglet { letter-spacing: 0; padding-inline: 3px; } .rang .onglet { font-size: 9.5px; }
-  .grille { grid-template: none; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 11px; } .grille .case-t, .grille :is(#l-entry, #l-returnHome) { grid-area: auto; } .couple, .grille #l-timeoutS { grid-area: auto / 1 / auto / -1; } .couple { margin: 0 24px -5px; } .roue { width: 84px; } .levier { gap: 8px; } #l-returnHome .onglet { letter-spacing: 0; padding-inline: 3px; } [data-face="liaison"] .case-t { grid-template-rows: var(--l) var(--e); }
+  .terminal { --t1: 10px; --t2: 11.5px; --t3: 14px; --l: 30px; --g: 5px; --e: 17px; --mar: 8px; --bas: 7px; } .gravee { padding-inline: calc(var(--u) * 2.9); }
+  .zones { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: calc(var(--u) * 1.3); height: 100%; } .zone, .duo, .test, .validation { flex: 1 0 auto; } .trace { flex: 1 0 118px; } :is(.rang, .place, .fixe) .onglet { letter-spacing: 0; padding-inline: 3px; } .rang .onglet { font-size: 9.5px; }
+  .roue { width: 84px; } .levier { gap: 8px; } #l-returnHome .onglet { letter-spacing: 0; padding-inline: 3px; } #module .case-t { grid-template-rows: var(--l) var(--e); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .levier b::before, .levier b::after, .retour img { transition: none; } .zones[data-vers] .face .pan, .zones[data-vers] .zone { animation: none; }
+  .levier b::before, .levier b::after, .retour img, .revers::before { transition: none; }
   /* sans clignotement : une veilleuse, cerclée de blanc */
   .terminal .lampe.lent .verre::before { animation: none; opacity: .5; } .terminal .lampe.lent::after { opacity: 1; background: #fff; }
 }

@@ -3,7 +3,8 @@
 // Lance trois choses :
 //   - un serveur de messages (MQTT, port 1883), ouvert au réseau de la maison
 //     pour les modules, avec contrôle de leur code d'appairage ;
-//   - un serveur web (port 8080), réservé à ce PC : la page du banc et le pupitre ;
+//   - un serveur web (port 8080), réservé à ce PC : la page du banc, le poste de
+//     conduite et le pupitre ;
 //   - un petit serveur (port 8081), ouvert au réseau, qui ne sert que le
 //     programme des modules, pour leurs mises à jour.
 //
@@ -29,12 +30,13 @@ const BANC = process.env.MC_BANC === '1' || process.argv.includes('--banc');
 const BANC_PASSE = process.env.MC_BANC_PASSE || 'banc';
 
 const RACINE = path.join(__dirname, '..', '..');
-const PUPITRE = path.join(__dirname, '..', 'pupitre');
-const TROIS = path.join(__dirname, 'node_modules', 'three');
+// Les dossiers servis en entier : premier morceau de l'adresse -> dossier.
+const DOSSIERS = { pupitre: path.join(__dirname, '..', 'pupitre'), poste: path.join(__dirname, '..', 'poste'), three: path.join(__dirname, 'node_modules', 'three') };
 const FIRMWARE = process.env.MC_FIRMWARE || path.join(RACINE, '.pio', 'build', 'devkit', 'firmware.bin');
 
 const donnees = new Donnees(process.env.MC_DONNEES || path.join(__dirname, 'donnees.json'));
-const modules = new Map();     // identifiant -> { status, state, config }
+const LANCE = Date.now();      // heure du lancement, donnée aux pages
+const modules = new Map();     // identifiant -> { status, state, config, suivi }
 const aOublier = new Set();
 const pages = new Set();       // les flux ouverts : { res, adresse }
 
@@ -89,7 +91,28 @@ function ecritFlux(p, texte) {
   // Une page qui ne lit plus ne doit pas remplir la mémoire du banc.
   if (!p.res.write(texte) && p.res.writableLength > FLUX_RETARD_MAX) p.res.destroy();
 }
-setInterval(() => { for (const p of pages) ecritFlux(p, ': ping\n\n'); }, 15000).unref();
+// Un événement nommé, pas un commentaire : une page peut ainsi voir que la liaison vit.
+setInterval(() => { for (const p of pages) ecritFlux(p, 'event: ping\ndata: {}\n\n'); }, 15000).unref();
+
+// Depuis quand : le poste de conduite en a besoin après un rechargement. Heures de ce PC, en ms.
+// Gardé en mémoire seulement : un nouveau lancement repart de zéro.
+function suis(mod, sujet, c, t) {
+  const s = mod.suivi, depuis = (cle, vrai) => { if (!vrai) delete s[cle]; else s[cle] ??= t; };
+  if (sujet === 'status' && (!mod.status || !!mod.status.online !== !!c.online)) s.liaison = t;
+  if (sujet === 'state') {
+    depuis('arret', c.stopped);
+    depuis('train', c.train || c.inside);
+    depuis('attente', c.waitingFirstPass);
+    if (!mod.state || c.position !== mod.state.position) s.voie = t;
+    if (mod.state && c.trainCount > mod.state.trainCount) s.passage = t;
+  }
+  if (sujet === 'event') {
+    if (c.event === 'sequence_timeout') s.abandon = t;
+    if (c.event === 'sequence_started') delete s.abandon;
+    if (c.event === 'sensor_missing') s.detecteur2 = t;
+    if (c.event === 'train_pass' && c.direction) delete s.detecteur2;
+  }
+}
 
 const fiche = (id, m) => ({ ...m, ...(donnees.nom(id) && { nom: donnees.nom(id) }) });
 
@@ -216,14 +239,16 @@ function surMessage(packet) {
   let mod = modules.get(id);
   if (!mod) {
     if (sujet === 'cmd' || modules.size >= MODULES_MAX) return;
-    modules.set(id, mod = { status: null, state: null, config: null });
+    modules.set(id, mod = { status: null, state: null, config: null, suivi: {} });
     // Les pages déjà ouvertes ne connaissent pas encore son nom.
     if (donnees.nom(id)) diffuse({ id, sujet: 'nom', contenu: { nom: donnees.nom(id) }, heure: Date.now() });
   }
+  const heure = Date.now();
+  suis(mod, sujet, contenu, heure);
   if (sujet === 'status' || sujet === 'state' || sujet === 'config') mod[sujet] = contenu;
   // Le mot de passe du Wi-Fi et le code ne sont jamais renvoyés vers les pages.
   if (sujet === 'cmd') contenu = { ...contenu, ...(contenu.pass !== undefined && { pass: '•••' }), ...(contenu.code !== undefined && { code: '•••' }) };
-  diffuse({ id, sujet, contenu, heure: Date.now() });
+  diffuse({ id, sujet, contenu, heure, suivi: mod.suivi });
 }
 
 // Relié, et abonné à ses ordres : sinon l'ordre se perdrait sans bruit.
@@ -394,7 +419,7 @@ function flux(req, res) {
   res.on('close', () => pages.delete(p));
   res.on('error', () => pages.delete(p));
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
-  ecritFlux(p, `data: ${JSON.stringify({ depart: Object.fromEntries([...modules].map(([id, m]) => [id, fiche(id, m)])) })}\n\n`);
+  ecritFlux(p, `data: ${JSON.stringify({ depart: Object.fromEntries([...modules].map(([id, m]) => [id, fiche(id, m)])), connus: donnees.liste().map(id => ({ id, nom: donnees.nom(id) })), maintenant: Date.now(), lance: LANCE })}\n\n`);
 }
 
 function envoieFirmware(req, res) {
@@ -435,13 +460,13 @@ async function envoieFichier(res, fichier, { page = false, garde = false } = {})
 }
 
 function fichiers(req, res, chemin) {
-  const trois = chemin.startsWith('/three/');
+  const dossier = chemin.split('/')[1], trois = dossier === 'three';
   let rel;
-  try { rel = decodeURIComponent(chemin.slice(trois ? 7 : 9)); } catch { return erreur(res, 400, 'adresse'); }
+  try { rel = decodeURIComponent(chemin.slice(dossier.length + 2)); } catch { return erreur(res, 400, 'adresse'); }
   if (!trois && rel === '') rel = 'index.html';
-  // De three, seulement ce que le pupitre charge.
+  // De three, seulement ce que la vue 3D charge.
   if (trois && !/^(build\/three\.module(\.min)?\.js|examples\/jsm\/[\w./-]+\.js)$/.test(rel)) return erreur(res, 404, 'introuvable');
-  const fichier = cheminSur(trois ? TROIS : PUPITRE, rel);
+  const fichier = cheminSur(DOSSIERS[dossier], rel);
   if (!fichier) return erreur(res, 404, 'introuvable');
   return envoieFichier(res, fichier, { page: /\.html$/i.test(fichier), garde: trois || /\.(glb|bin|ttf|woff2)$/i.test(fichier) });
 }
@@ -453,6 +478,7 @@ const ROUTES = new Map(Object.entries({
   '/index.html': { GET: local('page.html') },
   '/page.js': { GET: local('page.js') },
   '/pupitre': { GET: (req, res) => { res.writeHead(302, { Location: '/pupitre/' }); res.end(); } },
+  '/poste': { GET: (req, res) => { res.writeHead(302, { Location: '/poste/' }); res.end(); } },
   '/flux': { GET: flux },
   '/infos': { GET: infos },
   '/ordre': { POST: ordre },
@@ -468,7 +494,7 @@ const garde = G.creeGarde(hotes);
 function traite(req, res) {
   if (!garde(req, res)) return;
   const chemin = req.url.split('?')[0];
-  const route = ROUTES.get(chemin) || (/^\/(pupitre|three)\//.test(chemin) ? { GET: (q, r) => fichiers(q, r, chemin) } : null);
+  const route = ROUTES.get(chemin) || (/^\/(pupitre|poste|three)\//.test(chemin) ? { GET: (q, r) => fichiers(q, r, chemin) } : null);
   if (!route) return erreur(res, 404, 'introuvable');
   if (!Object.hasOwn(route, req.method)) {
     res.setHeader('Allow', Object.keys(route).join(', '));
@@ -529,6 +555,7 @@ async function main() {
   if (!ouvert) await ecoute(creeWeb(traite, 256), WEB_PORT, '::1', { quoi: 'Pages (IPv6)', facultatif: true });
 
   console.log(`Page du banc      : http://localhost:${WEB_PORT}`);
+  console.log(`Poste de conduite : http://localhost:${WEB_PORT}/poste/`);
   console.log(`Pupitre           : http://localhost:${WEB_PORT}/pupitre/`);
   console.log(`Serveur de messages : port ${MQTT_PORT}`);
   console.log(`Mises à jour      : port ${FIRMWARE_PORT}`);

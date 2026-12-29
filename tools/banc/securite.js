@@ -271,7 +271,8 @@ async function principaux() {
 
   await essai(12, 'Sortir du dossier servi', async () => {
     for (const chemin of ['/pupitre/..%2fbanc%2fserveur.js', '/pupitre/..%5cbanc%5cserveur.js', '/pupitre/%2e%2e/banc/serveur.js', '/pupitre/../banc/serveur.js', '/pupitre/../banc/donnees.json', '/three/..%2faedes%2fpackage.json', '/three/package.json', '/three/src/Three.js',
-      '/pupitre/%00', '/pupitre/index.html%00.js', '/pupitrefoo', '/pupitre/index.html::$DATA', '/pupitre/index.html%3A%3A%24DATA', '/pupitre/README.md', '/pupitre/C:%5cWindows%5cwin.ini', '/pupitre/.git/config.json', '/pupitre//index.html', '/serveur.js', '/donnees.json']) {
+      '/pupitre/%00', '/pupitre/index.html%00.js', '/pupitrefoo', '/pupitre/index.html::$DATA', '/pupitre/index.html%3A%3A%24DATA', '/pupitre/README.md', '/pupitre/C:%5cWindows%5cwin.ini', '/pupitre/.git/config.json', '/pupitre//index.html', '/serveur.js', '/donnees.json',
+      '/poste/..%2fbanc%2fserveur.js', '/poste/..%5cbanc%5cserveur.js', '/poste/%2e%2e/banc/donnees.json', '/poste/vues/..%2f..%2fbanc%2fserveur.js', '/postefoo', '/poste/README.md', '/poste/%00', '/poste/index.html::$DATA', '/constructor/index.html']) {
       const r = await requete({ chemin });
       verifie(`${chemin} : ${r.statut}`, (r.statut === 400 || r.statut === 404) && !/require\(|"version"|<html|\[fonts\]/.test(r.texte), r);
     }
@@ -332,13 +333,18 @@ async function principaux() {
   });
 
   await essai(16, 'En-tetes de protection', async () => {
-    for (const [quoi, q] of [['/pupitre/', { chemin: '/pupitre/' }], ['un fichier du pupitre', { chemin: '/pupitre/scene.js' }], ['/', { chemin: '/' }], ['/page.js', { chemin: '/page.js' }], ['/infos', { chemin: '/infos' }], ['404', { chemin: '/rien' }], ['403', { chemin: '/infos', entetes: { Origin: 'https://evil.example' } }], ['421', { chemin: '/', entetes: { Host: 'evil.example' } }]]) {
+    for (const [quoi, q] of [['/pupitre/', { chemin: '/pupitre/' }], ['un fichier du pupitre', { chemin: '/pupitre/scene.js' }], ['/poste/', { chemin: '/poste/' }], ['un fichier du poste', { chemin: '/poste/vues/file.js' }], ['/', { chemin: '/' }], ['/page.js', { chemin: '/page.js' }], ['/infos', { chemin: '/infos' }], ['404', { chemin: '/rien' }], ['403', { chemin: '/infos', entetes: { Origin: 'https://evil.example' } }], ['421', { chemin: '/', entetes: { Host: 'evil.example' } }]]) {
       const { entetes: h = {} } = await requete(q), csp = h['content-security-policy'] || '', scripts = /script-src ([^;]*)/.exec(csp)?.[1] || '';
       verifie(`${quoi} : complets`, csp.startsWith("default-src 'none'") && csp.includes("frame-ancestors 'none'") && csp.includes("base-uri 'none'") && scripts.startsWith("'self'") && !/unsafe|\*|http/.test(scripts)
         && h['x-content-type-options'] === 'nosniff' && h['x-frame-options'] === 'DENY' && h['referrer-policy'] === 'no-referrer' && h['cross-origin-resource-policy'] === 'same-origin' && h['cross-origin-opener-policy'] === 'same-origin' && !!h['permissions-policy'] && !h['access-control-allow-origin'], h);
     }
-    const p = await requete({ chemin: '/pupitre/' }), carte = /<script type="importmap">([\s\S]*?)<\/script>/.exec(p.texte);
-    if (carte) verifie('la carte des modules du pupitre est autorisee par son empreinte', p.entetes['content-security-policy'].includes(`'sha256-${crypto.createHash('sha256').update(carte[1].replace(/\r\n?/g, '\n')).digest('base64')}'`));
+    for (const dossier of ['pupitre', 'poste']) {
+      const p = await requete({ chemin: `/${dossier}/` }), carte = /<script type="importmap">([\s\S]*?)<\/script>/.exec(p.texte);
+      if (carte) verifie(`la carte des modules du ${dossier} est autorisee par son empreinte`, p.entetes['content-security-policy'].includes(`'sha256-${crypto.createHash('sha256').update(carte[1].replace(/\r\n?/g, '\n')).digest('base64')}'`));
+    }
+    const poste_ = (await requete({ chemin: '/poste/' })).texte, vers = await requete({ chemin: '/poste' });
+    verifie('poste : aucun script ecrit dans la page, sauf la carte des modules', !/<script(?![^>]*\b(?:src=|type="importmap"))/i.test(poste_) && !/<[^>]+\son\w+\s*=/i.test(poste_));
+    verifie('/poste mene a /poste/', vers.statut === 302 && vers.entetes.location === '/poste/', vers);
     const page = (await requete({ chemin: '/' })).texte, js = (await requete({ chemin: '/page.js' })).texte;
     verifie('page du banc : aucun script ecrit dans la page', !/<script(?![^>]*\bsrc=)/i.test(page) && !/\son\w+\s*=/i.test(page) && !/\son(click|change|input|load|error)\s*=\s*["']/i.test(js));
     verifie('page du banc : aucun mot de passe garde par le navigateur', !/localStorage\.setItem|sessionStorage/.test(js) && js.includes("localStorage.removeItem('mc-wifi')"));
@@ -569,6 +575,8 @@ async function relance() {
     verifie('un module deja connu n\'est jamais freine', (await Promise.all(Array.from({ length: 12 }, () => frappe('MC-ST-0000A9', CODE, '127.0.0.1')))).every(x => x === 0 || x === 'coupe') && await frappe('MC-ST-0000A9', CODE, '127.0.0.1') === 0);
     const liste = await requete({ chemin: '/module/connus' });
     verifie('la liste montre les inventes, qu\'aucune page ne connait', liste.statut === 200 && liste.json.max === MODULES_MAX && pris.every(id => liste.json.modules.some(m => m.id === id && m.enLigne === false)) && pris.every(id => !(id in f.depart)), liste.texte);
+    const g = await flux(), dits = g.messages[0].connus;
+    verifie('le premier message de la page les nomme aussi, sans empreinte ni adresse', Array.isArray(dits) && dits.length === liste.json.modules.length && pris.every(id => dits.some(m => m.id === id)) && dits.every(m => cles(m) === 'id,nom'), dits); g.ferme();
     verifie('... qui est en ligne, et aucune empreinte', liste.json.modules.find(m => m.id === 'MC-ST-0000A7')?.enLigne === true && liste.json.modules.every(m => cles(m) === 'enLigne,id,nom'), liste.texte);
     const avant = connu.recus.length, x = await poste('/module/retirer', { id: 'MC-ST-0000A7' });
     verifie('retirer un module en ligne : 409, il garde son code', x.statut === 409 && x.json.erreur === 'en_ligne' && fs.readFileSync(DONNEES, 'utf8').includes('MC-ST-0000A7'), x);
@@ -593,6 +601,26 @@ async function relance() {
     await lance({});
     verifie('deux cents retenus : un nouveau est refuse, un ancien passe', await frappe('MC-ST-0000B9', CODE, '127.0.0.1') === 5 && await frappe('MC-ST-ABCDEF', CODE, '127.0.0.1') === 0);
     verifie('un invente retire sans son code : le nouveau est accepte', (await poste('/module/retirer', { id: 'MC-ST-F00000' })).statut === 200 && await frappe('MC-ST-0000B9', CODE, '127.0.0.1') === 0);
+  });
+
+  await essai(30, 'Depuis quand : ce que le serveur retient pour le poste', async () => {
+    const id = 'MC-ST-ABCDEF', c = await module_(id), f = await flux(), t0 = f.messages[0];
+    verifie('heure du serveur et heure du lancement donnees a la page', Number.isFinite(t0.maintenant) && Number.isFinite(t0.lance) && t0.lance <= t0.maintenant, Object.keys(t0));
+    const avant = f.depart[id]?.suivi?.liaison;
+    verifie('chaque module dit depuis quand il est la', Number.isFinite(avant), f.depart[id]);
+    c.publish(`mc/v1/${id}/state`, JSON.stringify({ position: 'left', moving: false, stopped: true, trainCount: 3 }), { retain: true, qos: 1 });
+    const dit = await jusqua(() => f.messages.some(x => x.id === id && x.sujet === 'state' && Number.isFinite(x.suivi?.arret)));
+    verifie('un arret porte son heure', dit, f.messages.at(-1));
+    c.publish(`mc/v1/${id}/state`, JSON.stringify({ position: 'left', moving: false, stopped: false, trainCount: 4 }), { retain: true, qos: 1 });
+    const fini = await jusqua(() => f.messages.some(x => x.id === id && x.contenu.trainCount === 4 && !('arret' in x.suivi) && Number.isFinite(x.suivi.passage)));
+    verifie('rearme : l\'heure s\'efface, le passage est note', fini, f.messages.at(-1));
+    c.end(true);
+    const parti = await jusqua(() => f.messages.some(x => x.id === id && x.sujet === 'status' && x.contenu.online === false && x.suivi.liaison > avant));
+    verifie('coupe : l\'heure de la liaison change', parti, f.messages.at(-1));
+    const g = await flux();
+    verifie('une nouvelle page retrouve cette heure', g.depart[id]?.suivi?.liaison > avant, g.depart[id]);
+    verifie('le suivi ne contient que des heures', Object.values(g.depart).every(x => Object.values(x.suivi || {}).every(Number.isFinite)), g.depart);
+    f.ferme(); g.ferme();
   });
 }
 

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MicroCoaster · pupitre Switch Track</title>
+<title>MicroCoaster · modules</title>
+<link rel="icon" href="data:,">
 <script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
 <style>
   /* Même identité que la documentation MicroCoaster : sombre, blanc chaud, un seul accent. */
@@ -15,81 +16,101 @@
     --line: #2a2c30; --line-strong: #3c3f44; --line-control: #686c72;
     --text: #f3efe8; --muted: #b6b0a6; --faint: #8a857d; --btn: #f3efe8; --btn-ink: #131416;
     --accent: #cd9d67; --accent-text: #e3b680; --accent-soft: rgba(205, 157, 103, .14); --accent-line: rgba(205, 157, 103, .4);
-    --ok: #6fd3a0; --danger: #ff8a80; --warn: #e8aa4e; --info: #8ab4f0; --rouge: #e5352b;
+    --ok: #6fd3a0; --danger: #ff8a80; --warn: #e8aa4e; --rouge: #d92d23;
     --display: "Bricolage Grotesque", "Instrument Sans", sans-serif; --font: "Instrument Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
     --ease: cubic-bezier(.16, 1, .3, 1);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 500 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
   button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
   :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
   .micro { font: 600 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
-
   body { display: grid; grid-template-rows: auto 1fr; }
-  header { display: flex; align-items: center; gap: 20px; padding: 14px 24px; background: var(--ink); border-bottom: 1px solid var(--line); }
-  .marque img { height: 22px; display: block; }
-  .marque span { display: block; margin-top: 5px; font: 600 10px var(--mono); letter-spacing: .3em; color: var(--accent-text); }
-  .module { padding-left: 20px; border-left: 1px solid var(--line); }
-  .module b { display: block; font: 600 17px var(--display); letter-spacing: -.01em; }
-  .module span, .module select { font: 500 11px var(--mono); color: var(--faint); letter-spacing: .04em; }
-  .module select { background: none; border: 0; padding: 0; }
-  header .droite { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-  .pilule { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: none; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--text); transition: border-color .15s, background .15s; }
-  button.pilule:hover, a.pilule:hover { border-color: var(--line-control); background: var(--raised); }
-  .pilule i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
-  .pilule.ok i { background: var(--ok); box-shadow: 0 0 0 4px rgba(111, 211, 160, .14); }
-  .pilule svg { width: 16px; height: 16px; }
-  [hidden] { display: none !important; }
 
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 20px; padding: 20px 24px 24px; min-height: 0; }
-  @media (max-width: 1040px) { body { display: block; } main { grid-template-columns: 1fr; padding: 12px; } header { padding: 12px; gap: 12px; flex-wrap: wrap; } .ecran { height: 46vh; min-height: 300px; } }
+  /* ---------- en-tête ---------- */
+  .tete { display: flex; align-items: center; gap: 18px; padding: 0 24px; height: 60px; border-bottom: 1px solid var(--line); background: var(--ink); }
+  .tete img { height: 13px; display: block; }
+  .fil { display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0; }
+  .fil a { color: var(--muted); } .fil a:hover { color: var(--text); }
+  .fil i { color: var(--line-control); font-style: normal; }
+  .fil small { font: 500 12px var(--mono); color: var(--faint); letter-spacing: .04em; margin-left: 4px; }
+  .droite { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .pilule { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: none; font-weight: 600; font-size: 14px; white-space: nowrap; transition: background .15s, border-color .15s; }
+  a.pilule:hover, button.pilule:hover:not(:disabled) { background: var(--raised); border-color: var(--line-control); }
+  .pilule:disabled { opacity: .4; cursor: not-allowed; }
+  .pilule.plein { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+  .pilule.plein:hover:not(:disabled) { background: #fff; }
+  .pilule.rouge { border-color: rgba(255, 138, 128, .45); color: var(--danger); }
+  .pilule.rouge:hover:not(:disabled) { background: rgba(255, 138, 128, .1); border-color: var(--danger); }
+  .lien i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .lien.ok i { background: var(--ok); box-shadow: 0 0 0 3px rgba(111, 211, 160, .18); }
 
-  /* ---------- la maquette ---------- */
-  .ecran { position: relative; border-radius: 20px; overflow: hidden; background: #F1F1F0; border: 1px solid var(--line-strong); min-height: 440px; }
-  .ecran canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; transition: filter .4s; }
-  .ecran canvas:active { cursor: grabbing; }
-  .ecran.hors canvas { filter: grayscale(1) brightness(.7); }
-  .vues { position: absolute; left: 16px; top: 16px; display: flex; padding: 4px; gap: 2px; border-radius: 999px; background: rgba(14, 15, 17, .82); backdrop-filter: blur(10px); }
-  .vues button { border: 0; background: none; height: 32px; padding: 0 14px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--muted); transition: all .15s; }
-  .vues button:hover { color: var(--text); }
-  .vues button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
-  .table-dit { position: absolute; left: 16px; bottom: 16px; padding: 10px 16px; border-radius: 14px; background: rgba(14, 15, 17, .82); backdrop-filter: blur(10px); }
-  .table-dit b { display: block; font: 600 20px var(--display); margin-top: 2px; }
-  .charge { position: absolute; inset: 0; display: grid; place-items: center; background: var(--surface); text-align: center; transition: opacity .5s; }
+  /* ---------- page Modules ---------- */
+  .modules { overflow: auto; padding: 34px 24px 48px; }
+  .modules > div { max-width: 1240px; margin: 0 auto; }
+  .m-tete { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .m-tete h1 { font: 600 34px/1 var(--display); letter-spacing: -.02em; margin: 0 0 6px; }
+  .m-tete p { margin: 0; color: var(--muted); }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .mod { display: grid; gap: 14px; padding: 18px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); transition: border-color .15s; }
+  .mod:hover { border-color: var(--line-strong); }
+  .mod-haut { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+  .mod-haut b { display: block; font: 600 20px/1.2 var(--display); }
+  .mod-haut small { font: 500 12px var(--mono); color: var(--faint); }
+  .mod-haut .pt { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); margin-top: 8px; flex: none; }
+  .mod.ok .pt { background: var(--ok); box-shadow: 0 0 0 3px rgba(111, 211, 160, .18); }
+  .mod-etat { color: var(--muted); font-size: 14px; min-height: 21px; }
+  .mod.alerte .mod-etat { color: var(--danger); } .mod.attention .mod-etat { color: var(--accent-text); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 999px; background: var(--ink); border: 1px solid var(--line); }
+  .duo button { height: 40px; border: 0; border-radius: 999px; background: none; font: 700 13px var(--mono); letter-spacing: .14em; color: var(--muted); transition: background .15s, color .15s; }
+  .duo button:hover:not(:disabled) { background: var(--raised); color: var(--text); }
+  .duo button.la, .duo button.la:hover:not(:disabled) { background: var(--btn); color: var(--btn-ink); }
+  .duo button.vers { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent-text); animation: pouls .7s ease-in-out infinite alternate; }
+  .duo button:disabled { cursor: not-allowed; opacity: .45; } .duo button.la:disabled { opacity: .7; }
+  @keyframes pouls { to { box-shadow: inset 0 0 0 1.5px transparent; } }
+  .mod-bas { display: flex; gap: 8px; }
+  .mod-bas .pilule { flex: 1; justify-content: center; }
+  .mod-bas .rouge { flex: none; }
+  .ajout { display: grid; place-items: center; min-height: 200px; border-radius: 20px; border: 1px dashed var(--line-strong); color: var(--muted); font-weight: 600; transition: border-color .15s, color .15s; }
+  .ajout:hover { border-color: var(--line-control); color: var(--text); }
+
+  /* ---------- pupitre d'un module : tout sur un écran ---------- */
+  .pupitre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 1500px; width: 100%; margin: 0 auto; gap: 16px; padding: 16px 24px 20px; min-height: 0; }
+  .gauche { display: grid; grid-template-rows: minmax(190px, 44%) minmax(0, 1fr); gap: 16px; min-height: 0; min-width: 0; }
+  .vue { position: relative; border-radius: 20px; overflow: hidden; background: #d9d9d8; border: 1px solid var(--line); }
+  .vue canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: filter .3s; }
+  .vue.hors canvas { filter: grayscale(1) brightness(.8); }
+  .etat { position: absolute; left: 14px; top: 14px; padding: 10px 16px 11px; border-radius: 14px; background: rgba(8, 9, 10, .88); backdrop-filter: blur(6px); }
+  .etat b { display: block; font: 600 22px/1.15 var(--display); letter-spacing: -.01em; }
+  .etat span { display: block; font-size: 13.5px; color: var(--muted); }
+  .etat span:empty { display: none; }
+  .etat.attention b { color: var(--accent-text); } .etat.alerte b { color: var(--danger); } .etat.eteint b { color: var(--muted); }
+  .repere { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .repere .pt { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #131416; border: 2.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  .repere .nom { position: absolute; left: 0; bottom: 16px; transform: translateX(-50%); white-space: nowrap; padding: 3px 10px; border-radius: 999px; background: #131416; color: var(--text); font-size: 12.5px; font-weight: 600; }
+  .repere.bas .nom { bottom: auto; top: 16px; }
+  .repere.bord .nom { transform: translateX(-100%); margin-left: 8px; }
+  .repere.det2 .pt { background: var(--accent); }
+  .repere.actif .pt { background: #2fe27a; box-shadow: 0 0 0 5px rgba(47, 226, 122, .35); }
+  .repere.actif .nom { background: #12783f; }
+  .bandeau { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 18px; border-radius: 14px; background: var(--rouge); color: #fff; box-shadow: 0 10px 30px rgba(120, 10, 5, .45); }
+  .bandeau b { display: block; font: 600 18px/1.2 var(--display); } .bandeau span { font-size: 13.5px; opacity: .9; }
+  .bandeau button { height: 40px; padding: 0 20px; border-radius: 999px; border: 0; background: #fff; color: #7a0d07; font-weight: 700; }
+  .bandeau button:hover { background: #ffe9e6; }
+  .vue.arret { border-color: var(--rouge); box-shadow: 0 0 0 1px var(--rouge); }
+  .charge { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: #d9d9d8; color: #131416; transition: opacity .4s; }
   .charge.fini { opacity: 0; pointer-events: none; }
-  .charge b { display: block; font: 600 24px var(--display); margin-bottom: 8px; }
-  .charge .barre { width: 200px; height: 2px; background: var(--line); margin: 18px auto 0; overflow: hidden; border-radius: 2px; }
-  .charge .barre i { display: block; width: 40%; height: 100%; background: var(--accent); animation: file 1.2s infinite ease-in-out; }
-  @keyframes file { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
-  /* repères posés sur la maquette */
-  .repere { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
-  .repere .pt { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--btn); box-shadow: 0 0 0 3px rgba(14, 15, 17, .85); transition: background .15s, box-shadow .15s; }
-  .repere .fil { position: absolute; left: -.5px; bottom: 6px; width: 1px; height: 30px; background: rgba(14, 15, 17, .85); }
-  .repere .nom { position: absolute; left: 0; bottom: 36px; transform: translateX(-16px); white-space: nowrap; background: rgba(14, 15, 17, .9); color: var(--text); font-weight: 600; font-size: 12.5px; padding: 5px 11px; border-radius: 999px; transition: background .15s, color .15s; }
-  .repere .nom small { font-weight: 500; font-size: 12px; color: var(--muted); margin-left: 6px; }
-  .repere.actif .pt { background: var(--ok); box-shadow: 0 0 0 3px rgba(14, 15, 17, .85), 0 0 0 9px rgba(111, 211, 160, .35); }
-  .repere.actif .nom { background: var(--ok); color: var(--btn-ink); } .repere.actif .nom small { color: #1d4a35; }
-  .repere.table { display: none; }
+  .charge b { display: block; font: 600 17px var(--display); } .charge .micro { color: #5a5c60; }
 
-  /* ---------- la colonne de conduite ---------- */
-  .colonne { display: grid; gap: 14px; align-content: start; }
-  .carte { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; }
-  #c-stop { padding: 14px 20px; }
-  .etat h1 { font: 600 32px/1.1 var(--display); letter-spacing: -.02em; margin: 6px 0 4px; }
-  .etat p { margin: 0; color: var(--muted); min-height: 22px; }
-  .etat.alerte h1 { color: var(--danger); } .etat.attention h1 { color: var(--warn); } .etat.eteint h1 { color: var(--faint); }
-  .puces { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
-  .puce { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px; border-radius: 999px; background: var(--raised); font-size: 13px; font-weight: 600; color: var(--muted); }
-  .puce i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .puce.train { color: var(--text); } .puce.seq { color: var(--info); } .puce.def { color: var(--danger); }
-  .puce[hidden] { display: none; }
-
-  /* ---------- les boutons : de vrais organes de pupitre, dessinés proprement ---------- */
-  .platine { padding: 18px 20px 18px; background: linear-gradient(180deg, #1b1c1f, #141517); }
-  .rangee { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; justify-items: center; margin-top: 16px; }
-  .poste { display: grid; justify-items: center; gap: 12px; }
+  /* la platine des commandes */
+  .platine { display: grid; grid-template-columns: 1fr 1fr 1.15fr; grid-template-rows: 1fr 1fr; align-items: center; justify-items: center; gap: 10px 12px; padding: 18px 20px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(180deg, #1b1c1f, #141517); }
+  .poste { display: grid; justify-items: center; gap: 10px; }
+  .sep { display: none; }
+  .platine .coup { grid-column: 3; grid-row: 1 / 3; }
   /* collerette chromée + lentille lumineuse */
-  .bp { --d: 96px; position: relative; width: var(--d); height: var(--d); border: 0; padding: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; }
+  .bp { --d: 88px; position: relative; width: var(--d); height: var(--d); border: 0; padding: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; }
   .bp .col { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 215deg, #fbfbf9, #9a9b9e 9%, #ececea 22%, #606164 38%, #cfcfcd 52%, #6c6d70 66%, #e6e6e3 80%, #8b8c8f 91%, #fbfbf9); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 12px 24px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.7); }
   .bp .col::after { content: ""; position: absolute; inset: 9%; border-radius: 50%; background: #060607; box-shadow: inset 0 2px 5px #000, 0 1px 0 rgba(255,255,255,.35); }
   .bp .len { position: absolute; inset: 13.5%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 115%, color-mix(in srgb, var(--c) 46%, #000) 0%, color-mix(in srgb, var(--c) 17%, #050505) 62%, color-mix(in srgb, var(--c) 9%, #020202) 100%); box-shadow: inset 0 -7px 12px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(0,0,0,.6); transition: transform .07s, background .18s, box-shadow .18s; }
@@ -100,55 +121,56 @@
   .bp.clignote .len { animation: clign .34s steps(2, jump-none) infinite; }
   @keyframes clign { from { filter: brightness(1); } to { filter: brightness(.3); } }
   .bp:disabled { cursor: not-allowed; } .bp:disabled .len { filter: saturate(.35) brightness(.7); }
-  .bp.petit { --d: 84px; }
+  
   /* étiquette gravée */
   .plaque { min-width: 104px; padding: 6px 10px 7px; text-align: center; border-radius: 5px; background: #08090a; border: 1px solid #34363a; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
   .plaque b { display: block; font: 700 13px var(--mono); letter-spacing: .16em; }
-  .plaque span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
   /* sélecteur à manette */
-  .sel { position: relative; width: 84px; height: 84px; border: 0; padding: 0; border-radius: 50%; background: none; }
+  .sel { position: relative; width: 88px; height: 88px; border: 0; padding: 0; border-radius: 50%; background: none; }
   .sel .col { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 215deg, #fbfbf9, #9a9b9e 9%, #ececea 22%, #606164 38%, #cfcfcd 52%, #6c6d70 66%, #e6e6e3 80%, #8b8c8f 91%, #fbfbf9); box-shadow: 0 12px 24px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.7); }
   .sel .man { position: absolute; inset: 11%; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #3a3b3e, #141516 68%); box-shadow: inset 0 0 0 1.5px #000, inset 0 2px 3px rgba(255,255,255,.12); transform: rotate(-42deg); transition: transform .3s cubic-bezier(.3, 1.45, .5, 1); }
   .sel .man::before { content: ""; position: absolute; left: 50%; top: -9%; bottom: -9%; width: 30%; margin-left: -15%; border-radius: 9px; background: linear-gradient(90deg, #1c1d1f, #3b3c40 30%, #2a2b2e 70%, #111213); box-shadow: 0 3px 6px rgba(0,0,0,.6), inset 0 0 0 1px #000; }
   .sel .man::after { content: ""; position: absolute; left: 50%; top: -3%; width: 6%; height: 26%; margin-left: -3%; border-radius: 3px; background: #f3efe8; }
   .sel[data-mode="auto"] .man { transform: rotate(42deg); }
   .sel:disabled { cursor: not-allowed; opacity: .55; }
-  .crans { display: flex; justify-content: space-between; width: 128px; font: 700 11px var(--mono); letter-spacing: .14em; color: var(--faint); margin-bottom: -4px; }
-  .crans .on { color: var(--text); }
-  /* arrêt d'urgence */
-  .urgence { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 20px; }
-  .coup { width: 126px; height: 126px; border: 0; padding: 0; background: none; border-radius: 50%; filter: drop-shadow(0 12px 16px rgba(0,0,0,.55)); }
+  .plaque.crans { display: flex; gap: 12px; } .plaque.crans b { color: var(--faint); transition: color .2s; } .plaque.crans b.on { color: var(--text); }
+  .coup { width: 156px; height: 156px; border: 0; padding: 0; background: none; border-radius: 50%; filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
   .coup svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .coup .tete { transition: transform .09s; transform-origin: 80px 80px; }
-  .coup .fleches { opacity: .92; transform-origin: 80px 80px; }
-  .coup:active:not(:disabled) .tete { transform: translateY(2.5px) scale(.985); }
-  .coup.enclenche .tete { transform: translateY(3.5px) scale(.972); filter: brightness(.74) saturate(1.1); }
-  .coup.enclenche .fleches { animation: rot 3.4s linear infinite; }
-  @keyframes rot { to { transform: rotate(360deg); } }
+  .coup:active:not(:disabled) .tete { transform: translateY(2px) scale(.985); }
+  .coup.enclenche { cursor: default; }
+  .coup.enclenche .tete { transform: scale(.93); }
+  .coup.enclenche .ombre { opacity: .9; }
   .coup:disabled { cursor: not-allowed; } .coup:disabled svg { filter: grayscale(.75) brightness(.72); }
-  .urgence b { display: block; font: 600 19px var(--display); }
-  .urgence span { display: block; color: var(--muted); font-size: 14px; margin-top: 3px; }
-  .carte.enclenche { border-color: rgba(255, 138, 128, .5); background: rgba(255, 138, 128, .06); }
-  .carte.enclenche .urgence b { color: var(--danger); }
 
-  /* ---------- paramètres avancés ---------- */
-  .voile { position: fixed; inset: 0; background: rgba(8, 9, 10, .18); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 10; }
-  .tiroir { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(500px, calc(100vw - 24px)); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: 0 28px 80px rgba(0,0,0,.6); transform: translateX(calc(100% + 24px)); transition: transform .38s var(--ease); z-index: 11; display: grid; grid-template-rows: auto auto 1fr auto; visibility: hidden; overflow: hidden; }
-  body.avance .voile { opacity: 1; pointer-events: auto; }
-  body.avance .tiroir { transform: none; visibility: visible; }
-  .t-tete { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 14px; }
-  .t-tete h2 { font: 600 24px var(--display); letter-spacing: -.01em; margin: 0; }
-  .rondbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); background: none; display: grid; place-items: center; }
-  .rondbtn:hover { background: var(--raised); border-color: var(--line-control); }
-  .onglets { display: flex; gap: 22px; padding: 0 22px; border-bottom: 1px solid var(--line); }
-  .onglets button { border: 0; background: none; padding: 10px 0 12px; font-weight: 600; font-size: 14.5px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s; }
+  /* ---------- réglages ---------- */
+  .reglages { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); min-height: 0; overflow: hidden; }
+  .onglets { display: flex; gap: 4px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .onglets button { flex: 1; height: 34px; border: 0; border-radius: 999px; background: none; font-weight: 600; font-size: 14px; color: var(--muted); transition: background .15s, color .15s; }
   .onglets button:hover { color: var(--text); }
-  .onglets button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  .onglets button[aria-selected="true"] { background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .reglages { font-size: 14px; }
   .pages { overflow: auto; padding: 22px; }
-  .page[hidden] { display: none; }
-  .page h3 { font: 600 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 26px 0 10px; }
+  .reglages .ligne { padding: 10px 16px; min-height: 54px; }
+  .reglages .ligne .l b { font-weight: 500; }
+  .reglages .seg button { height: 28px; padding: 0 12px; font-size: 13px; }
+  .reglages .pas button { width: 26px; height: 26px; font-size: 16px; } .reglages .pas output { min-width: 46px; font-size: 14px; }
+  .reglages .resume { font-size: 13.5px; color: var(--muted); background: none; border-color: var(--line); }
+  .reglages .pilule { height: 34px; padding: 0 14px; font-size: 13.5px; }
+  .page h3 { font: 600 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 20px 0 10px; }
   .page h3:first-child { margin-top: 0; }
-  .page p.aide { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+  .aide { color: var(--muted); margin: 12px 2px 0; font-size: 13.5px; min-height: 40px; }
+  .legende { display: flex; gap: 18px; white-space: nowrap; font-size: 13px; color: var(--muted); margin: 0 2px 12px; }
+  .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--text); margin-right: 7px; }
+  .legende span + span i { background: var(--accent); }
+  .place { display: grid; grid-template-columns: 104px 1fr 20px; align-items: center; gap: 14px; width: 100%; text-align: left; background: none; border: 0; padding: 5px 16px 5px 10px; transition: background .15s; }
+  .place + .place { border-top: 1px solid var(--line); }
+  .place:hover { background: var(--raised); }
+  .place svg { width: 104px; height: 46px; display: block; }
+  .place b { font-weight: 500; font-size: 14px; min-width: 0; }
+  .place > i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-control); }
+  .place[aria-checked="true"] { background: var(--accent-soft); }
+  .place[aria-checked="true"] > i { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 40%, transparent 46%); }
   .groupe { border: 1px solid var(--line); border-radius: 14px; background: var(--sunken); overflow: hidden; }
   .ligne { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 16px; min-height: 58px; }
   .ligne + .ligne, .place + .place { border-top: 1px solid var(--line); }
@@ -156,15 +178,6 @@
   .ligne .l b { display: block; font-weight: 600; } .ligne .l span { display: block; font-size: 13px; color: var(--muted); }
   .ligne .v { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
   .ligne .v.mono { font: 500 13px var(--mono); }
-  .pastille-n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--display); background: var(--btn); color: var(--btn-ink); }
-  .etq { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ok); white-space: nowrap; }
-  .place { display: grid; grid-template-columns: 1fr 20px; align-items: center; gap: 14px; width: 100%; text-align: left; background: none; border: 0; padding: 13px 16px; transition: background .15s; }
-  .place:hover { background: var(--raised); }
-  .place b { font-weight: 600; } .place span { display: none; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
-  .place i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-control); transition: all .15s; }
-  .place[aria-checked="true"] { background: var(--accent-soft); }
-  .place[aria-checked="true"] span { display: block; }
-  .place[aria-checked="true"] i { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 40%, transparent 46%); }
   .seg { display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--ink); border: 1px solid var(--line); }
   .seg button { border: 0; background: none; height: 32px; padding: 0 13px; border-radius: 999px; font-weight: 600; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
   .seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
@@ -181,63 +194,68 @@
   .bascule input:focus-visible + i { outline: 2px solid var(--accent-text); outline-offset: 3px; }
   .resume { margin: 14px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--accent-line); font-size: 14.5px; }
   .resume::before { content: "En clair"; display: block; font: 600 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 4px; }
-  .t-pied { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 22px; border-top: 1px solid var(--line); background: var(--raised); }
-  .t-pied[hidden] { display: none; }
-  .t-pied .dit { font-size: 13.5px; color: var(--muted); }
-  .plein { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
-  .plein:hover:not(:disabled) { background: #fff !important; }
-  .plein:disabled { opacity: .35; cursor: not-allowed; }
-  .outils { display: flex; gap: 8px; flex-wrap: wrap; }
-  .journal { font: 500 12px/1.8 var(--mono); color: var(--muted); margin: 0; padding: 0; list-style: none; }
-  .journal li { display: grid; grid-template-columns: 68px 1fr; gap: 10px; }
-  .journal time { color: var(--faint); } .journal .bon { color: var(--ok); } .journal .ko { color: var(--danger); } .journal .fort { color: var(--text); }
-  .journal:empty::after { content: "Rien pour l'instant."; font-family: var(--font); font-size: 14px; }
-  .page a { color: var(--accent-text); }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; } }
+  .pied { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px 12px 18px; border-top: 1px solid var(--line); background: var(--raised); }
+  .pied .dit { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  @media (max-width: 1280px) {
+    .pupitre { padding: 14px 16px 16px; gap: 14px; } .gauche { gap: 14px; }
+    .bp { --d: 80px; } .sel { width: 80px; height: 80px; } .coup { width: 132px; height: 132px; }
+  }
+  @media (max-width: 900px) {
+    html, body { height: auto; }
+    .pupitre { grid-template-columns: 1fr; }
+    .gauche { grid-template-rows: auto auto; }
+    .platine { grid-template-rows: auto auto; }
+    .vue { height: 46vw; }
+  }
+  @media (max-width: 640px) {
+    .tete { padding: 0 14px; gap: 12px; } .fil small, .droite .doc span { display: none; }
+    .pupitre, .modules { padding-left: 12px; padding-right: 12px; }
+    .platine { flex-wrap: wrap; justify-content: space-around; padding: 16px 10px; gap: 18px 8px; } .sep { display: none; }
+    .bp { --d: 76px; } .sel { width: 68px; height: 68px; } .coup { width: 108px; height: 108px; }
+    .vue { height: 58vw; }
+    .m-tete { flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <div class="marque"><img src="microcoaster_blanc.svg" alt="MicroCoaster"><span>PUPITRE</span></div>
-  <div class="module"><b>Switch Track</b><span id="mid">aucun module</span><select id="choix" hidden aria-label="Module affiché"></select></div>
+<header class="tete">
+  <a href="#/" aria-label="Modules"><img src="microcoaster_blanc.svg" alt="MicroCoaster"></a>
+  <nav class="fil" id="fil"></nav>
   <div class="droite">
-    <span class="pilule" id="lien"><i></i><span>Hors ligne</span></span>
-    <button class="pilule" id="b-avance"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h6M12 4h2M2 8h2M8 8h6M2 12h8M14 12h0"/><circle cx="10" cy="4" r="1.6"/><circle cx="6" cy="8" r="1.6"/><circle cx="12" cy="12" r="1.6"/></svg>Paramètres avancés</button>
+    <span class="pilule lien" id="lien" hidden><i></i><span>Hors ligne</span></span>
+    <a class="pilule doc" id="doc" href="https://github.com/Microcoaster/Switch-Track#readme" target="_blank" rel="noopener" hidden><span>Documentation</span> ↗</a>
   </div>
 </header>
 
-<main>
-  <section class="ecran hors" id="ecran" aria-label="Maquette 3D du module, en direct">
-    <canvas id="scene"></canvas>
-    <div id="reperes"></div>
-    <div class="vues" role="group" aria-label="Point de vue">
-      <button data-vue="dessus" aria-pressed="true">Dessus</button><button data-vue="module" aria-pressed="false">Module</button><button data-vue="circuit" aria-pressed="false">Circuit</button><button data-vue="carte" aria-pressed="false">Carte</button>
+<main class="modules" id="p-modules">
+  <div>
+    <div class="m-tete">
+      <div><h1>Modules</h1><p id="m-compte"></p></div>
+      <button class="pilule rouge" id="tout-stop">Tout arrêter</button>
     </div>
-    <div class="table-dit"><span class="micro">Table</span><b id="table-dit">–</b></div>
-    <div class="charge" id="charge"><div><b>Switch Track</b><span class="micro">Chargement de la maquette</span><div class="barre"><i></i></div></div></div>
-  </section>
+    <div class="grille" id="grille"></div>
+  </div>
+</main>
 
-  <div class="colonne">
-    <section class="carte etat eteint" id="etat" role="status" aria-live="polite">
-      <span class="micro">État</span>
-      <h1 id="e-titre">Hors ligne</h1>
-      <p id="e-dit">En attente du module</p>
-      <div class="puces"><span class="puce train" id="p-train" hidden><i></i>Train présent</span><span class="puce seq" id="p-seq" hidden><i></i>Séquence</span><span class="puce def" id="p-def" hidden><i></i>Défaut</span></div>
-    </section>
-    <section class="carte platine">
-      <span class="micro">Voie</span>
-      <div class="rangee">
-        <div class="poste"><button class="bp" id="b-left" style="--c:#2fe27a" aria-label="Voie LEFT, voie directe" disabled><span class="col"></span><span class="len"></span></button><div class="plaque"><b>LEFT</b><span>voie directe</span></div></div>
-        <div class="poste"><button class="bp" id="b-right" style="--c:#ffc21a" aria-label="Voie RIGHT, voie déviée" disabled><span class="col"></span><span class="len"></span></button><div class="plaque"><b>RIGHT</b><span>voie déviée</span></div></div>
-      </div>
-      <div class="rangee" style="margin-top:18px;align-items:end">
-        <div class="poste"><div class="crans"><span id="cr-m">MANU</span><span id="cr-a">AUTO</span></div><button class="sel" id="b-mode" data-mode="manual" aria-label="Mode de conduite" disabled><span class="col"></span><span class="man"></span></button><div class="plaque"><b>MODE</b><span id="mode-dit">manuel</span></div></div>
-        <div class="poste"><button class="bp petit" id="b-libre" style="--c:#3d8bff" aria-label="Déclarer la voie libre" disabled><span class="col"></span><span class="len"></span></button><div class="plaque"><b>VOIE LIBRE</b><span id="libre-dit">rien à libérer</span></div></div>
-      </div>
-    </section>
-    <section class="carte" id="c-stop">
-      <div class="urgence">
-        <button class="coup" id="b-stop" aria-label="Arrêt d'urgence" disabled>
+<main class="pupitre" id="p-pupitre" hidden>
+  <section class="gauche">
+    <div class="vue" id="ecran">
+      <canvas id="scene" aria-label="Le Switch Track vu de dessus"></canvas>
+      <div id="reperes"></div>
+      <div class="etat" id="etat" aria-live="polite"><b id="e-titre">–</b><span id="e-dit"></span></div>
+      <div class="bandeau" id="bandeau" hidden><div><b>Arrêt d'urgence</b><span>La table est bloquée.</span></div><button id="b-rearme">Réarmer</button></div>
+      <div class="charge" id="charge"><div><b>Chargement de la maquette…</b><span class="micro">42 Mo, une seule fois</span></div></div>
+    </div>
+    <div class="platine">
+      <div class="poste"><button class="bp" id="b-left" style="--c:#2fe27a" aria-label="Voie LEFT" disabled><span class="col"></span><span class="len"></span></button><div class="plaque"><b>LEFT</b></div></div>
+      <div class="poste"><button class="bp" id="b-right" style="--c:#ffc21a" aria-label="Voie RIGHT" disabled><span class="col"></span><span class="len"></span></button><div class="plaque"><b>RIGHT</b></div></div>
+      <span class="sep"></span>
+      <div class="poste"><button class="sel" id="b-mode" data-mode="manual" aria-label="Mode manuel ou automatique" disabled><span class="col"></span><span class="man"></span></button><div class="plaque crans"><b id="cr-m">MANU</b><b id="cr-a">AUTO</b></div></div>
+      <div class="poste"><button class="bp" id="b-libre" style="--c:#3d8bff" aria-label="Voie libre" disabled><span class="col"></span><span class="len"></span></button><div class="plaque"><b>VOIE LIBRE</b></div></div>
+      <span class="sep"></span>
+      <button class="coup" id="b-stop" aria-label="Arrêt d'urgence" disabled>
           <svg viewBox="0 0 160 160" aria-hidden="true">
             <defs>
               <path id="arc-h" d="M 22 80 A 58 58 0 0 1 138 80"/><path id="arc-b" d="M 13.5 80 A 66.5 66.5 0 0 0 146.5 80"/>
@@ -251,274 +269,272 @@
               <text><textPath href="#arc-h" startOffset="50%" text-anchor="middle">ARRÊT D'URGENCE</textPath></text>
               <text><textPath href="#arc-b" startOffset="50%" text-anchor="middle">EMERGENCY STOP</textPath></text>
             </g>
-            <circle cx="80" cy="83" r="45" fill="#000" opacity=".35"/>
+            <circle class="ombre" cx="80" cy="83" r="45" fill="#000" opacity=".35"/>
             <circle cx="80" cy="80" r="45.5" fill="#0c0c0d"/><circle cx="80" cy="80" r="45.5" fill="none" stroke="#3a3b3e"/>
             <g class="tete">
               <circle cx="80" cy="80" r="42" fill="url(#g-bord)"/>
               <circle cx="80" cy="80" r="37" fill="url(#g-tete)"/>
               <ellipse cx="72" cy="62" rx="22" ry="11" fill="url(#g-refl)" transform="rotate(-18 72 62)"/>
-              <g class="fleches" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M80 55 A25 25 0 0 1 105 80"/><path d="M80 105 A25 25 0 0 1 55 80"/><path d="M105 87.5 l-6.2 -8 h12.4 z M55 72.5 l6.2 8 h-12.4 z" fill="#fff" stroke="none"/></g>
+              
             </g>
           </svg>
-        </button>
-        <div><b id="stop-titre">Arrêt d'urgence</b><span id="stop-dit">Coupe le vérin et bloque la table.</span></div>
+      </button>
+    </div>
+  </section>
+
+  <section class="reglages" aria-label="Réglages du module">
+    <div class="onglets" role="tablist">
+      <button role="tab" data-page="detecteurs" aria-selected="true">Détecteurs</button><button role="tab" data-page="sequence" aria-selected="false">Séquence</button><button role="tab" data-page="test" aria-selected="false">Test</button>
+    </div>
+    <div class="pages">
+      <div class="page" data-page="detecteurs">
+        <div class="legende"><span><i></i>Détecteur 1, intégré</span><span><i></i>Détecteur 2, en option</span></div>
+        <div class="groupe" id="places" role="radiogroup" aria-label="Emplacement du second détecteur"></div>
+        <p class="aide" id="place-dit"></p>
       </div>
-    </section>
-  </div>
+      <div class="page" data-page="sequence" hidden>
+        <div class="groupe">
+          <div class="ligne"><div class="l"><b>Position de départ</b></div><div class="seg" data-pour="r-entry"><button data-v="left">LEFT</button><button data-v="right">RIGHT</button><button data-v="any">Les deux</button></div></div>
+          <div class="ligne"><div class="l"><b>Passages avant</b></div><div class="pas" data-pour="r-before" data-min="1" data-max="9"><button aria-label="Moins">−</button><output></output><button aria-label="Plus">+</button></div></div>
+          <div class="ligne"><div class="l"><b>Passages après</b></div><div class="pas" data-pour="r-after" data-min="0" data-max="9"><button aria-label="Moins">−</button><output></output><button aria-label="Plus">+</button></div></div>
+          <div class="ligne"><div class="l"><b>Retour au départ</b></div><label class="bascule"><input type="checkbox" id="r-home" aria-label="Retour à la position de départ"><i></i></label></div>
+          <div class="ligne"><div class="l"><b>Abandon sans train</b></div><div class="pas" data-pour="r-timeout" data-min="5" data-max="600" data-pas="5" data-unite=" s"><button aria-label="Moins">−</button><output></output><button aria-label="Plus">+</button></div></div>
+        </div>
+        <p class="resume" id="resume"></p>
+        <select id="r-entry" hidden><option value="left"></option><option value="right"></option><option value="any"></option></select>
+        <input type="hidden" id="r-before" value="1"><input type="hidden" id="r-after" value="1"><input type="hidden" id="r-timeout" value="30">
+      </div>
+      <div class="page" data-page="test" hidden>
+        <div class="groupe">
+          <div class="ligne"><div class="l"><b>Un train devant le détecteur 1</b></div><button class="pilule" data-sim="1">Simuler</button></div>
+          <div class="ligne" id="l-sim2"><div class="l"><b>Un train devant le détecteur 2</b></div><button class="pilule" data-sim="2">Simuler</button></div>
+          <div class="ligne"><div class="l"><b>Une séquence entière</b><span id="demo-dit"></span></div><button class="pilule plein" id="demo">Lancer</button></div>
+        </div>
+        <p class="aide">Aucun train n'est nécessaire : le module réagit comme si un train passait devant ses détecteurs.</p>
+      </div>
+    </div>
+    <div class="pied" id="pied"><span class="dit" id="r-etat"></span><button class="pilule plein" id="r-ok" disabled>Appliquer</button></div>
+  </section>
 </main>
 
-<div class="voile" id="voile"></div>
-<aside class="tiroir" id="tiroir" aria-label="Paramètres avancés">
-  <div class="t-tete"><h2>Paramètres avancés</h2><button class="rondbtn" id="b-ferme" aria-label="Fermer"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
-  <div class="onglets" role="tablist">
-    <button role="tab" data-page="detecteurs" aria-selected="true">Détecteurs</button><button role="tab" data-page="automatisme" aria-selected="false">Automatisme</button><button role="tab" data-page="module" aria-selected="false">Module</button><button role="tab" data-page="journal" aria-selected="false">Journal</button>
-  </div>
-  <div class="pages">
-    <div class="page" data-page="detecteurs">
-      <h3>Détecteur 1</h3>
-      <div class="groupe"><div class="ligne"><span class="pastille-n">1</span><div class="l" style="flex:1"><b>Dans le module</b><span>Dans le rail fixe collé à la table, du côté où il n'y a qu'une voie. Tous les trains passent devant lui.</span></div><span class="etq">Toujours là</span></div></div>
-      <h3>Détecteur 2 · où est-il ?</h3>
-      <div class="groupe" id="places" role="radiogroup" aria-label="Emplacement du second détecteur"></div>
-      <p class="aide" style="margin-top:12px">Le détecteur 2 se place sur la maquette dès que tu choisis.</p>
-    </div>
-    <div class="page" data-page="automatisme" hidden>
-      <h3>Conduite</h3>
-      <div class="groupe">
-        <div class="ligne"><div class="l"><b>Mode</b><span>Qui décide de changer de voie</span></div><div class="seg" data-pour="r-mode"><button data-v="manual">Manuel</button><button data-v="auto">Automatique</button></div></div>
-      </div>
-      <h3 class="seq">Séquence</h3>
-      <div class="groupe seq">
-        <div class="ligne"><div class="l"><b>Table à l'arrivée du train</b></div><div class="seg" data-pour="r-entry"><button data-v="left">LEFT</button><button data-v="right">RIGHT</button><button data-v="any">Peu importe</button></div></div>
-        <div class="ligne"><div class="l"><b>Passages avant de changer</b><span>Devant le détecteur 1</span></div><div class="pas" data-pour="r-before" data-min="1" data-max="9"><button aria-label="Moins">−</button><output></output><button aria-label="Plus">+</button></div></div>
-        <div class="ligne"><div class="l"><b>Passages ensuite</b><span>Sur la nouvelle voie</span></div><div class="pas" data-pour="r-after" data-min="0" data-max="9"><button aria-label="Moins">−</button><output></output><button aria-label="Plus">+</button></div></div>
-        <div class="ligne"><div class="l"><b>Revenir à la position de départ</b><span>Une fois la séquence finie</span></div><label class="bascule"><input type="checkbox" id="r-home" aria-label="Revenir à la position de départ"><i></i></label></div>
-        <div class="ligne"><div class="l"><b>Abandon</b><span>Si le train ne repasse pas</span></div><div class="pas" data-pour="r-timeout" data-min="5" data-max="600" data-pas="5" data-unite=" s"><button aria-label="Moins">−</button><output></output><button aria-label="Plus">+</button></div></div>
-      </div>
-      <p class="resume" id="resume"></p>
-      <select id="r-mode" hidden><option value="manual"></option><option value="auto"></option></select><select id="r-entry" hidden><option value="left"></option><option value="right"></option><option value="any"></option></select>
-      <input type="hidden" id="r-before" value="1"><input type="hidden" id="r-after" value="1"><input type="hidden" id="r-timeout" value="30">
-    </div>
-    <div class="page" data-page="module" hidden>
-      <h3>Informations</h3>
-      <div class="groupe">
-        <div class="ligne"><div class="l"><b>Identifiant</b></div><span class="v mono" id="c-id">–</span></div>
-        <div class="ligne"><div class="l"><b>Programme</b></div><span class="v mono" id="c-fw">–</span></div>
-        <div class="ligne"><div class="l"><b>Signal Wi-Fi</b></div><span class="v" id="c-rssi">–</span></div>
-        <div class="ligne"><div class="l"><b>Allumé depuis</b></div><span class="v" id="c-duree">–</span></div>
-        <div class="ligne"><div class="l"><b>Passages comptés</b><span>Depuis l'allumage</span></div><span class="v" id="c-pass">–</span></div>
-      </div>
-      <h3>Essais sans train</h3>
-      <p class="aide">Fait croire au module qu'un détecteur vient de voir un train. Si la maquette montre le train du mauvais côté, remets-le de l'autre.</p>
-      <div class="outils"><button class="pilule" data-sim="1">Passage détecteur 1</button><button class="pilule" data-sim="2" id="sim2" hidden>Passage détecteur 2</button><button class="pilule" id="ailleurs">Train de l'autre côté</button></div>
-      <h3>Wi-Fi, ajout et oubli</h3>
-      <p class="aide">Ces réglages sont pour l'instant dans le <a href="/">banc d'essai</a>.</p>
-    </div>
-    <div class="page" data-page="journal" hidden>
-      <ul class="journal" id="journal" aria-live="polite"></ul>
-    </div>
-  </div>
-  <div class="t-pied" id="pied"><span class="dit" id="r-etat"></span><button class="pilule plein" id="r-ok" disabled>Appliquer au module</button></div>
-</aside>
-
-<script type="module" src="scene.js"></script>
 <script>
-// Le pupitre ne décide rien : il montre l'état que le module publie et lui envoie des ordres.
+// Le pupitre ne décide rien : il montre l'état que chaque module publie et lui envoie des ordres.
 const $ = id => document.getElementById(id);
 const modules = {};           // id → { status, state, config }
-let courant = null;           // module affiché
+let courant = null;           // module ouvert dans le pupitre, ou null sur la page Modules
 let brouillon = null;         // réglages en cours de saisie, pas encore appliqués
 let refus = null;             // dernier refus, affiché quelques secondes
+let envoye = false;
 
+// où peut être le second détecteur : [valeur, titre, explication, point sur le pictogramme]
 const PLACES = [
-  ['off', 'Pas de second détecteur', 'Le module compte les passages devant le détecteur 1 et se déverrouille après un délai.'],
-  ['direction', 'Sur la même voie que le premier, plus loin', 'Le module connaît le sens du train : vers la table, ou en s\'en éloignant.'],
-  ['zone-left', 'Sur la voie directe, de l\'autre côté de la table', 'Table sur LEFT : le module sait quand le train est vraiment sur la table, et quand il en est sorti.'],
-  ['zone-right', 'Sur la voie déviée, de l\'autre côté de la table', 'Table sur RIGHT : le module sait quand le train est vraiment sur la table, et quand il en est sorti.'],
-  ['release', 'Loin du module, après un top hat', 'Quand il voit le train, c\'est qu\'il est parti pour de bon : la table peut revenir.'],
+  ['off', 'Pas de second détecteur', 'Le module compte les passages devant le détecteur 1.', null],
+  ['direction', 'Sur la même voie, juste après', 'Le module connaît le sens du train.', [104, 16]],
+  ['zone-left', 'Sur la voie directe', 'Sur LEFT, le module sait quand le train est sur la table et quand il en est sorti.', [22, 16]],
+  ['zone-right', 'Sur la voie déviée', 'Sur RIGHT, le module sait quand le train est sur la table et quand il en est sorti.', [20, 35]],
+  ['release', 'Plus loin sur le circuit', 'Quand ce détecteur voit le train, il est parti pour de bon : la table peut revenir.', [110, 16, 1]],
 ];
+const picto = p => `<svg viewBox="0 0 120 46" fill="none" stroke-linecap="round"><path d="M6 16H${p && p[2] ? 92 : 114}" stroke="#686c72" stroke-width="2.5"/>${p && p[2] ? '<path d="M96 16h8" stroke="#686c72" stroke-width="2.5" stroke-dasharray="1 5"/>' : ''}<path d="M46 16C34 17 30 31 6 40" stroke="#686c72" stroke-width="2.5"/><rect x="44" y="9" width="24" height="14" rx="3" fill="#1e2023" stroke="#8a857d" stroke-width="1.5"/><circle cx="82" cy="16" r="4.5" fill="#f3efe8"/>${p ? `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#cd9d67"/>` : ''}</svg>`;
 const versModule = s => s.startsWith('zone-') ? { sensor2: 'zone', sensor2Branch: s.slice(5) } : { sensor2: s, sensor2Branch: 'any' };
 const versPage = c => !c ? 'off' : c.sensor2 === 'zone' ? (c.sensor2Branch === 'left' ? 'zone-left' : 'zone-right') : (c.sensor2 || 'off');
-const VOIE = { left: 'Voie directe · LEFT', right: 'Voie déviée · RIGHT', unknown: 'Position inconnue' };
-const FAITS = {
-  sequence_started: ['séquence : un train est arrivé'], sequence_switched: ['séquence : voie changée, le train peut repartir'], sequence_done: ['séquence terminée', 'bon'],
-  sequence_timeout: ['séquence abandonnée : le train n\'est pas repassé à temps', 'ko'], sequence_failed: ['séquence abandonnée : le changement de voie a échoué', 'ko'],
-  sequence_cancelled: ['séquence abandonnée sur demande'], train_turned_back: ['le train est ressorti par où il était entré'],
-  train_stuck: ['le train est entré sur la table et n\'en ressort pas : le module reste verrouillé', 'ko'], train_released: ['le détecteur de sortie a vu le train partir'],
-  sensor_missing: ['un seul des deux détecteurs a vu le train : vérifie l\'autre', 'ko'], sensor_stuck: ['un détecteur reste actif : train arrêté dessus, ou détecteur en panne', 'ko'],
-  emergency_stop: ['arrêt d\'urgence enclenché', 'ko'], stop_released: ['arrêt d\'urgence réarmé', 'bon'],
-  setup_open: ['Bluetooth allumé pour deux minutes'], setup_closed: ['Bluetooth éteint'],
-};
-const RAISONS = { train: 'un train est sur l\'aiguillage', sequence: 'une séquence est en cours', moving: 'la table bouge déjà', busy: 'le module est occupé', stopped: 'l\'arrêt d\'urgence est enclenché',
+const RAISONS = { train: 'un train est sur l\'aiguillage', sequence: 'une séquence est en cours', moving: 'la table bouge déjà', busy: 'le module est occupé', stopped: 'arrêt d\'urgence enclenché',
   updating: 'une mise à jour est en cours', bad_config: 'ce réglage n\'est pas accepté', bad_position: 'position inconnue', unknown_command: 'le programme du module est trop ancien', actuator: 'la table n\'est pas arrivée' };
-const SENS = { forward: 'vers la table', backward: 'en s\'éloignant de la table' };
 
-function ordre(o) {
-  if (!courant) return;
-  fetch('/ordre', { method: 'POST', body: JSON.stringify({ id: courant, ordre: o }) }).catch(() => note('le serveur ne répond pas', 'ko'));
-}
-function note(texte, genre = '') {
-  const li = document.createElement('li');
-  const h = document.createElement('time'); h.textContent = new Date().toLocaleTimeString('fr-FR');
-  const t = document.createElement('span'); t.textContent = texte; t.className = genre;
-  li.append(h, t);
-  $('journal').prepend(li);
-  while ($('journal').children.length > 80) $('journal').lastChild.remove();
-}
-const duree = s => s < 60 ? s + ' s' : s < 3600 ? Math.floor(s / 60) + ' min' : Math.floor(s / 3600) + ' h ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0');
+const envoie = (id, o) => fetch('/ordre', { method: 'POST', body: JSON.stringify({ id, ordre: o }) }).catch(() => {});
+const ordre = o => courant && envoie(courant, o);
 
-// ── paramètres avancés
-const ouvre = oui => { document.body.classList.toggle('avance', oui); if (oui) $('b-ferme').focus(); else $('b-avance').focus(); };
-$('b-avance').onclick = () => ouvre(true); $('b-ferme').onclick = $('voile').onclick = () => ouvre(false);
-addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('avance')) ouvre(false); });
+// ce qu'on dit d'un module, en une phrase
+function lit(id) {
+  const m = modules[id] || {}, s = m.state || {}, enLigne = !!m.status?.online;
+  const arret = enLigne && !!s.stopped, seq = enLigne && (s.lock === 'sequence' || !!s.sequence), train = enLigne && !!s.train, inconnue = enLigne && s.position === 'unknown' && !s.moving;
+  let genre = '', titre, dit = '';
+  if (!enLigne) [genre, titre] = ['eteint', 'Hors ligne'];
+  else if (arret) [genre, titre] = ['alerte', 'Arrêt d\'urgence'];
+  else if (s.moving) [genre, titre] = ['attention', 'Changement de voie'];
+  else if (inconnue) [genre, titre, dit] = ['alerte', 'Position inconnue', 'Choisis une voie pour recaler la table'];
+  else if (seq) [genre, titre, dit] = ['attention', 'Séquence en cours', s.sequence ? `Passage ${s.sequence.seen} sur ${s.sequence.needed}` : ''];
+  else if (train) [genre, titre, dit] = ['attention', 'Train détecté', 'La table attend qu\'il soit passé'];
+  else titre = 'Prêt';
+  return { m, s, c: m.config || {}, enLigne, arret, seq, train, inconnue, genre, titre, dit };
+}
+
+// ── page Modules
+const cartes = {};
+function fiche(id) {
+  const a = document.createElement('article'); a.className = 'mod';
+  a.innerHTML = `<a class="mod-haut" href="#/${id}"><div><b>Switch Track</b><small></small></div><span class="pt"></span></a><div class="mod-etat"></div>
+    <div class="duo"><button data-p="left">LEFT</button><button data-p="right">RIGHT</button></div>
+    <div class="mod-bas"><a class="pilule" href="#/${id}">Ouvrir le pupitre</a><button class="pilule rouge" data-stop>Arrêt</button></div>`;
+  a.querySelector('small').textContent = id;
+  a.querySelectorAll('[data-p]').forEach(b => b.onclick = () => envoie(id, { cmd: 'set_position', position: b.dataset.p }));
+  a.querySelector('[data-stop]').onclick = () => envoie(id, { cmd: modules[id]?.state?.stopped ? 'release_stop' : 'stop' });
+  return a;
+}
+function dessineModules() {
+  const ids = Object.keys(modules).sort();
+  for (const id in cartes) if (!modules[id]) { cartes[id].remove(); delete cartes[id]; }
+  let enLigne = 0;
+  for (const id of ids) {
+    const el = cartes[id] ||= $('grille').insertBefore(fiche(id), $('ajout')), e = lit(id);
+    if (e.enLigne) enLigne++;
+    el.className = 'mod ' + e.genre + (e.enLigne ? ' ok' : '');
+    el.querySelector('.mod-etat').textContent = e.titre === 'Prêt' ? 'Prêt' : e.titre;
+    for (const b of el.querySelectorAll('[data-p]')) {
+      const p = b.dataset.p;
+      b.classList.toggle('la', e.enLigne && !e.s.moving && e.s.position === p);
+      b.classList.toggle('vers', e.enLigne && !!e.s.moving && e.s.target === p);
+      b.disabled = !e.enLigne || e.arret;
+    }
+    const st = el.querySelector('[data-stop]'); st.disabled = !e.enLigne; st.textContent = e.arret ? 'Réarmer' : 'Arrêt';
+  }
+  $('m-compte').textContent = !ids.length ? 'Aucun module pour l\'instant.' : `${ids.length} module${ids.length > 1 ? 's' : ''}, ${enLigne} en ligne`;
+  $('tout-stop').disabled = !enLigne;
+}
+$('grille').insertAdjacentHTML('beforeend', '<a class="ajout" id="ajout" href="/">+ Ajouter un module</a>');
+$('tout-stop').onclick = () => { for (const id in modules) if (modules[id].status?.online) envoie(id, { cmd: 'stop' }); };
+
+// ── réglages
 const place = () => document.querySelector('.place[aria-checked="true"]')?.dataset.p || 'off';
 function litSaisie() {
-  return { mode: $('r-mode').value, entry: $('r-entry').value, before: +$('r-before').value, after: +$('r-after').value, timeoutS: +$('r-timeout').value, returnHome: $('r-home').checked, ...versModule(place()) };
+  return { entry: $('r-entry').value, before: +$('r-before').value, after: +$('r-after').value, timeoutS: +$('r-timeout').value, returnHome: $('r-home').checked, ...versModule(place()) };
 }
-function resume(c) {
-  const s2 = { off: '', direction: ' Il connaît le sens de chaque passage.', 'zone-left': ' Sur LEFT, il sait quand la table est libre.', 'zone-right': ' Sur RIGHT, il sait quand la table est libre.', release: ' Il attend que le détecteur lointain ait vu partir le train.' }[versPage(c)];
-  if (c.mode === 'manual') return 'La table ne bouge que sur ordre, et jamais tant qu\'un train est sur l\'aiguillage.' + s2;
-  const n = k => k + (k > 1 ? ' passages' : ' passage');
-  return `Après ${n(c.before)}, la table change de voie toute seule` + (c.after ? `, attend ${n(c.after)} sur la nouvelle voie` : '') + (c.returnHome ? ', puis revient à sa position de départ.' : '.') + s2;
+function resume(c, mode) {
+  return (mode === 'auto' ? '' : 'En mode AUTO : ') + `le train passe ${c.before} fois, la table change de voie` + (c.after ? `, le train repasse ${c.after} fois` : '') + (c.returnHome ? ', puis la table revient au départ.' : '.');
 }
 function montreSaisie() {
-  const c = litSaisie(), m = modules[courant];
-  document.querySelectorAll('.seq').forEach(e => e.hidden = c.mode !== 'auto');
-  $('resume').textContent = resume(c);
+  const c = litSaisie(), m = modules[courant], mode = m?.config?.mode;
+  $('resume').textContent = resume(c, mode);
+  $('place-dit').textContent = PLACES.find(p => p[0] === place())[2];
   document.querySelectorAll('.seg[data-pour] button').forEach(b => b.setAttribute('aria-pressed', $(b.parentElement.dataset.pour).value === b.dataset.v));
   document.querySelectorAll('.pas[data-pour]').forEach(p => p.querySelector('output').textContent = $(p.dataset.pour).value + (p.dataset.unite || ''));
   window.scene3d?.detecteur2(place());
-  $('sim2').hidden = place() === 'off';
+  $('l-sim2').hidden = place() === 'off';
+  $('demo-dit').textContent = mode === 'auto' ? `${c.before + c.after} passage${c.before + c.after > 1 ? 's' : ''} simulés, l'un après l'autre` : 'Passe d\'abord le sélecteur sur AUTO';
   const pareil = !!m?.config && Object.keys(c).every(k => c[k] === m.config[k]);
   $('r-ok').disabled = !m?.status?.online || pareil;
-  $('r-etat').textContent = !m?.config ? '' : pareil ? 'Le module a ces réglages.' : 'Modifié, pas encore appliqué.';
+  $('r-etat').textContent = !m?.config ? '' : pareil ? 'Enregistré dans le module' : 'Modifié, à appliquer';
   brouillon = pareil ? null : c;
 }
 function poseReglages(c) {
-  $('r-mode').value = c.mode; $('r-entry').value = c.entry; $('r-before').value = c.before; $('r-after').value = c.after; $('r-timeout').value = c.timeoutS; $('r-home').checked = c.returnHome;
+  $('r-entry').value = c.entry; $('r-before').value = c.before; $('r-after').value = c.after; $('r-timeout').value = c.timeoutS; $('r-home').checked = c.returnHome;
   document.querySelectorAll('.place').forEach(b => b.setAttribute('aria-checked', b.dataset.p === versPage(c)));
-  montreSaisie();
+  envoye = false; montreSaisie();
 }
-PLACES.forEach(([p, titre, dit]) => {
+PLACES.forEach(([p, titre, , pt]) => {
   const b = document.createElement('button');
   b.className = 'place'; b.dataset.p = p; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', p === 'off');
-  b.innerHTML = '<div><b></b><span></span></div><i></i>';
-  b.querySelector('b').textContent = titre; b.querySelector('span').textContent = dit;
-  b.onclick = () => { document.querySelectorAll('.place').forEach(x => x.setAttribute('aria-checked', x === b)); montreSaisie(); if (p !== 'off') vue('dessus'); };
+  b.innerHTML = picto(pt) + '<b></b><i></i>'; b.querySelector('b').textContent = titre;
+  b.onclick = () => { document.querySelectorAll('.place').forEach(x => x.setAttribute('aria-checked', x === b)); montreSaisie(); };
   $('places').append(b);
 });
 $('r-home').oninput = montreSaisie;
 document.querySelectorAll('.seg[data-pour] button').forEach(b => b.onclick = () => { $(b.parentElement.dataset.pour).value = b.dataset.v; montreSaisie(); });
 document.querySelectorAll('.pas[data-pour]').forEach(p => { const [moins, plus] = p.querySelectorAll('button'), pas = +(p.dataset.pas || 1), bouge = d => { const i = $(p.dataset.pour); i.value = Math.max(+p.dataset.min, Math.min(+p.dataset.max, +i.value + d)); montreSaisie(); }; moins.onclick = () => bouge(-pas); plus.onclick = () => bouge(pas); });
-const page = n => { document.querySelectorAll('.onglets button').forEach(b => b.setAttribute('aria-selected', b.dataset.page === n)); document.querySelectorAll('.page').forEach(p => p.hidden = p.dataset.page !== n); $('pied').hidden = n !== 'detecteurs' && n !== 'automatisme'; document.querySelector('.pages').scrollTop = 0; };
-document.querySelectorAll('.onglets button').forEach(b => b.onclick = () => page(b.dataset.page));
-$('r-ok').onclick = () => { ordre({ cmd: 'set_config', ...litSaisie() }); $('r-etat').textContent = 'Envoyé…'; };
+const onglet = n => { document.querySelectorAll('.onglets button').forEach(b => b.setAttribute('aria-selected', b.dataset.page === n)); document.querySelectorAll('.page').forEach(p => p.hidden = p.dataset.page !== n); $('pied').hidden = n === 'test'; };
+document.querySelectorAll('.onglets button').forEach(b => b.onclick = () => onglet(b.dataset.page));
+$('r-ok').onclick = () => { ordre({ cmd: 'set_config', ...litSaisie() }); envoye = true; $('r-etat').textContent = 'Envoyé…'; };
 
 // ── commandes
 $('b-left').onclick = () => ordre({ cmd: 'set_position', position: 'left' });
 $('b-right').onclick = () => ordre({ cmd: 'set_position', position: 'right' });
 $('b-libre').onclick = () => ordre({ cmd: 'reset_sequence' });
 $('b-mode').onclick = () => ordre({ cmd: 'set_config', mode: modules[courant]?.config?.mode === 'auto' ? 'manual' : 'auto' });
-$('b-stop').onclick = () => ordre({ cmd: modules[courant]?.state?.stopped ? 'release_stop' : 'stop' });
+$('b-stop').onclick = () => { if (!modules[courant]?.state?.stopped) ordre({ cmd: 'stop' }); };
+$('b-rearme').onclick = () => ordre({ cmd: 'release_stop' });
 document.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => ordre({ cmd: 'sim_pass', sensor: +b.dataset.sim }));
-$('ailleurs').onclick = () => window.scene3d?.trainAilleurs();
-function vue(v) { window.scene3d?.vue(v); document.querySelectorAll('[data-vue]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vue === v)); }
-document.querySelectorAll('[data-vue]').forEach(b => b.onclick = () => vue(b.dataset.vue));
+let demo = null;
+$('demo').onclick = () => {
+  const c = modules[courant]?.config; if (!c || demo) return;
+  let reste = c.before + c.after; const id = courant;
+  const pas = () => { envoie(id, { cmd: 'sim_pass', sensor: 1 }); if (--reste > 0) demo = setTimeout(pas, 3500); else { demo = null; dessine(); } };
+  demo = 1; pas(); dessine();
+};
 
-// ── affichage
-function dessine() {
-  const m = modules[courant] || {}, s = m.state || {}, c = m.config || {}, enLigne = !!m.status?.online;
-  const ids = Object.keys(modules).sort();
-  $('mid').textContent = courant || 'aucun module'; $('mid').hidden = ids.length > 1;
-  $('choix').hidden = ids.length < 2;
-  if (!$('choix').hidden && $('choix').options.length !== ids.length) { $('choix').replaceChildren(...ids.map(i => new Option(i, i))); $('choix').value = courant; }
+// ── affichage du pupitre
+function dessinePupitre() {
+  const e = lit(courant), { s, c, enLigne, arret } = e;
   $('lien').classList.toggle('ok', enLigne); $('lien').lastElementChild.textContent = enLigne ? 'En ligne' : 'Hors ligne';
-  const arret = enLigne && !!s.stopped, seq = enLigne && s.lock === 'sequence' || enLigne && !!s.sequence, train = enLigne && !!s.train, inconnue = enLigne && s.position === 'unknown' && !s.moving;
-  $('p-train').hidden = !train; $('p-seq').hidden = !seq; $('p-def').hidden = !inconnue;
   for (const p of ['left', 'right']) {
     const b = $('b-' + p), vers = enLigne && s.moving && s.target === p;
     b.classList.toggle('allume', vers || (enLigne && !s.moving && s.position === p));
-    b.classList.toggle('clignote', vers);
-    b.disabled = !enLigne;
+    b.classList.toggle('clignote', !!vers);
+    b.disabled = !enLigne || arret;
   }
   const auto = c.mode === 'auto';
   $('b-mode').disabled = !enLigne; $('b-mode').dataset.mode = auto ? 'auto' : 'manual';
-  $('cr-m').classList.toggle('on', !auto); $('cr-a').classList.toggle('on', auto); $('mode-dit').textContent = auto ? 'automatique' : 'manuel';
-  const aLiberer = seq || train;
-  $('b-libre').disabled = !enLigne; $('b-libre').classList.toggle('allume', aLiberer); $('b-libre').classList.toggle('clignote', seq);
-  $('libre-dit').textContent = seq ? 'abandonner la séquence' : train ? 'oublier le train' : 'rien à libérer';
-  $('b-stop').disabled = !enLigne; $('b-stop').classList.toggle('enclenche', arret); $('c-stop').classList.toggle('enclenche', arret);
-  $('stop-titre').textContent = arret ? 'Arrêt enclenché' : 'Arrêt d\'urgence';
-  $('stop-dit').textContent = arret ? 'Appuie de nouveau pour réarmer.' : 'Coupe le vérin et bloque la table.';
-  let genre = '', titre, dit;
-  if (!courant) [genre, titre, dit] = ['eteint', 'Aucun module', 'Ajoute un module depuis le banc d\'essai'];
-  else if (!enLigne) [genre, titre, dit] = ['eteint', 'Hors ligne', 'En attente du module'];
-  else if (arret) [genre, titre, dit] = ['alerte', 'Arrêt d\'urgence', 'La table est bloquée jusqu\'au réarmement'];
-  else if (s.moving) [genre, titre, dit] = ['attention', 'Changement de voie', 'Vers ' + (s.target || '').toUpperCase()];
-  else if (inconnue) [genre, titre, dit] = ['alerte', 'Position inconnue', 'Choisis une voie pour recaler la table'];
-  else if (seq) [genre, titre, dit] = ['attention', 'Séquence en cours', s.sequence ? `Passage ${s.sequence.seen} sur ${s.sequence.needed}` + (s.sequence.phase === 'after' ? ', voie changée' : '') + (s.sequence.waiting === 'release' ? ' · attend le détecteur lointain' : '') : ''];
-  else if (train) [genre, titre, dit] = ['attention', s.inside ? 'Train sur la table' : 'Train sur l\'aiguillage', 'La table ne bougera pas tant qu\'il est là'];
-  else [titre, dit] = ['Prêt', VOIE[s.position] || ''];
-  if (refus && Date.now() < refus.fin && enLigne) { if (!arret) genre = 'attention'; dit = 'Refusé : ' + refus.texte; }
-  $('etat').className = 'carte etat ' + genre; $('e-titre').textContent = titre; $('e-dit').textContent = dit;
-  $('c-pass').textContent = enLigne ? s.trainCount ?? 0 : '–';
-  $('c-rssi').textContent = enLigne && s.rssi != null ? s.rssi + ' dBm' : '–';
-  $('c-duree').textContent = enLigne && s.uptime != null ? duree(s.uptime) : '–';
-  $('c-fw').textContent = m.status?.fw || '–'; $('c-id').textContent = courant || '–';
-  $('ecran').classList.toggle('hors', !enLigne);
-  $('table-dit').textContent = !enLigne ? '–' : s.moving ? '→ ' + (s.target || '').toUpperCase() : s.position === 'unknown' ? '?' : (s.position || '–').toUpperCase();
-  window.scene3d?.etat({ enLigne, position: s.position || 'unknown', cible: s.target || null, moving: !!s.moving, train, erreur: inconnue, arret });
+  $('cr-m').classList.toggle('on', enLigne && !auto); $('cr-a').classList.toggle('on', enLigne && auto);
+  $('b-libre').disabled = !enLigne || arret; $('b-libre').classList.toggle('allume', e.seq || e.train); $('b-libre').classList.toggle('clignote', e.seq);
+  $('b-stop').disabled = !enLigne; $('b-stop').classList.toggle('enclenche', arret);
+  $('bandeau').hidden = !arret; $('ecran').classList.toggle('arret', arret); $('ecran').classList.toggle('hors', !enLigne);
+  let { genre, titre, dit } = e;
+  if (refus && Date.now() < refus.fin && enLigne && !arret) { genre = 'attention'; dit = 'Refusé : ' + refus.texte; }
+  $('etat').className = 'etat ' + genre; $('e-titre').textContent = titre; $('e-dit').textContent = dit; $('etat').hidden = arret;
+  document.querySelectorAll('[data-sim]').forEach(b => b.disabled = !enLigne);
+  $('demo').disabled = !enLigne || !auto || arret || !!demo; $('demo').textContent = demo ? 'En cours…' : 'Lancer';
+  window.scene3d?.etat({ enLigne, position: s.position || 'unknown', cible: s.target || null, moving: !!s.moving, train: e.train, erreur: e.inconnue, arret });
 }
+function dessine() { if (courant) dessinePupitre(); else dessineModules(); }
+
+// ── navigation : #/ = les modules, #/<id> = le pupitre de ce module
+let sceneDemandee = false;
+function route() {
+  const id = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  courant = id && modules[id] ? id : null;
+  $('p-modules').hidden = !!courant; $('p-pupitre').hidden = !courant; $('lien').hidden = $('doc').hidden = !courant;
+  $('fil').innerHTML = courant ? '<a href="#/">Modules</a><i>/</i><span>Switch Track<small></small></span>' : '<span>Modules</span>';
+  if (courant) {
+    $('fil').querySelector('small').textContent = courant;
+    document.title = 'Switch Track · ' + courant;
+    brouillon = null; refus = null; if (modules[courant].config) poseReglages(modules[courant].config);
+    if (!sceneDemandee) { sceneDemandee = true; const sc = document.createElement('script'); sc.type = 'module'; sc.src = 'scene.js'; document.body.append(sc); }
+  } else document.title = 'MicroCoaster · modules';
+  dessine();
+}
+addEventListener('hashchange', route);
 
 function recu({ id, sujet, contenu }) {
   const m = modules[id] ||= {};
-  if (!courant) courant = id;
-  if (sujet === 'status') { const avant = m.status?.online; m.status = contenu; if (id === courant && avant !== contenu.online) note(contenu.online ? 'module relié' : 'module disparu', contenu.online ? 'bon' : 'ko'); }
+  if (sujet === 'status') m.status = contenu;
   if (sujet === 'state') m.state = contenu;
-  if (sujet === 'config') { m.config = contenu; if (id === courant && (!brouillon || $('r-etat').textContent === 'Envoyé…')) poseReglages(contenu); }
-  if (id !== courant) return;
-  if (sujet === 'event') {
-    if (contenu.event === 'train_pass') { note('un train est passé' + (SENS[contenu.direction] ? ', ' + SENS[contenu.direction] : '') + ` (n° ${contenu.trainCount ?? '?'})`, 'fort'); window.scene3d?.passage(contenu.direction); }
-    else if (FAITS[contenu.event]) note(...FAITS[contenu.event]);
-  }
-  if (sujet === 'ack' && (contenu.status === 'rejected' || contenu.status === 'failed')) {
-    const t = RAISONS[contenu.reason] || contenu.reason || 'sans raison donnée';
-    refus = { texte: t, fin: Date.now() + 3500 }; setTimeout(dessine, 3600);
-    note((contenu.status === 'failed' ? 'ordre échoué : ' : 'ordre refusé : ') + t, 'ko');
-    if ($('r-etat').textContent === 'Envoyé…') $('r-etat').textContent = 'Refusé : ' + t;
+  if (sujet === 'config') { m.config = contenu; if (id === courant) { if (!brouillon || envoye) poseReglages(contenu); else montreSaisie(); } }
+  if (id === courant) {
+    if (sujet === 'event' && contenu.event === 'train_pass') window.scene3d?.passage();
+    if (sujet === 'ack' && (contenu.status === 'rejected' || contenu.status === 'failed')) {
+      const t = RAISONS[contenu.reason] || contenu.reason || 'sans raison donnée';
+      refus = { texte: t, fin: Date.now() + 3500 }; setTimeout(dessine, 3600);
+      if (envoye) { envoye = false; $('r-etat').textContent = 'Refusé : ' + t; }
+    }
   }
   dessine();
 }
-$('choix').onchange = () => { courant = $('choix').value; brouillon = null; if (modules[courant]?.config) poseReglages(modules[courant].config); $('journal').replaceChildren(); dessine(); };
 
 // ── repères posés sur la maquette
 const reperes = {};
-const NOMS = { det1: 'Détecteur 1', det2: 'Détecteur 2', table: 'Table' };
 function poseReperes(pts) {
   const vus = new Set();
   for (const p of pts) {
     vus.add(p.nom);
     let el = reperes[p.nom];
-    if (!el) { el = reperes[p.nom] = document.createElement('div'); el.className = 'repere ' + p.nom; el.innerHTML = '<span class="fil"></span><span class="pt"></span><span class="nom"><b></b><small></small></span>'; el.querySelector('b').textContent = NOMS[p.nom]; $('reperes').append(el); }
-    el.style.visibility = p.vu ? '' : 'hidden';
-    el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
-    el.classList.toggle('actif', !!p.actif);
-    const sous = p.actif ? 'train' : '';
-    if (el.dataset.sous !== sous) { el.dataset.sous = sous; el.querySelector('small').textContent = sous; }
+    if (!el) { el = reperes[p.nom] = document.createElement('div'); el.className = 'repere ' + p.nom; el.innerHTML = '<span class="pt"></span><span class="nom"></span>'; $('reperes').append(el); }
+    el.style.display = ''; el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+    el.classList.toggle('actif', !!p.actif); el.classList.toggle('bas', p.nom === 'det2'); el.classList.toggle('bord', p.cote === 'd');
+    const nom = p.nom === 'det1' ? 'Détecteur 1' : place() === 'release' ? 'Détecteur 2, plus loin →' : 'Détecteur 2';
+    const t = el.lastElementChild; if (t.textContent !== nom) t.textContent = nom;
   }
-  for (const n in reperes) if (!vus.has(n)) reperes[n].style.visibility = 'hidden';
+  for (const n in reperes) if (!vus.has(n)) reperes[n].style.display = 'none';
 }
 addEventListener('scene-prete', () => { $('charge').classList.add('fini'); window.scene3d.etiquettes = poseReperes; window.scene3d.detecteur2(place()); dessine(); });
-addEventListener('scene-erreur', () => { $('charge').querySelector('div').innerHTML = '<b>Maquette introuvable</b><span class="micro">Le pupitre marche sans la vue 3D</span>'; });
+addEventListener('scene-erreur', () => { $('charge').querySelector('div').innerHTML = '<b>Maquette indisponible</b><span class="micro">Les commandes marchent quand même</span>'; });
 
 const flux = new EventSource('/flux');
 flux.onmessage = e => {
   const m = JSON.parse(e.data);
-  if (m.depart) { for (const id in m.depart) modules[id] = { ...m.depart[id] }; const ids = Object.keys(modules).sort(); courant = ids.find(i => modules[i].status?.online) || ids[0] || null; if (modules[courant]?.config) poseReglages(modules[courant].config); dessine(); }
-  else if (m.oublie) { delete modules[m.oublie]; if (courant === m.oublie) courant = Object.keys(modules)[0] || null; dessine(); }
+  if (m.depart) { for (const id in modules) delete modules[id]; for (const id in m.depart) modules[id] = { ...m.depart[id] }; route(); }
+  else if (m.oublie) { delete modules[m.oublie]; route(); }
   else if (m.id) recu(m);
 };
 flux.onerror = () => { $('lien').classList.remove('ok'); $('lien').lastElementChild.textContent = 'Serveur perdu'; };
-montreSaisie(); dessine();
+montreSaisie(); route();
 </script>
 </body>
 </html>

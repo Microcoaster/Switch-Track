@@ -1,6 +1,6 @@
 // Maquette 3D du Switch Track, pilotée en direct par l'état du module.
 // Issue de la scène du film du dépôt (docs/schemas/cycle.webp).
-import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {wagon} from './parts/wagon.js';import {build as plaqueC,ANNEAU_X,DISQUE_X} from './parts/plaque_c.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {wagon} from './parts/wagon.js';import {build as plaqueC,ANNEAU_X,DISQUE_X} from './parts/plaque_c.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const CACHE='1017-1STEP,=>011233'.split(',');
 const cv=document.getElementById('scene');const R=new T.WebGLRenderer({canvas:cv,antialias:true});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;
@@ -8,7 +8,7 @@ const sc=new T.Scene();const BG=new T.Color('#F1F1F0');sc.background=BG;sc.fog=n
 sc.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.75;
 const cam=new T.PerspectiveCamera(21,2,10,9000);window.sc=sc;window.T=T;cam.up.set(0,0,1);
 window.cam=cam;window.cadre=(px,py,pz,tx,ty,tz)=>{cam.position.set(px,py,pz);cam.lookAt(tx,ty,tz)};
-sc.add(new T.HemisphereLight('#ffffff','#e4e4e2',1.25));const sun=new T.DirectionalLight('#ffffff',1.9);sun.position.set(-150,-250,620);sun.target.position.set(200,390,0);sc.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+sc.add(new T.HemisphereLight('#ffffff','#e4e4e2',1.25));const sun=new T.DirectionalLight('#ffffff',1.9);sun.position.set(120,300,900);sun.target.position.set(200,390,0);sc.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-650,right:650,top:500,bottom:-500,near:10,far:1800});sun.shadow.bias=-0.0005;sun.shadow.normalBias=.6;sun.shadow.radius=9;sun.shadow.blurSamples=24;
 const rim=new T.DirectionalLight('#ffffff',.6);rim.position.set(300,900,300);sc.add(rim);
 // pour les photos : le rendu est accessible (plan de coupe), et une lumière d'appoint éteinte par défaut éclaire la carte sous la voie
@@ -28,7 +28,7 @@ function module(noeuds,garde,ox,oy){const par=new Map(),b=new T.Box3();
   for(const nd of noeuds)nd.traverse(o=>{if(!o.isMesh)return;b.setFromObject(o);if(!garde(b,nd.name))return;const ge=o.geometry.clone();for(const k of Object.keys(ge.attributes))if(k!=='position'&&k!=='normal')ge.deleteAttribute(k);
     if(!ge.attributes.normal)ge.computeVertexNormals();ge.applyMatrix4(o.matrixWorld);ge.translate(-ox,-oy,0);const e=par.get(o.material)||[];e.push(ge.index?ge.toNonIndexed():ge);par.set(o.material,e)});
   return [...par].map(([m,l])=>({m,g:mergeGeometries(l,false)}))}
-function recopie(mod,places){const o=new T.Object3D();for(const {m,g} of mod){const im=new T.InstancedMesh(g,m,places.length);im.castShadow=true;im.receiveShadow=true;
+function recopie(mod,places){return;const o=new T.Object3D();for(const {m,g} of mod){const im=new T.InstancedMesh(g,m,places.length);im.castShadow=true;im.receiveShadow=true;
   const m4=new T.Matrix4(),a4=new T.Matrix4();places.forEach(([x,y,ang,z,p],j)=>{if(p===undefined){o.position.set(x,y,0);o.rotation.set(0,0,ang);o.updateMatrix();im.setMatrixAt(j,o.matrix)}else{m4.makeTranslation(x,y,z).multiply(a4.makeRotationZ(ang)).multiply(a4.makeRotationY(p)).multiply(a4.makeTranslation(0,0,-ZR));im.setMatrixAt(j,m4)}});sc.add(im)}}
 // la courbe mobile (relevée sur le modèle), décalée dans l'axe
 const COURBE=[[150,334.2],[160,340.6],[170,345.2],[180,350.3],[190,354.8],[200,358.5],[210,361.3],[220,363.6],[230,365.2],[240,366.4],[250,366.9],[254,366.9]].map(p=>[p[0],p[1]+DEC]);
@@ -131,74 +131,41 @@ function colonnes(){const mN=new T.MeshStandardMaterial({color:'#252528',metalne
    {const z=14.5+(zt-14.5)*fL(155),pe=embase(-442.5);poutre(pe,articul(V(xm,Y0,z),Yv,pe))}}}
 
 // ───────────── la scène en direct ─────────────
-// Tout ce qui bouge ici vient du module : la table suit sa position, le train
-// passe quand le détecteur le voit, les LED de la carte recopient les siennes.
-const CENTRE=new T.Vector3(226,366,92);
-const ctl=new OrbitControls(cam,cv);ctl.target.copy(CENTRE);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=300;ctl.maxDistance=3200;ctl.minPolarAngle=.02;ctl.maxPolarAngle=1.5;ctl.zoomSpeed=.7;ctl.rotateSpeed=.6;
-let sale=true;const salir=()=>{sale=true};ctl.addEventListener('change',salir);
-// vues : cible, distance, hauteur (0 = à la verticale), tour d'horizon
-// vues : le point regardé, puis la place de la caméra
-const VUES0={dessus:[[226,366,92],[226,345,1132]],module:[[215,368,60],[640,-400,450]],circuit:[[10,397,170],[820,-1750,760]],carte:[[236,352,45],[392,170,250]]};
-const VUES={};for(const n in VUES0){const [c,p]=VUES0[n],s=new T.Spherical().setFromVector3(new T.Vector3(p[0]-c[0],p[1]-c[1],p[2]-c[2]).applyAxisAngle(new T.Vector3(1,0,0),-Math.PI/2));VUES[n]=[c,s.radius,s.phi,s.theta]}
-const sph=new T.Spherical();let vueAnim=null;
-const versVue=(v,d=700)=>{const [c,r,phi,th]=VUES[v]||VUES.dessus;sph.setFromVector3(cam.position.clone().sub(ctl.target).applyAxisAngle(new T.Vector3(1,0,0),-Math.PI/2));
-  vueAnim={t0:performance.now(),d,c0:ctl.target.clone(),c1:new T.Vector3(...c),r0:sph.radius,r1:r,p0:sph.phi,p1:phi,h0:sph.theta,h1:th};{const a=vueAnim;a.h1=a.h0+Math.atan2(Math.sin(a.h1-a.h0),Math.cos(a.h1-a.h0))}salir()};
-const poseCam=(c,r,phi,th)=>{ctl.target.copy(c);cam.position.setFromSphericalCoords(r,phi,th).applyAxisAngle(new T.Vector3(1,0,0),Math.PI/2).add(c);cam.lookAt(c)};
-poseCam(new T.Vector3(...VUES.dessus[0]),VUES.dessus[1],VUES.dessus[2],VUES.dessus[3]);
-// taille : la scène remplit son cadre
-const cadreEl=cv.parentElement;const taille=()=>{const w=cadreEl.clientWidth,h=cadreEl.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();salir()};
+// Le module seul, vu de dessus. La table suit la position que le module publie,
+// les LED de la carte recopient les siennes, le détecteur s'allume au passage.
+train.visible=false;
+const CENTRE=new T.Vector3(200,400,92),LARGE=318,HAUT=186;   // ce qu'il faut voir, en mm
+let sale=true;const salir=()=>{sale=true};
+const cadreEl=cv.parentElement;
+const taille=()=>{const w=cadreEl.clientWidth,h=cadreEl.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  const ext=Math.max(HAUT,LARGE/cam.aspect),d=ext/2/Math.tan(cam.fov*Math.PI/360);cam.up.set(0,1,0);cam.position.set(CENTRE.x,CENTRE.y,CENTRE.z+d);cam.lookAt(CENTRE);salir()};
 new ResizeObserver(taille).observe(cadreEl);taille();
-// ── le second détecteur : le même boîtier, posé là où le réglage le dit
-const det2=det.clone();det2.visible=false;sc.add(det2);const lum2=new T.PointLight('#2BE06A',0,90,1.6);sc.add(lum2);
-const PLACES={direction:{P:'D',x:DX+118},'zone-left':{P:'D',x:118},'zone-right':{P:'C',d:26},release:{P:'D',x:500}};
-let place2=null;const lieu2=()=>{if(!place2)return null;const q=PLACES[place2];if(q.P==='D')return[q.x,Y0,ZR];const p=dev(q.d);return[p[0],p[1],ZR]};
-// ── l'état reçu du module
+// le second détecteur : un repère là où le réglage le dit, au bord du module quand il est plus loin
+const PLACES={direction:[322,Y0,'d'],'zone-left':[84,Y0,'g'],'zone-right':[dev(34)[0],dev(34)[1],'g'],release:[322,Y0,'d']};
+let place2=null;
 const E={enLigne:false,position:'unknown',cible:null,moving:false,train:false,erreur:false,arret:false};
-let k=0,kAnim=null;   // 0 = voie directe (LEFT), 1 = voie déviée (RIGHT)
+let k=0,kAnim=null,flash=0;   // 0 = voie directe (LEFT), 1 = voie déviée (RIGHT)
 const kDe=p=>p==='right'?1:p==='left'?0:null;
-// ── le train : on ne connaît que ses passages devant le détecteur. Un passage le fait changer de côté.
-const XLOIN=1150,XSPIKE=-613;
-const tr={P:PD,s:PD.L,cote:'loin',anim:null};
-const repos=()=>{if(tr.cote==='loin'){tr.s=tr.P.L}else if(tr.P===PD){tr.s=sX(PD,XSPIKE)}else tr.s=0};
-const lance=(vers,now)=>{  // vers : 'table' ou 'loin'
-  if(tr.anim){tr.s=tr.anim.s1;tr.anim=null}
-  if(vers==='table'){tr.P=k>.5?PC:PD;const s0=sX(tr.P,XLOIN-5),sd=sX(tr.P,DX+LT/2),s1=tr.P===PD?sX(PD,XSPIKE):0;
-    tr.anim={t0:now,d:tr.P===PD?2600:2100,f:u=>{const a=.14;return u<a?s0+(sd-s0)*(u/a):sd+(s1-sd)*(tr.P===PD?1-(1-(u-a)/(1-a))**2:(u-a)/(1-a))},s1}}
-  else{if(!(tr.P===PD&&tr.cote==='table'&&tr.s>1))tr.P=k>.5?PC:PD;const s0=tr.P===PD?sX(PD,XSPIKE):0,s1=tr.P.L;
-    if(tr.cote!=='table')tr.s=s0;const de=tr.s;tr.anim={t0:now,d:tr.P===PD?2300:1900,f:u=>de+(s1-de)*(tr.P===PD?u*u:u),s1}}
-  tr.cote=vers;salir()};
-let flash1=0;
 const api={
-  etat(e){Object.assign(E,e);const c=kDe(E.moving?E.cible:E.position);if(c!==null&&c!==(kAnim?kAnim.k1:k)){kAnim={t0:performance.now(),d:1200,k0:k,k1:c}}salir()},
-  passage(direction){const now=performance.now();flash1=now+700;const vers=direction==='forward'?'table':direction==='backward'?'loin':(tr.cote==='loin'?'table':'loin');
-    if(vers===tr.cote){tr.cote=vers==='table'?'loin':'table';tr.anim=null;tr.P=k>.5?PC:PD;repos()}lance(vers,now)},
-  trainAilleurs(){tr.anim=null;tr.cote=tr.cote==='loin'?'table':'loin';tr.P=k>.5?PC:PD;repos();salir()},
-  detecteur2(p){place2=PLACES[p]?p:null;const l=lieu2();det2.visible=!!l;if(l){det2.position.set(l[0],l[1],94.6);det2.rotation.z=place2==='zone-right'?Math.atan2(PENTE,1):0;lum2.position.set(l[0],l[1]-18,ZR+10)}salir()},
-  vue:versVue,
-  etiquettes:null,   // fonction appelée à chaque image avec les points repérés à l'écran
-  coteTrain:()=>tr.cote,
+  etat(e){Object.assign(E,e);const c=kDe(E.moving?E.cible:E.position);if(c!==null&&c!==(kAnim?kAnim.k1:k))kAnim={t0:performance.now(),d:1200,k0:k,k1:c};salir()},
+  passage(){flash=performance.now()+1600;salir()},
+  detecteur2(p){place2=PLACES[p]?p:null;salir()},
+  etiquettes:null,
 };
 window.scene3d=api;
-const v3=new T.Vector3();const ecran=(x,y,z)=>{v3.set(x,y,z).project(cam);return{x:(v3.x+1)/2*cv.clientWidth,y:(1-v3.y)/2*cv.clientHeight,vu:v3.z<1&&Math.abs(v3.x)<1.02&&Math.abs(v3.y)<1.02}};
-const sur=(P,x)=>{if(tr.P!==P)return false;const sd=sX(P,x);return train.visible&&tr.s>=sd-22&&tr.s<=sd+LT+22};
+const v3=new T.Vector3();const ecran=(x,y,z)=>{v3.set(x,y,z).project(cam);return{x:(v3.x+1)/2*cv.clientWidth,y:(1-v3.y)/2*cv.clientHeight}};
 function image(now){
-  if(vueAnim){const u=Math.min(1,(now-vueAnim.t0)/vueAnim.d),e=ss(u),a=vueAnim;poseCam(a.c0.clone().lerp(a.c1,e),a.r0+(a.r1-a.r0)*e,a.p0+(a.p1-a.p0)*e,a.h0+(a.h1-a.h0)*e);if(u>=1)vueAnim=null;sale=true}
-  else if(ctl.update())sale=true;
   if(kAnim){const u=Math.min(1,(now-kAnim.t0)/kAnim.d);k=kAnim.k0+(kAnim.k1-kAnim.k0)*ss(u);if(u>=1)kAnim=null;sale=true}
-  if(tr.anim){const u=Math.min(1,(now-tr.anim.t0)/tr.anim.d);tr.s=tr.anim.f(u);if(u>=1){tr.s=tr.anim.s1;tr.anim=null}sale=true}
-  const cli=Math.floor(now/160)%2===0;if(E.moving||E.arret||now<flash1+50)sale=true;
+  const cli=Math.floor(now/160)%2===0;if(E.moving||E.arret||now<flash+60)sale=true;
   if(!sale)return;sale=false;
   for(const m of mobiles)m.o.position.y=m.y0+k*DEC/1000;
-  const hors=(tr.s>=tr.P.L-1||tr.s<=1);train.visible=!hors;if(!hors)pose(tr.P,tr.s);
-  const on1=E.enLigne&&(now<flash1||sur(tr.P,DX));mLed.emissiveIntensity=on1?5:0;lum.intensity=on1?260:0;
-  const l2=lieu2(),on2=!!l2&&E.enLigne&&(place2==='zone-right'?tr.P===PC&&sur(PC,l2[0]):tr.P===PD&&sur(PD,l2[0]));lum2.intensity=on2?260:0;
+  const vu=E.enLigne&&(now<flash||E.train);mLed.emissiveIntensity=vu?5:0;lum.intensity=vu?220:0;
   const L=E.enLigne;allume('POWER',L);allume('WIFI',L);allume('CHARGE',false);allume('ERR',L&&(E.erreur||(E.arret&&cli)));allume('TRAIN',L&&E.train);
   const g=E.moving?E.cible:E.position;allume('LEFT',L&&g==='left'&&(!E.moving||cli));allume('RIGHT',L&&g==='right'&&(!E.moving||cli));
   R.render(sc,cam);
-  if(api.etiquettes){const pts=[{nom:'det1',actif:on1,...ecran(DX,Y0,ZR+4)},{nom:'table',k,...ecran(201,Y0-22+k*DEC,ZR+4)}];if(l2)pts.push({nom:'det2',actif:on2,...ecran(l2[0],l2[1],ZR+4)});api.etiquettes(pts)}
+  if(api.etiquettes){const pts=[{nom:'det1',actif:vu,...ecran(DX,Y0,ZR+4)}];if(place2){const q=PLACES[place2];pts.push({nom:'det2',cote:q[2],actif:false,...ecran(q[0],q[1],ZR+4)})}api.etiquettes(pts)}
 }
 function demarre(){const boucle=now=>{image(now);requestAnimationFrame(boucle)};requestAnimationFrame(boucle);salir();window.dispatchEvent(new Event('scene-prete'))}
-
 new GLTFLoader().load(new URL('switch.glb',import.meta.url).href,gl=>{const root=gl.scene;root.scale.setScalar(1000);sc.add(root);root.updateMatrixWorld(true);const g=root.children[0];
   const vus=new Set();root.traverse(o=>{if(o.isMesh&&!vus.has(o.material)){vus.add(o.material);o.material.metalness=0;o.material.roughness=.78;o.material.envMapIntensity=.7;if(o.material.color.getHexString()==='1e1e1e')o.material.color.set('#252528')}if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   const N=n=>g.children.find(c=>c.name===n),v=new T.Vector3();
@@ -212,7 +179,7 @@ new GLTFLoader().load(new URL('switch.glb',import.meta.url).href,gl=>{const root
    const tr=[new T.CylinderGeometry(3,3,2.4,28).rotateZ(Math.PI/2).translate(0,0,ZSP),new T.BoxGeometry(1.8,15.6,1.3).translate(0,0,-2.3)];
    for(const c of [-1,1]){tr.push(new T.BoxGeometry(1.8,7.2,1.5).rotateX(c*Math.atan2(3.2,6)).translate(0,c*4.5,ZSP+3.1));tr.push(new T.BoxGeometry(2.2,1.7,2.4).translate(0,c*7.35,-.9))}
    const gT=mergeGeometries(tr.map(g=>g.toNonIndexed()),false);
-   const piste=(f,L)=>{const fr=s=>{const o=f(s),p=V(o.p),tt=V(o.t),n=V(o.n),b=new T.Vector3().crossVectors(n,tt);return{p,tt,n,b}};
+   const piste=(f,L)=>{return;const fr=s=>{const o=f(s),p=V(o.p),tt=V(o.t),n=V(o.n),b=new T.Vector3().crossVectors(n,tt);return{p,tt,n,b}};
      const tube=(dy,dz,r,m,ns)=>{class C extends T.Curve{getPoint(k,o=new T.Vector3()){const s=k*L,q=fr(s);o.copy(q.p).addScaledVector(q.b,dy).addScaledVector(q.n,dz);if(dy&&k===0)o.addScaledVector(q.tt,-1);return o}}
        const me=new T.Mesh(new T.TubeGeometry(new C(),Math.ceil(L/2.5),r,ns,false),m);me.castShadow=true;me.receiveShadow=true;sc.add(me)};
      tube(9.2,0,1.6,mR,16);tube(-9.2,0,1.6,mR,16);tube(0,ZSP,2,mB,16);
@@ -224,7 +191,7 @@ new GLTFLoader().load(new URL('switch.glb',import.meta.url).href,gl=>{const root
    piste(s=>{if(s<210)return{p:[97-s,Y0,ZC],t:[-1,0,0],n:[0,0,1]};const q=spk(s-210,ZC-ZR),a=q[2];return{p:[q[0],Y0,q[1]],t:[-Math.cos(a),0,Math.sin(a)],n:[Math.sin(a),0,Math.cos(a)]}},210+NSP*105);
    // butée en bout de spike : une platine qui ferme les deux rails et le câble central et arrête le train
    {const q=spk(NSP*105,ZC-ZR),g=mergeGeometries([new T.BoxGeometry(22.4,5,3).translate(0,0,1.5),new T.BoxGeometry(6,5,9).translate(-3.6,0,1.5),new T.CylinderGeometry(2.3,2.3,1.2,20).rotateX(Math.PI/2).translate(9.2,0,3.4),new T.CylinderGeometry(2.3,2.3,1.2,20).rotateX(Math.PI/2).translate(-9.2,0,3.4)].map(g=>g.toNonIndexed()),false);
-    const me=new T.Mesh(g,mB);me.rotation.z=Math.PI/2;me.position.set(q[0],Y0,q[1]);me.castShadow=true;sc.add(me)}
+    const me=new T.Mesh(g,mB);me.rotation.z=Math.PI/2;me.position.set(q[0],Y0,q[1]);me.castShadow=true}
    piste(s=>({p:[305+s,Y0,ZC],t:[1,0,0],n:[0,0,1]}),1050);
    piste(s=>({p:[dv[0]-u*s,dv[1]-PENTE*u*s,ZC],t:[-u,-PENTE*u,0],n:[0,0,1]}),1155)}
   // support de voie : la paire de pieds du bout droit du modèle, avec ses articulations, ses semelles et sa plaque au sol
@@ -239,7 +206,7 @@ new GLTFLoader().load(new URL('switch.glb',import.meta.url).href,gl=>{const root
   for(let k=0;k<11;k++)ch.push([316.5-AN+PAS*k,Y0,0]);for(let m=0;m<10;m++)sup.push([316.5-AN+P*(2+4*m),Y0,0]);
   // à gauche : le disque de la première plaque entre dans l'anneau de la base (x = 82,5)
   for(let k=0;k<4;k++)ch.push([82.5-DI-PAS*k,Y0,0]);for(let m=0;m<1;m++)sup.push([82.5-BD-P*(4+6*m),Y0,Math.PI]);
-  colonnes();
+
   // voie déviée : même chose depuis le second anneau de la base, puis sous la voie
   {const R=[110,335],d=[-u,-PENTE*u],w=[R[0]-dv[0],R[1]-dv[1]],al=w[0]*d[0]+w[1]*d[1],ec=w[0]*-d[1]+w[1]*d[0],s0=al+Math.sqrt(Math.max(0,BD*BD-ec*ec)),pt=j=>[dv[0]+d[0]*(s0+P*j),dv[1]+d[1]*(s0+P*j)],an=Math.atan2(-d[1],-d[0]);
    window.ecart=ec;for(let k=0;k<11;k++){const q=pt(2+4*k);ch.push([q[0],q[1],an])}for(let m=0;m<7;m++){const q=pt(4+6*m);sup.push([q[0],q[1],Math.atan2(d[1],d[0])])}}

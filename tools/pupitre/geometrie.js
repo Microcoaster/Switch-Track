@@ -29,6 +29,10 @@ export function cadrage(w, h) {
 }
 
 const doux = u => u * u * (3 - 2 * u);
+// le départ : la table prend sa vitesse puis file droit ; elle ne ralentit qu'à l'arrivée
+const lance = u => u * u * (2 - u);
+const freine = u => 1 - (1 - u) * (1 - u);
+const PRES = .9, FIN = .97, RALENTI = .16;   // où elle en est quand le module devrait avoir fini, où elle l'attend, le temps qu'elle met à s'y poser
 
 // La table, de 0 (LEFT) à 1 (RIGHT). Elle suit ce que le module publie, sans jamais le devancer :
 // tant qu'il dit « ça bouge », elle attend juste avant l'arrivée ; s'il ne sait plus où elle est, elle se fige.
@@ -43,18 +47,23 @@ export class Table {
     if (moving) {
       if (this.versK === c) return;
       this.versK = c;
-      this.a = sansGlisser ? null : { t0: t, d: 1200, k0: this.k, k1: this.k + (c - this.k) * .92 };
+      this.a = sansGlisser ? null : { t0: t, d: 1200, k0: this.k, k1: c, attend: true };
     } else {
       const arrivee = this.versK === c; this.versK = null;
       if (Math.abs(this.k - c) < .001 || sansGlisser) { this.k = c; this.a = null; }
-      else if (!this.a || this.a.k1 !== c) this.a = { t0: t, d: arrivee ? 150 : 300, k0: this.k, k1: c };
+      else if (!this.a || this.a.attend || this.a.k1 !== c) this.a = { t0: t, d: arrivee ? 240 : 700, k0: this.k, k1: c, e: arrivee ? freine : doux };
     }
   }
   valeur(t = performance.now()) {
     if (!this.a) return this.k;
-    const u = Math.max(0, Math.min(1, (t - this.a.t0) / this.a.d));
-    this.k = this.a.k0 + (this.a.k1 - this.a.k0) * doux(u);
-    if (u >= 1) { this.k = this.a.k1; this.a = null; }
+    const a = this.a, u = Math.max(0, (t - a.t0) / a.d), course = a.k1 - a.k0;
+    if (a.attend) {   // le module bouge encore : elle avance sans jamais arriver avant lui
+      if (u < 1) this.k = a.k0 + course * PRES * lance(u);
+      else { const v = Math.min(1, (u - 1) / RALENTI); this.k = a.k0 + course * (PRES + (FIN - PRES) * freine(v)); if (v >= 1) this.a = null; }
+      return this.k;
+    }
+    this.k = a.k0 + course * (a.e || doux)(Math.min(1, u));
+    if (u >= 1) { this.k = a.k1; this.a = null; }
     return this.k;
   }
   get glisse() { return !!this.a; }

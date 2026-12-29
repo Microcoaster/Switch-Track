@@ -151,8 +151,29 @@ const api={
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,w,h);taille();return q?c.toDataURL('image/webp',q):c},
 };
 window.scene3d=api;
+// Le modèle arrive en près de 20 000 petites pièces : dessinées une par une, la vue rame. Une fois tout en place, les pièces sont soudées
+// par matière en deux blocs, ce qui ne bouge pas et la table mobile, et la table glisse d'un seul tenant.
+let glisseur=null;const pas=new T.Vector3();
+function fusionne(){
+  for(const m of mobiles)m.o.position.y=m.y0;sc.updateMatrixWorld(true);
+  const mob=new Set();for(const m of mobiles)m.o.traverse(o=>{if(o.isMesh)mob.add(o)});
+  if(mobiles.length){const o=mobiles[0].o,a=new T.Vector3(),b=new T.Vector3();o.getWorldPosition(a);o.position.y=mobiles[0].y0+DEC/1000;o.updateMatrixWorld(true);o.getWorldPosition(b);o.position.y=mobiles[0].y0;o.updateMatrixWorld(true);pas.subVectors(b,a)}
+  const vu=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true},dansTrain=o=>{for(let p=o;p;p=p.parent)if(p===train)return true;return false};
+  const lots=new Map(),faits=[];
+  sc.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o===sol||o===led||dansTrain(o))return;const m=o.material;if(Array.isArray(m)||m.transparent||m.isShadowMaterial||!o.geometry.attributes.position)return;
+    if(!vu(o)){faits.push(o);return}
+    const uv=!!(m.map&&o.geometry.attributes.uv),cle=m.uuid+(mob.has(o)?'|m':'|f')+(uv?'|uv':''),src=o.geometry,ge=new T.BufferGeometry();
+    ge.setAttribute('position',src.attributes.position.clone());if(src.attributes.normal)ge.setAttribute('normal',src.attributes.normal.clone());if(uv)ge.setAttribute('uv',src.attributes.uv.clone());
+    const n=src.attributes.position.count;let ix=src.index?Array.from(src.index.array):Array.from({length:n},(_,i)=>i);
+    if(o.matrixWorld.determinant()<0)for(let i=0;i+2<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t}   // pièce en miroir : ses faces sont remises à l'endroit
+    ge.setIndex(new T.BufferAttribute(new Uint32Array(ix),1));if(!ge.attributes.normal)ge.computeVertexNormals();ge.applyMatrix4(o.matrixWorld);
+    const l=lots.get(cle)||{m,mobile:mob.has(o),g:[]};l.g.push(ge);lots.set(cle,l);faits.push(o)});
+  glisseur=new T.Group();const fixe=new T.Group();sc.add(fixe,glisseur);
+  for(const l of lots.values()){const g=mergeGeometries(l.g,false);if(!g)continue;for(const x of l.g)x.dispose();const me=new T.Mesh(g,l.m);me.castShadow=true;me.receiveShadow=true;(l.mobile?glisseur:fixe).add(me)}
+  for(const o of faits){o.parent&&o.parent.remove(o);o.geometry.dispose()}
+  window.nbBlocs=fixe.children.length+glisseur.children.length}
 function dessine(k,lampes,vu){
-  for(const m of mobiles)m.o.position.y=m.y0+k*DEC/1000;
+  if(glisseur)glisseur.position.set(pas.x*k,pas.y*k,pas.z*k);else for(const m of mobiles)m.o.position.y=m.y0+k*DEC/1000;
   mLed.emissiveIntensity=vu?5:0;lum.intensity=vu?160:0;
   for(const [n] of LEDS)allume(n,!!lampes[n]);
   R.render(sc,cam)}
@@ -288,4 +309,4 @@ new GLTFLoader().load(new URL('switch.glb',import.meta.url).href,gl=>{const root
       {const bb=new T.Box3(),sz=new T.Vector3();sc.traverse(o=>{if(o.isMesh){bb.setFromObject(o);bb.getSize(sz);if(sz.length()<25&&bb.min.x>100&&bb.max.x<300&&bb.min.y>466&&bb.min.z>20&&bb.max.z<120)o.visible=false}})}   // une petite pièce du modèle flottait seule, hors du bloc
       sc.traverse(o=>{if(o.isMesh){let p=o;while(p){if(p.name&&p.name.startsWith('Part5^LA')){o.visible=false;break}p=p.parent}}});   // le bout de nappe du modèle est remplacé par les deux vrais fils
       }
-    window.nbMobiles=mobiles.length;window.mobiles=mobiles;window.pret=true;demarre()}).catch(e=>{window.err=String(e);window.dispatchEvent(new Event('scene-erreur'))})},undefined,e=>{window.err=String(e);window.dispatchEvent(new Event('scene-erreur'))});
+    window.nbMobiles=mobiles.length;window.mobiles=mobiles;fusionne();window.pret=true;demarre()}).catch(e=>{window.err=String(e);window.dispatchEvent(new Event('scene-erreur'))})},undefined,e=>{window.err=String(e);window.dispatchEvent(new Event('scene-erreur'))});

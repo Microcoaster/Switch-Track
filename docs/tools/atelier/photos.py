@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Les images de la carte seule, dans le studio de ../scene3d.
 
-    python docs/tools/atelier/photos.py                          # les quatre photos, dans docs/img/3d
+    python docs/tools/atelier/photos.py                          # les cinq photos, dans docs/img/3d
     python docs/tools/atelier/photos.py carte-detail             # seulement celle-là
     python docs/tools/atelier/photos.py --plat --sortie DOSSIER  # les vues à plat, fond transparent, pour les schémas
     python docs/tools/atelier/photos.py --plat dessus --sortie DOSSIER
@@ -9,7 +9,8 @@
 
 Les vues à plat sont à l'échelle : 20 points par millimètre, 8 mm de marge autour de la carte et de
 son antenne. Il faut ce que demande ../scene3d/rendre.py, et pygerber au premier passage : cuivre.py
-tire des Gerber le cuivre qu'on devine sous le vernis (dans docs/tools/html, ignoré par git).
+tire des Gerber le cuivre qu'on devine sous le vernis (dans docs/tools/html, ignoré par git), et
+recommence quand les Gerber ont changé.
 """
 import argparse, io, json, os, shutil, subprocess, sys, tempfile, zipfile
 from PIL import Image
@@ -25,11 +26,13 @@ PORTS = range(8420, 8430)
 
 # Le format est celui de scene3d/vues.json. Repère de la carte, en mm : x de 0 à 100, y de 0 (voyants)
 # à 60 (prises), le dessus du circuit à z = 21,75 ; retournée, son dessous est à z = 11,75.
+# Sans `voyants`, la carte est hors tension : rien n'est allumé, l'interrupteur est sur OFF.
 PHOTOS = {
     'carte-dessus': {'format': '16:9', 'position': [66, -4, 190], 'cible': [66, 31, 20], 'decentre': [-.154, .003], 'focale': 50, 'mat': .6, 'lumiere': [1.45, 1.3]},
     'carte-dessous': {'format': '16:9', 'retournee': True, 'orbite': [-64, 38, 208], 'cible': [51, 30, 12], 'decentre': [0, .035], 'focale': 50, 'lumiere': [1.35, 1.3]},
     'carte-prises': {'format': '16:9', 'orbite': [95, 24, 192], 'cible': [49.4, 34, 15.5], 'focale': 50},
     'carte-detail': {'format': '3:2', 'orbite': [-139, 36, 127], 'cible': [42.5, 38.5, 23.6], 'focale': 50},
+    'commandes': {'format': '16:9', 'orbite': [-90, 80, 82], 'cible': [48.5, 12.6, 22], 'focale': 50, 'voyants': ['POWER', 'WIFI', 'LEFT']},
 }
 X0, X1 = -14.2, 108
 PLATS = {
@@ -47,9 +50,10 @@ for v in PLATS.values():
 
 def cuivre():
     travail = os.path.join(OUTILS, 'html'); d = os.path.join(travail, 'cu')
-    if not os.path.isfile(os.path.join(d, 'vbottom.png')):
+    gerber, fait = os.path.join(DEPOT, 'hardware', 'fabrication', 'Gerber_SwitchTrack_v1.0.zip'), os.path.join(d, 'vbottom.png')
+    if not os.path.isfile(fait) or os.path.getmtime(fait) < os.path.getmtime(gerber):
         os.makedirs(d, exist_ok=True); g = tempfile.mkdtemp(prefix='gerber-')
-        zipfile.ZipFile(os.path.join(DEPOT, 'hardware', 'fabrication', 'Gerber_SwitchTrack_v1.0.zip')).extractall(g)
+        zipfile.ZipFile(gerber).extractall(g)
         subprocess.run([sys.executable, os.path.join(ICI, 'cuivre.py'), g, d], check=True); shutil.rmtree(g, ignore_errors=True)
 
 

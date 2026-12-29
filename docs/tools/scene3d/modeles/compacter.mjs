@@ -30,6 +30,8 @@ const RETIRES = new Set(['XL4015_MODELO_PISTASstep', 'DRV8871_modulestp', 'esp32
 // Les pinces des deux piles faisaient corps avec le châssis, entre ses trois poutres (y = 365, 397 et 429).
 // Leurs faces partent, celles des poutres restent ; les trous laissés à leur jonction sont refermés plus bas.
 const PILES = new T.Box3(new T.Vector3(171, 366, 47), new T.Vector3(250, 428, 72));
+// quatre pointes par nervure, restes de l'amorce des pinces, partent aussi
+const DENTS = new T.Box3(new T.Vector3(175.8, 369.9, 60.9), new T.Vector3(183, 424.1, 62.75));
 const pince = () => PILES.containsBox(boite) && (Math.abs(centre.y - 381) < 12.4 || Math.abs(centre.y - 413) < 12.4 || (boite.min.z < 61.5 && boite.max.z < 64 && Math.abs(centre.y - 397) < 4));
 const TABLE = new T.Box3(new T.Vector3(147, 317, 70), new T.Vector3(256, 410, 120));    // les vis et les écrous de cette zone suivent la table
 const FAMILLES = {
@@ -69,7 +71,10 @@ for (const groupe of modele.children) groupe.traverse(o => {
   for (const x of geo.attributes.position.array) lot.points.push(x);
   for (const x of geo.attributes.normal.array) lot.normales.push(x);
   const envers = o.matrixWorld.determinant() < 0;       // pièce en miroir : ses faces sont remises à l'endroit
-  for (let i = 0; i < faces.length; i += 3) lot.faces.push(base + faces[i], base + faces[i + (envers ? 2 : 1)], base + faces[i + (envers ? 1 : 2)]);
+  for (let i = 0; i < faces.length; i += 3) {
+    const s = [faces[i], faces[i + (envers ? 2 : 1)], faces[i + (envers ? 1 : 2)]].map(k => base + k);
+    if (famille !== 'chassis' || !s.every(k => DENTS.containsPoint(centre.fromArray(lot.points, 3 * k)))) lot.faces.push(...s);
+  }
 });
 
 // ───────────── les trous laissés par les pinces, refermés ─────────────

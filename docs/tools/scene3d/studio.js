@@ -16,7 +16,7 @@ export const FOND = '#e9eaec';
 const EPAULE = .72;                                             // la courbe est droite jusque-là, puis s'arrondit : aucun blanc brûlé
 
 // ces boulons et ces vis vont avec leur pièce : cachés ou écartés avec elle, sauf réglage à leur nom
-const SUIT = { boulons_gauche: 'pieds_gauche', boulons_droite: 'pieds_droite', vis_support: 'support' };
+const SUIT = { boulons_gauche: 'pieds_gauche', boulons_droite: 'pieds_droite', vis_support: 'support', vis_passerelle: 'passerelle' };
 
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, frac = x => x - Math.floor(x);
 const V = a => new T.Vector3(...a);
@@ -29,7 +29,18 @@ export class Studio {
     const sc = this.scene = new T.Scene(); sc.add(maquette.groupe, circuit.decor, circuit.train);
     this.pieces = { ...maquette.pieces, circuit: circuit.decor, train: circuit.train };
     this.origines = Object.fromEntries(Object.entries(this.pieces).map(([n, g]) => [n, g.position.clone()]));
-    habille(maquette.pieces.carte); this.matieres(); this.lumieres(); this.cumul();
+    habille(maquette.pieces.carte); this.interrupteur(); this.matieres(); this.lumieres(); this.cumul();
+  }
+
+  // Le curseur de l'interrupteur OFF / ON, sorti de son boîtier : côté ON quand un voyant est allumé, côté OFF sinon.
+  interrupteur() {
+    const o = this.maquette.pieces.carte.getObjectByName('mtl44'), p = o.geometry.attributes.position, ix = o.geometry.index.array, reste = [], part = [];
+    for (let k = 0; k < ix.length; k += 3) {
+      const s = [ix[k], ix[k + 1], ix[k + 2]], dans = s.every(i => p.getX(i) > 58.7 && p.getX(i) < 60.3 && p.getY(i) > 3.7 && p.getY(i) < 5.3) && s.some(i => p.getZ(i) > 3.3);
+      (dans ? part : reste).push(...s);
+    }
+    const g = o.geometry.clone(); g.setIndex(part); o.geometry.setIndex(reste);
+    this.curseur = new T.Mesh(g, o.material); this.curseur.castShadow = this.curseur.receiveShadow = true; o.parent.add(this.curseur);
   }
 
   // un peu plus de reflet sur le plastique noir, des rails satinés
@@ -97,7 +108,7 @@ export class Studio {
   }
 
   // Met la scène dans l'état demandé : voir le format des vues dans README.md.
-  etat({ decor = 'module', table = 0, train = null, cache = [], ecarte = {}, voyants, brille = [1.6, .5, 5] }) {
+  etat({ decor = 'module', table = 0, train = null, cache = [], ecarte = {}, voyants = [], brille = [1.6, .5, 5] }) {
     const sans = new Set(cache); if (decor === 'module') sans.add('circuit');
     for (const n of [...sans, ...Object.keys(ecarte)]) if (!this.pieces[n] && n !== 'accus') throw new Error(`pièce inconnue : ${n}. Les pièces : ${Object.keys(this.pieces).join(', ')}, accus`);
     ecarte = { ...ecarte };
@@ -106,8 +117,9 @@ export class Studio {
     this.maquette.pieces.carte.getObjectByName('accus').visible = !sans.has('accus');
     this.maquette.table(table);
     this.circuit.train.visible = !!train && !sans.has('train'); if (train) this.circuit.place(train.voie, train.x);
-    const allumes = voyants || ['POWER', 'WIFI', ...(table === 0 ? ['LEFT'] : table === 1 ? ['RIGHT'] : [])];
-    for (const [n] of VOYANTS) { this.maquette.allume(n, allumes.includes(n), brille[0], brille[1]); this.maquette.lampes[n].lueur.scale.set(brille[2], brille[2], 1); }
+    // sans réglage `voyants`, la carte est hors tension
+    this.curseur.position.x = voyants.length ? 0 : -2;
+    for (const [n] of VOYANTS) { this.maquette.allume(n, voyants.includes(n), brille[0], brille[1]); this.maquette.lampes[n].lueur.scale.set(brille[2], brille[2], 1); }
   }
 
   camera({ position, orbite, cible, focale = 40, haut, decentre }, w, h) {

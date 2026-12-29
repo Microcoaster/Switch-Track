@@ -5,7 +5,8 @@
     python docs/tools/scene3d/images.py module train    seulement celles-là
     python docs/tools/scene3d/images.py pupitre      les quatre images de tools/pupitre/images
 
-Une image de docs/img/3d est une vue de vues.json, du même nom, en 2560 px de large et en JPEG 90.
+Une image de docs/img/3d est une vue de vues.json, du même nom, en 2560 px de large et en JPEG 90 ;
+celles de la carte seule viennent de ../atelier/photos.py.
 Les images du pupitre sortent de sa propre vue (tools/pupitre/scene.js), sur fond transparent : ce sont
 celles qu'il montre avant que la 3D soit chargée. Il faut ce que demande rendre.py.
 """
@@ -15,7 +16,7 @@ from PIL import Image
 import rendre
 from rendre import DEPOT, ICI, TYPES
 
-IMAGES = ['module', 'table-left', 'table-right', 'eclate', 'carte-montee', 'cablage', 'verin', 'detecteur', 'commandes', 'train', 'circuit']
+IMAGES = ['module', 'module-large', 'table-left', 'table-right', 'verin', 'verin-right', 'eclate', 'carte-montee', 'cablage', 'detecteur', 'train', 'circuit']
 LARGEUR, PASSES, QUALITE = 2560, 2000, 90
 SORTIE = os.path.join(DEPOT, 'docs', 'img', '3d')
 PUPITRE = os.path.join(DEPOT, 'tools', 'pupitre', 'images')
@@ -30,7 +31,7 @@ def fixes(noms, passes, sortie):
         for n in noms:
             f = os.path.join(sortie, n + '.jpg')
             Image.open(os.path.join(d, n + '.png')).convert('RGB').save(f, quality=QUALITE, subsampling=0, optimize=True, progressive=True)
-            print('  %s  %d Ko' % (os.path.relpath(f, DEPOT), os.path.getsize(f) // 1024))
+            print('  %s  %d Ko' % (os.path.relpath(f, DEPOT) if f.startswith(DEPOT) else f, os.path.getsize(f) // 1024))
 
 
 # ───────────── les images du pupitre ─────────────

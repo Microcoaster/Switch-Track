@@ -67,13 +67,13 @@ try {
     const vue = { ...vues[c.vue], decor: 'module' }, [w, h] = vue.taille || [c.largeur, Math.round(c.largeur * vue.format.split(':')[1] / vue.format.split(':')[0] / 2) * 2];
     // posée sur ses logements d'accus, ou retournée sur ses prises : dans les deux cas, elle touche le sol
     carte.rotation.x = vue.retournee ? Math.PI : 0; studio.origines.carte.set(0, vue.retournee ? 60 : 0, vue.retournee ? 10.1 : 21.75);
-    const allumes = ['POWER', 'WIFI', 'LEFT'];
+    const allumes = vue.voyants || [];
     for (const [n, couleur] of VOYANTS) m.lampes[n].matiere.color.set(allumes.includes(n) ? couleur : '#cfcdc2');      // de près, une lentille allumée prend sa couleur
     if (ouverte) ouverte.visible = false;
     const coupe = vue.couches ? [new T.Plane(new T.Vector3(0, 0, 1), 1.85 - 21.75)] : [];
     studio.R.localClippingEnabled = !!vue.couches; carte.traverse(o => { for (const x of [].concat(o.material || [])) x.clippingPlanes = coupe; });
     if (vue.couches) { if (!ouverte) { ouverte = await couches(CUIVRE, finesse, vue.couches); ouverte.position.z = 21.75; seule.add(ouverte); } ouverte.visible = true; }
-    await poste(`/image?c=${c.n}&i=0`, await studio.image({ voyants: allumes, ...vue, cache: vue.couches ? ['accus'] : [] }, w, h, { passes: c.passes || 1500 }));
+    await poste(`/image?c=${c.n}&i=0`, await studio.image({ ...vue, cache: vue.couches ? ['accus'] : [] }, w, h, { passes: c.passes || 1500 }));
     if (vue.reperes) {                                                    // où tombent ces points dans l'image, pour y poser des traits
       const cam = studio.camera(vue, w, h), o = {};
       for (const [n, p] of Object.entries(vue.reperes)) { const v = new T.Vector3(...p).project(cam); o[n] = [Math.round((v.x + 1) / 2 * w), Math.round((1 - v.y) / 2 * h)]; }

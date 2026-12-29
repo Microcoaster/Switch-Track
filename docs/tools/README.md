@@ -1,71 +1,73 @@
-# Les outils qui dessinent ce README
+# Les outils des images
 
-Aucune image de ce dépôt ne sort d'un logiciel de dessin. Les vues 3D sont des
-rendus de la maquette. Les planches techniques sont des pages HTML écrites par
-un script, puis capturées par Chrome ou Edge, deux fois plus denses que leur
-taille à l'écran. Changer un texte, c'est changer une ligne.
+Tout ce qui fabrique les images du dépôt. Aucune n'est dessinée à la main : quand la maquette, la carte ou une page change, une commande les refait.
 
-Toutes les commandes se lancent dans Git Bash, depuis la racine du dépôt.
+```sh
+python docs/tools/tout.py
+```
 
-## Refaire les images fixes
-
-    bash docs/tools/figures.sh                  # tout : bannière, titres, brochage, planches
-    bash docs/tools/atelier/planches.sh ports   # une seule planche de la carte, dans les deux langues
-    python docs/tools/vues3d.py --planches      # seulement les planches de la maquette
-    bash docs/tools/pastilles.sh                # les pastilles FRANÇAIS et ENGLISH
-    bash docs/tools/poste.sh                    # les deux captures du poste de conduite
-
-Le français va dans `docs/`, l'anglais dans `docs/en/`. Une image sans texte sert
-aux deux langues et n'existe que dans `docs/`. `figures.sh` ne rend rien en 3D : il
-repart des vues déjà faites, dans `src/`.
-
-## Refaire les vues 3D
-
-    python docs/tools/vues3d.py            # la maquette du module, 2 à 3 minutes
-    python docs/tools/atelier/photos.py    # la carte seule, 2 à 3 minutes
-
-Il faut les modèles, trop lourds pour ce dépôt : `switch.glb`, `carte.json` et
-`carte.bin`, cherchés dans `tools/pupitre`. S'ils sont ailleurs, `MODELES` donne leur
-dossier à `vues3d.py`, et `MODELE` à `photos.py`. `vues3d.py` prend three.js dans
-`tools/banc/node_modules` (`npm ci --ignore-scripts` dans `tools/banc`), ou dans le
-dossier donné par `THREE`.
-
-## Quel script fait quelle image
-
-| Image | Script |
+| Pour | Commande |
 |---|---|
-| `banniere.png`, `sections/*.png` | `figures.sh` |
-| `module-3d`, `vue-table`, `vue-ouvert`, `plans-3d` | `vues3d.py`, `vues3d.html` |
-| `carte-face`, `carte-accus` | `atelier/photos.py`, `atelier/studio.html` |
-| `carte-prises`, `mouvement`, `reperes`, `ports`, `cotes`, `couches`, `energie`, `charge` | `planches.py`, `atelier/planches.sh` |
-| `brochage` | `brochage.py` |
-| `poste-liste`, `poste-boitier` | `poste.sh` |
-| `langues/*.png` | `pastilles.sh` |
+| Voir les familles d'images et leur durée | `python docs/tools/tout.py --liste` |
+| Une ou plusieurs familles | `python docs/tools/tout.py schemas ecrans` |
+| Tout, sauf les animations | `python docs/tools/tout.py --sauf animations` |
+| Contrôler ce qui est installé, sans rien écrire | `python docs/tools/tout.py --a-blanc` |
 
-L'animation `cycle.webp` n'a pas de script ici. Elle montre une version précédente de
-la maquette. `bascule.webp` et `rotation.webp` ne sont plus sur la page.
+Regarder les images avant de les publier : un script qui se termine bien peut donner une image mal cadrée.
 
-## Ce que fait chaque fichier
+## Ce qu'il faut
 
-- `rendu.sh` : le moteur commun. La page écrit sa hauteur réelle dans son
-  `<title>` une fois les polices chargées, la capture suit à cette hauteur.
-- `figures.sh` : la bannière et les titres de section, puis l'appel des autres planches.
-- `planches.py` : les planches de la carte, avec tous leurs textes dans les deux
-  langues, `t(français, anglais)`. Traits de rappel et cotes sont placés au millimètre.
-- `brochage.py` : les 38 broches de l'ESP32, d'après la liste des liaisons.
-- `vues3d.py` et `vues3d.html` : la scène du pupitre (`tools/pupitre/scene.js`) sous
-  un éclairage de studio. Si `scene.js` change trop, le script s'arrête et le dit.
-- `poste.sh` : lance le banc d'essai sur des ports à part, capture les pages en
-  démonstration, puis l'arrête. À relancer quand le poste de conduite change.
-- `atelier/` : ce qui produit les images de la carte seule. `studio.html` est sa
-  maquette 3D, `photos.py` en tire les vues, `cuivre.py` rend le cuivre des quatre
-  couches à partir des Gerber, `tour.py` assemblait l'ancien tour complet.
-- `src/` : les images de départ. Les rendus de la carte (`carte-*`), ceux de la
-  maquette du module (`3d-*.jpg`), le logo.
+- **Python 3.10** ou plus, avec `pip install pillow numpy pygerber pymupdf`. `numpy` sert aux animations et aux fonds des schémas, `pygerber` à lire les fichiers Gerber, `pymupdf` aux documents PDF.
+- **Node.js 22.19** ou plus, et les modules du serveur : `npm ci --ignore-scripts` dans `tools/banc`.
+- **Edge ou Chrome**. Les images 3D demandent une carte graphique ; sans elle, elles prennent bien plus longtemps. `CHROME` donne le chemin du programme s'il n'est pas à sa place habituelle.
 
-## Ce dont ils dépendent
+Rien n'est envoyé ni téléchargé. Les scripts ouvrent des serveurs locaux sur les ports 8420 à 8499 et les referment. Un banc ouvert sur 8080 et 1883 n'est pas dérangé.
 
-Chrome, sinon Edge ; la variable `CHROME` prend le dessus. `pastilles.sh` ne connaît
-que Chrome. Python avec Pillow, plus numpy et pygerber pour `atelier/`. Une connexion :
-les polices (Syne, Space Grotesk, JetBrains Mono) viennent de Google Fonts, et le
-studio de la carte charge three.js depuis jsdelivr. Node.js pour `poste.sh`.
+## Les familles
+
+Les durées sont celles d'un PC avec carte graphique.
+
+| Famille | Script | Ce qu'il écrit | Durée |
+|---|---|---|---|
+| `fonds` | [`schemas/sources/refaire.py`](schemas/README.md#les-fonds-tirés-de-la-carte), `scene3d/couches.py fixe` | Le cuivre et la carte à plat, dans `schemas/sources/`. Ils servent aux schémas. | 1 à 2 min |
+| `schemas` | [`schemas/tout.py`](schemas/README.md) | Les huit schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 1 min |
+| `module` | [`scene3d/images.py`](scene3d/README.md) | Douze vues du module, dans `docs/img/3d/`. | 2 min |
+| `carte` | `atelier/photos.py` | Les cinq images de la carte seule, `carte-*` et `commandes`, dans `docs/img/3d/`. | 1 min |
+| `ecrans` | `captures.py` | Les écrans de l'application, dans `docs/img/interface/`. | 1 min |
+| `pupitre` | `scene3d/images.py pupitre` | Les images fixes de `tools/pupitre/images/`. | 1 min |
+| `vue3d` | `atelier/vue3d.py` | `hardware/vue3d/SwitchTrack_3D.html`, un seul fichier. | 1 min |
+| `animations` | [`scene3d/monter.py`](scene3d/README.md), `scene3d/couches.py film` | Les quatre animations de `docs/anim/`. | 20 min |
+| `documents` | [`hardware/manuel/source/construire.py`](../../hardware/manuel/source/construire.py) | Le manuel, la fiche de mise en service et le schéma complété, en PDF. Ils reprennent les images de `docs/`. | 1 à 2 min |
+
+Chaque script accepte des noms, pour ne refaire qu'une image, et `--sortie`, pour l'écrire ailleurs. Son mode d'emploi est en tête du fichier.
+
+```sh
+python docs/tools/schemas/tout.py energie charge
+python docs/tools/scene3d/images.py module verin
+python docs/tools/atelier/photos.py carte-detail
+python docs/tools/captures.py boitier circuit
+python docs/tools/scene3d/monter.py bascule --brouillon --sortie essais/
+```
+
+## Quoi refaire, et quand
+
+| Ce qui a changé | À relancer |
+|---|---|
+| Les pages web (`tools/poste`, `tools/pupitre`, `tools/banc`) | `ecrans` |
+| La maquette (`tools/pupitre/maquette.js`, `geometrie.js`) | `node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier.mjs`, puis `module`, `schemas`, `pupitre`, `ecrans`, `animations` et `documents` |
+| La carte (`hardware/fabrication`) | Son modèle 3D d'abord, `scene3d/modeles/carte.*`, puis tout |
+| Une valeur écrite dans un schéma | `schemas` |
+
+## Où sont les choses
+
+| Dossier | Rôle |
+|---|---|
+| [`scene3d/`](scene3d/README.md) | Le studio 3D : le module, le circuit, le train, les animations. Les modèles sont dans `scene3d/modeles/`. |
+| `atelier/` | La carte seule, et sa vue 3D à ouvrir dans un navigateur. |
+| [`schemas/`](schemas/README.md) | Le moteur des schémas, et un fichier par schéma. |
+| `captures.py` | Les écrans, avec des modules simulés. |
+| `html/` | Le cuivre tiré des Gerber, gardé pour aller plus vite. Ignoré par git, refait au besoin. |
+
+## La règle des images
+
+Pas de texte explicatif dans une image : il va dans la légende, sous elle. Un schéma ne porte que des noms et des valeurs courtes. Le fond est neutre pour les vues 3D, transparent pour les schémas, avec une version claire et une version sombre.

@@ -1,0 +1,248 @@
+---
+classe: schema
+---
+!html
+<section class="feuille"><div class="garde"><div>
+<img class="logo" src="{{logo-noir}}" alt="MicroCoaster">
+!fin
+
+# Switch Track v1.0 {#garde nu}
+
+!html
+<p class="sous">Schéma électrique de la carte de commande</p>
+!fin
+
+| | |
+|---|---|
+| Carte | 100 × 60 mm, 4 couches, 1,6 mm |
+| Contenu | 189 composants, 87 références, 113 liaisons |
+| Révision | v1.0, avant première fabrication |
+| Date | 29 décembre 2026 |
+| Outil | EasyEDA Pro, projet dans [hardware/easyeda](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2) |
+| Licence | CERN-OHL-S v2 |
+
+| Feuille | Contenu |
+|---|---|
+| 2 | [Schéma : commande, alimentation, vérin](#feuille-2) |
+| 3 | [Schéma : accus, chargeur, détecteurs](#feuille-3) |
+| 4 | [Chemin de l'énergie et valeurs de conception](#feuille-4) |
+| 5 | [Brochage de l'ESP32](#feuille-5) |
+| 6 | [Prises, LED et boutons](#feuille-6) |
+| 7 | [Charge et protections](#feuille-7) |
+| 8 | [Points de test](#feuille-8) |
+| 9 | [Composants, couches et révisions](#feuille-9) |
+
+Toutes les valeurs sont des valeurs de conception, tirées du schéma et des notices. Aucune n'est une mesure : la carte n'a jamais été fabriquée.
+
+!html
+</div>
+!fin
+
+!figure fig-carte | docs/img/3d/carte-dessus.jpg | Le dessus de la carte v1.0, dans son modèle 3D : prises en haut, ESP32 à gauche, LED et boutons en bas.
+
+!html
+</div>
+{{cartouche Page de garde}}
+</section>
+<section class="feuille nue">
+!fin
+
+# Schéma : commande, alimentation, vérin {#feuille-2 nu}
+
+!html
+{{cartouche-schema Schéma : commande, alimentation, vérin}}
+</section>
+<section class="feuille nue">
+!fin
+
+# Schéma : accus, chargeur, détecteurs {#feuille-3 nu}
+
+!html
+{{cartouche-schema Schéma : accus, chargeur, détecteurs}}
+</section>
+<section class="feuille">
+!fin
+
+# Chemin de l'énergie et valeurs de conception {#feuille-4 nu}
+
+!html
+<div class="colonnes c32"><div>
+!fin
+
+!figure fig-energie | docs/img/schemas/energie.png | Le chemin de l'énergie, de l'USB et des deux accus jusqu'au vérin, aux capteurs, aux LED et à l'ESP32. L'USB passe en priorité. En tirets, les deux autorisations de charge données par l'ESP32.
+
+!html
+<div class="colonnes c2"><div>
+!fin
+
+## Vérin
+
+!tableau valeurs-verin
+
+!html
+</div><div>
+!fin
+
+## Entrées
+
+!tableau valeurs-entrees
+
+!html
+</div></div></div><div>
+!fin
+
+## Alimentation
+
+!tableau valeurs-alimentation
+
+!html
+</div></div>
+{{cartouche Chemin de l'énergie et valeurs de conception}}
+</section>
+<section class="feuille">
+!fin
+
+# Brochage de l'ESP32 {#feuille-5 nu}
+
+!html
+<div class="colonnes c2"><div>
+!fin
+
+!figure fig-brochage | docs/img/schemas/brochage.png | Les 38 pastilles de l'ESP32-WROOM-32E (`U1`), vu de dessus, antenne en haut. La flèche donne le sens du signal ; un losange marque les broches lues au démarrage, un rond celles qui ne sont que des entrées.
+
+- ◆ : broche lue par l'ESP32 à la mise sous tension.
+- IO34, IO35, IO36 et IO39 n'ont pas de résistance interne : tout est sur la carte.
+- IO6 à IO11 servent à la mémoire du module et n'en sortent pas.
+- Le firmware du dossier `src` ne suit pas ce brochage : il vise un ESP32 nu et **ne doit pas être téléversé sur cette carte**.
+
+!html
+</div><div>
+!fin
+
+!tableau broches
+
+!html
+</div></div>
+{{cartouche Brochage de l'ESP32}}
+</section>
+<section class="feuille">
+!fin
+
+# Prises, LED et boutons {#feuille-6 nu}
+
+!html
+<div class="colonnes c2"><div>
+!fin
+
+!figure fig-ports | docs/img/schemas/ports.png | Les cinq prises du bord arrière, broche par broche, dans l'ordre où elles sont sur la carte.
+
+!tableau connecteurs
+
+!html
+</div><div>
+!fin
+
+## Boutons
+
+!tableau commandes
+
+## LED
+
+!tableau voyants
+
+`POWER` et `CHARGE` ne dépendent d'aucun programme. Les cinq autres sont allumées par l'ESP32, à 0 ; le tableau dit l'usage pour lequel elles sont gravées.
+
+!html
+</div></div>
+{{cartouche Prises, LED et boutons}}
+</section>
+<section class="feuille">
+!fin
+
+# Charge et protections {#feuille-7 nu}
+
+!html
+<div class="colonnes c2"><div>
+!fin
+
+!figure fig-charge | docs/img/schemas/charge.png | Le déroulement d'une charge, accu par accu. Tant que `IO17` et `IO2` ne sont pas toutes deux à 1, rien ne charge, même câble branché ; la charge s'arrête à 4,20 V au repos et reprend sous 4,15 V. Séquence calculée, axe du temps sans échelle.
+
+## Les deux autorisations
+
+| IO17 | IO2 | Charge | LED `CHARGE` attendue |
+|---|---|---|---|
+| 0 | 0 | bloquée | éteinte ou clignotante, jamais fixe |
+| 1 | 0 | suspendue | clignotante |
+| 0 | 1 | bloquée, chargeur arrêté | éteinte |
+| 1 | 1 | permise | fixe pendant la charge |
+
+!html
+</div><div>
+!fin
+
+## Charge
+
+!tableau valeurs-charge
+
+## Protections
+
+!tableau protections
+
+!html
+</div></div>
+{{cartouche Charge et protections}}
+</section>
+<section class="feuille">
+!fin
+
+# Points de test {#feuille-8 nu}
+
+!html
+<div class="colonnes c32"><div>
+!fin
+
+!figure fig-points | @points | Les dix points de test, à leur place sur la carte vue de dessus. En noir, les trois points reliés aux accus sans fusible.
+
+!html
+</div><div>
+!fin
+
+!tableau points-liaisons
+
+Positions en millimètres, depuis le coin bas gauche de la carte vue de dessus. Pastilles rondes de 1,3 mm.
+
+> [!CAUTION]
+> `B+`, `MID` et `B-` sont reliés aux accus **sans aucun fusible**. Ne jamais les relier entre eux.
+
+!html
+</div></div>
+{{cartouche Points de test}}
+</section>
+<section class="feuille">
+!fin
+
+# Composants, couches et révisions {#feuille-9 nu}
+
+!html
+<div class="colonnes c23"><div>
+!fin
+
+!figure fig-couches | docs/img/schemas/couches.png | Les quatre couches de cuivre, dans leur ordre réel et tirées des Gerber : dessus, masse, signaux et 3,3 V, dessous. L'écart entre elles est agrandi.
+
+!html
+</div><div>
+!fin
+
+## Composants par fonction
+
+!tableau fonctions
+
+## Révisions
+
+!tableau revisions
+
+!html
+</div></div>
+{{cartouche Composants, couches et révisions}}
+</section>
+!fin

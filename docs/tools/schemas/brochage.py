@@ -196,7 +196,7 @@ def dessin(s):
     s.texte(506, LIGNE_A + 14, t("non reliées", "not connected"), couleur="second", ancre="m", autour=True)
 
     s.texte(506, 292, "ESP32-WROOM-32E", 14, gras=True, ancre="m")
-    s.texte(506, 312, t("`U1`, vu de dessus", "`U1`, top view"), couleur="second", ancre="m")
+    s.texte(506, 312, "`U1`", couleur="second", ancre="m")
     legendes(s)
 
 

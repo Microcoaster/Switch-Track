@@ -1,9 +1,15 @@
-# Fiche de tests de la carte Switch Track v1.0
+<!-- Cette page est aussi la source du PDF à imprimer : python hardware/manuel/source/construire.py fiche -->
 
-La mise en service d'une carte neuve, sortie de l'assemblage. À suivre **dans l'ordre**, une fiche par carte. Compter environ 45 minutes, estimation.
+# Mise en service de la carte Switch Track v1.0
+
+La vérification d'une carte neuve, sortie de l'assemblage. À suivre **dans l'ordre**, une fiche par carte. Compter environ 45 minutes, d'après une estimation.
+
+<!--github-->
+À imprimer, avec les cases à remplir : [Fiche_mise_en_service_SwitchTrack_v1.0.pdf](manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf). *In English: [commissioning sheet](en/TEST_SHEET_SwitchTrack_v1.0.md).*
+<!--fin-->
 
 > [!IMPORTANT]
-> Aucune carte n'a encore suivi cette fiche. Les valeurs attendues sont des **valeurs de conception** : elles viennent du schéma et des notices, pas d'une mesure. Les colonnes « Relevé » sont là pour les vraies.
+> La carte n'a jamais été fabriquée : aucune n'a suivi cette fiche. Les valeurs attendues sont des **valeurs de conception** : elles viennent du schéma et des notices, pas d'une mesure. Les colonnes « Relevé » sont là pour les vraies.
 
 | Carte n° | Date | Essayée par | Résultat |
 |---|---|---|---|
@@ -17,7 +23,7 @@ L'ordre va du moins risqué au plus risqué : la carte seule, puis l'USB, puis l
 |---|---|---|
 | [1](#partie-1--carte-seule) | Rien | Soudures, courts-circuits |
 | [2](#partie-2--sur-usb-sans-accus-ni-vérin) | USB | Tensions, échauffement, port série |
-| [3](#partie-3--programme-de-test) | USB | Voyants, boutons, détecteurs |
+| [3](#partie-3--programme-de-test) | USB | LED, boutons, détecteurs |
 | [4](#partie-4--avec-les-accus) | USB et accus | Sens des accus, protection, mesures |
 | [5](#partie-5--les-deux-blocages-de-charge) | USB et accus | La carte refuse de charger sans autorisation |
 | [6](#partie-6--vraie-charge-10-secondes) | USB et accus | La carte charge quand elle y est autorisée |
@@ -32,14 +38,14 @@ L'ordre va du moins risqué au plus risqué : la carte seule, puis l'USB, puis l
 - Touche `x` du moniteur série : arrête tout.
 
 > [!CAUTION]
-> Le seul programme à charger sur cette carte est [SwitchTrack_test.ino](tests/SwitchTrack_test/SwitchTrack_test.ino). Celui du dépôt (`src/`) est fait pour un ESP32 nu : il lèverait un des deux blocages de charge et pourrait actionner le vérin. Le détail est dans le [guide du dossier](README.md#à-savoir-avant-de-sen-servir).
+> Le seul programme à charger sur cette carte est [SwitchTrack_test.ino](tests/SwitchTrack_test/SwitchTrack_test.ino). Le firmware du dépôt (`src/`) est fait pour un ESP32 nu : il lèverait un des deux blocages de charge et pourrait actionner le vérin. Le détail est dans le [guide du dossier](README.md#à-savoir-avant-de-sen-servir).
 
 ## Matériel
 
 - Un multimètre : tension continue et ohmmètre.
 - Un câble USB-C **qui transmet les données**, pas un câble « charge seule ».
 - Une alimentation 5 V pour la première mise sous tension (étapes 2.1 à 2.7). Au mieux, une alimentation de laboratoire réglée sur **5,0 V et limitée à 0,5 A**, reliée à la prise USB-C : la limite réduit les dégâts en cas de court-circuit. À défaut, un chargeur USB 5 V / 2 A.
-- Un ordinateur avec l'IDE Arduino, carte « ESP32 Dev Module ». À partir de l'étape 2.8, la carte s'y branche directement, sans multiprise USB, sur une prise USB 3 (bleue) ou USB-C.
+- Un ordinateur avec l'IDE Arduino, préparé comme plus bas. À partir de l'étape 2.8, la carte s'y branche directement, sans multiprise USB, sur une prise USB 3 (bleue) ou USB-C.
 - Deux accus 18650 **sans protection intégrée**, du même modèle, chacun entre **3,6 et 3,9 V**.
 - Un fil ou un trombone, pour simuler un bouton ou un détecteur.
 - Le vérin, à la dernière partie seulement.
@@ -51,15 +57,46 @@ Sauf indication contraire, fil **noir** du multimètre sur **GND**, fil rouge su
 | Nom gravé | Ce que c'est | Où |
 |---|---|---|
 | GND | La masse. | À droite, sous le bornier ACTUATOR. |
-| USB | L'arrivée 5 V de la prise USB-C. | Zone BATTERY CHARGER, en haut à gauche. |
+| USB | L'arrivée 5 V de la prise USB-C. | En haut à gauche, zone BATTERY CHARGER. |
 | BUS | L'alimentation générale de la carte. | À droite, près du gros condensateur. |
 | 3V3 | L'alimentation de l'ESP32. | En bas à gauche, zone 3.3V SUPPLY. |
 | VBAT | Les accus, après la protection. | Zone INPUT PROTECTION. |
-| B+ | Le plus de l'accu du haut. | Zone POWER SELECT. |
-| MID | Le point milieu entre les deux accus. | Juste à gauche du cadre CELL PROTECTION. |
-| B- | Le moins de l'accu du bas. | Juste à gauche du cadre CELL PROTECTION, à 4 mm de MID. |
+| B+ | Le plus de l'accu du haut. | En bas du cadre POWER SELECT, à gauche du bouton BOOT. |
+| MID | Le point milieu entre les deux accus. | Au bord droit de la carte, à droite du cadre BALANCER 1, juste au-dessus de la patte d'accu. |
+| B- | Le moins de l'accu du bas. | À gauche, au coin du cadre CELL PROTECTION. |
 
 Les points SYS et EN existent aussi ; ils ne servent pas ici.
+
+<!--!figure points l150 | @points | Les dix points de test, à leur place sur la carte vue de dessus. En noir, les trois points reliés aux accus sans fusible.-->
+<p align="center"><img src="manuel/points-de-test.svg" width="760" alt="Carte vue de dessus. GND et BUS sont à droite, MID au bord droit, B+ au centre, B- et 3V3 à gauche, VBAT et EN à gauche du centre, USB et SYS en haut à gauche."></p>
+<p align="center"><em>Les dix points de test, à leur place sur la carte vue de dessus. En noir, les trois points reliés aux accus sans fusible.</em></p>
+
+> [!CAUTION]
+> **B+, MID et B- sont reliés aux accus sans aucun fusible.** Accus en place, ne jamais les relier entre eux, ni par un fil, ni par une pointe, ni par l'ohmmètre. Relier **B-** et **MID** met un accu en court-circuit direct.
+
+## Préparer le programme de test
+
+À faire une fois, avant de commencer. C'est **le** programme d'une carte neuve : il ne fait rien tout seul, la charge est bloquée et le vérin dort tant qu'une touche ne le demande pas.
+
+1. Télécharger le dépôt : bouton « Code », puis « Download ZIP », ou `git clone https://github.com/Microcoaster/Switch-Track.git`.
+2. Installer l'[IDE Arduino](https://www.arduino.cc/en/software) 2.
+3. Dans son gestionnaire de cartes, installer « esp32 » d'Espressif Systems.
+4. Ouvrir `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`. Garder le fichier dans son dossier.
+5. Choisir la carte « ESP32 Dev Module ». Le port se choisit à l'étape 3.1, carte branchée.
+6. Cliquer sur « Vérifier » : le programme doit compiler sans erreur.
+
+| Touche | Ce qu'elle lance |
+|---|---|
+| `e` | État général : source, défauts, accus, charge |
+| `l` | Les cinq LED de l'ESP32, une par une |
+| `b` | Boutons et détecteurs, en direct ; une touche pour sortir |
+| `m` | Tensions des accus |
+| `1` `2` `3` | Les blocages de charge, l'un après l'autre |
+| `W` | Réveil de la protection des accus, 2 s |
+| `C` | Vraie charge, 10 s |
+| `a` `z` | Un à-coup du vérin de 0,3 s, dans un sens puis dans l'autre |
+| `x` | **Tout arrêter** |
+| `?` | Le menu |
 
 ## Partie 1 : carte seule
 
@@ -98,7 +135,7 @@ Une valeur qui reste proche de 0 Ω est un court-circuit : ne pas brancher la ca
 
 | N° | Geste | Valeur attendue | Relevé | Fait |
 |---|---|---|---|---|
-| 3.1 | Téléverser `SwitchTrack_test.ino`. | Téléversement réussi sans toucher aux boutons. Sinon, maintenir BOOT pendant « Connecting… » et réessayer avant de conclure à une panne. | | ☐ |
+| 3.1 | Dans l'IDE, choisir le port apparu à l'étape 2.8, puis téléverser `SwitchTrack_test.ino`. | Téléversement réussi sans toucher aux boutons. Sinon, maintenir BOOT pendant « Connecting… » et réessayer avant de conclure à une panne. | | ☐ |
 | 3.2 | Ouvrir le moniteur série à 115200 bauds. | Le menu s'affiche, puis l'état général. Sinon, taper `?`. | | ☐ |
 | 3.3 | Lire l'état général (touche `e`). | Source : USB. Fusible : OK. Pilote du vérin : OK ou DEFAUT, les deux conviennent, car il dort. Commandes de charge : IO17=0, IO2=0. « Accu du bas lu a presque 0 : accus absents ». Témoin de charge : clignote, ou fixe à 1. | | ☐ |
 | 3.4 | Touche `l`. | De gauche à droite, une par une : WIFI verte, TRAIN blanche, ERR rouge, LEFT verte, RIGHT jaune. | | ☐ |
@@ -117,7 +154,7 @@ Une valeur qui reste proche de 0 Ω est un court-circuit : ne pas brancher la ca
 | ____ V | ____ V | ____ V |
 
 > [!WARNING]
-> Une fois les accus en place, plus jamais d'ohmmètre sur la carte, et ne jamais toucher deux points de test avec la même pointe. Surtout **B-** et **MID**, à 4 mm l'un de l'autre : les relier met un accu en court-circuit direct, sans fusible.
+> Une fois les accus en place, plus jamais d'ohmmètre sur la carte, et ne jamais toucher deux points de test avec la même pointe. Ne jamais relier **B-** et **MID**, ni **MID** et **B+** : c'est le court-circuit direct d'un accu, sans fusible.
 
 | N° | Geste | Valeur attendue | Relevé | Fait |
 |---|---|---|---|---|
@@ -141,6 +178,9 @@ Ces valeurs serviront à étalonner le programme définitif de la carte :
 
 **La partie la plus importante.** La carte ne doit jamais charger sans les deux autorisations du programme. USB branché sur l'ordinateur, accus en place, interrupteur sur ON, moniteur série ouvert.
 
+> [!CAUTION]
+> Un seul « ECHEC », ou une LED CHARGE qui reste allumée fixe : **débrancher l'USB, retirer les accus et ne plus utiliser la carte.** Un des blocages de charge est en panne. Noter l'étape, et ne pas remettre d'accus avant d'avoir trouvé le défaut.
+
 | N° | Geste | Valeur attendue | Relevé | Fait |
 |---|---|---|---|---|
 | 5.1 | Touche `1` : les deux commandes à 0. | « BON : pas de charge ». LED CHARGE : clignote ou éteinte, **jamais allumée fixe**. | LED : ______ | ☐ |
@@ -148,9 +188,6 @@ Ces valeurs serviront à étalonner le programme définitif de la carte :
 | 5.3 | Touche `3` : seconde commande seule. | « BON : pas de charge ». Le témoin reste **fixe à 1**. | témoin : ______ | ☐ |
 | 5.4 | Interrupteur sur OFF, USB toujours branché, attendre 10 s. | LED CHARGE : clignote ou éteinte, **jamais allumée fixe**. | LED : ______ | ☐ |
 | 5.5 | Interrupteur sur ON, maintenir RESET 10 s. | Comme en 5.4. Rouvrir ensuite le moniteur série. | LED : ______ | ☐ |
-
-> [!CAUTION]
-> Un seul « ECHEC », ou une LED CHARGE qui reste allumée fixe : **débrancher l'USB, retirer les accus et ne plus utiliser la carte.** Un des blocages de charge est en panne. Noter l'étape, et ne pas remettre d'accus avant d'avoir trouvé le défaut.
 
 Le programme refuse ces essais (« l'essai ne prouverait rien ») si l'USB ou les accus manquent, ou si la protection est coupée : faire d'abord l'étape 4.5.
 
@@ -192,8 +229,9 @@ Avant de commencer, mesurer **BUS** : environ 4,8 V. Relevé : ____ V. En dessou
 |---|---|---|---|---|
 | 8.1 | Touche `a`. | Le vérin bouge 0,3 s. Courant affiché : 1,15 A au plus. S'il ne bouge pas et que le courant est presque nul, il est déjà en butée de ce côté : passer à 8.2. | ____ A | ☐ |
 | 8.2 | Touche `z`. | Il bouge 0,3 s dans l'autre sens. Il doit bouger dans au moins un des deux sens. | ____ A | ☐ |
-| 8.3 | Répéter la même touche jusqu'à la butée. | Le vérin s'arrête de lui-même, par sa fin de course interne. Le programme affiche « Courant presque nul ». | | ☐ |
-| 8.4 | Après quelques à-coups, toucher la puce du pilote, zone H-BRIDGE. | Tiède au plus. | | ☐ |
+| 8.3 | Multimètre sur **BUS**, en mode MIN s'il en a un. Refaire `a` puis `z`. | **4,6 V au moins** pendant le mouvement. En dessous, changer de prise ou de câble USB : le pont demande au moins 4,5 V. | ____ V | ☐ |
+| 8.4 | Répéter la même touche jusqu'à la butée. | Le vérin s'arrête de lui-même, par sa fin de course interne. Le programme affiche « Courant presque nul ». | | ☐ |
+| 8.5 | Après quelques à-coups, toucher la puce du pilote, zone H-BRIDGE. | Tiède au plus. | | ☐ |
 
 - **« Defaut signale par le pilote du verin »** peut venir d'un BUS trop bas pendant le mouvement, pas forcément d'une panne. Mesurer BUS, changer de prise USB, recommencer.
 - **Sur USB, le vérin ne reçoit qu'environ 4,8 V** : il est plus lent que sur accus.

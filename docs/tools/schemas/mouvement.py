@@ -12,6 +12,7 @@ from moteur import DOCS, Schema, SchemaRefuse, t
 E = 2.28                                    # pixels par mm
 XG, XD = 97, 303                            # ce que montre chaque panneau
 HAUT = 449
+HAUTEUR = 2                                 # le haut du dessin, en pixels
 RAIL = 9.2                                  # du milieu de la voie à chaque rail
 TABLE = (148.5, 253.9, 319.0, 407.8)        # la table sur LEFT : x0, x1, y0, y1
 CORPS, TIGE = (155.3, 170.3, 360.4, 447.7), (159.3, 166.3, 330.6, 360.4)
@@ -60,7 +61,7 @@ def lisse(pts, pente, n=40):
 
 def panneau(s, ox, k):
     y0, course, xb, pente, courbe, xdet = geometrie()
-    X, Y = lambda v: ox + (v - XG) * E, lambda v: 40 + (HAUT - v) * E
+    X, Y = lambda v: ox + (v - XG) * E, lambda v: HAUTEUR + (HAUT - v) * E
     d = lambda pts: "M" + " L".join(f"{X(a):.2f} {Y(b):.2f}" for a, b in pts)
     rect = lambda a, b, c, e: f'x="{X(a):.2f}" y="{Y(e):.2f}" width="{(b - a) * E:.2f}" height="{(e - c) * E:.2f}"'
     dy = k * course
@@ -105,14 +106,11 @@ def panneau(s, ox, k):
 
 def dessin(s):
     course = f"{geometrie()[1]:.0f} mm"
-    for k, ox, nom, suite in ((0, 5, "LEFT", t("la voie directe est ouverte", "the straight track is open")),
-                              (1, 1007 - (XD - XG) * E, "RIGHT", t("la voie déviée est ouverte", "the diverging track is open"))):
+    for k, ox, position in ((0, 5, "LEFT"), (1, 1007 - (XD - XG) * E, "RIGHT")):
         X, Y, dy, bas = panneau(s, ox, k)
-        s.texte(ox, 13, f"{nom}", 14, gras=True)
-        s.texte(ox + (40 if k == 0 else 52), 13, suite, 14, couleur="second")
         s.texte(X(173.5), Y(443.4), t("vérin", "actuator"), couleur="vérin")
         s.texte(X(280.5), Y(379.5), t("détecteur", "detector"), couleur="signal", ancre="m")
-        s.texte(X(246), Y(bas + 8), "table", couleur="second", ancre="d")
+        s.texte(X(246), Y(bas + 8), t(f"table sur `{position}`", f"table at `{position}`"), ancre="d")
         s.texte(X(98), Y(413), t("voie directe", "straight track"), couleur="encre" if k == 0 else "second")
         s.texte(X(98), Y(369), t("voie déviée", "diverging track"), couleur="encre" if k else "second")
     # la course : du bord avant de la table sur LEFT à son bord sur RIGHT
@@ -120,4 +118,4 @@ def dessin(s):
     s.cote((X(TABLE[1]), Y(bas)), (X(TABLE[1]), Y(TABLE[2])), course, decalage=22)
 
 
-SCHEMA = Schema("mouvement", hauteur=round(40 + (HAUT - 312) * E), dessin=dessin)
+SCHEMA = Schema("mouvement", hauteur=round(HAUTEUR + (HAUT - 312) * E), dessin=dessin)

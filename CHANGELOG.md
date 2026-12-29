@@ -9,6 +9,12 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 ### Carte v1.0
 
 - **28 décembre 2026.** Fichiers publiés dans `hardware/` : schéma, fabrication, projet EasyEDA, manuel en français et en anglais, programme et fiche de tests. La carte n'a jamais été fabriquée.
+- **29 décembre 2026, retouches.** La carte garde le nom v1.0 jusqu'à sa première fabrication.
+  - Ouvertures du vernis resserrées autour de `USB1`, `U4`, `U7`, `U9` et `U101`. La bande de vernis la plus fine fait 0,149 mm : toutes les couleurs peuvent être commandées. La remarque « Solder mask bridge is required » est à joindre à la commande.
+  - Point de test `MID` déplacé au bord droit de la carte, à côté de la pastille d'accu de la même liaison. Il était trop près de `B-` : les relier met un accu en court-circuit.
+  - Sérigraphie : le cadre H-BRIDGE ne passe plus sur `C92`.
+  - Schéma, première page : textes périmés retirés, titres ERROR LED et TRAIN LED.
+  - Rien d'autre ne change : perçages, contour, nomenclature, placement et liaisons sont les mêmes (113 liaisons, 584 broches). 0 erreur aux contrôles du tracé et du schéma.
 - **29 décembre 2026.** Fiche de tests complétée : valeurs de conception, colonnes de relevé, marge du BUS pour le vérin.
 
 ### Programme du module
@@ -33,7 +39,12 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 ### Dépôt
 
-- Page refaite autour du module : maquette 3D, animations, schémas, version anglaise.
+- Page d'accueil réécrite, en français et en anglais : le module, la carte, le logiciel, la sécurité, la construction.
+- Images refaites : vues 3D, animations, schémas en version claire et sombre, écrans de l'application. Les textes explicatifs sont dans les légendes, plus dans les images.
+- Une seule commande refait toutes les images : `python docs/tools/tout.py`. Les modèles 3D dont elle part sont dans le dépôt.
+- Fichiers de fabrication réunis dans `hardware/fabrication/`.
+- Manuel réécrit, fiche de mise en service à imprimer et schéma complété, en français et en anglais, avec leurs sources.
+- Verrous matériels de l'ESP32 étudiés (démarrage sécurisé, chiffrement de la mémoire, fermeture de la programmation USB). Ils sont irréversibles et ne sont pas activés.
 - Documents relus d'après le code : [protocole](docs/protocole.md) complet, avec des messages relevés, et traduit en anglais ; guides de chaque dossier.
 - À chaque pull request, la logique de circuit est essayée et le programme compilé.
 

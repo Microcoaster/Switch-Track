@@ -6,7 +6,7 @@ export const MAT = {
   mtl53: [0, .42, '#2f7a3c'], mtl26: [0, .42, '#2a5f9e'], mtl28: [0, .45, '#ececea'], mtl5: [0, .55, '#26272a'], mtl15: [0, .6, '#1d1e21'], mtl52: [0, .6, '#141416'],
   mtl7: [0, .6, '#0a0a0b'], mtl12: [0, .5, '#1b1c1f'], mtl13: [0, .5, '#26272a'], mtl58: [0, .65, '#f1f2f0'], mtl14: [0, .55, '#a9793a'], mtl35: [0, .55, '#a08a4a'],
   mtl36: [0, .6, '#4a3520'], pads: [1, .28, '#dcb45c'], mtl51: [1, .22, '#d3d5d8'], mtl4: [1, .24, '#e3e4e6'], mtl45: [0, .55, '#2a2b2e'], mtl44: [0, .55, '#2a2b2e'],
-  mtl47: [0, .55, '#17181a'], mtl50: [0, .6, '#4a4b4e'], mtl59: [0, .75, '#0f4630'],
+  mtl47: [0, .55, '#17181a'], mtl31: [0, .7, '#3c5745'], mtl29: [.8, .4, '#cfa552'], mtl50: [0, .6, '#4a4b4e'], mtl59: [0, .75, '#0f4630'],
 };
 // le capot de l'ESP32 est en métal : ce qui, dans la matière mtl49, tombe dans cette boîte
 export const CAPOT = { nom: 'mtl49', couleur: '#c9cac9', metal: 1, rugosite: .36, dedans: (x, y, z) => x > .5 && x < 20 && y > 21 && y < 39.5 && z > -.2 && z < 4 };

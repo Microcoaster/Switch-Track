@@ -5,7 +5,9 @@ Ce rapport garde la trace des choix faits pendant la conception de la carte, de 
 > [!IMPORTANT]
 > **La carte n'a jamais été fabriquée.** Toutes les valeurs de ce rapport viennent des notices, du calcul ou des fichiers de fabrication. Aucune n'est une mesure.
 
-Carte 100 × 60 mm, 4 couches, 189 composants, 87 références, 113 liaisons. État au 27/12/2026 : contrôle électrique du schéma (ERC) 0 erreur, contrôle de fabrication du circuit (DRC) 0 erreur, 0 liaison manquante.
+Carte 100 × 60 mm, 4 couches, 189 composants, 87 références, 113 liaisons. État au 29/12/2026 : contrôle électrique du schéma (ERC) 0 erreur et 7 avertissements sans effet ([détail](#onzième-passe--vernis-point-de-test-mid-textes-29122026)), contrôle de fabrication du circuit (DRC) 0 erreur, 0 liaison manquante.
+
+Pour construire, câbler et utiliser le module, le document à lire est le [manuel](manuel/Manuel_SwitchTrack_v1.0.pdf). Ce rapport dit pourquoi la carte est faite ainsi.
 
 | Section | Contenu |
 |---|---|
@@ -26,12 +28,14 @@ Les comptes de composants et de liaisons cités dans une passe sont ceux de cett
 | Fichier | Rôle |
 |---|---|
 | `easyeda/MicroCoaster-SwitchTrack.eprj2` | Projet EasyEDA Pro (schéma + circuit) |
-| `schema/Schema_SwitchTrack_v1.0.pdf` | Schéma en PDF (2 pages) |
+| `schema/Schema_SwitchTrack_v1.0.pdf` | Schéma complété, 9 feuilles A3 : le schéma, puis brochage, prises, valeurs, protections, points de test, composants |
+| `schema/Schema_SwitchTrack_v1.0_brut.pdf` | Les 2 pages du schéma, telles qu'EasyEDA les exporte |
 | `fabrication/PCB_SwitchTrack_v1.0.pdf` | Plans de placement et de perçage, nomenclature |
 | `fabrication/Gerber_SwitchTrack_v1.0.zip` | Fichiers de fabrication du circuit imprimé |
 | `fabrication/BOM_SwitchTrack_v1.0.csv` | Liste des composants avec numéros LCSC |
 | `fabrication/CPL_SwitchTrack_v1.0.csv` | Positions et rotations pour la pose automatique |
 | `fabrication/Netlist_SwitchTrack_v1.0.net` | Liste des connexions (archive) |
+| `manuel/` | Manuel et fiche de mise en service, en PDF, en français et en anglais |
 | `vue3d/SwitchTrack_3D.html` | Vue 3D de la carte, à ouvrir dans un navigateur |
 
 Le plus simple pour commander : ouvrir le projet dans EasyEDA Pro, puis « Commander PCB/SMT chez JLCPCB » ; EasyEDA envoie lui-même les trois fichiers de fabrication : Gerber, BOM et CPL.
@@ -248,6 +252,21 @@ Laissé tel quel (cosmétique) : quelques traits du dessin des empreintes touche
 
 État final : ERC 0 erreur, DRC 0 erreur, 0 liaison manquante, 189 composants, fichiers et vue 3D réexportés. Les trois corrections de cette passe (trou supprimé, trou écarté, valeur de R148) n'ont été vérifiées que par les contrôles automatiques.
 
+### Onzième passe : vernis, point de test MID, textes (29/12/2026)
+
+La carte garde le nom **v1.0** : elle le gardera jusqu'à sa première fabrication.
+
+| Sujet | Changement |
+|---|---|
+| Bandes de vernis trop fines pour certaines couleurs | Ouvertures du vernis resserrées sur `USB1`, `U101`, `U9`, `U4` et `U7`. La bande la plus fine de la carte passe de 0,10 à **0,149 mm**. JLCPCB demande 0,13 mm en noir et en blanc, 0,10 mm dans les autres couleurs, en cuivre 1 oz : **toutes les couleurs conviennent** |
+| Point de test `MID` à 4 mm de `B-`, tous deux reliés aux accus sans fusible | `MID` déplacé **au bord droit de la carte**, à droite du cadre BALANCER 1, juste au-dessus de la patte d'accu : de (26,14 ; 13,30) à (98,20 ; 20,22) mm. La pastille nue la plus proche d'une autre liaison est à 5,6 mm |
+| Le cadre H-BRIDGE passait sur le condensateur C92 | Cadre redessiné |
+| Textes périmés sur la page 1 du schéma (R39, R42, R43, LED4, LED5) | Retirés. Les deux LED concernées ont leur vrai titre : « ERROR LED » et « TRAIN LED » |
+
+Composants, liaisons, perçages et contour : inchangés. DRC : 0 erreur. ERC : 0 erreur et 7 avertissements, tous attendus : 6 liaisons portent plusieurs noms sur un même fil, et le dernier regroupe les 26 broches laissées libres exprès.
+
+La remarque « Solder mask bridge is required » est à joindre à la commande, pour que le fabricant garde ces bandes de vernis.
+
 ### Ce qui reste, et pourquoi
 Ces points ne se règlent pas en déplaçant des pièces : ils tiennent aux composants choisis ou à l'usage.
 
@@ -260,7 +279,7 @@ Ces points ne se règlent pas en déplaçant des pièces : ils tiennent aux comp
 | Après coupure pour accus vides, 12 µA continuent d'être tirés | Vient de la sécurité anti-inversion, conservée | Ne pas laisser des mois une carte « morte » sans recharger |
 | Accu monté à l'envers : rien ne casse, mais il se vide lentement | Limite du montage | Regarder les repères + / − avant d'insérer |
 | Après insertion des accus, la carte peut ne pas démarrer | Comportement normal de la puce de protection | Brancher l'USB une fois |
-| Pastilles du fusible F2 un peu longues ; cloisons de vernis fines autour de quelques puces | Empreintes de bibliothèque | Vernis **vert** retenu (27/12/2026). La relecture finale a mesuré dans les fichiers les bandes de vernis entre pastilles : 0,10 mm (chargeur U101, prise USB-C) et 0,12 mm (U4, U9). JLCPCB annonce 0,10 mm minimum en vert et 0,13 mm en noir : le noir a donc été abandonné |
+| Pastilles du fusible F2 un peu longues | Empreinte de bibliothèque | Sans effet attendu sur la soudure |
 
 ### Ce que le logiciel doit respecter
 
@@ -320,12 +339,14 @@ Tous sont nécessaires car il n'existe pas d'équivalent « Basic » : les 9 cir
 3. Le **point de la broche 1** de chaque puce posé sur le repère de l'empreinte : U1 (ESP32), U3, U4, U7, U9, U10, U20, U101, U102, U103, D3, D4, D5.
 4. **Sens des pièces polarisées** : LED, diodes D2, D6, D20, D21, D101, D110–D113, condensateur C88 (bande côté « − »), transistors à 3 pattes bien alignés sur leurs 3 pastilles.
 5. **USB-C et borniers** : ouverture vers l'extérieur de la carte.
-6. Vernis **vert** (choix du 27/12/2026, voir le tableau « Ce qui reste, et pourquoi ») ; marquage blanc. Si JLCPCB questionne le bouchage des vias, répondre : « plug where possible, tent the others, leave the thermal-pad vias as drawn ».
+6. **Couleur du vernis au choix** (voir la onzième passe) ; marquage blanc, ou noir sur un vernis blanc. L'écrire en remarque de commande : « Solder mask bridge is required ». Si JLCPCB questionne le bouchage des vias, répondre : « plug where possible, tent the others, leave the thermal-pad vias as drawn ».
 7. L'**antenne de l'ESP32 dépasse du bord** de 6 mm : c'est voulu. L'écrire en remarque de commande : « ESP32 antenna overhangs the board edge on purpose ».
 8. Les **supports d'accus sont dessous** ; JLCPCB les soude à la main (pièces traversantes), comme les borniers.
 9. Si JLCPCB signale qu'une référence manque au moment de la commande, ne pas valider un remplacement sans relire sa notice : brochage, tensions maximales, boîtier.
 
 ## 7. Coût (5 circuits, 2 assemblés) : devis JLCPCB relevé le 27/12/2026
+
+Devis fait avec les fichiers du 27/12/2026, avant la onzième passe, qui ne change ni le nombre de pièces ni la fabrication.
 
 Fichiers déposés sur le site : fabrication acceptée (4 couches, 100 × 60 mm), 87 références reconnues, confirmées et en stock.
 
@@ -340,7 +361,7 @@ Fichiers déposés sur le site : fabrication acceptée (4 couches, 100 × 60 mm)
 | **Total hors port** | **283,02 €** |
 | Port (DHL Express DDP conseillé, taxes comprises) | 23,80 € relevés le 27/12/2026 |
 
-En noir : 290,48 € (écarté, voir section 4). Les prix et le stock peuvent bouger d'ici la commande.
+Le même en noir : 290,48 €. Les prix et le stock peuvent bouger d'ici la commande.
 
 Variante chiffrée et écartée : assemblage « Économique », dessus seulement, 136,50 €. JLCPCB n'y pose pas l'ESP32 (« Standard uniquement ») ; il aurait fallu souder soi-même l'ESP32, la sonde RT101, le condensateur C109 et les deux supports d'accus.
 
@@ -348,7 +369,7 @@ Variante chiffrée et écartée : assemblage « Économique », dessus seulement
 
 ## 8. Première mise sous tension
 
-**La procédure détaillée, à suivre à la place de ce résumé, est dans [FICHE_TESTS_SwitchTrack_v1.0.md](FICHE_TESTS_SwitchTrack_v1.0.md), avec le programme [SwitchTrack_test.ino](tests/SwitchTrack_test/SwitchTrack_test.ino).** Fiche et programme ont été relus par un relecteur indépendant et corrigés ; le programme compile sans erreur ni avertissement pour l'ESP32 (support Arduino ESP32 version 4.0.0, le 26/12/2026) ; il n'a pas été essayé sur une vraie carte.
+**La procédure détaillée, à suivre à la place de ce résumé, est dans [FICHE_TESTS_SwitchTrack_v1.0.md](FICHE_TESTS_SwitchTrack_v1.0.md) ([à imprimer](manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf)), avec le programme [SwitchTrack_test.ino](tests/SwitchTrack_test/SwitchTrack_test.ino).** Fiche et programme ont été relus par un relecteur indépendant et corrigés ; le programme compile sans erreur ni avertissement pour l'ESP32 (support Arduino ESP32 version 4.0.0, le 26/12/2026) ; il n'a pas été essayé sur une vraie carte.
 
 Résumé : à faire **sans accus et sans vérin** d'abord, avec un multimètre.
 
@@ -371,7 +392,7 @@ Résumé : à faire **sans accus et sans vérin** d'abord, avec un multimètre.
 - **Interrupteur sur ON pour programmer** : sur OFF, le 3,3 V est coupé et l'ordinateur ne voit aucun port USB.
 - **Sur accus seuls, la carte reste éteinte tant que la protection n'a pas été réveillée** par le programme (impulsion de charge de 2 s, touche `W` du programme de test). C'est normal après l'insertion des accus ou après une coupure de sécurité.
 - **Détecteurs alimentés en 3 V environ** (2,9 à 3,1 V sous quelques mA) : contact à lame (ILS) ou capteur Hall prévu pour 3 V ; pas de capteur Hall 5 V.
-- **Rangement** : interrupteur sur OFF, les accus fournissent encore 50 à 60 µA (environ 40 mAh par mois). Retirer les accus pour un très long rangement.
+- **Rangement** : interrupteur sur OFF, les accus fournissent encore 50 à 70 µA (environ 40 mAh par mois). Retirer les accus pour un très long rangement.
 - **Entretoises** : les logements d'accus dépassent de 14,9 mm sous la carte ; prévoir des entretoises plus hautes que logement + accu.
 - Accus **sans protection intégrée**, de même modèle et de même charge au départ, chacun à plus de 3,0 V à l'insertion. Un accu descendu sous 2,5 V n'est plus rechargé par la carte (sécurité, décidée par le programme).
 - Vérin : 1,1 A maximum. Sur USB seul, il ne reçoit qu'environ 4,8 V (plus lent).

@@ -1,0 +1,770 @@
+---
+pied: MicroCoaster Switch Track v1.0, manual
+---
+!html
+<section class="couverture">
+<img class="vue" src="{{image docs/img/3d/module.jpg 210}}" alt="">
+<div class="bas">
+<img class="logo" src="{{logo-blanc}}" alt="MicroCoaster">
+<h1>Switch Track</h1>
+<p class="sous">Manual: build, wire, program and operate the motorised track switch</p>
+<dl><div><dt>Board</dt><dd>v1.0</dd></div><div><dt>Program</dt><dd>1.0.0-dev.12</dd></div><div><dt>Edition</dt><dd>B, 29 December 2026</dd></div><div><dt>Hardware licence</dt><dd>CERN-OHL-S v2</dd></div></dl>
+</div>
+</section>
+!fin
+
+# Contents {#sommaire nu}
+
+!html
+<div class="deux">
+!fin
+
+!sommaire detail
+
+!html
+</div>
+!fin
+
+# The module {#module}
+
+Switch Track is the motorised track switch of MicroCoaster, a miniature roller coaster. An electric actuator slides a section of track sideways, and the train takes the chosen track.
+
+!figure fig-module | docs/img/3d/module.jpg | The Switch Track on its own, table on the left: the straight track is in place and the board hangs under the chassis.
+
+!html
+<div class="cles">
+<div><b>30 mm</b>of table travel, two positions</div>
+<div><b>6 V, 1.1 A</b>at most for the two-wire actuator</div>
+<div><b>1 or 2</b>train detectors</div>
+<div><b>USB-C</b>or two 18650 cells, recharged on board</div>
+</div>
+!fin
+
+## How it changes track {#principe}
+
+The table carries two pieces of track, one straight and one curved. The actuator pushes or pulls it, and one of the two lines up with the rails.
+
+- **`LEFT`**: the straight track is open, the train goes straight on.
+- **`RIGHT`**: the table has moved, the train takes the diverging track.
+
+!figure fig-mouvement | docs/img/schemas/mouvement.png | The table carries two tracks and slides 30 mm, pushed or pulled by the actuator: at `LEFT` on the left, at `RIGHT` on the right; the detector sits on the common side, and a train can run either way.
+
+The actuator has its own limit switches: at the end of its travel it cuts off by itself and holds its place without current. The module therefore has no position sensor.
+
+A detector, at the bottom of the track, sees the magnet glued under the train go by. The module uses it to refuse to move under a train. In automatic mode, this pass is what triggers the change of track.
+
+## Its parts {#pieces}
+
+!figure fig-eclate l150 | docs/img/3d/eclate.jpg | Exploded view, without the wires: the two moving tracks, the chassis and its actuator, the board with its cells, its support, then the legs and the base.
+
+| Part | What it does |
+|---|---|
+| **The table** | The moving block, with its two tracks. Only the table, its fasteners and the actuator rod move. |
+| **The chassis** | The fixed frame, carried by four legs on a base. The table slides on it. |
+| **The actuator** | A 6 V motor with a rod, fixed to the chassis. |
+| **The walkway** | The fixed service path, behind the track. |
+| **The v1.0 board** | All the electronics: ESP32, actuator drive, charger, cells. |
+| **The support** | The part that hangs the board under the chassis. |
+
+## Project status {#etat}
+
+> [!IMPORTANT]
+> **The v1.0 board has never been manufactured, and its support has never been printed.** The voltages, currents and times in this manual are design values, taken from the schematic and the datasheets, not measurements. The views of the module are computer renders.
+
+There are two programs, for two different pieces of hardware. The rest of the manual always says which one it means.
+
+| | The v1.0 board | A bare ESP32 |
+|---|---|---|
+| **What it is** | The board in this repository, with its cells and its actuator | A small off-the-shelf board, "ESP32 Dev Module" |
+| **Its program** | `SwitchTrack_test`, in `hardware/tests` | The module firmware, in `src` |
+| **What you can do** | Check a new board: voltages, LEDs, buttons, detectors, charging, actuator | Everything else: Bluetooth, Wi-Fi, operating pages, automatic mode; the table movement is simulated |
+| **In this manual** | Sections [[service]] and [[programme-carte]] | Sections [[firmware]] to [[conduire]] |
+
+> [!CAUTION]
+> **Never upload the firmware from `src` to the v1.0 board.** Three pins that light simple LEDs on a bare ESP32 drive something else on the board:
+>
+> | Pin | Bare ESP32 | v1.0 board |
+> |---|---|---|
+> | IO2 | Blue LED | Second permission to charge the cells |
+> | IO26 | `LEFT` light | Actuator drive |
+> | IO27 | `RIGHT` light | Wakes the bridge that powers the actuator |
+>
+> Once connected to the server, it would lift one of the two charge locks. During an emergency stop, it would blink IO26 and IO27 together: the actuator would jerk at the very moment everything must stop.
+
+# Safety {#securite}
+
+> [!CAUTION]
+> **The board carries two lithium cells.** A shorted cell delivers several amperes and can catch fire. The board's `B+`, `MID` and `B-` points are wired to the cells **with no fuse at all**. Never connect them together.
+
+**The cells**
+
+- Two 18650 cells **without a built-in protection circuit**, same model, same state of charge.
+- Each one above 3.0 V before it goes in. For a first power-up: between 3.6 and 3.9 V.
+- Follow the + and − marks at the bottom of the holders. The two cells sit **head to tail**. A reversed cell does not damage the board, but it slowly drains.
+- If a cell heats up, swells or smells: unplug the USB, remove the cells with an insulated tool, and put them outside on a surface that cannot burn.
+
+**The board**
+
+- Nothing metallic under the board: the cell holders are underneath.
+- Cells in place: no more ohmmeter, and never one probe tip on two test points at once.
+- Never leave the board charging unattended. The test program does not supervise charging over time.
+- The `ACTUATOR` terminal outputs up to 8.4 V and 1.1 A. Connect only the actuator to it, and never connect the actuator to `SENSOR`.
+
+**The module**
+
+- Keep fingers, wires and the train clear of the table while it moves.
+- A stop sent over the network can be lost. To stop for certain: cut the power.
+- This board is a hobby prototype. It has not been through any electrical safety or electromagnetic compatibility test.
+
+# What you need {#materiel}
+
+## For the module {#materiel-module}
+
+| What | How many | Details |
+|---|---|---|
+| MicroCoaster Switch Track mechanical kit | 1 | Table, chassis, legs, base, walkway, fasteners. |
+| Electric linear actuator | 1 | 6 V, two wires, internal limit switches, 1.1 A at most, 30 mm stroke. |
+| Switch Track v1.0 board | 1 | Ordered assembled: section [[commander]]. |
+| Printed board support | 1 | Dimensions in section [[support]]. |
+| M3 screws | 4 | To hold the board on its support. |
+| Small self-tapping screws | 6 | For the three legs of the support. Heads are 3.4 and 2.6 mm wide in the 3D mock-up. |
+| 18650 cells | 2 | Same model, no built-in protection. |
+| Train detector | 1 or 2 | Reed switch, or Hall effect sensor that works from 2.7 V, with an open-collector output: DRV5013, DRV5023 or DRV5032, for example. |
+| Magnet | 1 per train | Under the train, in line with the detector. |
+| Flexible wire | a few tens of cm | Red and black for the actuator; yellow, red and black for each detector. |
+| USB-C power supply | 1 | 5 V, 2 A. |
+
+> [!WARNING]
+> Hall effect sensors made for 5 V, such as the "3144" or the KY-003 module, **do not work** here: the board powers its detectors at about 2.9 V.
+
+External buttons, optional: two simple contact buttons and a 4-way JST XH connector, 2.5 mm pitch.
+
+## For checking and programming {#materiel-outils}
+
+| What | For |
+|---|---|
+| Multimeter | Commissioning the board. |
+| USB-C cable **that carries data** | Programming. A charge-only cable will not do. |
+| Bench power supply, if possible | The first power-up, limited to 0.5 A. |
+| Computer | The Arduino IDE for the board; Python and Node.js for the firmware and the pages. |
+| Bare ESP32, "ESP32 Dev Module" | Trying the firmware and the pages without the board. |
+
+## Getting the files {#fichiers}
+
+Everything is in the [Microcoaster/Switch-Track](https://github.com/Microcoaster/Switch-Track) repository. With Git:
+
+```
+git clone https://github.com/Microcoaster/Switch-Track.git
+cd Switch-Track
+```
+
+Without Git: "Code" button, then "Download ZIP". Paths in this manual start from that folder.
+
+# Ordering the board {#commander suite}
+
+The files are in [hardware/fabrication](hardware/fabrication), ready for JLCPCB, which makes the circuit and fits the parts.
+
+| File | What it contains |
+|---|---|
+| `Gerber_SwitchTrack_v1.0.zip` | The printed circuit: four copper layers, solder mask, markings, drills. |
+| `BOM_SwitchTrack_v1.0.csv` | The list of the 189 parts: 87 part numbers, with their LCSC codes. |
+| `CPL_SwitchTrack_v1.0.csv` | The position and orientation of each part. |
+| `PCB_SwitchTrack_v1.0.pdf` | The placement and drill drawings, and the parts list. |
+| `Netlist_SwitchTrack_v1.0.net` | The list of connections, for checking. |
+
+## The options {#options}
+
+1. Upload the Gerber file, then set:
+
+| Option | Value |
+|---|---|
+| Layers, thickness | 4 layers, 1.6 mm |
+| Copper | 1 oz outside, 0.5 oz inside |
+| Solder-mask colour | **Any.** White markings, or black on a white mask. |
+| Finish | ENIG |
+| Assembly | **Standard, both sides.** "Economic" assembly does not fit the ESP32. |
+| Confirm parts placement | Yes, without automatic approval |
+
+2. Upload the BOM, then the CPL.
+3. Copy these two remarks into the order:
+
+```
+Solder mask bridge is required.
+ESP32 antenna overhangs the board edge on purpose.
+```
+
+4. Check the orientation of the parts on the placement image, with the table below. Then pay.
+
+Why any colour works: the thinnest mask bridge on the board is 0.149 mm. JLCPCB asks for at least 0.13 mm in black and white, and 0.10 mm in the other colours. The first remark asks them to keep these bridges; the second keeps the antenna, which overhangs by 6 mm, from being taken for a mistake.
+
+> [!TIP]
+> A shorter way: open [the EasyEDA project](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2) in EasyEDA Pro, then choose to order the PCB and its assembly from JLCPCB. The editor sends the Gerber, BOM and CPL files itself.
+
+## Orientation of the parts {#sens}
+
+The manufacturer's placement image is the only possible check before assembly. Board seen from above, connectors at the top, ESP32 on the left:
+
+!tableau orientations
+
+If a question comes up about the vias, answer: *plug where possible, tent the others, leave the thermal-pad vias as drawn*. If a part is out of stock, do not accept a substitute without reading its datasheet: pinout, maximum voltages, package.
+
+# Mounting the board {#monter}
+
+!figure fig-montee | docs/img/3d/carte-montee.jpg | The back of the module: the board and its cells sit in the support, under the chassis, connectors facing outwards.
+
+The board hangs under the track, parallel to it. The LEDs, the power switch and the `SWITCH` button are at the front; the connectors are at the back; the cells are underneath, in free space.
+
+> [!TIP]
+> Commission the board on a table first (section [[service]]). Once it is under the chassis, its test points are hard to reach.
+
+## The support {#support}
+
+It is a printed frame that sits under the four edges of the board, with three legs that screw under the two cross-beams of the chassis. Nothing is attached to the legs of the kit, and nothing blocks the connectors.
+
+!figure fig-support l150 | @support | The support from above, then from the front, in millimetres; the board is dashed. The dash-dot line is the underside of the chassis cross-beams.
+
+!tableau support
+
+This repository does not contain a print file for this part: its dimensions come from the 3D mock-up (`tools/pupitre/maquette.js`). When drawing it, leave a passage in the frame for the screwdriver below the leg screws, which are tightened from underneath.
+
+## The steps {#etapes-montage}
+
+1. **Place the board** in the frame, components up. The ESP32 antenna overhangs on the left.
+2. **Fit** the four M3 screws, without forcing. A 7 mm washer fits on top; underneath, it almost touches a cell holder.
+3. **Insert the cells** in their holders, + and − marks respected, power switch on `OFF`. About 24 mm remain under the cells once the module is assembled: it is easier to fit them first.
+4. **Offer up the support** under the chassis, antenna towards the actuator, connectors to the back. The narrow part goes between the two legs of the common track.
+5. **Screw the three legs** flat under the cross-beams: the two wide ones on the left, the thin one at the front, between the power switch and the button.
+6. **Check** that the table slides by hand, actuator unplugged, without touching anything.
+
+!figure fig-commandes l128 | docs/img/3d/commandes.jpg | The front edge of the board, seen from above: seven LEDs, the `OFF` / `ON` switch and the `SWITCH` button.
+
+> [!WARNING]
+> Keep the wires away from the antenna, on the left of the board. Nearby metal and cables shorten the Wi-Fi and Bluetooth range.
+
+# Wiring {#cabler}
+
+**Board off, USB unplugged, power switch on `OFF`.** All the connectors are on the back edge.
+
+!figure fig-cablage l132 | docs/img/3d/cablage.jpg | The wiring: the actuator on `ACTUATOR` (red and black), the detector on `SENSOR 1` (yellow, red and black).
+
+!figure fig-ports | docs/img/schemas/ports.png | The five connectors, pin by pin, in the order they sit on the board; voltages and currents are calculated, and `OUT1` and `OUT2` are not printed on the circuit.
+
+## The actuator {#cabler-verin}
+
+| Wire | `ACTUATOR` terminal |
+|---|---|
+| Red | `OUT2`, on the left when the board is seen connectors up |
+| Black | `OUT1`, on the right |
+
+Both wires leave the back of the actuator and make a loose loop behind the board. Leave some slack, with nothing stretched over the board. There is no fixed polarity: if the table moves the wrong way, swap the two wires.
+
+## The detector {#cabler-detecteur}
+
+!figure fig-detecteur l88 | docs/img/3d/detecteur.jpg | The detector, between the rails, at the end of the common track; its three wires run down to `SENSOR 1`.
+
+| Wire | `SENSOR 1` terminal |
+|---|---|
+| Yellow | `S`, the signal |
+| Red | `3V`, the supply |
+| Black | `G`, ground |
+
+The detector goes at the bottom of the short fixed rail next to the table, **on the side where there is only one track**: every train passes over it. Its three wires leave by the back of the track, hang behind the board and reach `SENSOR 1` without crossing.
+
+A reed switch has only two wires: connect them to `S` and `G`, either way round, and leave `3V` empty.
+
+`SENSOR 2` takes a second, optional detector. Its place decides what it adds: section [[detecteur2]].
+
+## External buttons {#cabler-boutons}
+
+The `BUTTONS` connector takes two buttons: one between `A` and `G`, the other between `B` and `G`. The contacts are in the order `B`, `A`, `3V`, `G`.
+
+## Before turning the power back on {#avant-courant}
+
+- The actuator is on `ACTUATOR`, never on `SENSOR`.
+- No wire strand sticks out of a terminal.
+- Pull each wire gently: none comes out.
+- Nothing is in the way of the table.
+
+# Powering {#alimenter}
+
+!figure fig-energie | docs/img/schemas/energie.png | The power path, from USB and the cells to the actuator, the sensors and the ESP32; the limits are calculated values.
+
+The board chooses its source by itself, without interruption: USB when it is plugged in, the cells otherwise.
+
+| Source | What changes |
+|---|---|
+| **USB-C** | 5 V, 2 A recommended. The actuator gets about 4.8 V: it is slower. |
+| **Two 18650 cells** | 6.0 to 8.4 V. The actuator can get its full 6 V. The board only starts above a total of 6.3 to 7.0 V, depending on the board. |
+
+The `OFF` / `ON` switch cuts the ESP32 and the output of the cells. On `OFF`, the cells still supply 50 to 70 µA, about 40 mAh a month. Remove them before storing the module for several months.
+
+## Fitting the cells {#accus}
+
+!figure fig-dessous l140 | docs/img/3d/carte-dessous.jpg | The underside of the board carries the two holders and their 18650 cells, fitted head to tail.
+
+1. Measure each cell: more than 3.0 V, and less than 0.1 V between the two.
+2. Power switch on `OFF`, USB unplugged.
+3. Fit the cells following the marks. Connectors at the top, seen from above: the + of `BT1` is on the antenna side, the + of `BT2` on the opposite side.
+
+**The board may stay off on cells right after this.** Its protection waits for a charging current before it closes. Plug in the USB, set the switch to `ON`, and wake the protection with the `W` key of the test program (section [[service]]).
+
+## Charging {#charger}
+
+Charging goes through USB-C. It has one rule: **the board only charges if a program allows it**, with two permissions at once, IO17 and IO2.
+
+The charger only sees the total voltage of the two cells. The ESP32 measures each cell, so it is the one that gives permission. Both signals are held at 0 by resistors. ESP32 off, restarting or being programmed, or power switch on `OFF`: no charging.
+
+| IO17 | IO2 | Charging | Expected `CHARGE` LED |
+|---|---|---|---|
+| 0 | 0 | locked | off or blinking, never steady |
+| 1 | 0 | suspended | blinking |
+| 0 | 1 | locked, charger stopped | off |
+| 1 | 1 | allowed | steady while charging |
+
+!figure fig-charge | docs/img/schemas/charge.png | How a charge runs, cell by cell. Until `IO17` and `IO2` are both at 1, nothing charges, even with the cable plugged in; charging stops at 4.20 V at rest and resumes below 4.15 V. Calculated sequence, time axis not to scale.
+
+Rules to follow:
+
+- Use a 2 A source: charging draws up to 0.93 A. A weak USB port may give up.
+- Allow 5 to 6 hours for a full charge, by calculation.
+- Charge between 2 and 45 °C. The charger stops by itself outside this range.
+- The test program only runs a 10-second trial. It does not replace a charger: recharge the cells in a shop-bought charger as long as the board has no program that conducts the charge.
+
+# Buttons and LEDs {#commandes}
+
+!figure fig-reperes | docs/img/schemas/reperes.png | The board seen from above, in its 3D model, and the place of each function, with its part reference.
+
+## On the v1.0 board {#commandes-carte}
+
+!tableau commandes
+
+!tableau voyants
+
+`POWER` and `CHARGE` do not depend on any program. The other five LEDs only mean what the ESP32 program makes them mean: the table gives the use they are marked for. The test program lights them one by one.
+
+## On a bare ESP32 {#commandes-esp32}
+
+The firmware uses the only button and the only LED of an off-the-shelf ESP32. Its `BOOT` button stands in for the `SWITCH` button.
+
+| Press on `BOOT` | Blue LED while pressed | Effect |
+|---|---|---|
+| Short | | Changes track. |
+| 2 to 5 s | off | After an emergency stop: re-arms, and nothing else. Otherwise: declares the track clear. |
+| 5 to 10 s | flickers | Turns Bluetooth back on for 2 minutes, without erasing anything. |
+| 10 s | | Erases everything: Wi-Fi, server and settings. The module keeps its code. |
+
+| Blue LED (IO2) | Meaning |
+|---|---|
+| Blinks slowly | The module is waiting to be set up. |
+| Blinks fast | The Wi-Fi or the server is missing. |
+| Steady | It is connected to the server. |
+
+Two optional LEDs, each with its 330 Ω resistor to ground, show the track: IO26 for `LEFT`, IO27 for `RIGHT`. The one for the target track blinks during the move. Both blink together during an emergency stop.
+
+# Commissioning the board {#service}
+
+A new board is checked **in the order of the commissioning sheet**, one sheet per board. A printable version, with boxes to fill in, is available: [Commissioning_sheet_SwitchTrack_v1.0_EN.pdf](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf). Allow about 45 minutes, as an estimate.
+
+> [!WARNING]
+> The **only** program to load on the v1.0 board is the test program, `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`. Not the firmware from `src`.
+
+## Loading the test program {#charger-test}
+
+1. Install the [Arduino IDE](https://www.arduino.cc/en/software) 2.
+2. In the boards manager, install "esp32" by Espressif Systems.
+3. Open `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`.
+4. Plug the board in through USB-C, power switch on `ON`. On `OFF`, the computer sees nothing.
+5. Choose the "ESP32 Dev Module" board and the serial port that has just appeared (CP2102N).
+6. Upload. The board enters programming mode by itself; if not, hold `BOOT` during "Connecting…".
+7. Open the serial monitor at **115200 baud**. The menu appears. If not, type `?`.
+
+The program does nothing by itself: charging is locked, the actuator sleeps. Each test is started by a key, and the risky ones stop on their own. Its messages are in French.
+
+| Key | Test |
+|---|---|
+| `e` | General status: source, faults, cells, charging |
+| `l` | The five ESP32 LEDs, one by one |
+| `b` | Buttons and detectors, live |
+| `m` | Cell voltages, to compare with the multimeter |
+| `1` `2` `3` | The charge locks, one after the other |
+| `W` | Wakes the cell protection, 2 s |
+| `C` | Real charge, 10 s |
+| `a` `z` | A 0.3 s actuator pulse, one way then the other |
+| `x` | Stop everything |
+
+## The eight parts of the sheet {#parties}
+
+| Part | The board is connected to | What is checked |
+|---|---|---|
+| **1. Board alone** | nothing | Solder joints; no short on `3V3`, `BUS`, `USB`, `VBAT`, nor between `B+`, `MID` and `B-`. |
+| **2. On USB** | USB | 5 V, `BUS`, 3.3 V; nothing gets hot; the serial port appears. |
+| **3. Test program** | USB | Upload, LEDs, buttons, detectors. |
+| **4. With the cells** | USB and cells | Polarity and voltage of each cell; waking the protection; calibration readings. |
+| **5. The charge locks** | USB and cells | No charging without both permissions. |
+| **6. Real charge** | USB and cells | The board charges for 10 s, then stops. |
+| **7. On cells** | cells | Switching from USB to the cells. |
+| **8. The actuator** | USB, cells, actuator | Both directions, the current, the stop at the end of travel. |
+
+A single failure in part 5, or a `CHARGE` LED that stays steady without permission: unplug the USB, remove the cells and stop using the board.
+
+## Where to measure {#points}
+
+Each point is a round pad with its name printed next to it. Exact values and positions: section [[donnees-points]].
+
+!figure fig-points l148 | @points | The ten test points, where they are on the board seen from above. In black, the three points wired to the cells with no fuse.
+
+> [!CAUTION]
+> **Never connect `B-` to `MID`**, nor `MID` to `B+`: not with a wire, not with a clip, not with the ohmmeter. It is a direct short across a cell, with no fuse.
+
+# Installing the firmware {#firmware}
+
+On a **bare ESP32** only. It does everything the module does, except the board's electronics: the change of track is simulated, takes 1.2 s and always succeeds.
+
+1. Install [Python](https://www.python.org/downloads/), then PlatformIO:
+
+```
+pip install platformio
+```
+
+2. Plug in the ESP32 and run these commands from the root of the repository:
+
+```
+python -m platformio run                 # build
+python -m platformio run -t upload       # upload
+python -m platformio device monitor      # show the serial port
+```
+
+3. Press the ESP32 reset button and note what appears:
+
+```
+MicroCoaster Switch Track 1.0.0-dev.12
+  pairing code : 1234 5678
+  technical id  : MC-ST-A1B2C3
+```
+
+> [!IMPORTANT]
+> **The eight-digit code is the key to the module.** It is drawn at random on the first start, and asked for to pair the module, change its Wi-Fi or erase it. It only appears here: write it on a label stuck to the module. This is the "code de l'étiquette" (code on the label) that the pages mention.
+
+To simulate a train, connect IO14 to `GND` for a moment: detector 1 sees it pass. IO5 does the same for detector 2.
+
+# Starting the server {#serveur}
+
+A program, on a computer at home, links the modules to the operating pages, with no account and no internet. The pages only open on that computer, and nothing is encrypted: this system is made for a home network. **Do not open its ports to the internet.** The pages are in French.
+
+Install [Node.js](https://nodejs.org) 22.19 or later, then:
+
+```
+cd tools/banc
+npm ci --ignore-scripts                  # the first time only
+npm start
+```
+
+The server shows its addresses, then "Banc prêt." (ready). Leave the window open. If the computer's firewall asks, allow Node.js on the **private** network: modules connect through port 1883, and download their updates through port 8081.
+
+| Address, on this computer | What it shows |
+|---|---|
+| `http://localhost:8080/poste/boitiers.html` | **The circuit**: one control box per module. The page to bookmark. |
+| `http://localhost:8080/poste/boitiers.html?demo=1` | **The demonstration**: ten made-up modules, with nothing plugged in. |
+| `http://localhost:8080/poste/` | **What needs attention**: the list of modules and problems to solve. |
+| `http://localhost:8080/` | **The test bench**: every message, for debugging. |
+
+!figure fig-circuit l136 | docs/img/interface/circuit.png | The circuit page: each module is a small control box showing its current track; here, ten simulated modules, one offline and one in emergency stop.
+
+**Without an ESP32**, a simulated module runs in a second window. It appears on the page by itself, with the code `12345678`:
+
+```
+cd tools/banc
+npm run faux-module
+```
+
+# Pairing a module {#relier}
+
+On the server computer, with **Chrome or Edge** and Bluetooth turned on. The ESP32 is plugged in and its blue LED blinks slowly. On the circuit page, choose **Ajouter un module** (add a module).
+
+1. **Find the module.** "Rechercher" (search), then choose "Switch Track XXXX": the last four characters of its identifier.
+2. **Type its code**, the eight digits noted during installation.
+3. **Choose the Wi-Fi** in the list given by the module, then type the password. The ESP32 only knows 2.4 GHz Wi-Fi.
+4. **Give the module a name.** It is paired: its blue LED stays on.
+
+!figure fig-ajouter rang | docs/img/interface/ajouter-code.png docs/img/interface/ajouter-wifi.png docs/img/interface/ajouter-pret.png | Steps 2, 3 and 4: the module's code, the Wi-Fi network, then the name.
+
+The "Ouvrir le module" button leads to the list of modules. Go back to `poste/boitiers.html` to find its control box.
+
+A wrong code is refused, and the next attempt has to wait 2 seconds. After ten, the module refuses everything for 5 minutes.
+
+## Without Bluetooth {#sans-bluetooth}
+
+A module that knows no Wi-Fi also opens its own network, `MicroCoaster-SwitchTrack-XXXX`, without a password. Connect to it from a phone: a setup page opens. Choose the home Wi-Fi, then enter in "Server address" the address the server shows on the line "Adresse à donner au module", and 1883 in "Server port".
+
+## Changing the Wi-Fi, or erasing everything {#changer-wifi}
+
+- **From the page**: open the door of the control box, `MODULE` panel, `CHANGER`. If the new network does not lead to the server within 30 seconds, the module goes back to the old one.
+- **On the spot**: hold the button for 5 to 10 s. Bluetooth comes back for 2 minutes; start "Ajouter un module" again.
+- **Erase everything**: hold the button for 10 s. The module restarts as new, with the same code.
+
+# Operating the switch {#conduire}
+
+!figure fig-boitier l150 | docs/img/interface/boitier.png | The control box of a module: the switch seen from above, the `LEFT` and `RIGHT` tracks, the mode, `VOIE LIBRE` (track clear) and the emergency stop.
+
+| Control | Effect |
+|---|---|
+| `LEFT`, `RIGHT` | Changes track. The lamp lights up when the module has confirmed, never on the click. |
+| `MODE` | `MANU`: the table only moves on command. `AUTO`: it follows the passes of the train. |
+| `VOIE LIBRE` | Track clear. Hold for one second: makes the module forget a train it still believes is there. **First check that the track really is clear.** |
+| `URGENCE` | Emergency stop: stops everything as soon as it is pressed. Hold for one second to re-arm. |
+
+The button on the module also changes track, even without a network. In every case, **the module decides**: it refuses to move when a train is there, when the table is already moving or during an emergency stop, and the display says why.
+
+## The emergency stop {#urgence}
+
+!figure fig-arret l128 | docs/img/interface/boitier-arret.png | Emergency stop engaged: the track controls stay off until it is re-armed, by holding the button for one second.
+
+- The move is cut wherever the table is. Its position becomes unknown until the next move.
+- The stop is kept in memory: cutting the power does not lift it.
+- On re-arming, nothing restarts by itself. In automatic mode, the first pass is counted but triggers nothing. Declaring `VOIE LIBRE` gives control back at once.
+
+## Automatic mode {#auto}
+
+The train passes the detector. The module waits until it has cleared, changes track behind it, counts its next passes, then puts the table back.
+
+The latch, on the right of the control box, opens the door on the settings. Nothing is sent before `APPLIQUER` (apply).
+
+!figure fig-sequence | docs/img/interface/boitier-sequence.png | Door open, `SÉQUENCE` panel: the place of the second detector and the program of the automatic mode.
+
+| Setting | Factory | Meaning |
+|---|---|---|
+| `DÉPART` | `RIGHT` | Start: the track where the table must be to begin. Elsewhere, the display says "Mauvais départ" (wrong start). |
+| `RETOUR AU DÉPART` | yes | Back to start: put the table back at the end. |
+| `AVANT` | 1 | Before: passes to count before changing track, from 1 to 9. |
+| `APRÈS` | 1 | After: passes to count next, from 0 to 9. |
+| `ATTENTE` | 30 s | Wait: without a train for this long, the sequence is dropped and control is given back. |
+
+| For | `AVANT` | `APRÈS` |
+|---|---|---|
+| One pass, then reversing through the other track | 1 | 1 |
+| Rolling back in the spike, the vertical track, then leaving again | 1 | 2 |
+| Several runs back and forth, then the exit | 2 to 9 | 1 |
+
+!figure fig-circuit3d l140 | docs/img/3d/circuit.jpg | The module in a circuit: the straight track climbs the spike, the other branch leaves to the side.
+
+## The second detector {#detecteur2}
+
+| Place on the page | Where to put it | What it adds |
+|---|---|---|
+| `LEFT` or `RIGHT` | On the other side of the table, on that track | The module knows when the train really is on the switch. |
+| `PRÈS` (near) | Next to the first one, a little further from the table | The direction of each pass. |
+| `LOIN` (far) | Further along the circuit | The train leaving for good: it brings the table back, instead of the `APRÈS` count. |
+| `AUCUN` (none) | | Factory setting, a single detector. |
+
+## Updating a module {#maj}
+
+The server offers the program built on the same computer. After `python -m platformio run`, a module with another version shows `INSTALLER` (install) in its `MODULE` panel. It downloads the program, checks it, restarts, tries it for 10 seconds, then keeps it. If that fails, it goes back to the old one by itself.
+
+!figure fig-boitier-module | docs/img/interface/boitier-module.png | Door open, `MODULE` panel: the link to the server, the name, the Wi-Fi, updating and removal.
+
+# Troubleshooting {#depannage}
+
+## The v1.0 board {#depannage-carte}
+
+| What happens | Likely cause | What to do |
+|---|---|---|
+| The computer sees no serial port | Power switch on `OFF`, cable without data, missing driver | Switch to `ON`, change the cable, install the "CP210x" driver from Silicon Labs. |
+| The upload does not start | Automatic programming mode failed | Hold `BOOT` during "Connecting…". |
+| Nothing lights up on cells | Protection open after fitting the cells, or cells too low | USB plugged in, `W` key of the test program. Cells at 3.5 V each at least. |
+| `CHARGE` blinks, USB plugged in | Charging not allowed | Normal without a program that allows it. |
+| `CHARGE` stays **steady** without permission | A charge lock has failed | Unplug the USB, remove the cells, stop using the board. |
+| The board restarts while charging | USB port too weak | Use a 2 A source. |
+| "Defaut signale par le pilote du verin" (actuator driver fault) | `BUS` too low during the move | Measure `BUS`, change the USB port or cable. |
+| The table moves the wrong way | Actuator wires crossed | Swap them on `ACTUATOR`. |
+| "Courant presque nul" (almost no current) | Actuator unplugged, or already at the end of its travel | Try the other direction, then check the terminal. |
+| A detector sees nothing | Sensor made for 5 V, magnet too far or upside down | Use a sensor that works from 2.7 V; flip the magnet or bring it closer. |
+
+## The firmware and the pages {#depannage-pages}
+
+| What happens | Likely cause | What to do |
+|---|---|---|
+| The page finds no module | Browser without Bluetooth, Bluetooth off | Chrome or Edge, computer Bluetooth on. |
+| The module is not in the Bluetooth list | It is already paired with a server | Hold the button for 5 to 10 s. |
+| "Ce n'est pas le bon code" (wrong code) | Code copied wrongly | Read it again on the serial port, at start-up. |
+| The blue LED blinks fast | Wi-Fi or server missing | Check the server, then the firewall: port 1883. The module retries by itself. |
+| `HORS LIGNE` (offline) | Module off or out of range | Check its power and its Wi-Fi. |
+| A command is refused | Train present, move in progress or emergency stop | Read the display of the control box, which gives the reason. |
+| The table stays locked after a train | Detector still active, or train that never came out | Check the track, then `VOIE LIBRE`. |
+| "Mauvais départ" in `AUTO` | The table is not on the `DÉPART` track | Go back to `MANU`, change track, return to `AUTO`. |
+| The server refuses a module whose memory was erased | It expects the old code | Remove this module from its page, then pair it again. |
+
+# Technical data {#donnees}
+
+Design values at 25 °C, taken from the schematic and the component datasheets.
+
+## Dimensions {#donnees-cotes}
+
+!figure fig-cotes l160 | docs/img/schemas/cotes.png | The dimensions of the board, in millimetres, seen from above then from its right-hand end, cells on the right; heights marked ≈ come from the 3D model.
+
+Measure the exact heights of the cell holders and terminals on the board before designing a closed enclosure.
+
+## Electrical values {#donnees-electriques}
+
+### Power
+
+!tableau valeurs-alimentation
+
+### Actuator
+
+!tableau valeurs-verin
+
+### Inputs
+
+!tableau valeurs-entrees
+
+### Charging
+
+!tableau valeurs-charge
+
+## ESP32 pinout {#donnees-broches}
+
+!figure fig-brochage | docs/img/schemas/brochage.png | The 38 pads of the ESP32 (`U1`), seen from above, antenna at the top; the arrow gives the signal direction, a diamond marks the pins read at start-up, a circle the input-only ones.
+
+!tableau broches
+
+◆ Pin read by the ESP32 at power-up. IO34, IO35, IO36 and IO39 are inputs only, without internal resistors. IO6 to IO11 serve the module's memory and are not brought out.
+
+## Connectors {#donnees-prises}
+
+!tableau connecteurs
+
+## Test points {#donnees-points}
+
+Round pads on the top side, name printed next to them. Positions start from the bottom left corner of the board seen from above, connectors at the top (figure [[fig-points]]).
+
+!tableau points
+
+## Protections {#donnees-protections}
+
+!tableau protections
+
+## Circuit layers {#donnees-couches}
+
+!figure fig-couches l105 | docs/img/schemas/couches.png | The four copper layers, in their real order and drawn from the Gerber files; the gaps are enlarged, the whole stack is only 1.6 mm thick.
+
+| Layer | What it carries |
+|---|---|
+| 1, top | Components, power, signals |
+| 2, inner | Ground plane, in one piece |
+| 3, inner | Signals, and part of the 3.3 V |
+| 4, bottom | Power from the cells and USB, signals, cell holders |
+
+## Parts by function {#donnees-composants}
+
+!tableau fonctions
+
+The full list, with LCSC part numbers, is in [the BOM](hardware/fabrication/BOM_SwitchTrack_v1.0.csv).
+
+# Writing a program for the board {#programme-carte}
+
+What the hardware requires from anyone programming the v1.0 board. The test program applies part of it; it does not conduct a full charge.
+
+## At start-up {#prog-demarrage}
+
+- Set IO17, IO2 and IO27 to 0, as outputs, before anything else. Enable the watchdog.
+- Do not use IO12, nor `LED_BUILTIN`, often mapped to IO2, nor the second serial port and the PSRAM, which take IO17.
+- Inputs are active at 0; ignore pulses shorter than 1 ms. LEDs light at 0.
+
+## The actuator {#prog-verin}
+
+- IO27 at 1 only during a move. Use PWM on IO25 or IO26 to stay at 6 V on average.
+- During the PWM off-time, brake (both inputs at 1) rather than coast: the bridge does not measure the current while coasting.
+- End of travel: the current rises, then falls. Start from a threshold of 100 mA, **to be adjusted on the real actuator**, held for 50 ms: below about 68 mA, the ESP32 reading is not reliable. If the current never rises, the actuator is unplugged or already at the end of its travel.
+- Always set a maximum time. On cells, do not start a move below 7.0 V in total.
+- IO34 or IO16 at 0: stop at once.
+
+## Charging {#prog-charge}
+
+- IO17 **and** IO2 at 1 to charge. Keep them at 0 without USB (IO35 at 0) and in sleep.
+- Lower cell = 2 × voltage read on IO32. Total = 5.545 × voltage read on IO39. Upper cell = total − lower cell. Measure with charging stopped for 1 s and the actuator still.
+- Calibrate once per board, with a multimeter, on `VBAT` and `MID`: without it, the error can reach 0.3 V on the upper cell.
+- Charge only if each cell is at 3.0 V or more. Below 2.5 V, or with an inconsistent reading: no charging, `ERR` LED.
+- Stop when a cell reaches 4.20 V at rest, resume below 4.15 V, and never exceed 12 h: each pause through IO17 resets the charger's timers.
+- On USB, suspend charging during a move, through IO2 rather than IO17.
+- At every plug-in, test both locks: with IO17 alone, the IO21 signal blinks; with IO2 alone, it stays at 1.
+
+> [!WARNING]
+> Two cases need a test on a real board before being automated: charging while the cell protection is open, because readings are then not reliable, and recharging a cell between 2.5 and 3.0 V. Until then, every charge stays supervised.
+
+## Locking the board {#prog-verrou}
+
+The ESP32 can refuse a program that is not signed (secure boot), encrypt its memory and close programming through USB. These locks have been studied and are feasible. They burn **irreversible** fuses in the chip: they are not enabled in this project. They would be considered for production.
+
+# Checks and limits {#limites suite}
+
+## What has been checked {#verifie}
+
+| Check | Result |
+|---|---|
+| Schematic (ERC) | 0 errors, 7 harmless warnings: 6 nets with several names, and 26 pins left free on purpose. |
+| Circuit (DRC) | 0 errors, no missing connection. |
+| Gerber copper | Each of the 113 nets is in one piece, with no contact between them. |
+| Holes and pads | Nothing within 0.25 mm of a non-plated hole, nothing under the heads of the M3 screws. |
+| Manufacturing files | The same 189 parts in the BOM, the placement and the netlist. |
+| Test program | Builds without errors for the ESP32. It has not run on any board. |
+| Firmware | Tested on a PC and on a bare ESP32: [docs/en/tests.md](docs/en/tests.md). |
+
+## Known limits {#limites-connues}
+
+| Limit | Consequence |
+|---|---|
+| The ESP32 antenna points towards the actuator | The Wi-Fi range inside the assembled module has to be measured. |
+| The temperature sensor sits between the cells, without touching them | It measures the air. A dab of thermal paste improves the reading. |
+| On USB, the actuator only gets about 4.8 V | It is slower, and the H-bridge, which needs 4.5 V, has only 0.3 V of margin. |
+| A detector sees a magnet pass, not a train standing | A train stopped between two detectors is invisible. |
+| The network is neither encrypted nor protected by an account | Keep it on the home network. |
+
+# Documents and licences {#documents}
+
+## The other documents {#autres-documents}
+
+| Document | Contents |
+|---|---|
+| [Completed schematic](hardware/schema/Schematic_SwitchTrack_v1.0_EN.pdf) | The electrical schematic, with the pinout, connectors, values and parts list, in A3. |
+| [Commissioning sheet](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf) | The eight parts, to print and fill in. |
+| [Design report](hardware/RAPPORT_SwitchTrack_v1.0.md), in French | Every choice, every fault found and how it was fixed. |
+| [3D view of the board](hardware/vue3d/SwitchTrack_3D.html) | To download and open in a browser. |
+| [Protocol](docs/en/protocol.md) | Every message between a module and the server. |
+| [Tests](docs/en/tests.md) | What is tested, and what is not. |
+| [Server](tools/banc/README.md), in French | Its settings, its ports, its tests. |
+
+## Board revisions {#revisions}
+
+The board keeps the name **v1.0** until it is first manufactured.
+
+!tableau revisions
+
+## Editions of this manual {#editions}
+
+| Edition | Date | Contents |
+|---|---|---|
+| A | 27 December 2026 | Description of the board. |
+| B | 29 December 2026 | Mounting, wiring, programs, operating pages, troubleshooting. Board up to date. |
+
+## Licences {#licences}
+
+- **The hardware**, `hardware` folder: open hardware, [CERN-OHL-S v2](hardware/LICENSE). You may study, modify, make and sell it, provided you publish your changes under the same licence.
+- **The program, the pages and the rest of the repository**: [LICENCE](LICENCE) at the root. The code may be read and studied; using, copying or modifying it requires the consent of its authors.
+- The MicroCoaster name and logo are covered by neither.
+
+!html
+<section class="a3">
+!fin
+
+# Schematic, page 1: control, power, actuator {#schema-1 annexe}
+
+!html
+</section>
+<section class="a3">
+!fin
+
+# Schematic, page 2: cells, charger, detectors {#schema-2 annexe}
+
+!html
+</section>
+!fin

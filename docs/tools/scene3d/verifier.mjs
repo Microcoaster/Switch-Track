@@ -57,7 +57,7 @@ const groupes = lieux => { const g = []; for (const p of lieux) { const m = g.fi
 
 console.log('1. les fils');
 const FILS = [...maquette.pieces.fils_verin.children, ...maquette.pieces.fils_detecteur.children].filter(o => o.userData.chemin);
-const AUTRES = ['chassis', 'voies_fixes', 'socle', 'verin', 'pieds_droite', 'pieds_gauche', 'vis', 'boulons_droite', 'boulons_gauche', 'support', 'vis_carte', 'vis_support', 'passerelle', 'carte'];
+const AUTRES = ['chassis', 'voies_fixes', 'socle', 'verin', 'pieds_droite', 'pieds_gauche', 'vis', 'boulons_droite', 'boulons_gauche', 'support', 'vis_carte', 'vis_support', 'passerelle', 'vis_passerelle', 'carte'];
 const fixes = new Solide(AUTRES);
 for (const o of FILS) {
   const { chemin, rayon } = o.userData; let pire = [9];
@@ -88,7 +88,7 @@ maquette.table(0);
 
 console.log('3. ce qui est porté touche ce qui porte');
 const contact = (a, b, max = .3) => { const A = new Solide(a), B = new Solide(b), vus = new Set(); let d = 9; for (const t of A.t) for (const p of [...t, [0, 1, 2].map(i => (t[0][i] + t[1][i] + t[2][i]) / 3)]) { const c = f1(p); if (vus.has(c)) continue; vus.add(c); d = Math.min(d, B.distance(p, 2)); if (d < .05) break; } dit(d < max, `${a} contre ${b} : ${d.toFixed(2)} mm`); };
-contact('support', 'chassis'); contact('support', 'carte'); contact('vis_carte', 'carte'); contact('vis_support', 'support'); contact('detecteur', 'chassis'); contact('fils_detecteur', 'detecteur'); contact('fils_verin', 'verin'); contact('passerelle', 'chassis');
+contact('support', 'chassis'); contact('support', 'carte'); contact('vis_carte', 'carte'); contact('vis_support', 'support'); contact('detecteur', 'chassis'); contact('fils_detecteur', 'detecteur'); contact('fils_verin', 'verin'); contact('passerelle', 'chassis'); contact('vis_passerelle', 'passerelle');
 
 console.log('4. la carte et son fichier de placement');
 {

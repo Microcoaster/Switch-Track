@@ -1,0 +1,248 @@
+---
+classe: schema
+---
+!html
+<section class="feuille"><div class="garde"><div>
+<img class="logo" src="{{logo-noir}}" alt="MicroCoaster">
+!fin
+
+# Switch Track v1.0 {#garde nu}
+
+!html
+<p class="sous">Electrical schematic of the control board</p>
+!fin
+
+| | |
+|---|---|
+| Board | 100 × 60 mm, 4 layers, 1.6 mm |
+| Contents | 189 parts, 87 part numbers, 113 nets |
+| Revision | v1.0, before first manufacture |
+| Date | 29 December 2026 |
+| Tool | EasyEDA Pro, project in [hardware/easyeda](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2) |
+| Licence | CERN-OHL-S v2 |
+
+| Sheet | Contents |
+|---|---|
+| 2 | [Schematic: control, power, actuator](#feuille-2) |
+| 3 | [Schematic: cells, charger, detectors](#feuille-3) |
+| 4 | [Power path and design values](#feuille-4) |
+| 5 | [ESP32 pinout](#feuille-5) |
+| 6 | [Connectors, LEDs and buttons](#feuille-6) |
+| 7 | [Charging and protections](#feuille-7) |
+| 8 | [Test points](#feuille-8) |
+| 9 | [Parts, layers and revisions](#feuille-9) |
+
+All values are design values, taken from the schematic and the datasheets. None is a measurement: the board has never been manufactured. The two schematic pages keep the texts of the EasyEDA project, partly in French.
+
+!html
+</div>
+!fin
+
+!figure fig-carte | docs/img/3d/carte-dessus.jpg | The top of the v1.0 board, in its 3D model: connectors at the top, ESP32 on the left, LEDs and buttons at the bottom.
+
+!html
+</div>
+{{cartouche Cover}}
+</section>
+<section class="feuille nue">
+!fin
+
+# Schematic: control, power, actuator {#feuille-2 nu}
+
+!html
+{{cartouche-schema Schematic: control, power, actuator}}
+</section>
+<section class="feuille nue">
+!fin
+
+# Schematic: cells, charger, detectors {#feuille-3 nu}
+
+!html
+{{cartouche-schema Schematic: cells, charger, detectors}}
+</section>
+<section class="feuille">
+!fin
+
+# Power path and design values {#feuille-4 nu}
+
+!html
+<div class="colonnes c32"><div>
+!fin
+
+!figure fig-energie | docs/img/schemas/energie.png | The power path, from USB and the two cells to the actuator, the sensors, the LEDs and the ESP32. USB takes priority. Dashed, the two charge permissions given by the ESP32.
+
+!html
+<div class="colonnes c2"><div>
+!fin
+
+## Actuator
+
+!tableau valeurs-verin
+
+!html
+</div><div>
+!fin
+
+## Inputs
+
+!tableau valeurs-entrees
+
+!html
+</div></div></div><div>
+!fin
+
+## Power
+
+!tableau valeurs-alimentation
+
+!html
+</div></div>
+{{cartouche Power path and design values}}
+</section>
+<section class="feuille">
+!fin
+
+# ESP32 pinout {#feuille-5 nu}
+
+!html
+<div class="colonnes c2"><div>
+!fin
+
+!figure fig-brochage | docs/img/schemas/brochage.png | The 38 pads of the ESP32-WROOM-32E (`U1`), seen from above, antenna at the top. The arrow gives the signal direction; a diamond marks the pins read at start-up, a circle the input-only ones.
+
+- ◆: pin read by the ESP32 at power-up.
+- IO34, IO35, IO36 and IO39 have no internal resistor: everything is on the board.
+- IO6 to IO11 serve the module's memory and are not brought out.
+- The firmware in the `src` folder does not follow this pinout: it targets a bare ESP32 and **must not be uploaded to this board**.
+
+!html
+</div><div>
+!fin
+
+!tableau broches
+
+!html
+</div></div>
+{{cartouche ESP32 pinout}}
+</section>
+<section class="feuille">
+!fin
+
+# Connectors, LEDs and buttons {#feuille-6 nu}
+
+!html
+<div class="colonnes c2"><div>
+!fin
+
+!figure fig-ports | docs/img/schemas/ports.png | The five connectors of the back edge, pin by pin, in the order they sit on the board.
+
+!tableau connecteurs
+
+!html
+</div><div>
+!fin
+
+## Buttons
+
+!tableau commandes
+
+## LEDs
+
+!tableau voyants
+
+`POWER` and `CHARGE` do not depend on any program. The other five are lit by the ESP32, at 0; the table gives the use they are marked for.
+
+!html
+</div></div>
+{{cartouche Connectors, LEDs and buttons}}
+</section>
+<section class="feuille">
+!fin
+
+# Charging and protections {#feuille-7 nu}
+
+!html
+<div class="colonnes c2"><div>
+!fin
+
+!figure fig-charge | docs/img/schemas/charge.png | How a charge runs, cell by cell. Until `IO17` and `IO2` are both at 1, nothing charges, even with the cable plugged in; charging stops at 4.20 V at rest and resumes below 4.15 V. Calculated sequence, time axis not to scale.
+
+## The two permissions
+
+| IO17 | IO2 | Charging | Expected `CHARGE` LED |
+|---|---|---|---|
+| 0 | 0 | locked | off or blinking, never steady |
+| 1 | 0 | suspended | blinking |
+| 0 | 1 | locked, charger stopped | off |
+| 1 | 1 | allowed | steady while charging |
+
+!html
+</div><div>
+!fin
+
+## Charging
+
+!tableau valeurs-charge
+
+## Protections
+
+!tableau protections
+
+!html
+</div></div>
+{{cartouche Charging and protections}}
+</section>
+<section class="feuille">
+!fin
+
+# Test points {#feuille-8 nu}
+
+!html
+<div class="colonnes c32"><div>
+!fin
+
+!figure fig-points | @points | The ten test points, where they are on the board seen from above. In black, the three points wired to the cells with no fuse.
+
+!html
+</div><div>
+!fin
+
+!tableau points-liaisons
+
+Positions in millimetres, from the bottom left corner of the board seen from above. Round pads, 1.3 mm.
+
+> [!CAUTION]
+> `B+`, `MID` and `B-` are wired to the cells **with no fuse at all**. Never connect them together.
+
+!html
+</div></div>
+{{cartouche Test points}}
+</section>
+<section class="feuille">
+!fin
+
+# Parts, layers and revisions {#feuille-9 nu}
+
+!html
+<div class="colonnes c23"><div>
+!fin
+
+!figure fig-couches | docs/img/schemas/couches.png | The four copper layers, in their real order and drawn from the Gerber files: top, ground, signals and 3.3 V, bottom. The gaps are enlarged.
+
+!html
+</div><div>
+!fin
+
+## Parts by function
+
+!tableau fonctions
+
+## Revisions
+
+!tableau revisions
+
+!html
+</div></div>
+{{cartouche Parts, layers and revisions}}
+</section>
+!fin

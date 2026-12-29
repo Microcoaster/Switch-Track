@@ -29,12 +29,12 @@ def dessin(s):
     # Trois lignes communes à toutes les colonnes, puis celle de la charge.
     USB, BUS, ACCU, CHARGE = 27, 103, 179, 307
     # Une boîte de deux lignes fait 52 de haut, une boîte de trois lignes 68.
-    usb = s.boite(24, USB - 26, 222, 52, "USB-C", [t("5 V, adaptateur 2 A conseillé", "5 V, 2 A adapter advised")])
+    usb = s.boite(24, USB - 26, 222, 52, "USB-C", ["5 V, 2 A"])
     accu = s.boite(24, 77, 222, 152)
     chargeur = s.boite(24, CHARGE - 34, 222, 68, t("Chargeur", "Charger"),
-                       ["`BQ25886` · `U101`", t("prend 0,93 A max à l’USB", "draws 0.93 A max from USB")])
+                       ["`BQ25886` · `U101`", t("entrée 0,93 A max", "input 0.93 A max")])
     fusible = s.boite(322, ACCU - 34, 122, 68, t("Fusible", "eFuse"),
-                      [t("électronique", "electronic fuse"), "`TPS259571` · `U7`"])
+                      t(["électronique", "`TPS259571` · `U7`"], ["`TPS259571` · `U7`"]))
     choix = s.boite(498, 1, 112, ACCU + 33, t("Sélecteur", "Selector"),
                     [t("USB en priorité", "USB first"), "`TPS2121` · `U3`"])
     pont = s.boite(700, USB - 26, 114, 52, t("Pont en H", "H-bridge"), ["`DRV8876` · `U10`"])
@@ -46,7 +46,7 @@ def dessin(s):
 
     # Les accus et ce qui les protège
     s.texte(38, accu.y + 24, t("Deux accus 18650", "Two 18650 cells"), 14, gras=True)
-    s.texte(38, accu.y + 42, t("en série, sous la carte", "in series, under the board"), couleur="second")
+    s.texte(38, accu.y + 42, t("en série", "in series"), couleur="second")
     s.filet(38, accu.y + 56, 232, accu.y + 56)
     for i, (role, piece) in enumerate((
             (t("Coupure de sécurité", "Safety cut-off"), "`HY2120`"),
@@ -71,7 +71,7 @@ def dessin(s):
     s.lien([(XB, BUS), (XB, ACCU), regul.g()], "puissance")
     s.noeud(XB, BUS)
     s.texte(XB + 14, BUS - 13, "BUS", 14, gras=True)
-    s.lignes(XB + 14, BUS + 5, [t("5 V environ sur USB", "about 5 V on USB"),
+    s.lignes(XB + 14, BUS + 5, [t("≈ 5 V sur USB", "≈ 5 V on USB"),
                                 t("6,0 à 8,4 V sur accus", "6.0 to 8.4 V on cells")], couleur="second")
 
     s.lien([pont.d(), verin.g()], "vérin")
@@ -87,11 +87,11 @@ def dessin(s):
     # La charge : de l'USB au chargeur, du chargeur aux accus, sur ordre de l'ESP32
     s.lien([usb.g(), (2, USB), (2, CHARGE), chargeur.g()], "puissance")
     s.lien([chargeur.h(), accu.b()], "charge")
-    s.texte(147, 255, t("charge, 0,5 A environ", "charge, about 0.5 A"))
+    s.texte(147, 255, t("charge ≈ 0,5 A", "charge ≈ 0.5 A"))
     s.lien([esp.g(293), chargeur.d(293)], "signal", tirets=True)
     s.lien([esp.g(321), chargeur.d(321)], "signal", tirets=True)
-    s.texte(554, 285, t("`IO17`, première autorisation de charge", "`IO17`, first charge permission"), ancre="m")
-    s.texte(554, 313, t("`IO2`, seconde autorisation : il faut les deux", "`IO2`, second permission: both are needed"), ancre="m")
+    s.texte(554, 285, t("`IO17` · autorisation 1", "`IO17` · permission 1"), ancre="m")
+    s.texte(554, 313, t("`IO2` · autorisation 2", "`IO2` · permission 2"), ancre="m")
 
 
 SCHEMA = Schema("energie", hauteur=342, dessin=dessin)

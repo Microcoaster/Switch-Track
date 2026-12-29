@@ -1,0 +1,773 @@
+---
+pied: MicroCoaster Switch Track v1.0, manuel
+---
+!html
+<section class="couverture">
+<img class="vue" src="{{image docs/img/3d/module.jpg 210}}" alt="">
+<div class="bas">
+<img class="logo" src="{{logo-blanc}}" alt="MicroCoaster">
+<h1>Switch Track</h1>
+<p class="sous">Manuel : construire, câbler, programmer et conduire l'aiguillage motorisé</p>
+<dl><div><dt>Carte</dt><dd>v1.0</dd></div><div><dt>Programme</dt><dd>1.0.0-dev.12</dd></div><div><dt>Édition</dt><dd>B, 29 décembre 2026</dd></div><div><dt>Licence du matériel</dt><dd>CERN-OHL-S v2</dd></div></dl>
+</div>
+</section>
+!fin
+
+# Sommaire {#sommaire nu}
+
+!html
+<div class="deux">
+!fin
+
+!sommaire detail
+
+!html
+</div>
+!fin
+
+# Le module {#module}
+
+Switch Track est l'aiguillage motorisé de MicroCoaster, un circuit de montagnes russes miniatures. Un vérin électrique fait glisser une portion de voie sur le côté, et le train prend la voie choisie.
+
+!figure fig-module | docs/img/3d/module.jpg | Le Switch Track seul, table à gauche : la voie droite est en place et la carte est suspendue sous le châssis.
+
+!html
+<div class="cles">
+<div><b>30 mm</b>de course pour la table, deux positions</div>
+<div><b>6 V, 1,1 A</b>au plus pour le vérin, à deux fils</div>
+<div><b>1 ou 2</b>détecteurs de train</div>
+<div><b>USB-C</b>ou deux accus 18650, rechargés sur place</div>
+</div>
+!fin
+
+## Comment il change de voie {#principe}
+
+La table porte deux morceaux de voie, un droit et un courbe. Le vérin la pousse ou la tire, et l'un des deux se retrouve en face des rails.
+
+- **`LEFT`** : la voie directe est ouverte, le train va tout droit.
+- **`RIGHT`** : la table a glissé, le train part sur la voie déviée.
+
+!figure fig-mouvement | docs/img/schemas/mouvement.png | La table porte deux voies et glisse de 30 mm, poussée ou tirée par le vérin : à gauche sur `LEFT`, à droite sur `RIGHT` ; le détecteur est du côté commun, et un train peut passer dans les deux sens.
+
+Le vérin a ses propres fins de course : arrivé au bout, il se coupe tout seul et garde sa place sans courant. Le module n'a donc pas de capteur de position.
+
+Un détecteur, au fond de la voie, voit passer l'aimant collé sous le train. Le module s'en sert pour refuser de bouger sous un train. En mode automatique, c'est ce passage qui lance le changement de voie.
+
+## Ses pièces {#pieces}
+
+!figure fig-eclate l150 | docs/img/3d/eclate.jpg | Vue éclatée, sans les fils : les deux voies mobiles, le châssis et son vérin, la carte avec ses accus, son support, puis les pieds et le socle.
+
+| Pièce | Son rôle |
+|---|---|
+| **La table** | Le bloc mobile, avec ses deux voies. Seuls la table, sa visserie et la tige du vérin bougent. |
+| **Le châssis** | Le cadre fixe, porté par quatre pieds sur un socle. La table glisse dessus. |
+| **Le vérin** | Un moteur 6 V à tige, fixé au châssis. |
+| **La passerelle** | Le chemin de service, fixe, derrière la voie. |
+| **La carte v1.0** | Tout l'électronique : ESP32, commande du vérin, chargeur, accus. |
+| **Le support** | La pièce qui suspend la carte sous le châssis. |
+
+## Où en est le projet {#etat}
+
+> [!IMPORTANT]
+> **La carte v1.0 n'a jamais été fabriquée, et son support n'a jamais été imprimé.** Les tensions, les courants et les durées de ce manuel sont des valeurs de conception, tirées du schéma et des notices, pas des mesures. Les vues du module sont des images de synthèse.
+
+Deux programmes existent, pour deux matériels différents. Le reste du manuel dit toujours duquel il parle.
+
+| | La carte v1.0 | Un ESP32 nu |
+|---|---|---|
+| **Ce que c'est** | La carte de ce dépôt, avec ses accus et son vérin | Une petite carte du commerce, « ESP32 Dev Module » |
+| **Son programme** | `SwitchTrack_test`, dans `hardware/tests` | Le firmware du module, dans `src` |
+| **Ce qu'on peut faire** | Vérifier la carte neuve : tensions, LED, boutons, détecteurs, charge, vérin | Tout le reste : Bluetooth, Wi-Fi, pages de conduite, mode automatique ; le mouvement de la table est simulé |
+| **Dans ce manuel** | Sections [[service]] et [[programme-carte]] | Sections [[firmware]] à [[conduire]] |
+
+> [!CAUTION]
+> **Ne jamais téléverser le firmware de `src` sur la carte v1.0.** Trois broches qui allument de simples voyants sur un ESP32 nu commandent autre chose sur la carte :
+>
+> | Broche | ESP32 nu | Carte v1.0 |
+> |---|---|---|
+> | IO2 | LED bleue | Seconde autorisation de charge des accus |
+> | IO26 | Voyant `LEFT` | Commande du vérin |
+> | IO27 | Voyant `RIGHT` | Réveil du pont qui alimente le vérin |
+>
+> Relié au serveur, il lèverait l'un des deux blocages de charge. Pendant un arrêt d'urgence, il ferait clignoter IO26 et IO27 ensemble : le vérin bougerait par à-coups au moment où tout doit s'arrêter.
+
+# Sécurité {#securite}
+
+> [!CAUTION]
+> **La carte porte deux accus au lithium.** Un accu en court-circuit débite plusieurs ampères et peut prendre feu. Les points `B+`, `MID` et `B-` de la carte sont reliés aux accus **sans aucun fusible**. Ne jamais les relier entre eux.
+
+**Les accus**
+
+- Deux accus 18650 **sans circuit de protection intégré**, du même modèle, au même niveau de charge.
+- Chacun à plus de 3,0 V avant de le poser. Pour une première mise en service : entre 3,6 et 3,9 V.
+- Suivre les repères + et − gravés au fond des logements. Les deux accus sont **tête-bêche**. Un accu à l'envers n'abîme pas la carte, mais il se vide lentement.
+- Un accu qui chauffe, gonfle ou sent : débrancher l'USB, retirer les accus avec un outil isolant, les poser dehors sur une surface qui ne brûle pas.
+
+**La carte**
+
+- Rien de métallique sous la carte : les supports d'accus sont dessous.
+- Accus en place : plus d'ohmmètre, et jamais une pointe de mesure sur deux points de test à la fois.
+- Ne jamais laisser la carte charger sans surveillance. Le programme de test ne surveille pas la charge dans la durée.
+- Le bornier `ACTUATOR` sort jusqu'à 8,4 V et 1,1 A. N'y brancher que le vérin, et ne jamais mettre le vérin sur `SENSOR`.
+
+**Le module**
+
+- Garder les doigts, les fils et le train hors de la table quand elle bouge.
+- Un arrêt envoyé par le réseau peut se perdre. Pour arrêter à coup sûr : couper l'alimentation.
+- Cette carte est un prototype d'amateur. Elle n'a passé aucun essai de sécurité électrique ni de compatibilité électromagnétique.
+
+# Ce qu'il faut {#materiel}
+
+## Pour le module {#materiel-module}
+
+| Quoi | Combien | Précisions |
+|---|---|---|
+| Kit mécanique Switch Track de MicroCoaster | 1 | Table, châssis, pieds, socle, passerelle, visserie. |
+| Vérin électrique linéaire | 1 | 6 V, deux fils, fins de course internes, 1,1 A au plus, course de 30 mm. |
+| Carte Switch Track v1.0 | 1 | Commandée montée : section [[commander]]. |
+| Support de carte imprimé | 1 | Cotes à la section [[support]]. |
+| Vis M3 | 4 | Pour tenir la carte sur son support. |
+| Petites vis à tôle ou à plastique | 6 | Pour les trois pattes du support. Les têtes font 3,4 et 2,6 mm dans la maquette. |
+| Accus 18650 | 2 | Même modèle, sans protection intégrée. |
+| Détecteur de passage | 1 ou 2 | Contact à lame (ILS) ou capteur à effet Hall fonctionnant dès 2,7 V, à sortie collecteur ouvert : DRV5013, DRV5023, DRV5032 par exemple. |
+| Aimant | 1 par train | Sous le train, à l'aplomb du détecteur. |
+| Fil souple | quelques dizaines de cm | Rouge et noir pour le vérin ; jaune, rouge et noir pour chaque détecteur. |
+| Alimentation USB-C | 1 | 5 V, 2 A. |
+
+> [!WARNING]
+> Les capteurs à effet Hall prévus pour 5 V, comme le « 3144 » ou le module KY-003, **ne marchent pas** ici : la carte alimente ses détecteurs en 2,9 V environ.
+
+Boutons externes, facultatifs : deux boutons à contact simple et un connecteur JST XH à 4 contacts, au pas de 2,5 mm.
+
+## Pour vérifier et programmer {#materiel-outils}
+
+| Quoi | Pour |
+|---|---|
+| Multimètre | La mise en service de la carte. |
+| Câble USB-C **qui transmet les données** | Programmer. Un câble « charge seule » ne convient pas. |
+| Alimentation de laboratoire, si possible | La première mise sous tension, limitée à 0,5 A. |
+| Ordinateur | L'IDE Arduino pour la carte ; Python et Node.js pour le firmware et les pages. |
+| ESP32 nu, « ESP32 Dev Module » | Essayer le firmware et les pages sans la carte. |
+
+## Récupérer les fichiers {#fichiers}
+
+Tout est dans le dépôt [Microcoaster/Switch-Track](https://github.com/Microcoaster/Switch-Track). Avec Git :
+
+```
+git clone https://github.com/Microcoaster/Switch-Track.git
+cd Switch-Track
+```
+
+Sans Git : bouton « Code », puis « Download ZIP ». Les chemins de ce manuel partent de ce dossier.
+
+# Commander la carte {#commander suite}
+
+Les fichiers sont dans [hardware/fabrication](hardware/fabrication), prêts pour JLCPCB, qui fabrique le circuit et pose les composants.
+
+| Fichier | Ce qu'il contient |
+|---|---|
+| `Gerber_SwitchTrack_v1.0.zip` | Le circuit imprimé : quatre couches de cuivre, vernis, marquage, perçages. |
+| `BOM_SwitchTrack_v1.0.csv` | La liste des 189 composants : 87 références, avec leur numéro LCSC. |
+| `CPL_SwitchTrack_v1.0.csv` | La position et le sens de chaque composant. |
+| `PCB_SwitchTrack_v1.0.pdf` | Les plans de placement et de perçage, et la nomenclature. |
+| `Netlist_SwitchTrack_v1.0.net` | La liste des liaisons, pour contrôle. |
+
+## Les options {#options}
+
+1. Déposer le Gerber, puis régler :
+
+| Option | Valeur |
+|---|---|
+| Couches, épaisseur | 4 couches, 1,6 mm |
+| Cuivre | 1 oz à l'extérieur, 0,5 oz à l'intérieur |
+| Couleur du vernis | **Au choix.** Marquage blanc, ou noir sur un vernis blanc. |
+| Finition | ENIG |
+| Assemblage | **Standard, sur les deux faces.** L'assemblage « Économique » ne pose pas l'ESP32. |
+| Confirmer le placement des pièces | Oui, sans validation automatique |
+
+2. Déposer la BOM, puis le CPL.
+3. Copier ces deux remarques dans la commande :
+
+```
+Solder mask bridge is required.
+ESP32 antenna overhangs the board edge on purpose.
+```
+
+4. Contrôler le sens des pièces sur l'image de placement, avec le tableau qui suit. Payer ensuite.
+
+Pourquoi toutes les couleurs conviennent : la bande de vernis la plus fine de la carte fait 0,149 mm. JLCPCB demande au moins 0,13 mm en noir et en blanc, et 0,10 mm dans les autres couleurs. La première remarque demande de garder ces bandes ; la seconde évite que l'antenne, qui dépasse de 6 mm, soit prise pour une erreur.
+
+> [!TIP]
+> Autre chemin, plus court : ouvrir [le projet EasyEDA](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2) dans EasyEDA Pro, puis « Commander PCB/SMT chez JLCPCB ». L'éditeur envoie lui-même le Gerber, la BOM et le CPL.
+
+## Le sens des pièces {#sens}
+
+L'image de placement du fabricant est le seul contrôle possible avant la pose. Carte vue de dessus, prises en haut, ESP32 à gauche :
+
+!tableau orientations
+
+Si une question arrive sur les vias, répondre : *plug where possible, tent the others, leave the thermal-pad vias as drawn*. Si une référence manque, ne pas accepter un remplacement sans lire sa notice : brochage, tensions maximales, boîtier.
+
+# Monter la carte {#monter}
+
+!figure fig-montee | docs/img/3d/carte-montee.jpg | L'arrière du module : la carte et ses accus tiennent dans le support, sous le châssis, prises vers l'extérieur.
+
+La carte pend sous la voie, parallèle à elle. Les LED, l'interrupteur et le bouton `SWITCH` sont devant ; les prises sont derrière ; les accus sont dessous, dans le vide.
+
+> [!TIP]
+> Mettre d'abord la carte en service sur une table (section [[service]]). Une fois sous le châssis, ses points de test sont difficiles à atteindre.
+
+## Le support {#support}
+
+C'est un cadre imprimé, posé sous les quatre bords de la carte, avec trois pattes qui se vissent sous les deux traverses du châssis. Rien n'est accroché aux pieds du kit, et rien ne passe devant les prises.
+
+!figure fig-support l150 | @support | Le support vu de dessus, puis de face, en millimètres ; en tirets, la carte. Le trait mixte est le dessous des traverses du châssis.
+
+!tableau support
+
+Ce dépôt ne contient pas de fichier d'impression pour cette pièce : ses cotes viennent de la maquette 3D (`tools/pupitre/maquette.js`). En la dessinant, prévoir dans le plateau un passage pour le tournevis à l'aplomb des vis des pattes, qui se serrent par-dessous.
+
+## Les étapes {#etapes-montage}
+
+1. **Poser la carte** dans le cadre, composants vers le haut. L'antenne de l'ESP32 dépasse à gauche.
+2. **Visser** les quatre vis M3, sans forcer. Une rondelle de 7 mm passe dessus ; dessous, elle touche presque un support d'accu.
+3. **Mettre les accus** dans leurs logements, repères + et − respectés, interrupteur sur `OFF`. Il reste environ 24 mm sous les accus une fois le module monté : les poser avant est plus facile.
+4. **Présenter le support** sous le châssis, antenne vers le vérin, prises vers l'arrière. La partie étroite passe entre les deux pieds de la voie commune.
+5. **Visser les trois pattes** à plat sous les traverses : les deux larges à gauche, la fine devant, entre l'interrupteur et le bouton.
+6. **Vérifier** que la table coulisse à la main, vérin débranché, sans rien toucher.
+
+!figure fig-commandes l128 | docs/img/3d/commandes.jpg | Le bord avant de la carte, vu de dessus : sept LED, l'interrupteur `OFF` / `ON` et le bouton `SWITCH`.
+
+> [!WARNING]
+> Garder les fils loin de l'antenne, à gauche de la carte. Le métal et les câbles proches réduisent la portée du Wi-Fi et du Bluetooth.
+
+# Câbler {#cabler}
+
+**Carte éteinte, USB débranché, interrupteur sur `OFF`.** Toutes les prises sont sur le bord arrière.
+
+!figure fig-cablage l132 | docs/img/3d/cablage.jpg | Le câblage : le vérin sur `ACTUATOR` (rouge et noir), le détecteur sur `SENSOR 1` (jaune, rouge et noir).
+
+!figure fig-ports | docs/img/schemas/ports.png | Les cinq prises, broche par broche, dans l'ordre où elles sont sur la carte ; les tensions et les courants sont ceux du calcul, et `OUT1` et `OUT2` ne sont pas imprimés sur le circuit.
+
+## Le vérin {#cabler-verin}
+
+| Fil | Borne de `ACTUATOR` |
+|---|---|
+| Rouge | `OUT2`, à gauche quand on regarde la carte prises en haut |
+| Noir | `OUT1`, à droite |
+
+Les deux fils sortent de l'arrière du vérin et font une boucle souple derrière la carte. Laisser du mou, sans rien tendre au-dessus de la carte. Il n'y a pas de polarité imposée : si la table part du mauvais côté, échanger les deux fils.
+
+## Le détecteur {#cabler-detecteur}
+
+!figure fig-detecteur l88 | docs/img/3d/detecteur.jpg | Le détecteur, entre les rails, au bout de la voie commune ; ses trois fils descendent jusqu'à `SENSOR 1`.
+
+| Fil | Borne de `SENSOR 1` |
+|---|---|
+| Jaune | `S`, le signal |
+| Rouge | `3V`, l'alimentation |
+| Noir | `G`, la masse |
+
+Le détecteur se place au fond du petit rail fixe voisin de la table, **du côté où il n'y a qu'une voie** : tous les trains passent devant lui. Ses trois fils sortent par l'arrière de la voie, pendent derrière la carte et vont à `SENSOR 1` sans se croiser.
+
+Un contact à lame n'a que deux fils : les mettre sur `S` et `G`, dans n'importe quel sens, et laisser `3V` libre.
+
+`SENSOR 2` reçoit un second détecteur, facultatif. Sa place décide de ce qu'il apporte : section [[detecteur2]].
+
+## Les boutons externes {#cabler-boutons}
+
+Le connecteur `BUTTONS` reçoit deux boutons : l'un entre `A` et `G`, l'autre entre `B` et `G`. Les contacts sont dans l'ordre `B`, `A`, `3V`, `G`.
+
+## Avant de remettre le courant {#avant-courant}
+
+- Le vérin est sur `ACTUATOR`, jamais sur `SENSOR`.
+- Aucun brin de fil ne dépasse d'un bornier.
+- Tirer doucement sur chaque fil : aucun ne vient.
+- Rien ne gêne la course de la table.
+
+# Alimenter {#alimenter}
+
+!figure fig-energie | docs/img/schemas/energie.png | Le chemin de l'énergie, de l'USB et des accus jusqu'au vérin, aux capteurs et à l'ESP32 ; les limites sont des valeurs calculées.
+
+La carte choisit seule sa source, sans coupure : l'USB quand il est branché, les accus sinon.
+
+| Source | Ce qui change |
+|---|---|
+| **USB-C** | 5 V, 2 A conseillés. Le vérin reçoit environ 4,8 V : il est plus lent. |
+| **Deux accus 18650** | 6,0 à 8,4 V. Le vérin peut recevoir ses 6 V. La carte ne démarre qu'au-dessus d'un total de 6,3 à 7,0 V, selon les cartes. |
+
+L'interrupteur `OFF` / `ON` coupe l'ESP32 et la sortie des accus. Sur `OFF`, les accus fournissent encore 50 à 70 µA, soit environ 40 mAh par mois. Pour un rangement de plusieurs mois, les retirer.
+
+## Mettre les accus {#accus}
+
+!figure fig-dessous l140 | docs/img/3d/carte-dessous.jpg | Le dessous de la carte porte les deux supports et leurs accus 18650, montés tête-bêche.
+
+1. Mesurer chaque accu : plus de 3,0 V, et moins de 0,1 V d'écart entre les deux.
+2. Interrupteur sur `OFF`, USB débranché.
+3. Poser les accus dans le sens des repères gravés. Prises en haut, vu de dessus : le + de `BT1` est du côté de l'antenne, celui de `BT2` à l'opposé.
+
+**La carte peut rester éteinte sur accus juste après cette pose.** Sa protection attend un courant de charge pour se refermer. Brancher l'USB, interrupteur sur `ON`, et réveiller la protection avec la touche `W` du programme de test (section [[service]]).
+
+## Charger {#charger}
+
+La charge se fait par l'USB-C. Elle a une règle : **la carte ne charge que si un programme le lui permet**, par deux autorisations à la fois, IO17 et IO2.
+
+Le chargeur ne voit que la tension totale des deux accus. L'ESP32, lui, mesure chaque accu : c'est donc lui qui autorise. Les deux commandes sont tenues à 0 par des résistances. ESP32 éteint, en redémarrage ou en programmation, ou interrupteur sur `OFF` : pas de charge.
+
+| IO17 | IO2 | Charge | LED `CHARGE` attendue |
+|---|---|---|---|
+| 0 | 0 | bloquée | éteinte ou clignotante, jamais fixe |
+| 1 | 0 | suspendue | clignotante |
+| 0 | 1 | bloquée, chargeur arrêté | éteinte |
+| 1 | 1 | permise | fixe pendant la charge |
+
+!figure fig-charge | docs/img/schemas/charge.png | Le déroulement d'une charge, accu par accu. Tant que `IO17` et `IO2` ne sont pas toutes deux à 1, rien ne charge, même câble branché ; la charge s'arrête à 4,20 V au repos et reprend sous 4,15 V. Séquence calculée, axe du temps sans échelle.
+
+Règles à suivre :
+
+- Utiliser une source de 2 A : la charge prend jusqu'à 0,93 A. Un port USB faible peut lâcher.
+- Compter 5 à 6 heures pour une charge complète, d'après le calcul.
+- Charger entre 2 et 45 °C. Le chargeur s'arrête seul hors de cette plage.
+- Le programme de test ne fait qu'un essai de 10 secondes. Il ne remplace pas un chargeur : recharger les accus dans un chargeur du commerce tant que la carte n'a pas un programme qui conduit la charge.
+
+# Boutons et LED {#commandes}
+
+!figure fig-reperes | docs/img/schemas/reperes.png | La carte vue de dessus, dans son modèle 3D, et la place de chaque fonction, avec le repère de son composant.
+
+## Sur la carte v1.0 {#commandes-carte}
+
+!tableau commandes
+
+!tableau voyants
+
+`POWER` et `CHARGE` ne dépendent d'aucun programme. Les cinq autres LED n'ont que le sens que leur donne le programme de l'ESP32 : le tableau dit l'usage pour lequel elles sont gravées. Le programme de test les allume une par une.
+
+## Sur un ESP32 nu {#commandes-esp32}
+
+Le firmware se sert du seul bouton et de la seule LED d'un ESP32 du commerce. Le bouton `BOOT` y remplace le bouton `SWITCH`.
+
+| Appui sur `BOOT` | LED bleue pendant l'appui | Effet |
+|---|---|---|
+| Court | | Change de voie. |
+| 2 à 5 s | éteinte | Après un arrêt d'urgence : réarme, et rien d'autre. Sinon : déclare la voie libre. |
+| 5 à 10 s | scintille | Rallume le Bluetooth 2 minutes, sans rien effacer. |
+| 10 s | | Efface tout : Wi-Fi, serveur et réglages. Le code du module est gardé. |
+
+| LED bleue (IO2) | Sens |
+|---|---|
+| Clignote lentement | Le module attend sa mise en route. |
+| Clignote vite | Le Wi-Fi ou le serveur est absent. |
+| Fixe | Il est relié au serveur. |
+
+Deux LED facultatives, avec chacune sa résistance de 330 Ω vers la masse, montrent la voie : IO26 pour `LEFT`, IO27 pour `RIGHT`. Celle de la voie visée clignote pendant le mouvement. Les deux clignotent ensemble pendant un arrêt d'urgence.
+
+# Mettre la carte en service {#service}
+
+Une carte neuve se vérifie **dans l'ordre de la fiche de mise en service**, une fiche par carte. Elle existe en version imprimable, avec les cases à remplir : [Fiche_mise_en_service_SwitchTrack_v1.0.pdf](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf). Compter environ 45 minutes, d'après une estimation.
+
+> [!WARNING]
+> Le **seul** programme à charger sur la carte v1.0 est le programme de test, `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`. Pas le firmware de `src`.
+
+## Charger le programme de test {#charger-test}
+
+1. Installer l'[IDE Arduino](https://www.arduino.cc/en/software) 2.
+2. Dans le gestionnaire de cartes, installer « esp32 » d'Espressif Systems.
+3. Ouvrir `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`.
+4. Brancher la carte par l'USB-C, interrupteur sur `ON`. Sur `OFF`, l'ordinateur ne voit rien.
+5. Choisir la carte « ESP32 Dev Module » et le port série qui vient d'apparaître (CP2102N).
+6. Téléverser. La carte passe seule en programmation ; sinon, maintenir `BOOT` pendant « Connecting… ».
+7. Ouvrir le moniteur série à **115200 bauds**. Le menu s'affiche. Sinon, taper `?`.
+
+Le programme ne fait rien tout seul : la charge est bloquée, le vérin dort. Chaque essai se lance par une touche, et les essais à risque s'arrêtent seuls.
+
+| Touche | Essai |
+|---|---|
+| `e` | État général : source, défauts, accus, charge |
+| `l` | Les cinq LED de l'ESP32, une par une |
+| `b` | Boutons et détecteurs, en direct |
+| `m` | Tension des accus, à comparer au multimètre |
+| `1` `2` `3` | Les blocages de charge, l'un après l'autre |
+| `W` | Réveil de la protection des accus, 2 s |
+| `C` | Vraie charge, 10 s |
+| `a` `z` | Un à-coup du vérin de 0,3 s, dans un sens puis dans l'autre |
+| `x` | Tout arrêter |
+
+## Les huit parties de la fiche {#parties}
+
+| Partie | La carte est reliée à | Ce qui est vérifié |
+|---|---|---|
+| **1. Carte seule** | rien | Soudures ; aucun court-circuit sur `3V3`, `BUS`, `USB`, `VBAT`, ni entre `B+`, `MID` et `B-`. |
+| **2. Sur USB** | USB | 5 V, `BUS`, 3,3 V ; rien ne chauffe ; le port série apparaît. |
+| **3. Programme de test** | USB | Téléversement, LED, boutons, détecteurs. |
+| **4. Avec les accus** | USB et accus | Sens et tension de chaque accu ; réveil de la protection ; relevé d'étalonnage. |
+| **5. Les blocages de charge** | USB et accus | Aucune charge sans les deux autorisations. |
+| **6. Vraie charge** | USB et accus | La carte charge pendant 10 s, puis s'arrête. |
+| **7. Sur accus** | accus | Passage de l'USB aux accus. |
+| **8. Le vérin** | USB, accus, vérin | Les deux sens, le courant, l'arrêt en butée. |
+
+Un seul échec dans la partie 5, ou une LED `CHARGE` qui reste fixe sans autorisation : débrancher l'USB, retirer les accus et ne plus utiliser la carte.
+
+## Où mesurer {#points}
+
+Chaque point est une pastille ronde, son nom gravé à côté. Valeurs et positions exactes : section [[donnees-points]].
+
+!figure fig-points l148 | @points | Les dix points de test, à leur place sur la carte vue de dessus. En noir, les trois points reliés aux accus sans fusible.
+
+> [!CAUTION]
+> **Ne jamais relier `B-` et `MID`**, ni `MID` et `B+` : ni par un fil, ni par une pince, ni par l'ohmmètre. C'est le court-circuit direct d'un accu, sans fusible.
+
+# Installer le firmware {#firmware}
+
+Sur un **ESP32 nu** seulement. Il fait tout ce que fait le module, sauf l'électronique de la carte : le changement de voie est simulé, dure 1,2 s et réussit toujours.
+
+1. Installer [Python](https://www.python.org/downloads/), puis PlatformIO :
+
+```
+pip install platformio
+```
+
+2. Brancher l'ESP32 en USB, et lancer ces commandes depuis la racine du dépôt :
+
+```
+python -m platformio run                 # compile
+python -m platformio run -t upload       # téléverse
+python -m platformio device monitor      # affiche le port série
+```
+
+3. Appuyer sur le bouton de remise à zéro de l'ESP32 et noter ce qui s'affiche :
+
+```
+MicroCoaster Switch Track 1.0.0-dev.12
+  pairing code : 1234 5678
+  technical id  : MC-ST-A1B2C3
+```
+
+> [!IMPORTANT]
+> **Le code à huit chiffres est la clé du module.** Il est tiré au hasard au premier démarrage, et demandé pour le relier, changer son Wi-Fi ou l'effacer. Il ne s'affiche que là : le noter sur une étiquette collée au module. C'est « le code de l'étiquette » dont parlent les pages.
+
+Pour simuler un train, relier un instant IO14 à `GND` : le détecteur 1 le voit passer. IO5 fait de même pour le détecteur 2.
+
+# Lancer le serveur {#serveur}
+
+Un programme, sur un ordinateur de la maison, relie les modules aux pages de conduite, sans compte ni internet. Les pages ne s'ouvrent que sur cet ordinateur, et rien n'est chiffré : ce système est fait pour le réseau d'une maison. **Ne pas ouvrir ses ports sur internet.**
+
+Installer [Node.js](https://nodejs.org) 22.19 ou plus récent, puis :
+
+```
+cd tools/banc
+npm ci --ignore-scripts                  # la première fois seulement
+npm start
+```
+
+Le serveur affiche ses adresses, puis « Banc prêt. ». Laisser la fenêtre ouverte. Si le pare-feu de l'ordinateur le demande, autoriser Node.js sur le réseau **privé** : les modules arrivent par le port 1883, et téléchargent leurs mises à jour par le port 8081.
+
+| Adresse, sur cet ordinateur | Ce qu'on y trouve |
+|---|---|
+| `http://localhost:8080/poste/boitiers.html` | **Le circuit** : un boîtier par module. La page à garder en favori. |
+| `http://localhost:8080/poste/boitiers.html?demo=1` | **La démonstration** : dix modules fictifs, sans rien brancher. |
+| `http://localhost:8080/poste/` | **Ce qui demande un geste** : la liste des modules et des problèmes à régler. |
+| `http://localhost:8080/` | **Le banc** : chaque message, pour la mise au point. |
+
+!figure fig-circuit l136 | docs/img/interface/circuit.png | La page du circuit : chaque module y est un petit boîtier avec sa voie en place ; ici dix modules simulés, dont un hors ligne et un en arrêt d'urgence.
+
+**Sans ESP32**, un module simulé se lance dans une seconde fenêtre. Il apparaît tout seul sur la page, avec le code `12345678` :
+
+```
+cd tools/banc
+npm run faux-module
+```
+
+# Relier un module {#relier}
+
+Sur l'ordinateur du serveur, avec **Chrome ou Edge** et le Bluetooth allumé. L'ESP32 est branché et sa LED bleue clignote lentement. Sur la page du circuit, choisir **Ajouter un module**.
+
+1. **Trouver le module.** « Rechercher », puis choisir « Switch Track XXXX » : ce sont les quatre derniers caractères de son identifiant.
+2. **Taper son code**, les huit chiffres notés à l'installation.
+3. **Choisir le Wi-Fi** dans la liste que donne le module, puis taper le mot de passe. L'ESP32 ne connaît que le Wi-Fi à 2,4 GHz.
+4. **Donner un nom** au module. Il est relié : sa LED bleue reste fixe.
+
+!figure fig-ajouter rang | docs/img/interface/ajouter-code.png docs/img/interface/ajouter-wifi.png docs/img/interface/ajouter-pret.png | Les étapes 2, 3 et 4 : le code du module, le réseau Wi-Fi, puis le nom.
+
+Le bouton « Ouvrir le module » mène à la liste des modules. Revenir à `poste/boitiers.html` pour trouver son boîtier.
+
+Un code faux est refusé, et la demande suivante attend 2 secondes. Au bout de dix, le module refuse tout pendant 5 minutes.
+
+## Sans Bluetooth {#sans-bluetooth}
+
+Un module qui ne connaît aucun Wi-Fi ouvre aussi son propre réseau, `MicroCoaster-SwitchTrack-XXXX`, sans mot de passe. S'y relier depuis un téléphone : une page de réglage s'ouvre. Choisir le Wi-Fi de la maison, puis donner dans « Server address » l'adresse que le serveur affiche à la ligne « Adresse à donner au module », et 1883 dans « Server port ».
+
+## Changer de Wi-Fi, ou tout effacer {#changer-wifi}
+
+- **Depuis la page** : ouvrir la porte du boîtier, plaquette `MODULE`, `CHANGER`. Si le nouveau réseau ne mène pas au serveur en 30 secondes, le module revient à l'ancien.
+- **Sur place** : maintenir le bouton de 5 à 10 s. Le Bluetooth se rallume pour 2 minutes ; recommencer « Ajouter un module ».
+- **Tout effacer** : maintenir le bouton 10 s. Le module redémarre comme neuf, avec le même code.
+
+# Conduire l'aiguillage {#conduire}
+
+!figure fig-boitier l150 | docs/img/interface/boitier.png | Le boîtier d'un module : l'aiguillage vu de dessus, les voies `LEFT` et `RIGHT`, le mode, `VOIE LIBRE` et l'arrêt d'urgence.
+
+| Commande | Effet |
+|---|---|
+| `LEFT`, `RIGHT` | Change de voie. La lampe s'allume quand le module a confirmé, jamais au clic. |
+| `MODE` | `MANU` : la table ne bouge que sur ordre. `AUTO` : elle suit les passages du train. |
+| `VOIE LIBRE` | Maintenir une seconde : fait oublier au module un train qu'il croit encore là. **Vérifier d'abord que la voie est vraiment libre.** |
+| `URGENCE` | Arrête tout, dès l'appui. Maintenir une seconde pour réarmer. |
+
+Le bouton du module change aussi de voie, même sans réseau. Dans tous les cas, **c'est le module qui décide** : il refuse de bouger quand un train est là, quand la table bouge déjà ou pendant un arrêt d'urgence, et l'écran dit pourquoi.
+
+## L'arrêt d'urgence {#urgence}
+
+!figure fig-arret l128 | docs/img/interface/boitier-arret.png | Arrêt d'urgence enclenché : les commandes de voie sont éteintes jusqu'au réarmement, bouton maintenu une seconde.
+
+- Le mouvement est coupé où que soit la table. Sa position devient inconnue jusqu'au mouvement suivant.
+- L'arrêt est gardé en mémoire : couper le courant ne le lève pas.
+- Au réarmement, rien ne repart seul. En mode automatique, le premier passage est compté mais ne lance rien. Déclarer `VOIE LIBRE` rend la main tout de suite.
+
+## Le mode automatique {#auto}
+
+Le train passe devant le détecteur. Le module attend qu'il ait dégagé, change de voie derrière lui, compte ses passages suivants, puis remet la table en place.
+
+Le loquet, à droite du boîtier, ouvre la porte sur les réglages. Rien n'est envoyé avant `APPLIQUER`.
+
+!figure fig-sequence | docs/img/interface/boitier-sequence.png | Porte ouverte, plaquette `SÉQUENCE` : la place du second détecteur et le programme du mode automatique.
+
+| Réglage | D'usine | Sens |
+|---|---|---|
+| `DÉPART` | `RIGHT` | La voie où la table doit être pour commencer. Ailleurs, l'écran dit « Mauvais départ ». |
+| `RETOUR AU DÉPART` | oui | Remettre la table en place à la fin. |
+| `AVANT` | 1 | Passages à compter avant de changer de voie : de 1 à 9. |
+| `APRÈS` | 1 | Passages à compter ensuite : de 0 à 9. |
+| `ATTENTE` | 30 s | Sans train pendant ce temps, la séquence est abandonnée et la main est rendue. |
+
+| Pour | `AVANT` | `APRÈS` |
+|---|---|---|
+| Un passage, puis une marche arrière par l'autre voie | 1 | 1 |
+| Un recul dans le spike, la voie verticale, puis un nouveau départ | 1 | 2 |
+| Plusieurs allers-retours, puis la sortie | 2 à 9 | 1 |
+
+!figure fig-circuit3d l140 | docs/img/3d/circuit.jpg | Le module dans un circuit : la voie droite monte dans le spike, l'autre branche part sur le côté.
+
+## Le second détecteur {#detecteur2}
+
+| Place sur la page | Où le poser | Ce qu'il apporte |
+|---|---|---|
+| `LEFT` ou `RIGHT` | De l'autre côté de la table, sur cette voie | Le module sait quand le train est vraiment sur l'aiguillage. |
+| `PRÈS` | À côté du premier, un peu plus loin de la table | Le sens de chaque passage. |
+| `LOIN` | Plus loin sur le circuit | Le départ définitif du train : il fait revenir la table, à la place du nombre `APRÈS`. |
+| `AUCUN` | | Réglage d'usine, un seul détecteur. |
+
+## Mettre à jour un module {#maj}
+
+Le serveur propose le programme compilé sur le même ordinateur. Après `python -m platformio run`, un module d'une autre version affiche `INSTALLER` dans sa plaquette `MODULE`. Il télécharge le programme, le vérifie, redémarre, l'essaie 10 secondes, puis le garde. S'il n'y arrive pas, il revient seul à l'ancien.
+
+!figure fig-boitier-module | docs/img/interface/boitier-module.png | Porte ouverte, plaquette `MODULE` : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.
+
+# Dépannage {#depannage}
+
+## La carte v1.0 {#depannage-carte}
+
+| Ce qui se passe | Cause probable | Que faire |
+|---|---|---|
+| L'ordinateur ne voit aucun port série | Interrupteur sur `OFF`, câble sans données, pilote absent | Passer sur `ON`, changer de câble, installer le pilote « CP210x » de Silicon Labs. |
+| Le téléversement ne démarre pas | La mise en programmation automatique a échoué | Maintenir `BOOT` pendant « Connecting… ». |
+| Rien ne s'allume sur accus | Protection ouverte après la pose, ou accus trop bas | USB branché, touche `W` du programme de test. Accus à 3,5 V chacun au moins. |
+| `CHARGE` clignote, USB branché | Charge non autorisée | C'est normal sans programme qui l'autorise. |
+| `CHARGE` reste **fixe** sans autorisation | Un blocage de charge est en panne | Débrancher l'USB, retirer les accus, ne plus utiliser la carte. |
+| La carte redémarre pendant la charge | Prise USB trop faible | Utiliser une source de 2 A. |
+| « Defaut signale par le pilote du verin » | `BUS` trop bas pendant le mouvement | Mesurer `BUS`, changer de prise ou de câble USB. |
+| La table part du mauvais côté | Fils du vérin croisés | Les échanger sur `ACTUATOR`. |
+| « Courant presque nul » | Vérin débranché, ou déjà en butée | Essayer l'autre sens, puis vérifier le bornier. |
+| Un détecteur ne voit rien | Capteur prévu pour 5 V, aimant trop loin ou à l'envers | Prendre un capteur qui marche dès 2,7 V ; retourner ou rapprocher l'aimant. |
+
+## Le firmware et les pages {#depannage-pages}
+
+| Ce qui se passe | Cause probable | Que faire |
+|---|---|---|
+| La page ne trouve aucun module | Navigateur sans Bluetooth, Bluetooth éteint | Chrome ou Edge, Bluetooth de l'ordinateur allumé. |
+| Le module n'apparaît pas dans la liste Bluetooth | Il est déjà relié à un serveur | Maintenir le bouton de 5 à 10 s. |
+| « Ce n'est pas le bon code » | Code mal recopié | Le relire sur le port série, au démarrage. |
+| La LED bleue clignote vite | Wi-Fi ou serveur absent | Vérifier le serveur, puis le pare-feu : port 1883. Le module réessaie seul. |
+| `HORS LIGNE` | Module éteint ou hors de portée | Vérifier son alimentation et son Wi-Fi. |
+| Un ordre est refusé | Train présent, mouvement en cours ou arrêt d'urgence | Lire l'écran du boîtier, qui donne la raison. |
+| La table reste bloquée après un train | Détecteur resté actif, ou train jamais ressorti | Vérifier la voie, puis `VOIE LIBRE`. |
+| « Mauvais départ » en `AUTO` | La table n'est pas sur la voie de `DÉPART` | Repasser en `MANU`, changer de voie, revenir en `AUTO`. |
+| Le serveur refuse un module dont la mémoire a été effacée | Il attend l'ancien code | Retirer ce module depuis sa page, puis le relier de nouveau. |
+
+# Données techniques {#donnees}
+
+Valeurs de conception à 25 °C, tirées du schéma et des notices des composants.
+
+## Dimensions {#donnees-cotes}
+
+!figure fig-cotes l160 | docs/img/schemas/cotes.png | Les dimensions de la carte, en millimètres, vue de dessus puis par son bout droit, accus à droite ; les hauteurs marquées ≈ viennent du modèle 3D.
+
+Les hauteurs exactes des supports d'accus et des borniers sont à relever sur la carte avant de dessiner un boîtier fermé.
+
+## Valeurs électriques {#donnees-electriques}
+
+### Alimentation
+
+!tableau valeurs-alimentation
+
+### Vérin
+
+!tableau valeurs-verin
+
+### Entrées
+
+!tableau valeurs-entrees
+
+### Charge
+
+!tableau valeurs-charge
+
+## Brochage de l'ESP32 {#donnees-broches}
+
+!figure fig-brochage | docs/img/schemas/brochage.png | Les 38 pastilles de l'ESP32 (`U1`), vu de dessus, antenne en haut ; la flèche donne le sens du signal, un losange marque les broches lues au démarrage, un rond les entrées seules.
+
+!tableau broches
+
+◆ Broche lue par l'ESP32 à la mise sous tension. IO34, IO35, IO36 et IO39 sont des entrées seulement, sans résistance interne. IO6 à IO11 servent à la mémoire du module et n'en sortent pas.
+
+## Prises {#donnees-prises}
+
+!tableau connecteurs
+
+## Points de test {#donnees-points}
+
+Pastilles rondes sur le dessus, nom gravé à côté. Les positions partent du coin bas gauche de la carte vue de dessus, prises en haut (figure [[fig-points]]).
+
+!tableau points
+
+## Protections {#donnees-protections}
+
+!tableau protections
+
+## Couches du circuit {#donnees-couches}
+
+!figure fig-couches l105 | docs/img/schemas/couches.png | Les quatre couches de cuivre, dans leur ordre réel et tirées des Gerber ; l'écart entre elles est agrandi, l'ensemble ne fait que 1,6 mm.
+
+| Couche | Ce qu'elle porte |
+|---|---|
+| 1, dessus | Composants, puissance, signaux |
+| 2, interne | Plan de masse, d'un seul tenant |
+| 3, interne | Signaux, et une partie du 3,3 V |
+| 4, dessous | Puissance des accus et de l'USB, signaux, supports d'accus |
+
+## Composants par fonction {#donnees-composants}
+
+!tableau fonctions
+
+La liste complète, avec les numéros LCSC, est dans [la BOM](hardware/fabrication/BOM_SwitchTrack_v1.0.csv).
+
+# Écrire un programme pour la carte {#programme-carte}
+
+Ce que le matériel impose à qui programme la carte v1.0. Le programme de test en applique une partie ; il ne conduit pas une charge complète.
+
+## Au démarrage {#prog-demarrage}
+
+- Mettre IO17, IO2 et IO27 à 0, en sorties, avant toute autre chose. Activer le chien de garde.
+- Ne pas utiliser IO12, ni `LED_BUILTIN`, souvent placée sur IO2, ni le second port série et la mémoire PSRAM, qui prennent IO17.
+- Les entrées sont actives à 0 ; ignorer les impulsions de moins de 1 ms. Les LED s'allument à 0.
+
+## Le vérin {#prog-verin}
+
+- IO27 à 1 seulement pendant un mouvement. Découper sur IO25 ou IO26 pour rester à 6 V en moyenne.
+- Pendant les temps morts du découpage, freiner (les deux entrées à 1) plutôt que laisser en roue libre : le pont ne mesure pas le courant en roue libre.
+- Fin de course : le courant monte, puis retombe. Partir d'un seuil de 100 mA, **à régler sur le vérin réel**, tenu 50 ms : sous 68 mA environ, la mesure de l'ESP32 n'est pas fiable. Sans montée du courant, le vérin est débranché ou déjà en butée.
+- Toujours une durée maximale. Sur accus, ne pas lancer de mouvement sous 7,0 V au total.
+- IO34 ou IO16 à 0 : arrêt immédiat.
+
+## La charge {#prog-charge}
+
+- IO17 **et** IO2 à 1 pour charger. Les garder à 0 sans USB (IO35 à 0) et en veille.
+- Accu du bas = 2 × tension lue sur IO32. Total = 5,545 × tension lue sur IO39. Accu du haut = total − accu du bas. Mesurer charge arrêtée depuis 1 s, vérin immobile.
+- Étalonner une fois par carte, au multimètre, sur `VBAT` et `MID` : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut.
+- Charger seulement si chaque accu est à 3,0 V ou plus. Sous 2,5 V, ou devant une mesure incohérente : pas de charge, LED `ERR`.
+- Arrêter quand un accu atteint 4,20 V au repos, reprendre sous 4,15 V, et ne jamais dépasser 12 h : chaque pause par IO17 remet à zéro les minuteries du chargeur.
+- Sur USB, suspendre la charge pendant un mouvement, par IO2 plutôt que par IO17.
+- À chaque branchement, essayer les deux blocages : IO17 seul, le témoin IO21 clignote ; IO2 seul, il reste à 1.
+
+> [!WARNING]
+> Deux cas demandent un essai sur une carte réelle avant d'être automatisés : la charge quand la protection des accus est ouverte, car les mesures ne sont alors pas fiables, et la recharge d'un accu entre 2,5 et 3,0 V. D'ici là, toute charge reste sous surveillance.
+
+## Verrouiller la carte {#prog-verrou}
+
+L'ESP32 peut refuser un programme qui n'est pas signé (démarrage sécurisé), chiffrer sa mémoire et fermer sa programmation par l'USB. Ces verrous ont été étudiés et sont faisables. Ils brûlent des fusibles **irréversibles** dans la puce : ils ne sont pas activés sur ce projet. Ils seraient envisagés pour une production.
+
+# Vérifications et limites {#limites suite}
+
+## Ce qui a été vérifié {#verifie}
+
+| Contrôle | Résultat |
+|---|---|
+| Schéma (ERC) | 0 erreur, 7 avertissements sans effet : 6 liaisons à plusieurs noms, et 26 broches laissées libres exprès. |
+| Circuit (DRC) | 0 erreur, aucune liaison manquante. |
+| Cuivre des Gerber | Les 113 liaisons sont chacune d'un seul tenant, sans contact entre elles. |
+| Trous et pastilles | Rien à moins de 0,25 mm d'un trou non métallisé, rien sous la tête des vis M3. |
+| Fichiers de fabrication | Les mêmes 189 composants dans la BOM, le placement et la netlist. |
+| Programme de test | Compile sans erreur pour l'ESP32. Il n'a tourné sur aucune carte. |
+| Firmware | Essayé sur PC et sur un ESP32 nu : [docs/essais.md](docs/essais.md). |
+
+## Les limites connues {#limites-connues}
+
+| Limite | Conséquence |
+|---|---|
+| L'antenne de l'ESP32 pointe vers le vérin | La portée du Wi-Fi dans le module monté est à mesurer. |
+| La sonde de température est entre les accus, sans les toucher | Elle mesure l'air. Un point de pâte thermique améliore la mesure. |
+| Sur USB, le vérin ne reçoit qu'environ 4,8 V | Il est plus lent, et le pont en H, qui demande 4,5 V, n'a que 0,3 V de marge. |
+| Un détecteur voit un aimant passer, pas un train présent | Un train arrêté entre deux détecteurs est invisible. |
+| Le réseau n'est ni chiffré ni protégé par un compte | À garder sur le réseau de la maison. |
+
+# Documents et licences {#documents}
+
+## Les autres documents {#autres-documents}
+
+| Document | Contenu |
+|---|---|
+| [Schéma complété](hardware/schema/Schema_SwitchTrack_v1.0.pdf) | Le schéma électrique, avec le brochage, les prises, les valeurs et la nomenclature, en A3. |
+| [Fiche de mise en service](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf) | Les huit parties, à imprimer et à remplir. |
+| [Rapport de conception](hardware/RAPPORT_SwitchTrack_v1.0.md) | Chaque choix, chaque défaut trouvé et sa correction. |
+| [Vue 3D de la carte](hardware/vue3d/SwitchTrack_3D.html) | À télécharger et à ouvrir dans un navigateur. |
+| [Protocole](docs/protocole.md) | Tous les messages entre un module et le serveur. |
+| [Essais](docs/essais.md) | Ce qui est essayé, et ce qui ne l'est pas. |
+| [Serveur](tools/banc/README.md) | Ses réglages, ses ports, ses essais. |
+
+## Les révisions de la carte {#revisions}
+
+La carte garde le nom **v1.0** jusqu'à sa première fabrication.
+
+!tableau revisions
+
+## Les éditions de ce manuel {#editions}
+
+| Édition | Date | Contenu |
+|---|---|---|
+| A | 27 décembre 2026 | Description de la carte. |
+| B | 29 décembre 2026 | Montage, câblage, programmes, pages de conduite, dépannage. Carte à jour. |
+
+## Licences {#licences}
+
+- **Le matériel**, dossier `hardware` : matériel libre, [CERN-OHL-S v2](hardware/LICENSE). On peut l'étudier, le modifier, le fabriquer et le vendre, à condition de publier ses modifications sous la même licence.
+- **Le programme, les pages et le reste du dépôt** : [LICENCE](LICENCE) à la racine. Le code peut être lu et étudié ; l'utiliser, le copier ou le modifier demande l'accord de ses auteurs.
+- Le nom et le logo MicroCoaster ne sont couverts par aucune des deux.
+
+!html
+<section class="a3">
+!fin
+
+# Schéma, page 1 : commande, alimentation, vérin {#schema-1 annexe}
+
+!html
+</section>
+!fin
+
+!html
+<section class="a3">
+!fin
+
+# Schéma, page 2 : accus, chargeur, détecteurs {#schema-2 annexe}
+
+!html
+</section>
+!fin

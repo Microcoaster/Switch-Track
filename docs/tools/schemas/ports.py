@@ -3,8 +3,9 @@
 D'où vient chaque chose :
   position et signal de chaque broche   placement et netlist de hardware/fabrication, relus par controle()
   lettres B A 3V G, S 3V G              sérigraphie. OUT2 et OUT1 ne sont pas imprimés sur la carte.
-  rôle, tensions, courants              README, hardware/RAPPORT_SwitchTrack_v1.0.md (calculs, rien n'est mesuré)
+  tensions, courants                    README, hardware/RAPPORT_SwitchTrack_v1.0.md (calculs, rien n'est mesuré)
   couleur des fils                      la maquette 3D ; les boutons externes n'y sont pas, leurs fils restent gris
+Le genre des connecteurs et leur usage sont dans la légende, sous l'image.
 Le fond est la carte en 3D, vue sans perspective (sources/carte-prises.png, voir sources/refaire.py).
 """
 from PIL import Image, ImageChops
@@ -13,9 +14,10 @@ from moteur import Schema, SchemaRefuse, t
 from sources.fabrication import ICI, liaisons, placement
 
 E = 12.8                                    # pixels par mm
-X0, Y60 = 22, 142                           # le fond commence à x = 22 mm ; le bord de la carte est à cette hauteur
+X0, Y60 = 22, 116                           # le fond commence à x = 22 mm ; le bord de la carte est à cette hauteur
 X = lambda v: (v - X0) * E + 0.5
 Y = lambda v: Y60 + (60 - v) * E
+HAUT = 54                                   # le bout libre des fils
 COUPE = 47.6                                # en mm : sous cette ligne, la carte n'est plus montrée
 ROUGE, NOIR, JAUNE, GRIS = "#b11919", "#18181a", "#d9b21c", "#7d8590"
 
@@ -66,30 +68,27 @@ def dessin(s):
     s.image(bande(), 0.5, Y(62), 79 * E, (62 - COUPE) * E)
     p = placement()
     masse, tension = t("masse", "ground"), t("≈ 2,9 V", "≈ 2.9 V")
+    capteur = (("S", t("signal · jaune", "signal · yellow")), ("3V", tension + t(" · rouge", " · red")), ("G", masse + t(" · noir", " · black")))
     prises = (
-        ("USB1", "USB-C", t("5 V, 2 A conseillés", "5 V, 2 A advised"), (t("alimentation", "power"), t("charge des accus", "cell charging"), t("programmation", "programming"))),
-        ("J2", "BUTTONS", t("JST XH, 2,5 mm", "JST XH, 2.5 mm"), (("B", t("bouton B, vers `G`", "button B, to `G`")), ("A", t("bouton A, vers `G`", "button A, to `G`")), ("3V", tension), ("G", masse))),
-        ("J3", "SENSOR 1", t("à vis, 3,5 mm", "screw, 3.5 mm"), (("S", t("0 V : un train", "0 V: a train")), ("3V", tension), ("G", masse))),
-        ("J4", "SENSOR 2", t("à vis, 3,5 mm", "screw, 3.5 mm"), (("S", t("0 V : un train", "0 V: a train")), ("3V", tension), ("G", masse))),
-        ("J1", "ACTUATOR", t("à vis, 5 mm", "screw, 5 mm"), (("OUT2", t("vérin, fil rouge", "actuator, red wire")), ("OUT1", t("vérin, fil noir", "actuator, black wire")),
-         ("", t("6 V, 1,1 A au plus", "6 V, 1.1 A at most")))),
+        ("USB1", "USB-C", (("", "5 V"),)),
+        ("J2", "BUTTONS", (("B", t("bouton B", "button B")), ("A", t("bouton A", "button A")), ("3V", tension), ("G", masse))),
+        ("J3", "SENSOR 1", capteur),
+        ("J4", "SENSOR 2", capteur),
+        ("J1", "ACTUATOR", (("OUT2", t("rouge", "red")), ("OUT1", t("noir", "black")), ("", t("6 V, 1,1 A max", "6 V, 1.1 A max")))),
     )
     bas = Y(COUPE) + 18
-    for r, nom, genre, lignes in prises:
+    for r, nom, lignes in prises:
         x = X(p[r][0])
         s.texte(x, 13, nom, 14, gras=True, ancre="m")
         if r == "USB1":
-            s.texte(x, 32, genre, couleur="second", ancre="m")
-            fil(s, x, 78, Y(60.75), GRIS, 8)
-            for i, l in enumerate(lignes):
-                s.texte(x, bas + i * 20, l, ancre="m")
+            fil(s, x, HAUT, Y(60.75), GRIS, 8)
+            s.texte(x, bas, lignes[0][1], ancre="m")
             continue
-        s.texte(x, 32, genre, couleur="second", ancre="m")
         for lettre, xb, _, _, couleur in BROCHES[r]:
-            s.texte(X(xb), 66, lettre, mono=True, ancre="m")
-            fil(s, X(xb), 78, Y(56.4) if r == "J2" else Y(59.45), couleur)
+            s.texte(X(xb), HAUT - 10, lettre, mono=True, ancre="m")
+            fil(s, X(xb), HAUT, Y(56.4) if r == "J2" else Y(59.45), couleur)
         marge = 40 if r == "J1" else 24
-        gauche = x - {"J2": 66, "J1": 80}.get(r, 54)
+        gauche = x - {"J2": 46, "J1": 60}.get(r, 58)
         for i, (lettre, role) in enumerate(lignes):
             if lettre:
                 s.texte(gauche, bas + i * 20, lettre, mono=True)

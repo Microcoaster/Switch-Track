@@ -1,0 +1,89 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>couches</title>
+<style>html,body{margin:0;background:#e9eaec}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head>
+<body><canvas id="scene"></canvas>
+<script type="module">
+// La page que couches.py ouvre sans fenêtre : les quatre couches de cuivre de la carte, l'une sur l'autre,
+// dans le studio des autres images 3D. Le cuivre est celui des Gerber (../schemas/sources/cuivre-1.png à
+// cuivre-4.png), les trous sont ceux des fichiers de perçage : ils traversent les quatre plaques.
+//
+// Repère : celui des fichiers de fabrication, en mm. Le dessous de la carte est à z = 0.
+import * as T from 'three';
+import { Studio } from './studio.js';
+const poste = (chemin, corps) => fetch(chemin, { method: 'POST', body: corps }), dit = t => poste('/dit', String(t));
+const panne = e => dit('ERREUR ' + (e && (e.stack || e.message) || e));
+addEventListener('error', e => panne(e.error || e.message)); addEventListener('unhandledrejection', e => panne(e.reason));
+
+const L = 100, P = 60, MARGE = .254, EP = .4;                     // la carte, le cadre des cuivres, l'épaisseur d'une plaque : quatre font 1,6 mm
+
+// La lumière et le fond du studio, rien de ce qu'il fait à la maquette ; une projection sans perspective,
+// et, au besoin, ni sol ni fond.
+class Table extends Studio {
+  interrupteur() {}
+  matieres() { this.metaux = []; }
+  etat() { this.maquette.pieces.carte.getObjectByName('accus').visible = false; }
+  camera(vue, w, h) {
+    const [tour, hauteur] = vue.orbite.map(a => a * Math.PI / 180), C = new T.Vector3(...vue.cible), l = vue.cadre / 2;
+    const cam = new T.OrthographicCamera(-l, l, l * h / w, -l * h / w, 1, 3000); cam.up.set(0, 0, 1);
+    cam.position.set(Math.cos(hauteur) * Math.cos(tour), Math.cos(hauteur) * Math.sin(tour), Math.sin(hauteur)).multiplyScalar(500).add(C);
+    cam.lookAt(C); cam.updateMatrixWorld(); return cam;
+  }
+  transparent() {
+    this.sol.visible = false;
+    Object.defineProperty(this.scene, 'background', { configurable: true, get: () => null, set() {} });
+    this.ajoute.fragmentShader = 'uniform sampler2D t; varying vec2 v; void main(){ gl_FragColor = min(texture2D(t, v), vec4(4.)); }'; this.ajoute.needsUpdate = true;
+    this.tire.fragmentShader = this.tire.fragmentShader.replace('texture2D(t, v).rgb / n', 'c.rgb / max(c.a, 1e-4)').replace('void main(){', 'void main(){ vec4 c = texture2D(t, v);').replace('teinte), 1.)', 'teinte), c.a / n)');
+    this.tire.needsUpdate = true;
+  }
+}
+
+// Le contour de la carte et ses trous.
+function contour(trous) {
+  const s = new T.Shape(), r = 2, q = Math.PI / 2;
+  s.moveTo(r, 0); s.absarc(L - r, r, r, -q, 0); s.absarc(L - r, P - r, r, 0, q); s.absarc(r, P - r, r, q, 2 * q); s.absarc(r, r, r, 2 * q, 3 * q);
+  for (const [x1, y1, x2, y2, d] of trous) {
+    const h = new T.Path(), a = Math.atan2(y2 - y1, x2 - x1);
+    h.absarc(x2, y2, d / 2, a - q, a + q); h.absarc(x1, y1, d / 2, a + q, a + 3 * q); s.holes.push(h);
+  }
+  return s;
+}
+
+const image = u => new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => non(new Error(u)); i.src = u; });
+// Le gris d'un cuivre devient la transparence d'un aplat blanc : la matière donne la couleur.
+async function masque(n, finesse) {
+  const im = await image(`/docs/tools/schemas/sources/cuivre-${n}.png`), c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
+  for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = d.data[i]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; }
+  x.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.anisotropy = finesse; return t;
+}
+
+try {
+  const { commandes, vues } = await fetch('/commande').then(r => r.json()), c0 = commandes[0];
+  const canevas = document.getElementById('scene'); canevas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const pile = new T.Group(), carte = new T.Group(); pile.add(carte);
+  const studio = new Table(canevas, { groupe: pile, pieces: { carte }, lampes: {} }, { decor: new T.Group(), train: new T.Group() });
+  if (c0.transparent) studio.transparent();
+  const finesse = studio.R.capabilities.getMaxAnisotropy(), forme = contour(c0.trous), v = vues[c0.vue];
+  const circuit = new T.MeshStandardMaterial({ color: v.circuit, roughness: .8, metalness: 0, envMapIntensity: .5 }), plaques = [];
+  for (const n of [1, 2, 3, 4]) {
+    const g = new T.Group();
+    const dalle = new T.Mesh(new T.ExtrudeGeometry(forme, { depth: EP, bevelEnabled: false, curveSegments: 24 }), circuit);
+    const cuivre = new T.Mesh(new T.PlaneGeometry(L + 2 * MARGE, P + 2 * MARGE), new T.MeshStandardMaterial({ color: v.cuivre, map: await masque(n, finesse), transparent: true, alphaTest: .5, roughness: .55, metalness: .25, envMapIntensity: .6 }));
+    cuivre.position.set(L / 2, P / 2, EP + .035);
+    dalle.castShadow = dalle.receiveShadow = cuivre.receiveShadow = true; g.add(dalle, cuivre); pile.add(g); plaques.push(g);
+  }
+  const taille = [c0.largeur, c0.hauteur];
+  const pose = ecart => plaques.forEach((g, i) => { g.position.z = (3 - i) * (EP + ecart); });       // la quatrième reste posée
+  let avant = null;
+  for (const [i, ecart] of c0.ecarts.entries()) {
+    if (ecart === avant) { await poste(`/image?c=0&i=${i}&meme=1`, ''); continue; }
+    avant = ecart; pose(ecart); if (v.suit) v.cible[2] = 1.5 * (EP + ecart);                         // le milieu de la pile reste au milieu de l'image
+    await poste(`/image?c=0&i=${i}`, await studio.image({ decor: 'module', ombre: 110, ...v }, ...taille, { passes: c0.passes }));
+  }
+  // où tombent les coins de chaque plaque dans l'image, pour y poser les traits de repère
+  const cam = studio.camera(v, ...taille); cam.updateProjectionMatrix();
+  const pt = (x, y, z) => { const p = new T.Vector3(x, y, z).project(cam); return [(p.x + 1) / 2 * taille[0], (1 - p.y) / 2 * taille[1]]; };
+  await poste('/points', JSON.stringify(plaques.map(g => ({ droite: pt(L, P - 2, g.position.z + EP / 2), avant: pt(L - 2, 0, g.position.z + EP / 2), gauche: pt(0, 2, g.position.z + EP / 2), fond: pt(2, P, g.position.z + EP / 2) }))));
+  await poste('/fin', '');
+} catch (e) { panne(e); }
+</script></body></html>

@@ -17,7 +17,7 @@ from moteur import FLECHE_H, FLECHE_L, Schema, SchemaRefuse, t
 from sources.fabrication import antenne, contour, percages, placement, traits
 
 E = 6                                   # pixels par mm
-X0, Y1 = 62, 100                        # le coin haut gauche de la carte
+X0, Y1 = 62, 84                        # le coin haut gauche de la carte
 Z0 = 850                                # le dessus de la carte, vu de côté ; les composants sont à gauche
 X = lambda v: X0 + v * E
 Y = lambda v: Y1 + (60 - v) * E
@@ -63,14 +63,13 @@ def dessin(s):
     s.brut('<mask id="dessus" maskUnits="userSpaceOnUse" x="0" y="0" width="1012" height="600"><rect width="1012" height="600" fill="#fff"/>'
            + "".join(f'<rect x="{X(a)}" y="{Y(d)}" width="{(b - a) * E}" height="{(d - c) * E}" fill="#000"/>'
                      for a, b, c, d in [*CORPS.values(), (xa, 19.47, ya0, ya1)]) + "</mask>")
-    s.texte(X0, 13, t("Vue de dessus", "Top view"), 14, gras=True)
     for t0 in {(min(q[1], q[3]), max(q[1], q[3]), min(q[0], q[2])) for q in traits("Gerber_BottomSilkscreenLayer.GBO")
                if abs(q[1] - q[3]) > 15 and q[0] < 50}:
         rect(s, X(t0[2]), X(99.375), Y(t0[0]), Y(t0[1]), "second", tirets=True, cache=True)
     rect(s, X(0), X(100), Y(0), Y(60), plein=0.06, r=2 * E, cache=True)
     for a, b, *_, d in trous:
         s.brut(f'<circle cx="{X(a)}" cy="{Y(b)}" r="{d / 2 * E:.2f}" fill="none" stroke="var(--encre)"/>')
-    s.texte(X(6.7), Y(3.5), f"4 × ∅ {nombre(3.2)}", autour=True)
+    s.texte(X(6.7), Y(3.5), f"4 × Ø {nombre(3.2)}", autour=True)
     rect(s, X(xa), X(19.47), Y(ya0), Y(ya1), plein=0.16)
     s.texte(X(9.5), Y(30), "ESP32", 12, mono=True, ancre="m", autour=True)
     for r, (a, b, c, d) in CORPS.items():
@@ -84,7 +83,7 @@ def dessin(s):
     s.texte(X(p["SW3"][0]), Y(9.5), "OFF ON", couleur="second", mono=True, ancre="m", autour=True)
     s.texte(X(p["SW4"][0] + 0.6), Y(9.5), "SWITCH", couleur="second", mono=True, ancre="m", autour=True)
     for r in ("BT1", "BT2"):
-        s.texte(X(50), Y(p[r][1]), t(f"accu `{r}`, dessous", f"cell `{r}`, underneath"), couleur="second", ancre="m", autour=True)
+        s.texte(X(50), Y(p[r][1]), r, couleur="second", mono=True, ancre="m", autour=True)
 
     # positions comptées depuis le bord gauche
     for v, bord in [(0, 1), (0, 0)] + [(p[r][0], 1) for r in NOMS] + [(voyants[0], 0), (voyants[-1], 0), (p["SW3"][0], 0), (p["SW4"][0], 0)]:
@@ -99,7 +98,6 @@ def dessin(s):
     s.texte(X(0) - 8, Y(ya0) + 50, t("antenne", "antenna"), couleur="second", ancre="d")
 
     # ---- vue du bout droit : les composants à gauche, les accus à droite
-    s.texte(Z(HAUT), 13, t("Vue de côté", "Side view"), 14, gras=True)
     for a, b, h in ((59.4, 60.75, 3.23), (50.65, 59.4, 9.9), (36.15, 39, 2.96), (27.85, 36.15, HAUT), (21, 27.85, 2.96), (1.5, 7.5, 4.97)):
         rect(s, Z(0), Z(h), Y(a), Y(b), plein=0.16)
     rect(s, Z(0), Z(-EP), Y(0), Y(60), plein=0.35)

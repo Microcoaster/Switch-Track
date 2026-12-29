@@ -188,9 +188,10 @@ export async function construit(donnees) {
   const groupe = new T.Group(), mobile = new T.Group(), pieces = {};
   const range = (nom, g) => { g.name = nom; pieces[nom] = g; (MOBILES.has(nom) ? mobile : groupe).add(g); };
   for (const [nom, g] of Object.entries(familles)) range(nom, g);
-  // les boulons des articulations des pieds vont avec leurs pieds, pas avec la visserie du châssis
+  // les boulons des articulations des pieds vont avec leurs pieds, les vis de la passerelle avec elle, pas avec la visserie du châssis
   const boulon = (x, z) => z < 20 || (z > 84 && z < 90.1 && (x < 131 || x > 271));
   range('boulons_gauche', separe(familles.vis, (x, y, z) => x < 200 && boulon(x, z))); range('boulons_droite', separe(familles.vis, (x, y, z) => boulon(x, z)));
+  range('vis_passerelle', separe(familles.vis, (x, y, z) => z > 87 && y > 399 && y < 420));
   const c = carte(json, bin); c.position.set(...CARTE); range('carte', c);
   const s = support(); range('support', s.g); range('vis_carte', s.vis); range('vis_support', s.dessous);
   const f = cablage(); range('fils_verin', f.verin); range('fils_detecteur', f.detecteur);

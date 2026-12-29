@@ -76,7 +76,7 @@ python docs/tools/scene3d/couches.py --instant 4.4 --sortie dossier/
 | `teintes` | une teinte par couche ; le schéma la rappelle par une pastille | gris sombre |
 | `cuivre-uni` | couleur cuivre | brun |
 
-Le vernis reste vert et les pastilles dorées. La palette par défaut est la ligne `PALETTE` de `couches.py`, où se règlent aussi l'écart de chaque étage (`ETAGES`) et le rythme (`REPOS`, `TRAJET`, `RETARD`, `TIENT`). En mouvement, chaque image est la moyenne de neuf poses : c'est le flou d'un film. La qualité du WebP baisse d'elle-même jusqu'à tenir sous 3,45 Mo.
+Le vernis reste vert et les pastilles dorées. La palette par défaut est la ligne `PALETTE` de `couches.py`, où se règlent aussi l'écart de chaque étage (`ETAGES`) et le rythme (`REPOS`, `TRAJET`, `RETARD`, `TIENT`). En mouvement, chaque image est la moyenne de cinq poses : c'est le flou d'un film. La qualité du WebP ne baisse que si le fichier dépasse 30 Mo.
 
 ## Fichiers
 

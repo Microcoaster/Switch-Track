@@ -44,11 +44,11 @@ ETAGES = {'composants': 21, 'vernis': 20, 'cuivre1': 20, 'cuivre2': 20, 'cuivre3
 # cadre : la largeur de l'image en mm, carte fermée puis ouverte
 FIXE = {'largeur': 2400, 'passes': 900}
 # qualite : en mouvement, à l'arrêt ; la première baisse tant que le fichier dépasse son poids
-FILM = {'largeur': 1040, 'hauteur': 1160, 'cadre': (138, 175), 'passes': 504, 'ips': 20, 'qualite': (36, 88), 'poids': 3.45e6}
+FILM = {'largeur': 1400, 'hauteur': 1560, 'cadre': (138, 175), 'passes': 504, 'ips': 30, 'qualite': (88, 94), 'poids': 30e6}
 REPOS, TRAJET, RETARD, TIENT = 1, 1.8, .1, 2.9                  # secondes : fermée, le trajet d'un étage, le retard du suivant, ouverte
 OUVRE = TRAJET + RETARD * (len(ETAGES) - 1)
 DUREE = REPOS + OUVRE + TIENT + OUVRE
-OBTURATEUR, POSES = .6, 9                                         # la part du temps d'une image où le mouvement s'inscrit, et en combien de poses
+OBTURATEUR, POSES = .25, 5                                         # la part du temps d'une image où le mouvement s'inscrit, et en combien de poses
 
 
 def pose(t, cadre):

@@ -25,12 +25,12 @@ CARRE, ECART = 16, 2                                 # le côté d'un carré ; l
 # ips : images par seconde ; qualite : celle du WebP, de 0 à 100. entieres : écrire chaque image en entier,
 # pour un film où tout bouge ; il pèse plus, sa qualité est plus basse.
 ANIMATIONS = {
-    'bascule': {'ips': 30, 'largeur': 1200, 'passes': 240, 'qualite': 90},
-    'cycle': {'ips': 30, 'largeur': 1200, 'passes': 240, 'qualite': 90},
-    'carte': {'ips': 25, 'largeur': 1200, 'passes': 240, 'qualite': 62, 'entieres': True},
+    'bascule': {'ips': 30, 'largeur': 1600, 'passes': 240, 'qualite': 92},
+    'cycle': {'ips': 30, 'largeur': 1600, 'passes': 240, 'qualite': 92},
+    'carte': {'ips': 30, 'largeur': 1600, 'passes': 240, 'qualite': 86, 'entieres': True},
 }
 FOND = (233, 234, 236)                               # celui de studio.js
-LIMITE = 5e6                                         # au-delà, une page GitHub devient lente
+LIMITE = 40e6                                        # la qualité passe avant le poids
 
 
 def duree(film):

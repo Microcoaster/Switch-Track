@@ -1,0 +1,617 @@
+# The MicroCoaster protocol
+
+*French version: [protocole.md](../protocole.md).*
+
+How a module talks to the system: its messages, its commands, its first setup, its updates. This is version 1 of the protocol, the one spoken by the `1.0.0-dev.12` program in this repository.
+
+The envelope is the same for every MicroCoaster module: topics, answers, pairing, Wi-Fi, updates. The content of `state` and `config`, and some of the commands, are specific to the track switch.
+
+> [!NOTE]
+> The messages shown here were recorded, not written from memory. They come from the real module program (`src/`), compiled for a PC and connected to the server in this repository. Wi-Fi, Bluetooth and the writing of an update are simulated there. Network names, addresses and codes are examples.
+
+**Contents**: [The principle](#the-principle) · [The topics](#the-topics) · [The commands](#the-commands) · [Refusals and failures](#refusals-and-failures) · [The events](#the-events) · [The emergency stop](#the-emergency-stop) · [Train passes](#train-passes) · [First setup](#first-setup) · [Changing Wi-Fi, forgetting a module](#changing-wi-fi-forgetting-a-module) · [Updates](#updates) · [The server in this repository](#the-server-in-this-repository) · [Limits](#limits)
+
+## The principle
+
+- The module connects over Wi-Fi to an **MQTT message server**.
+- Each message is a **JSON** text in UTF-8, published on a **topic**. Whoever subscribes to a topic receives its messages.
+- The module does not depend on the link. Without Wi-Fi or without a server, its button, its detectors and its sequences keep working, and it reconnects on its own.
+
+Each module has two numbers.
+
+| Number | Example | Where it comes from | What it is for |
+|---|---|---|---|
+| **Identifier** | `MC-ST-A1B2C3` | `MC-ST-`, then the end of the ESP32 hardware address. | Sorts the messages. Nobody has to type it. |
+| **Pairing code** | `1234 5678` | Eight digits drawn at random at first start-up, kept in the module. | Proves that you have the module in hand. It is also its password for the server. |
+
+The pairing code is read on the serial port, when the module starts. It is written nowhere else.
+
+## The topics
+
+All the topics of a module start with `mc/v1/<identifier>/`.
+
+| Topic | Direction | QoS | Retained | Role |
+|---|---|---|---|---|
+| `status` | module to system | 0 | yes | Is the module there, which type, which version. |
+| `state` | module to system | 0 | yes | Its full state, at each change and every 30 s. |
+| `config` | module to system | 0 | yes | Its settings, on connection and at each change. |
+| `cmd` | system to module | 1 | no | A command. |
+| `ack` | module to system | 0 | no | The answer to a command. |
+| `event` | module to system | 0 | no | A one-off fact: a train passed, a sequence started. |
+
+A **retained** message is kept by the server, which gives it at once to whoever subscribes. A page therefore shows the state of a module as soon as it opens.
+
+The module subscribes to its `cmd` at QoS 1, and the server publishes there at QoS 1. A command can therefore arrive twice: the [command number](#the-commands) keeps it from being executed twice.
+
+### `status`
+
+```json
+{"online": true, "type": "switch-track", "name": "Switch Track", "fw": "1.0.0-dev.12", "hw": "devkit", "ip": "192.168.1.42"}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `online` | boolean | The module is connected. |
+| `type` | text | The kind of module. Here, `switch-track`. |
+| `name` | text | Its original name. |
+| `fw` | text | The version of its program. |
+| `trial` | boolean | Present, as `true`, only while the program is on trial after an [update](#updates). |
+| `hw` | text | The board: `devkit` for a bare ESP32. |
+| `ip` | text | Its address on the network. |
+
+An absent module comes down to this:
+
+```json
+{"online": false}
+```
+
+- **Link lost** (power, Wi-Fi): the server itself publishes this message, which the module left with it when connecting (the MQTT "last will", at QoS 1). The module gives a sign of life every 4 s; the server declares it absent after about 6 s of silence.
+- **Planned departure** (restart, forget, change of Wi-Fi): the module publishes it at once, before leaving.
+
+### `state`
+
+```json
+{"position": "left", "moving": true, "target": "right", "train": false, "trainCount": 0, "stopped": false, "lock": "none", "rssi": -58, "uptime": 3}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `position` | `left`, `right`, `unknown` | The track in place. `left`: straight track. `right`: diverging track. During a move, it is still the track the table came from. |
+| `moving` | boolean | The table is moving. |
+| `target` | `left`, `right` | The track aimed for. Present only during a move. |
+| `train` | boolean | A train is on the switch, or has just passed. |
+| `inside` | boolean | Present only when the second detector is set to `zone`. True when the train has entered and not left yet. |
+| `trainCount` | integer | Passes counted since power-up. |
+| `stopped` | boolean | The emergency stop is engaged. |
+| `lock` | `none`, `train`, `sequence`, `stopped` | What keeps the table from moving. |
+| `waitingFirstPass` | boolean | Present, as `true`, only in automatic mode after a re-arm: the next pass will not start a sequence ([why](#the-emergency-stop)). |
+| `sequence` | object | Present only during a [sequence](#the-automatic-sequence). |
+| `rssi` | integer, dBm | Wi-Fi strength. Closer to 0 is better. |
+| `uptime` | integer, seconds | Time since power-up. |
+
+The position is `unknown` at the very first start-up, after an emergency stop in the middle of a move, and if the power is cut during a move. It stays so until the next completed move.
+
+### `config`
+
+```json
+{"mode": "manual", "entry": "right", "before": 1, "after": 1, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30, "sensor2": "off", "pairMs": 1000, "sensor2Branch": "any"}
+```
+
+These are the factory settings. Each field is described in [The settings](#the-settings).
+
+## The commands
+
+A command carries a **number**, `id`, chosen by the sender. The answer repeats this number.
+
+```json
+{"id": "c3", "cmd": "set_position", "position": "right"}
+```
+
+A command that takes time gets two answers: the agreement, then the result.
+
+```json
+{"id": "c3", "status": "accepted", "position": "left"}
+{"id": "c3", "status": "done", "position": "right"}
+```
+
+| `ack` field | Type | Meaning |
+|---|---|---|
+| `id` | text | The number of the command. |
+| `status` | `accepted`, `done`, `rejected`, `failed` | Started, finished, refused, or started then failed. |
+| `reason` | text | Present only with `rejected` and `failed`: [the reason](#refusals-and-failures). |
+| `position` | `left`, `right`, `unknown` | The track at the time of the answer. |
+
+The rules of the number:
+
+- **It is never used again.** The module remembers the last eight numbers and ignores, without answering, a command it has already seen. `stop` is the exception: it is executed every time, because stopping twice is harmless.
+- **40 characters at most.** Beyond that, the command is ignored.
+- **Without a number**, the command is executed but the module does not answer. `update`, `forget` and `restart` are then ignored.
+- It must not be guessable: the server in this repository draws a UUID.
+
+An unreadable message is ignored. A packet of more than 1024 bytes, topic included, does not reach the program.
+
+### All the commands
+
+| Command | Fields | Effect |
+|---|---|---|
+| `set_position` | `position`: `left`, `right` or `toggle` | Changes track. |
+| `stop` | | [Emergency stop](#the-emergency-stop). |
+| `release_stop` | | Re-arms after an emergency stop, and nothing else. |
+| `reset_sequence` | | "The track is clear": abandons the sequence, forgets the train and hands control back. |
+| `set_config` | One or more [settings](#the-settings) | Changes these settings and keeps them. |
+| `get_state` | | Has `state` published again. |
+| `set_wifi` | `ssid`, `pass`, `code` | [Changes Wi-Fi](#changing-wi-fi-forgetting-a-module). |
+| `forget` | `code` | [Erases everything](#changing-wi-fi-forgetting-a-module) and restarts in setup mode. |
+| `update` | `url`, `size`, `sha256` | [Installs a program](#updates). |
+| `restart` | | Restarts the module. |
+
+Three commands exist only on a bare ESP32 (`hw`: `devkit`). They are for testing.
+
+| Command | Fields | Effect |
+|---|---|---|
+| `sim_pass` | `sensor`: 1 or 2 (1 by default) | Acts as if this detector saw the train. |
+| `sim_wire` | `sensor`; `lowMs` (60 by default) and `afterMs`, 60000 at most; `blockMs`, 4000 at most | The detector pin pulls itself to ground for `lowMs`, after `afterMs`. `blockMs` keeps the program busy meanwhile. |
+| `sim_button` | `ms`: 200 by default, 8000 at most | Presses the button for `ms`. The 10 s press, which erases everything, cannot be simulated. |
+
+### One example per command
+
+`>`: the command received on `cmd`. `<`: the answer published on `ack`.
+
+**`set_position`**, the full move, then the track already in place:
+
+```text
+> {"id":"c3","cmd":"set_position","position":"right"}
+< {"id":"c3","status":"accepted","position":"left"}
+< {"id":"c3","status":"done","position":"right"}
+
+> {"id":"c5","cmd":"set_position","position":"right"}
+< {"id":"c5","status":"done","position":"right"}
+```
+
+**`stop`**, while command `c25` was moving the table:
+
+```text
+> {"id":"c25","cmd":"set_position","position":"right"}
+< {"id":"c25","status":"accepted","position":"left"}
+> {"id":"c26","cmd":"stop"}
+< {"id":"c26","status":"done","position":"unknown"}
+< {"id":"c25","status":"failed","reason":"stopped","position":"unknown"}
+```
+
+**`release_stop`** and **`reset_sequence`**:
+
+```text
+> {"id":"c36","cmd":"release_stop"}
+< {"id":"c36","status":"done","position":"left"}
+> {"id":"c37","cmd":"reset_sequence"}
+< {"id":"c37","status":"done","position":"left"}
+```
+
+**`set_config`**, accepted then refused (`before` goes from 1 to 9):
+
+```text
+> {"id":"c15","cmd":"set_config","mode":"auto","entry":"left","before":1,"after":1,"clearMs":600,"minGapMs":100,"timeoutS":5}
+< {"id":"c15","status":"done","position":"left"}
+> {"id":"c14","cmd":"set_config","before":12}
+< {"id":"c14","status":"rejected","reason":"bad_config","position":"left"}
+```
+
+**`get_state`**:
+
+```text
+> {"id":"c1","cmd":"get_state"}
+< {"id":"c1","status":"done","position":"unknown"}
+```
+
+**`set_wifi`**, to a network that works, then to a network that cannot be found:
+
+```text
+> {"id":"c69","cmd":"set_wifi","ssid":"MaBox2","pass":"x","code":"12345678"}
+< {"id":"c69","status":"accepted","position":"right"}
+< {"id":"c69","status":"done","position":"right"}
+
+> {"id":"c68","cmd":"set_wifi","ssid":"Faux","pass":"x","code":"12345678"}
+< {"id":"c68","status":"accepted","position":"right"}
+< {"id":"c68","status":"failed","reason":"wifi","position":"right"}
+```
+
+**`forget`**, sent by the server, hence its number:
+
+```text
+> {"id":"e69b8db2-e633-4e4b-934e-a6e5e282a174","cmd":"forget","code":"12345678"}
+< {"id":"e69b8db2-e633-4e4b-934e-a6e5e282a174","status":"done","position":"left"}
+```
+
+**`update`**, with a fingerprint that does not match the file:
+
+```text
+> {"id":"c71","cmd":"update","url":"http://192.168.1.10:8081/firmware.bin","size":1217312,"sha256":"0000000000000000000000000000000000000000000000000000000000000000"}
+< {"id":"c71","status":"accepted","position":"right"}
+< {"id":"c71","status":"failed","reason":"checksum","position":"right"}
+```
+
+**`restart`**:
+
+```text
+> {"id":"c73","cmd":"restart"}
+< {"id":"c73","status":"done","position":"right"}
+```
+
+**`sim_pass`**, **`sim_wire`** and **`sim_button`**:
+
+```text
+> {"id":"c44","cmd":"sim_pass","sensor":1}
+< {"id":"c44","status":"done","position":"left"}
+> {"id":"c60","cmd":"sim_wire","sensor":1,"lowMs":6000}
+< {"id":"c60","status":"done","position":"left"}
+> {"id":"c63","cmd":"sim_button","ms":9000}
+< {"id":"c63","status":"rejected","reason":"bad_request","position":"right"}
+```
+
+## Refusals and failures
+
+A **refused** command (`rejected`) changed nothing.
+
+| `reason` | Meaning | Commands concerned |
+|---|---|---|
+| `stopped` | The emergency stop is engaged. | `set_position`, `set_config` |
+| `moving` | The table is already moving. | `set_position` |
+| `sequence` | A sequence is running. | `set_position` |
+| `train` | A train is on the switch. | `set_position` |
+| `busy` | A move, a sequence or a train is in progress. Also, for the commands marked with an asterisk, a program still on trial. | `set_config`, `restart`\*, `update`\*, `set_wifi`\*, `forget`\* |
+| `updating` | An update is in progress. | All, except `stop` |
+| `code` | Pairing code missing or wrong. | `set_wifi`, `forget` |
+| `bad_position` | Neither `left`, nor `right`, nor `toggle`. | `set_position` |
+| `bad_config` | A value is out of range or has the wrong type. No setting is changed. | `set_config` |
+| `bad_request` | A field is missing or exceeds its limit. | `set_wifi`, `sim_wire`, `sim_button` |
+| `unknown_command` | The command does not exist. | |
+
+A **failed** command (`failed`) had started.
+
+| `reason` | Meaning | Command |
+|---|---|---|
+| `stopped` | An emergency stop cut the move. | `set_position` |
+| `actuator` | The table did not arrive. Reason reserved for the actuator of the v1.0 board: the simulated move of a bare ESP32 always succeeds. | `set_position` |
+| `wifi` | The new Wi-Fi did not lead to the server; the module went back to the old one. | `set_wifi` |
+| `bad_request` | Address, size or fingerprint missing or malformed. | `update` |
+| `download` | Download refused or interrupted. | `update` |
+| `size` | The file does not have the announced size. | `update` |
+| `checksum` | The fingerprint does not match. | `update` |
+| `no_space` | The program is too large. | `update` |
+| `flash` | Writing failed. | `update` |
+
+## The events
+
+```json
+{"event": "train_pass", "direction": "forward", "trainCount": 9, "uptime": 41}
+```
+
+Every event carries `event`, `trainCount` and `uptime`. Two fields are added in some cases: `direction` and `percent`.
+
+| `event` | What happened |
+|---|---|
+| `train_pass` | A train passed. `direction` is `forward` (from detector 1 to detector 2) or `backward`, when the second detector makes it possible to know. |
+| `sequence_started` | A sequence starts. |
+| `sequence_switched` | The table has changed track. |
+| `sequence_done` | The sequence is over. |
+| `sequence_timeout` | The expected train did not come back: sequence abandoned. |
+| `sequence_cancelled` | Sequence abandoned on request. |
+| `sequence_failed` | The move of a sequence failed or was cut. |
+| `sensor_stuck` | A detector has stayed active for `timeoutS`. |
+| `sensor_missing` | `direction`: only one of the two detectors saw the train. |
+| `train_turned_back` | `zone`: the train left the way it came in. This is not a pass. |
+| `train_stuck` | `zone`: entered `timeoutS` ago, not out yet. |
+| `train_released` | `release`: the train reached the exit detector. |
+| `emergency_stop`, `stop_released` | Emergency stop engaged, re-armed. |
+| `setup_open`, `setup_closed` | Bluetooth on, off. |
+| `update_progress` | Download in progress. `percent`: from 0 to 100, in steps of 10. |
+| `update_done` | The new program is confirmed. |
+| `update_rolled_back` | The module went back to the old program. |
+
+## The emergency stop
+
+`stop` acts at once, even during an update.
+
+1. The move is cut, wherever the table is. The position becomes `unknown` if it was moving.
+2. The running sequence is abandoned.
+3. A train that is present **keeps the lock**. The `clearMs` delay does not run during the stop; it starts again at the re-arm.
+4. Nothing moves any more until the re-arm: no command, no button, no sequence. Passes are still counted and published.
+
+The stop is kept in memory: a power cut does not lift it. During the stop, only one setting can change, and alone: `mode`.
+
+`release_stop` hands control back without moving anything. **Even in automatic mode, the table does not start again by itself.** The module does not know whether a train is still standing further along the track. The first pass after a re-arm is therefore counted, but never starts a sequence; `state` then carries `"waitingFirstPass": true`. Sequences resume:
+
+- at the next pass, once the track is clear;
+- or at once, if the operator declares the track clear **after** the re-arm (`reset_sequence`, or a second press of 2 to 5 s on the button).
+
+`reset_sequence` overrides a train the module believes to be present. It is up to the operator to check that the track is really clear.
+
+> [!WARNING]
+> A stop sent over the network can be lost: Wi-Fi down, server off. A page must wait for the answer, and say so if it does not come. This command must never be the only way to stop a module.
+
+## Train passes
+
+A detector gives a pulse when the magnet of the train goes past it. The module counts the passes, and its settings tell it what to do with them. They are kept in the module: they also apply without Wi-Fi.
+
+- **`manual`**: the table moves only on command. After a pass, it waits for the train to clear.
+- **`auto`**: the module runs a sequence when a train passes.
+
+### The automatic sequence
+
+A sequence starts when a train passes, with the table still and in the `entry` position.
+
+```mermaid
+stateDiagram-v2
+    direction TB
+    [*] --> counting: first pass
+    counting --> clearing: before passes
+    clearing --> switching: track clear
+    switching --> leaving: table arrived
+    leaving --> homing: after passes
+    homing --> returning: track clear
+    returning --> [*]: table back
+```
+
+During the sequence, `state` carries `"lock": "sequence"` and this object:
+
+```json
+{"stage": "counting", "seen": 1, "needed": 2, "phase": "before"}
+```
+
+| `sequence` field | Type | Meaning |
+|---|---|---|
+| `stage` | text | The current stage (next table). |
+| `seen` | integer | The passes seen in this phase. |
+| `needed` | integer | The passes expected in this phase. |
+| `phase` | `before`, `after` | Before or after the change of track. |
+| `waiting` | `release` | Present only with `sensor2` set to `release`: the exit detector is awaited, not a number of passes. |
+
+| Stage | What happens | It ends when |
+|---|---|---|
+| `counting` | The module counts the passes. | `before` passes have been seen. |
+| `clearing` | The train clears. | Nothing is seen for `clearMs`. |
+| `switching` | The table changes track. | The move is finished: `sequence_switched`. |
+| `leaving` | The module counts the passes on the new track. | `after` passes have been seen. |
+| `homing` | The train clears. | Nothing is seen for `clearMs`. |
+| `returning` | The table comes back. | The move is finished: `sequence_done`. |
+
+With `before` at 1, the `counting` stage is skipped. With `after` at 0, the sequence ends at the change of track. With `returnHome` false, the table stays on the new track.
+
+Three safeguards:
+
+- **The train does not come back**: without a pass for `timeoutS`, the sequence is abandoned (`sequence_timeout`) and control is handed back.
+- **One pass too many** while the train clears postpones the move by as much.
+- **Two pulses** less than `minGapMs` apart count as a single pass.
+
+The cases it was designed for:
+
+| Case | `before` | `after` | What happens |
+|---|---|---|---|
+| Pass, then reverse | 1 | 1 | The train passes and stops further on. The table changes behind it. It comes back in reverse by the other track, then the table returns to its place. |
+| Spike behind the train | 1 | 2 | The train enters the launch track, the table changes behind it. It backs into the spike, then leaves forward: two passes. |
+| Back and forth, then exit | 2 to 9 | 1 | The train passes several times on the same track before the table opens the exit. |
+| Alternation | 1 | 0 | With `entry` set to `any`: the table changes track after each train. |
+
+### The settings
+
+| Setting | Type and limits | Factory | Meaning |
+|---|---|---|---|
+| `mode` | `manual`, `auto` | `manual` | On command only, or following the passes. |
+| `entry` | `left`, `right`, `any` | `right` | The position required to start a sequence. |
+| `before` | integer, 1 to 9 | 1 | Passes before the change of track. |
+| `after` | integer, 0 to 9 | 1 | Passes expected afterwards. |
+| `returnHome` | boolean | `true` | Return to the starting position at the end. |
+| `clearMs` | integer, 300 to 15000 ms | 2000 | Time given to the train to clear. |
+| `minGapMs` | integer, 50 to 5000 ms, not above `clearMs` | 400 | Minimum gap between two passes. |
+| `timeoutS` | integer, 5 to 600 s | 30 | Longest wait for the next pass. |
+| `sensor2` | `off`, `zone`, `direction`, `release` | `off` | The role of the second detector. |
+| `pairMs` | integer, 100 to 5000 ms | 1000 | `direction`: longest delay between the two detectors. |
+| `sensor2Branch` | `any`, `left`, `right` | `any` | `zone`: the track where the second detector sits. |
+
+### The second detector
+
+**Detector 1 is part of the module.** It sits in the small fixed rail next to the table, on the side with a single track: every train goes past it. On the other side start the straight track (`left`) and the diverging track (`right`).
+
+The **second detector is an add-on**. Its role depends on its place.
+
+| `sensor2` | Where it sits | What it brings |
+|---|---|---|
+| `off` | Nowhere. | One pulse, one pass. Direction unknown. The train is assumed clear after `clearMs`. |
+| `zone` | On the other side of the table, on the `sensor2Branch` track. | The module knows when the train is really on the switch (`inside`) and which way it crossed. The pass is counted at the exit. With the table on the other track, this detector is not on the route: it is ignored. |
+| `direction` | On the same track as the first, a little further from the table. | The order of the two pulses gives the direction. If only one detector sees the train within `pairMs`, the pass still counts, with `sensor_missing`. |
+| `release` | Further along the circuit, after a top hat for example. | Its pulse says the train has left. In automatic mode, it brings the table back, in place of the `after` count. |
+
+A detector that stays active keeps the module locked. With `zone`, a train that entered and never left locks it with no time limit. This is intended: `reset_sequence` hands control back.
+
+> [!IMPORTANT]
+> A detector sees a magnet going past, not a train standing there. A missed pass, or a train stopped between two detectors, is invisible to the module.
+
+## First setup
+
+It is done over **Bluetooth**, from the "Ajouter un module" (add a module) page, in Chrome or Edge. The user gives the code of the module, picks their Wi-Fi and types its password. There is no address to type.
+
+```mermaid
+sequenceDiagram
+    participant P as Page
+    participant M as Module
+    participant S as Server
+    P->>M: scan, with the code
+    M-->>P: one network per message
+    M-->>P: list complete
+    P->>M: wifi, network, password, server address
+    M-->>P: Wi-Fi joined
+    M->>S: connection, identifier and code
+    M-->>P: server found
+```
+
+The module announces itself as `Switch Track B2C3`: the end of its identifier, never its code. Bluetooth stays on as long as the module is connected to no server, and goes off 30 s after that.
+
+### The Bluetooth dialogue
+
+Service `6d630001-7377-4d43-8f1a-0c0a57e20001`. Its three characteristics differ only by the start of the identifier.
+
+| Characteristic | Access | Content |
+|---|---|---|
+| `6d630002-…` | read | The identity of the module. |
+| `6d630003-…` | write, 400 bytes at most | The requests of the page. |
+| `6d630004-…` | notification | The answers of the module. |
+
+The identity:
+
+```json
+{"name": "Switch Track", "type": "switch-track", "fw": "1.0.0-dev.12", "id": "MC-ST-A1B2C3"}
+```
+
+**Looking for networks.** One answer per network, 12 at most, then the end.
+
+```text
+> {"op":"scan","code":"12345678"}
+< {"net":"MaBox","rssi":-61,"lock":true}
+< {"net":"Voisin","rssi":-82,"lock":false}
+< {"scan":"done"}
+```
+
+**Joining a network.**
+
+```text
+> {"op":"wifi","code":"12345678","ssid":"MaBox","pass":"…","host":"192.168.1.10","port":1883}
+< {"wifi":"connecting"}
+< {"wifi":"ok","ip":"192.168.1.42"}
+< {"server":"ok"}
+```
+
+`host` accepts several addresses separated by commas, 200 characters at most. The module tries them in turn and keeps the one that answers.
+
+| Answer | Meaning |
+|---|---|
+| `{"scan":"failed"}` | The search for networks failed. |
+| `{"wifi":"bad_password"}` | Password refused. |
+| `{"wifi":"not_found"}` | Network not found. |
+| `{"wifi":"timeout"}` | No Wi-Fi after 20 s. |
+| `{"server":"unreachable"}` | Wi-Fi joined, but no server after 15 s. |
+| `{"err":"unreadable"}` | The request is not JSON. |
+| `{"err":"op"}` | Unknown request. |
+| `{"err":"ssid"}` | Network name missing or too long. |
+| `{"err":"server"}` | Server address or port incorrect. |
+| `{"err":"code"}` | Pairing code missing or wrong. The next request will wait 2 s. |
+| `{"err":"locked","s":300}` | Ten wrong codes: everything is refused, even the right code, for 5 min. `s`: the seconds left. |
+
+### Without Bluetooth
+
+A module that knows no Wi-Fi also creates a `MicroCoaster-SwitchTrack-B2C3` network, with a setup page. It is meant for devices whose browser has no Bluetooth, such as an iPhone. This network has no password: its page does not show the pairing code and accepts no program.
+
+A module that knows a Wi-Fi never goes back to setup mode on its own. If that Wi-Fi is absent, it tries again every 15 s, with no limit.
+
+## Changing Wi-Fi, forgetting a module
+
+`set_wifi` and `forget` require the pairing code.
+
+**Changing Wi-Fi remotely.** `ssid` has 32 characters at most, `pass` 64.
+
+1. The module answers `accepted`, announces itself absent, then joins the new network.
+2. If it finds the server there, it answers `done` and keeps this network.
+3. Otherwise, after 30 s, it **goes back to the old one** and answers `failed`, reason `wifi`.
+
+**Changing Wi-Fi on the spot.** A press of 5 to 10 s on the button turns Bluetooth back on for 2 minutes, without erasing anything. "Ajouter un module" is then done again. This is also the way to change server.
+
+**Forgetting a module.** `forget` erases the Wi-Fi, the server address, the position and the settings, then restarts in setup mode. The pairing code is kept. The server erases the retained messages of the module on its side, by publishing an empty retained message on `status`, `state` and `config`.
+
+### The button
+
+| Press | Light during the press | Effect |
+|---|---|---|
+| Short | | Changes track. |
+| 2 to 5 s | off | Emergency stop engaged: re-arms, and nothing else. Otherwise: "the track is clear". |
+| 5 to 10 s | flickers | Turns Bluetooth back on for 2 minutes. |
+| 10 s | | Erases everything. |
+
+### What the module remembers
+
+| Kept after a power cut | Forgotten |
+|---|---|
+| Wi-Fi, server address, pairing code | Pass counter |
+| Settings, emergency stop | Running sequence |
+| Position of the table | Train present on the switch |
+
+## Updates
+
+The program of the module is replaced over the network, without a cable.
+
+```json
+{"id": "695a3645-17bf-48ce-883e-0adf0ea69754", "cmd": "update", "url": "http://192.168.1.10:8081/firmware.bin", "size": 1217312, "sha256": "d958fcbbcac2ce66ced1d75690ca55a1067c1abc7517e97bb7cf3fe4fa87a90d"}
+```
+
+`url` starts with `http://`, `size` is in bytes, `sha256` has 64 hexadecimal digits. The module ignores any other field.
+
+1. The module answers `accepted`, then downloads while publishing `update_progress`. It refuses the other commands (`updating`), except `stop`.
+2. It compares the SHA-256 fingerprint with the announced one. If it differs, it answers `failed` and keeps its program.
+3. Otherwise, it answers `done` and restarts on the new program, written **next to** the old one.
+4. The new program is **on trial**: `status` carries `"trial": true`. It is confirmed after 10 s of connection to the server (`update_done`).
+5. If it crashes, if it freezes for more than 30 s, or if it is still not connected after 90 s, the module goes back to the old program (`update_rolled_back`).
+
+```text
+{"event":"update_progress","percent":40,"trainCount":0,"uptime":3}
+{"id":"695a3645-17bf-48ce-883e-0adf0ea69754","status":"done","position":"unknown"}
+{"online":false}
+{"online":true,"type":"switch-track","name":"Switch Track","fw":"1.0.0-dev.12","trial":true,"hw":"devkit","ip":"192.168.1.42"}
+{"event":"update_done","trainCount":0,"uptime":10}
+```
+
+The download is abandoned if it makes no progress for 15 s, and in any case after 3 min.
+
+## The server in this repository
+
+This part describes `tools/banc/serveur.js`, the message and page server of this repository. To start it: [tools/banc](../../tools/banc/README.md) (in French).
+
+### Recognising a module
+
+The module gives its identifier as client name and as user name, and its pairing code as password. The server keeps a fingerprint of the code **at the first visit**, then requires it. It forgets it along with the module.
+
+- **Wrong codes.** Ten in 5 minutes from one address, and that address can no longer present itself as this module. Ten in total for this module, and only the last address from which it gave the right code still can.
+- **New modules.** Three at once, then one every 20 s, and 200 kept at most. A known module is never slowed down.
+- **Rights.** A module publishes only on its own topics, never on `cmd`, and subscribes only to its own `cmd`. Only the server sends commands. A module message has 2048 bytes at most.
+
+### What the pages can ask
+
+The pages receive everything through an event stream (`GET /flux`) and make requests with `POST`, in JSON. Paths and field names are in French, as in the code.
+
+| Request | Body | Answer |
+|---|---|---|
+| `POST /ordre` | `id`, `ordre` (the command) | `{"id":"<number>"}`. The answer of the module comes through the stream. |
+| `POST /module/nom` | `id`, `nom` (name, 32 characters at most) | `{"nom":"Gare"}`. Empty: the original name. |
+| `POST /module/wifi` | `id`, `ssid`, `pass`, `code` | `{"id":"<number>"}` |
+| `POST /oublier` | `id`, `code` | `{"enLigne":true,"id":"<number>"}` |
+| `POST /module/retirer` | `id` | `{"retire":"MC-ST-A1B2C3"}`. Module that is off only, no code. Nothing is erased in the module. |
+| `POST /maj` | `id` | `{"id":"<number>"}`. The address and the fingerprint come from the server. |
+| `GET /module/connus` | | `{"max":200,"modules":[{"id":"MC-ST-A1B2C3","nom":"","enLigne":false}]}` |
+| `GET /infos` | | The addresses of the server, the MQTT port and the program on offer. |
+
+`/ordre` accepts `stop`, `release_stop`, `reset_sequence`, `get_state`, `set_position`, `set_config`, and `sim_pass` on a bare ESP32. The server rebuilds the command with the known fields only and chooses its number. It accepts five commands per second and per module, one of them a change of settings. **`stop` is never slowed down.**
+
+A refusal is an HTTP code and a word: `{"erreur": "hors_ligne"}`.
+
+| Code | `erreur` | Meaning |
+|---|---|---|
+| 400 | `json`, `identifiant`, `ordre`, `valeur`, `nom`, `code`, `adresse` | The request is malformed or the command is not allowed. |
+| 403 | `origine`, `local`, `code`, `simulation` | Another site, another computer, wrong code, or simulation on a module that is not a bare ESP32. |
+| 404 | `inconnu`, `programme`, `introuvable` | Unknown module, program or page. |
+| 405, 413, 415, 421 | `methode`, `taille`, `type`, `hote` | Wrong method, body of more than 2048 bytes, something other than JSON, unexpected server name. |
+| 409 | `hors_ligne`, `en_ligne` | The module is absent, or on the contrary connected. |
+| 429 | `debit`, `bloque` | Too many requests, or too many wrong codes. |
+| 500, 503 | `interne`, `sature` | Server error, or too many pages open. |
+
+## Limits
+
+This protocol is made for a home network.
+
+- **Nothing is encrypted.** The pairing code, and the Wi-Fi password during a `set_wifi` or a Bluetooth setup, travel in clear.
+- **The first visit is taken at its word.** Whoever shows up before the real module, with its identifier, takes its place until it is removed from the server.
+- **There are no accounts.** Whoever opens the pages on the server computer commands every module.
+- **An update is not signed.** The fingerprint protects against a damaged file, not against a malicious one.
+- **The setup Wi-Fi is open.** Within range, anyone can choose the network of a module that has none.
+- **The code has eight digits.** At ten attempts every 5 minutes, trying them all would take about 95 years. Before version `1.0.0-dev.12`, the last four were visible in the Bluetooth name: the code of a module set up with an older version has to be changed, by erasing its whole memory over the cable, then removing it from the server.
+- **The direction of the train is measured, not used.** A sequence does not refuse a pass in the wrong direction.
+- **Two passes of the same train** more than `clearMs` apart count as two trains.
+- **The v1.0 board is not driven.** The program runs on a bare ESP32 and simulates the move in 1.2 s. The actuator, the cells and charging are not part of this protocol.
+
+What was tested, and how: [tests.md](tests.md).

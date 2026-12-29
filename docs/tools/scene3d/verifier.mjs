@@ -57,7 +57,7 @@ const groupes = lieux => { const g = []; for (const p of lieux) { const m = g.fi
 
 console.log('1. les fils');
 const FILS = [...maquette.pieces.fils_verin.children, ...maquette.pieces.fils_detecteur.children].filter(o => o.userData.chemin);
-const AUTRES = ['chassis', 'voies_fixes', 'socle', 'verin', 'pieds_droite', 'pieds_gauche', 'vis', 'support', 'vis_carte', 'passerelle', 'carte'];
+const AUTRES = ['chassis', 'voies_fixes', 'socle', 'verin', 'pieds_droite', 'pieds_gauche', 'vis', 'boulons_droite', 'boulons_gauche', 'support', 'vis_carte', 'vis_support', 'passerelle', 'carte'];
 const fixes = new Solide(AUTRES);
 for (const o of FILS) {
   const { chemin, rayon } = o.userData; let pire = [9];
@@ -78,7 +78,7 @@ for (let i = 0; i < FILS.length; i++) for (let j = i + 1; j < FILS.length; j++) 
 console.log('2. les pièces qui ne doivent pas se traverser');
 const croise = (a, b, marge) => { const A = new Solide(a), B = new Solide(b), l = groupes([...B.percees(A, marge), ...A.percees(B, marge)]); dit(!l.length, `${a} / ${b}${l.length ? ` : ${l.length} endroit(s), ${l.slice(0, 5).map(f1).join(' ; ')}` : ''}`); };
 maquette.table(0);
-croise('support', 'carte'); croise('support', 'chassis'); croise('support', 'pieds_droite'); croise('support', 'pieds_gauche'); croise('support', 'verin'); croise('support', 'socle'); croise('support', 'vis');
+croise('support', 'carte'); croise('support', 'chassis'); croise('support', 'pieds_droite'); croise('support', 'pieds_gauche'); croise('support', 'verin'); croise('support', 'socle'); croise('support', 'vis'); croise('support', 'boulons_droite');
 croise('carte', 'chassis'); croise('carte', 'pieds_droite'); croise('carte', 'verin'); croise('carte', 'socle');
 for (const k of [0, .5, 1]) {
   maquette.table(k); const mobile = ['table', 'tige'];
@@ -88,7 +88,7 @@ maquette.table(0);
 
 console.log('3. ce qui est porté touche ce qui porte');
 const contact = (a, b, max = .3) => { const A = new Solide(a), B = new Solide(b), vus = new Set(); let d = 9; for (const t of A.t) for (const p of [...t, [0, 1, 2].map(i => (t[0][i] + t[1][i] + t[2][i]) / 3)]) { const c = f1(p); if (vus.has(c)) continue; vus.add(c); d = Math.min(d, B.distance(p, 2)); if (d < .05) break; } dit(d < max, `${a} contre ${b} : ${d.toFixed(2)} mm`); };
-contact('support', 'chassis'); contact('support', 'carte'); contact('vis_carte', 'carte'); contact('vis_carte', 'support'); contact('detecteur', 'chassis'); contact('fils_detecteur', 'detecteur'); contact('fils_verin', 'verin'); contact('passerelle', 'chassis');
+contact('support', 'chassis'); contact('support', 'carte'); contact('vis_carte', 'carte'); contact('vis_support', 'support'); contact('detecteur', 'chassis'); contact('fils_detecteur', 'detecteur'); contact('fils_verin', 'verin'); contact('passerelle', 'chassis');
 
 console.log('4. la carte et son fichier de placement');
 {

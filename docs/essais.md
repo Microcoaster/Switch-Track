@@ -1,62 +1,84 @@
 # Ce qui est essayé, et ce qui ne l'est pas
 
-Chaque comportement du module, avec l'essai qui le couvre. Trois niveaux :
+*Version anglaise : [tests.md](en/tests.md).*
 
-- **PC** : la logique de circuit seule, temps simulé (`test/test_circuit.cpp`, 355 vérifications). Tourne à chaque pull request.
-- **ESP32** : le vrai programme sur un ESP32 nu, à travers le banc (`tools/banc/essais.js` : 140 vérifications pour la série courante, repassées sur `1.0.0-dev.12` ; plus 19 pour le Wi-Fi et le bouton et 7 pour la mise à jour, passées sur `dev.10` et pas encore repassées depuis). Le vérin est simulé (1,2 s par mouvement).
-- **Non essayé** : dit clairement, avec la raison.
+Chaque comportement du module, avec l'essai qui le couvre.
 
-Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la carte v1.0.
+> [!IMPORTANT]
+> Rien ici n'a été essayé avec la carte v1.0, un vrai vérin, un vrai détecteur ou un vrai train. La carte n'a jamais été fabriquée. Les essais « ESP32 » portent sur un ESP32 nu, où le mouvement de la table est simulé.
 
-## Ordres et messages
+## Les séries d'essais
+
+| Série | Ce qu'elle essaie | Résultat | Pour la relancer |
+|---|---|---|---|
+| **Logique de circuit** | Les séquences, les détecteurs, l'arrêt d'urgence et le tri des ordres, sur PC, avec un temps simulé. | 355 vérifications, 0 échec. Refaite à chaque pull request. | [test/](../test/README.md) |
+| **Serveur** | Les droits, les codes faux, les messages abîmés, la cadence. Sans matériel. | 306 vérifications, 0 échec. | `node tools/banc/securite.js` |
+| **Règles du poste** | Ce que la page affiche selon l'état des modules. | 28 essais réussis. | `node tools/poste/regles.test.js` |
+| **Gestes du poste** | Maintenir, arrêter, au clavier et au doigt. | 12 essais réussis. | `node tools/poste/gestes.test.js` |
+| **ESP32, série courante** | Le vrai programme sur un ESP32 nu, à travers le serveur. | 140 vérifications, 0 échec, sur `1.0.0-dev.12`. | [tools/banc](../tools/banc/README.md#essayer-un-esp32) |
+| **ESP32, entretien** | Le bouton, le Bluetooth, le Wi-Fi, l'oubli. | 19 vérifications, 0 échec, sur `1.0.0-dev.10`. | idem |
+| **ESP32, mise à jour** | Une mise à jour par le réseau. | 7 vérifications, 0 échec, sur `1.0.0-dev.10`. | idem |
+
+Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32** les trois dernières séries. Une case vide veut dire : pas couvert par cette série.
+
+## Les ordres et les messages
 
 | Comportement | PC | ESP32 |
 |---|---|---|
 | Fiche du module et état complets à la connexion | | oui |
 | Ordre en deux temps (`accepted` puis `done`), pris en compte en moins de 300 ms | | oui |
 | Déjà en position : `done` tout de suite, sans mouvement | | oui |
-| Ordre pendant un mouvement refusé (`moving`) | oui | oui |
-| Ordre refusé avec un train sur l'aiguillage (`train`), puis accepté une fois dégagé | oui | oui |
-| Ordre refusé pendant une séquence (`sequence`), même vers la position en place | oui | oui |
+| Ordre pendant un mouvement : refusé (`moving`) | oui | oui |
+| Ordre avec un train sur l'aiguillage : refusé (`train`), puis accepté une fois la voie dégagée | oui | oui |
+| Ordre pendant une séquence : refusé (`sequence`), même vers la voie en place | oui | oui |
 | Ordre inconnu, position inconnue ou absente : refusés | | oui |
 | Messages abîmés (pas du JSON, mauvais types, trop gros) : ni plantage ni mouvement | | oui |
-| Ordre reçu deux fois : traité une seule fois | | oui |
+| Ordre reçu deux fois : traité une seule fois | oui | oui |
 | Redémarrage sans numéro, ou rejoué avec le même numéro : ignoré | | oui |
-| Redémarrage refusé avec un train sur l'aiguillage | | oui |
-| Bouton : appui court, 2 à 5 s (voie libre ; pendant un arrêt, il réarme seulement), 5 à 10 s | | oui, bouton actionné à distance |
-| Appui « à l'aveugle » pendant que le programme est occupé : ignoré | | non, lu dans le code seulement |
+| Redémarrage avec un train sur l'aiguillage : refusé | | oui |
 
-## Réglages
+## Les réglages
 
 | Comportement | PC | ESP32 |
 |---|---|---|
 | Chaque limite, basse et haute, de chaque réglage | oui | oui |
 | Mauvais type (texte au lieu d'un nombre, nombre à virgule, nombre énorme) : refusé, rien n'est changé | | oui |
 | Réglage partiel : seul le champ donné change | | oui |
-| Refusé pendant un mouvement, une séquence, ou avec un train sur l'aiguillage | oui | oui |
-| Nouveaux réglages pendant une séquence : elle est abandonnée, le verrou reste | oui | |
+| Pendant un mouvement, une séquence, ou avec un train sur l'aiguillage : refusé | oui | oui |
 | Réglages gardés après un redémarrage | | oui |
 
-## Passages et verrou
+## L'arrêt d'urgence
+
+| Comportement | PC | ESP32 |
+|---|---|---|
+| Ordres refusés, mouvement coupé, position inconnue | oui | oui |
+| Exécuté même si son numéro a déjà servi | oui | oui |
+| Séquence abandonnée, même pendant le comptage | oui | oui |
+| Train présent jamais oublié, même si l'arrêt dure | oui | oui |
+| Rien ne bouge au réarmement ; le premier passage ne lance pas de séquence | oui | oui |
+| Seul le mode peut changer pendant l'arrêt | oui | oui |
+| Arrêt gardé après un redémarrage | | oui |
+
+## Les passages et le verrou
 
 | Comportement | PC | ESP32 |
 |---|---|---|
 | Un passage verrouille pendant `clearMs`, puis rend la main | oui | oui |
-| Rebonds : ne comptent pas, mais prolongent le verrou | oui | oui |
-| Rebonds qui durent plusieurs secondes : un seul passage | oui | |
+| Rebonds : ils ne comptent pas, mais prolongent le verrou | oui | oui |
+| Rebonds pendant plusieurs secondes : un seul passage | oui | |
 | Parasites de 5 et 12 ms sur la broche : ignorés ; impulsion de 40 ms : comptée | | oui |
 | Détecteur resté actif : verrouillé, signalé après `timeoutS`, « voie libre » passe outre une fois | oui | oui |
 | Détecteur actif dès l'allumage | oui | |
 | Train qui passe pendant que le programme est occupé 3 s : compté, dans le bon sens | | oui |
 | Un mois sans train, puis un train : compté | oui | |
-| Compteur de temps qui repasse par zéro (49 jours) : séquence, verrou, blocage, paire de détecteurs | oui | |
-| Plusieurs passages entre deux lectures : aucun perdu ; file de messages pleine : pas de débordement | oui | |
+| Compteur de temps qui repasse par zéro (49 jours) | oui | |
+| Plusieurs passages entre deux lectures : aucun perdu | oui | |
 
-## Séquence automatique
+## La séquence automatique
 
 | Comportement | PC | ESP32 |
 |---|---|---|
-| Passage puis marche arrière ; spike derrière le train ; va-et-vient puis sortie ; alternance | oui | oui |
+| Passage puis marche arrière, spike derrière le train, va-et-vient, alternance | oui | oui |
 | Sans retour en position de départ | oui | oui |
 | Train arrivé du mauvais côté : pas de séquence | oui | oui |
 | La table attend que le train ait dégagé, et encore s'il repasse | oui | oui |
@@ -64,67 +86,66 @@ Rien ici n'a encore été essayé avec un vrai train, un vrai détecteur ou la c
 | Train qui arrive pendant un mouvement manuel : pas de séquence | oui | |
 | Train qui ne revient pas : abandon après `timeoutS`, main rendue | oui | oui |
 | Train arrêté sur le détecteur : pas d'abandon tant qu'il est là | oui | |
-| Abandon demandé à chaque étape (attente, changement, retour) | oui | une étape |
-| Mouvement refusé, ou table qui n'arrive jamais (15 s) : abandon, main rendue | oui | non : le vérin simulé réussit toujours |
-| Séquence remise à zéro par un redémarrage | | oui |
+| Abandon demandé à chaque étape | oui | une étape |
+| Mouvement refusé, ou table qui n'arrive jamais : abandon, main rendue | oui | |
+| Séquence oubliée après un redémarrage | | oui |
 
-## Second détecteur
+## Le second détecteur
 
 | Comportement | PC | ESP32 |
 |---|---|---|
-| Coupé : ses impulsions sont ignorées | oui | oui, sur la broche |
-| De chaque côté : entrée, sortie, sens, verrou tant que le train est dessus | oui | oui |
-| De chaque côté : demi-tour ; train jamais ressorti (`train_stuck`, verrou gardé) | oui | oui |
-| Arrêt d'urgence : ordres refusés, mouvement coupé (position inconnue), gardé après redémarrage, réarmement | | oui |
-| Second détecteur sur une seule voie : utilisé quand la table est sur cette voie, ignoré sinon (pas de faux « train bloqué ») | oui | oui |
-| De chaque côté : sortie manquée puis second train : reste verrouillé | oui | |
-| De chaque côté : train qui traverse juste quand l'attente expire ; entrée pendant le dégagement | oui | |
-| De chaque côté : séquence complète, dans les deux sens d'arrivée | oui | oui, un sens |
-| Collés : sens avant et arrière | oui | oui, sur les deux broches |
-| Collés : un détecteur en panne (`sensor_missing`), le passage compte quand même | oui | oui |
-| Collés : train lent, compté une seule fois ; train vu à moitié, verrouillé | oui | |
-| En sortie : la table revient quand il voit le train, pas avant | oui | oui |
-| En sortie : train rapide (sortie vue pendant le changement de voie) ; « 0 passage ensuite » ; sans retour | oui | |
-| En sortie : jamais atteint : abandon | oui | |
+| `off` : ses impulsions sont ignorées | oui | oui |
+| `zone` : entrée, sortie, sens, verrou tant que le train est dessus | oui | oui |
+| `zone` : demi-tour ; train jamais ressorti, verrou gardé | oui | oui |
+| `zone` : utilisé table sur sa voie, ignoré sinon | oui | oui |
+| `zone` : sortie manquée puis second train ; sortie juste quand l'attente expire | oui | |
+| `zone` : séquence complète | oui, deux sens | oui, un sens |
+| `direction` : sens avant et arrière | oui | oui |
+| `direction` : un détecteur en panne, le passage compte quand même | oui | oui |
+| `direction` : train lent compté une fois ; train vu à moitié, verrouillé | oui | |
+| `release` : la table revient quand il voit le train, pas avant | oui | oui |
+| `release` : train rapide ; aucun passage attendu ensuite ; sans retour ; jamais atteint | oui | |
 
-## Liaison
+## La liaison et la mise en route
 
 | Comportement | Essai |
 |---|---|
 | Module disparu vu par le serveur en 4 à 6 s | mesuré sur ESP32 |
-| Arrêt voulu annoncé tout de suite | ESP32 |
-| Retour en ligne après redémarrage (environ 2 s) | ESP32 |
-| Mise en route par Bluetooth, de bout en bout | à la main, une fois |
-| Serveur coupé puis revenu : le module se relie seul | à la main (banc relancé plusieurs fois) |
-| Wi-Fi coupé puis revenu ; box absente à l'allumage ; box remplacée | **non essayé** : il faudrait couper le Wi-Fi de la maison |
-| Module allumé plus de 25 jours, puis serveur relancé | **non essayé**, corrigé à la lecture du code |
-
-## Wi-Fi, Bluetooth, oubli
-
-| Comportement | Essai |
-|---|---|
-| Appui court, appui de 3 s (« voie libre »), appui de 6 s (Bluetooth rallumé sans rien effacer) | ESP32, bouton actionné à distance |
-| Bluetooth éteint seul 2 minutes après, ordres de nouveau rapides | ESP32 |
+| Ordre pris en compte en une vingtaine de millisecondes, Bluetooth éteint | mesuré sur ESP32, réseau local |
+| Départ voulu annoncé tout de suite ; retour après un redémarrage en 2 s environ | ESP32 |
+| Serveur coupé puis revenu : le module se relie seul | ESP32, à la main, plusieurs fois |
+| Mise en route par Bluetooth, de bout en bout | ESP32, à la main, une fois |
+| Appui court, de 3 s, de 6 s sur le bouton | ESP32, bouton actionné par le programme |
+| Bluetooth éteint seul après 2 minutes | ESP32 |
 | Changement de Wi-Fi ou oubli sans code, ou avec un faux code : refusés | ESP32 |
-| Changement de Wi-Fi refusé avec un train sur l'aiguillage | ESP32 |
 | Wi-Fi inexistant : le module revient seul à l'ancien et le dit, réglages intacts | ESP32 |
-| Module éteint oublié : plus aucune trace sur le serveur | ESP32 |
-| Changement de Wi-Fi réussi | **non essayé** par le programme d'essai : il faut le mot de passe du Wi-Fi |
-| Oubli d'un module en ligne ; appui de 10 s | **non essayé** par le programme d'essai : cela efface le module |
+| Module éteint retiré : plus aucune trace sur le serveur | ESP32 |
+| Attente et blocage après des codes faux en Bluetooth | PC |
 
-## Mise à jour à distance
+## Les mises à jour
 
 | Comportement | Essai |
 |---|---|
 | Installation, redémarrage à l'essai, confirmation après 10 s en ligne | ESP32 |
-| Refusée pendant une séquence | ESP32 |
+| 1,2 Mo téléchargés et installés en 6 à 7 s, puis 1,3 s de redémarrage | mesuré sur ESP32 |
+| Mise à jour pendant une séquence : refusée | ESP32 |
 | Fichier à la mauvaise empreinte : refusé, le module marche toujours | ESP32 |
-| Ordres refusés pendant le téléchargement | ESP32 |
+| Ordres pendant le téléchargement : refusés | ESP32 |
 | Programme qui ne se relie jamais : retour à l'ancien en 90 s | ESP32, une fois |
-| Programme qui plante au démarrage ; programme qui se fige | **non essayé** : il faudrait installer exprès un programme cassé |
-| Téléchargement qui traîne (3 minutes au plus) | **non essayé** |
-| Coupure de courant pendant l'écriture | **non essayé** |
 
-## Ce qui attend la carte v1.0
+## Jamais essayé
 
-Vérin réel (fin de course par le courant, limite à 1,1 A, arrêt en cas de défaut), accus et charge, voyants, vrais détecteurs sur les borniers, vrai train.
+| Quoi | Pourquoi |
+|---|---|
+| **La carte v1.0** : alimentation, charge, vérin, voyants, entrées | Elle n'a jamais été fabriquée. Son schéma et son tracé sont contrôlés par logiciel et relus. La [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md) décrit sa mise en service. |
+| **Le programme de test de la carte** | Il compile. Il n'a tourné sur aucune carte. |
+| **Le vérin** : fin de course par le courant, limite à 1,1 A, arrêt sur défaut | Il n'est pas piloté par le programme actuel. |
+| **Un vrai train, un vrai détecteur** | Les passages sont simulés, ou faits par la broche du détecteur mise à la masse. |
+| **Le support imprimé** | Il n'a jamais été imprimé. |
+| Wi-Fi coupé puis revenu, box absente à l'allumage, box remplacée | Il aurait fallu couper le Wi-Fi en service. |
+| Changement de Wi-Fi réussi, par le programme d'essai | Il faut le mot de passe d'un second réseau. |
+| Oubli d'un module en ligne, appui de 10 s | L'essai efface le module. |
+| Programme qui plante ou se fige après une mise à jour | Il faut installer exprès un programme cassé. |
+| Téléchargement qui traîne, courant coupé pendant l'écriture | Pas d'essai écrit. |
+| Module allumé plus de 25 jours, puis serveur relancé | Trop long ; corrigé à la lecture du code. |
+| Appui sur le bouton pendant que le programme est occupé | Lu dans le code seulement. |

@@ -1,8 +1,25 @@
-# MicroCoaster – Switch Track v1.0 : rapport de conception
+# Switch Track v1.0 : rapport de conception
 
-> Ce rapport a été rédigé au fil de la conception, à l'attention de l'auteur de la carte (d'où le tutoiement). Il est publié tel quel : il garde la trace de chaque problème trouvé et de sa correction. **La carte n'a pas encore été fabriquée.**
+Ce rapport garde la trace des choix faits pendant la conception de la carte, de chaque défaut trouvé et de sa correction.
 
-Carte 100 × 60 mm, 4 couches, 189 composants. État au 27/12/2026 : contrôle électrique du schéma (ERC) 0 erreur, contrôle de fabrication du circuit (DRC) 0 erreur, 0 liaison manquante.
+> [!IMPORTANT]
+> **La carte n'a jamais été fabriquée.** Toutes les valeurs de ce rapport viennent des notices, du calcul ou des fichiers de fabrication. Aucune n'est une mesure.
+
+Carte 100 × 60 mm, 4 couches, 189 composants, 87 références, 113 liaisons. État au 27/12/2026 : contrôle électrique du schéma (ERC) 0 erreur, contrôle de fabrication du circuit (DRC) 0 erreur, 0 liaison manquante.
+
+| Section | Contenu |
+|---|---|
+| [1](#1-fichiers-à-utiliser) | Les fichiers |
+| [2](#2-ce-qui-a-été-vérifié-et-comment) | Ce qui a été vérifié, et comment |
+| [3](#3-les-choix-principaux) | Les choix principaux |
+| [4](#4-problèmes-trouvés-et-corrections) | Les problèmes trouvés, passe par passe, et [ce que le logiciel doit respecter](#ce-que-le-logiciel-doit-respecter) |
+| [5](#5-composants--extended--30-types-3--de-frais-chacun) | Les composants à frais de chargement |
+| [6](#6-contrôles-avant-de-payer-chez-jlcpcb) | Les contrôles avant de commander |
+| [7](#7-coût-5-circuits-2-assemblés--devis-jlcpcb-relevé-le-27122026) | Le coût |
+| [8](#8-première-mise-sous-tension) | La première mise sous tension |
+| [9](#9-limites-demploi-à-connaître) | Les limites d'emploi |
+
+Les comptes de composants et de liaisons cités dans une passe sont ceux de cette passe. Seuls ceux donnés ci-dessus sont définitifs.
 
 ## 1. Fichiers à utiliser
 
@@ -10,14 +27,14 @@ Carte 100 × 60 mm, 4 couches, 189 composants. État au 27/12/2026 : contrôle �
 |---|---|
 | `easyeda/MicroCoaster-SwitchTrack.eprj2` | Projet EasyEDA Pro (schéma + circuit) |
 | `schema/Schema_SwitchTrack_v1.0.pdf` | Schéma en PDF (2 pages) |
-| `fabrication_v1/PCB_SwitchTrack_v1.0.pdf` | Plans du circuit, couche par couche |
+| `fabrication_v1/PCB_SwitchTrack_v1.0.pdf` | Plans de placement et de perçage, nomenclature |
 | `fabrication_v1/Gerber_SwitchTrack_v1.0.zip` | Fichiers de fabrication du circuit imprimé |
 | `fabrication_v1/BOM_SwitchTrack_v1.0.csv` | Liste des composants avec numéros LCSC |
 | `fabrication_v1/CPL_SwitchTrack_v1.0.csv` | Positions et rotations pour la pose automatique |
 | `fabrication_v1/Netlist_SwitchTrack_v1.0.net` | Liste des connexions (archive) |
-| `vue3d/SwitchTrack_3D.html` | Vue 3D de la carte, à ouvrir dans un navigateur ; présentée dans le [README du dépôt](../README.md#vue-3d) |
+| `vue3d/SwitchTrack_3D.html` | Vue 3D de la carte, à ouvrir dans un navigateur |
 
-Le plus simple pour commander : ouvrir le projet dans EasyEDA Pro, puis « Commander PCB/SMT chez JLCPCB » ; EasyEDA envoie lui-même ces trois fichiers.
+Le plus simple pour commander : ouvrir le projet dans EasyEDA Pro, puis « Commander PCB/SMT chez JLCPCB » ; EasyEDA envoie lui-même les trois fichiers de fabrication : Gerber, BOM et CPL.
 
 ## 2. Ce qui a été vérifié, et comment
 
@@ -27,7 +44,7 @@ Le plus simple pour commander : ouvrir le projet dans EasyEDA Pro, puis « Comma
 4. **Stock et type de chaque référence** interrogés un par un sur le site JLCPCB le 26/12/2026 : 87 références, toutes en stock (revérifié par un relecteur ; le moins fourni : 2 396 supports d'accus pour 4 nécessaires).
 5. **Fichiers de fabrication relus par programme** : jeu 4 couches complet, 189 composants identiques dans la nomenclature, le fichier de placement et la netlist ; perçages conformes (plus petit 0,30 mm) ; piste la plus fine 0,15 mm ; cuivre à plus de 0,25 mm du bord.
 
-Ce qui n'a **pas** pu être vérifié : le comportement réel sous tension (aucune carte physique), les frais exacts de JLCPCB, et l'aperçu de pose de JLCPCB (à regarder toi-même, section 6).
+Ce qui n'a **pas** pu être vérifié : le comportement réel sous tension (aucune carte physique), les frais exacts de JLCPCB, et l'aperçu de pose de JLCPCB (à contrôler à la commande, section 6).
 
 ## 3. Les choix principaux
 
@@ -35,13 +52,13 @@ Ce qui n'a **pas** pu être vérifié : le comportement réel sous tension (aucu
 - **Sélection automatique USB / accus** (TPS2121), limite 2,2 A.
 - **Fusible électronique** (TPS259571, 2 A) + fusible classique 5 A + fusible réarmable.
 - **3,3 V** par régulateur à découpage (TPS62130) : l'ESP32 ne voit jamais plus de 3,3 V.
-- **Vérin** : pont en H DRV8876, courant limité à 1,1 A, mesure du courant vers l'ESP32. Le logiciel limitera la tension moyenne à 6 V.
+- **Vérin** : pont en H DRV8876, courant limité à 1,1 A, mesure du courant vers l'ESP32. Le logiciel doit limiter la tension moyenne à 6 V.
 - **Entrées extérieures** (boutons, 2 détecteurs de passage) : résistance série 4,7 kΩ puis protection contre l'électricité statique, et l'alimentation 3,3 V qui sort vers les capteurs passe par une diode et une résistance 22 Ω (une erreur de câblage ne remonte pas vers l'ESP32).
 - **4 couches** : dessus et dessous pour la puissance et les signaux, une couche interne entièrement à la masse.
 
 ## 4. Problèmes trouvés et corrections
 
-**Textes de la carte en anglais (27/12/2026).** À ta demande, tous les textes gravés sont passés en anglais et la signature au dos a été retirée (il ne reste au dos que les repères + / − et « 18650 » des logements). Les passes de relecture ci-dessus citent encore les anciens noms français.
+**Textes de la carte en anglais (27/12/2026).** Tous les textes gravés sont passés en anglais et la signature au dos a été retirée (il ne reste au dos que les repères + / − et « 18650 » des logements). Les passes de relecture ci-dessous citent encore les anciens noms français.
 
 | Ancien texte | Nouveau texte |
 |---|---|
@@ -63,12 +80,11 @@ Ce qui n'a **pas** pu être vérifié : le comportement réel sous tension (aucu
 
 Inchangés : MicroCoaster, Switch Track v1.0, CHARGE, WIFI, TRAIN, ERR, LEFT, RIGHT, BOOT, RESET, les repères de broches et les noms des points de test. Contrôle refait après la modification : 0 erreur, aucun texte sur une pastille, un cadre ou un autre texte. Seule la couche de marquage a changé : nomenclature et placement des composants identiques.
 
-
 ### Première relecture
 | Problème | Correction |
 |---|---|
 | **Bloquant** : un accu monté à l'envers pouvait être chargé à l'envers | Ajout d'une vérification accu par accu (Q4, Q5, Q6) : la charge n'est autorisée que si les deux sont dans le bon sens |
-| Condensateur C107 non relié (mon erreur) | Relié à la sortie accus du chargeur |
+| Condensateur C107 non relié | Relié à la sortie accus du chargeur |
 | Un accu à l'envers se vidait par les circuits d'équilibrage | R110, R112 passées à 1 kΩ |
 | 8 V sur un fil de capteur remontait dans le 3,3 V | Protections reliées autrement + résistances série plus fortes |
 | Pistes de puissance sur couche fine, vias uniques | Reroutage complet : puissance en 1 mm sur les couches externes, vias doublés |
@@ -114,7 +130,7 @@ Corrections faites à la suite de cette relecture :
 |---|---|---|
 | Résistance de l'alimentation des capteurs (R143) : chaufferait à 160 % de sa limite si un fil de capteur touche la masse | Sérieux | Remplacée par un fusible réarmable 50 mA (même empreinte). Il coupe tout seul et se réarme ; en prime les capteurs reçoivent environ 3,0 V au lieu de 2,85 V |
 | LED blanches et vertes trop faibles et inégales (0,2 à 2 mA) | Mineur | Résistances réduites : ALIM 220 Ω, WIFI / TRAIN / LEFT 100 Ω |
-| Charge bridée à 4,0 V par accu dès 32 °C (réglage de la sonde de température trop étroit) | Mineur | Résistances de la sonde changées (6,8 kΩ / 56 kΩ) : pleine charge jusqu'à 38 °C, arrêt à 52 °C, arrêt sous 0 °C inchangé | *(revenu à 45 °C maxi en sixième passe, voir plus bas)*
+| Charge bridée à 4,0 V par accu dès 32 °C (réglage de la sonde de température trop étroit) | Mineur | Résistances de la sonde changées (6,8 kΩ / 56 kΩ) : pleine charge jusqu'à 38 °C, arrêt à 52 °C, arrêt sous 0 °C inchangé. Revenu à 45 °C au plus en sixième passe |
 | Détecteurs de passage : filtre trop lent (6 ms), deux aimants rapprochés comptés pour un | Mineur | Condensateurs passés de 100 nF à 10 nF (0,5 ms) |
 | Réserve d'énergie du chargeur inférieure à la recommandation | Mineur | Deux condensateurs passés de 10 à 22 µF |
 | Passages étroits (0,4 mm) sur la piste USB | Mineur | Élargis à 0,5–0,8 mm partout où la place existe |
@@ -155,7 +171,7 @@ Aucun problème bloquant. Un point important et des retouches, tous traités :
 | Marquage : cadre passant dans un trou de fixation, textes trop près de leur cadre | Cosmétique | Cadre à coin coupé, textes décalés |
 
 ### Septième passe : nouvelle relecture par 5 relecteurs (26/12/2026)
-Aucun problème bloquant. Deux erreurs introduites par mes propres retouches de la passe précédente ont été trouvées et corrigées :
+Aucun problème bloquant. Deux erreurs introduites par les retouches de la passe précédente ont été trouvées et corrigées :
 
 | Remarque | Gravité | Correction |
 |---|---|---|
@@ -169,7 +185,7 @@ Confirmé par les relecteurs : toutes les liaisons sont faites sur les fichiers 
 
 Laissé tel quel (cosmétique) : quelques lettres du marquage passent sur de petits vias recouverts de vernis et peuvent être légèrement interrompues ; deux traits fins dans le dessin de deux empreintes peuvent ne pas s'imprimer.
 
-**Point qui restait ouvert** : un accu très déchargé à côté d'un accu plein n'était pas vu par le chargeur (il ne mesure que la somme des deux) et aurait été rechargé au courant normal. Tu as choisi d'ajouter une surveillance : c'est la passe suivante.
+**Point qui restait ouvert** : un accu très déchargé à côté d'un accu plein n'était pas vu par le chargeur (il ne mesure que la somme des deux) et aurait été rechargé au courant normal. Le choix a été d'ajouter une surveillance : c'est la passe suivante.
 
 ### Huitième passe : surveillance de chaque accu par l'ESP32 (26/12/2026)
 
@@ -197,14 +213,14 @@ Relecture de cette modification par 4 relecteurs (logique de charge, sécurité 
 
 Vérifié par les relecteurs : les 111 liaisons sont chacune d'un seul tenant sur les fichiers de fabrication, aucun contact entre deux liaisons, aucun bout de piste oublié ; les 6 références touchées sont les bonnes, « Basic » et en stock ; sens du transistor Q7 conforme à sa notice ; la broche d'arrêt du chargeur reçoit 4,2 à 4,6 V (limite 6 V) et l'arrêt est acquis dans tous les états (ESP32 éteint, en redémarrage, en programmation, interrupteur sur OFF).
 
-**Ce que les relecteurs demandent pour le logiciel** (rien à changer sur la carte) : les règles de charge que j'avais notées étaient trop simples. La version corrigée est dans « Ce que le logiciel devra respecter » ci-dessous. Tant que ce programme n'est pas écrit et essayé, **ne pas laisser charger sans surveillance**.
+**Ce que les relecteurs demandent pour le logiciel** (rien à changer sur la carte) : les premières règles de charge étaient trop simples. La version corrigée est dans [Ce que le logiciel doit respecter](#ce-que-le-logiciel-doit-respecter). Sans un programme écrit et essayé sur ces règles, **ne pas laisser charger sans surveillance**.
 
 ### Neuvième passe : relecture de la version corrigée, puis second arrêt de charge (26/12/2026)
 
 **Relecture de la version corrigée par 3 relecteurs** qui ne connaissaient rien des passes précédentes :
 - **Tracé** : aucun problème bloquant ni sérieux. Les 111 liaisons sont chacune d'un seul tenant, aucun contact entre liaisons, aucun bout de piste oublié. Plus aucune paire de pastilles voisines de signaux différents à moins de 0,3 mm (la plus serrée : 0,308 mm).
 - **Fichiers de fabrication** : jugés prêts à envoyer. Mêmes pièces dans tous les fichiers, positions et sens corrects, 57 références « Basic » et 30 « Extended », tout en stock.
-- **Sécurité des accus** : carte sûre à commander. Une recommandation matérielle : ajouter un second moyen, indépendant, d'arrêter la charge. Les règles de charge du logiciel, elles, sont encore à revoir (voir plus bas).
+- **Sécurité des accus** : carte sûre à commander. Une recommandation matérielle : ajouter un second moyen, indépendant, d'arrêter la charge. Les règles de charge du logiciel, elles, gardent deux points ouverts (voir plus bas).
 
 **Second arrêt de charge ajouté** (2 petites pièces déjà dans la nomenclature : transistor Q8 et résistance R147, toujours 87 références). L'ESP32 peut maintenant couper la charge de deux façons indépendantes : par la broche d'arrêt du chargeur (IO17, comme avant) et en faisant croire au chargeur que les accus sont trop chauds (IO2 à 1 = charge suspendue). Si la première commande tombe en panne, la seconde fonctionne encore.
 
@@ -212,11 +228,11 @@ Cet ajout a été relu par 2 relecteurs : aucun problème bloquant, fichiers jug
 
 ### Dixième passe : second arrêt de charge bloqué par défaut (26/12/2026)
 
-Le second arrêt n'agissait que si l'ESP32 était en marche. Tu as choisi de le rendre lui aussi « bloqué par défaut » : 2 pièces ajoutées (transistor Q9, résistance R148), références déjà utilisées sur la carte (toujours 87 lignes de nomenclature).
+Le second arrêt n'agissait que si l'ESP32 était en marche. Il a été rendu lui aussi « bloqué par défaut » : 2 pièces ajoutées (transistor Q9, résistance R148), références déjà utilisées sur la carte (toujours 87 lignes de nomenclature).
 
 Fonctionnement : dès que l'USB est branché, la carte fait croire au chargeur que les accus sont trop chauds, ce qui suspend la charge. L'ESP32 lève ce blocage en mettant IO2 à 1. **Pour charger, il faut donc maintenant IO17 à 1 ET IO2 à 1.** ESP32 éteint, en redémarrage ou en programmation : les deux blocages tiennent.
 
-Ce que tu verras : **USB branché sans autorisation du programme (par exemple interrupteur sur OFF), la LED CHARGE clignote**. Ce n'est pas une panne, cela veut dire « branché, charge non autorisée ». (À confirmer sur la première carte : la notice du chargeur ne dit pas clairement si elle clignote ou reste éteinte dans ce cas.)
+Ce qui se voit : **USB branché sans autorisation du programme (par exemple interrupteur sur OFF), la LED CHARGE clignote**. Ce n'est pas une panne, cela veut dire « branché, charge non autorisée ». (À confirmer sur la première carte : la notice du chargeur ne dit pas clairement si elle clignote ou reste éteinte dans ce cas.)
 
 Relecture par 2 relecteurs :
 
@@ -241,12 +257,15 @@ Ces points ne se règlent pas en déplaçant des pièces : ils tiennent aux comp
 | Pas de petit condensateur supplémentaire en sortie du chargeur | Non ajouté : il faudrait un via dans une pastille. Le gros condensateur est à 0,8 mm de la broche et a maintenant son via de masse | Risque de parasites faible |
 | Passage de 0,4 mm sur 1,3 mm juste derrière la prise USB-C | Imposé par l'écartement des broches de la prise ; doublé par une piste sur l'autre face | Aucun échauffement notable |
 | Sur un port USB d'ordinateur (0,5 A), la charge demande jusqu'à 0,93 A | Choix pour charger en 5–6 h | Utiliser un chargeur USB 2 A |
-| Après coupure pour accus vides, 12 µA continuent d'être tirés | Vient de la sécurité anti-inversion, que je garde | Ne pas laisser des mois une carte « morte » sans recharger |
+| Après coupure pour accus vides, 12 µA continuent d'être tirés | Vient de la sécurité anti-inversion, conservée | Ne pas laisser des mois une carte « morte » sans recharger |
 | Accu monté à l'envers : rien ne casse, mais il se vide lentement | Limite du montage | Regarder les repères + / − avant d'insérer |
 | Après insertion des accus, la carte peut ne pas démarrer | Comportement normal de la puce de protection | Brancher l'USB une fois |
 | Pastilles du fusible F2 un peu longues ; cloisons de vernis fines autour de quelques puces | Empreintes de bibliothèque | Vernis **vert** retenu (27/12/2026). La relecture finale a mesuré dans les fichiers les bandes de vernis entre pastilles : 0,10 mm (chargeur U101, prise USB-C) et 0,12 mm (U4, U9). JLCPCB annonce 0,10 mm minimum en vert et 0,13 mm en noir : le noir a donc été abandonné |
 
-### Ce que le logiciel devra respecter
+### Ce que le logiciel doit respecter
+
+Ces règles sont pour le programme de la carte v1.0. Celui du dépôt (`src/`) tourne sur un ESP32 nu et n'en applique aucune : il ne doit pas être téléversé sur cette carte.
+
 Vérin et entrées :
 - Vérin : IO27 à 1 seulement pendant un mouvement ; IO25 / IO26 en PWM limité à 6 V moyens ; fin de course = courant (IO36) sous 50 mA pendant 50 ms ; durée maximale par mouvement.
 - Ne pas lancer le vérin sur accus sous 7,0 V (mesure IO39), sinon coupure en plein mouvement.
@@ -268,20 +287,25 @@ Charge (**il faut IO17 à 1 ET IO2 à 1 pour charger** ; l'un des deux à 0 = pa
 - Autotest des deux blocages (USB branché, accus non pleins, lecture de IO21 pendant 2 s) : IO17=1 et IO2=0 → le témoin doit clignoter ; IO17=0 et IO2=1 → il doit rester à 1 fixe. Sinon : tout remettre à 0 et allumer LED ERR.
 - Ne pas utiliser IO12.
 
-**Attention : le dernier relecteur juge ces règles encore insuffisantes** sur deux points : le cas où la protection des accus est coupée (les mesures ne sont alors pas fiables, et la correction de 0,8 V peut tromper dans les deux sens) et la « charge douce » par courtes périodes (le chargeur redémarre à plein courant à chaque période). Elles sont donc un point de départ, à réécrire et à essayer sur la carte quand nous écrirons le programme ensemble. Elles ne changent rien à la carte.
+**Deux points restent ouverts**, d'après la dernière relecture :
+
+- **La protection des accus coupée.** Les mesures ne sont alors pas fiables, et la correction de 0,8 V peut tromper dans les deux sens.
+- **La « charge douce » par courtes périodes.** Le chargeur redémarre à plein courant à chaque période.
+
+Ces règles sont donc un point de départ, à concevoir puis à essayer sur une vraie carte. Elles ne changent rien au matériel.
 
 ### Les LED (bord bas de la carte, de gauche à droite)
 | Nom gravé | Couleur | Commandée par | Signification |
 |---|---|---|---|
 | POWER | blanc | le 3,3 V directement | allumée dès que la carte est alimentée |
 | CHARGE | rouge | la puce de charge | allumée = charge en cours ; éteinte = charge finie, pas d'USB ou charge non autorisée ; clignote = charge non autorisée par l'ESP32 (cas normal USB branché, interrupteur sur OFF) ou défaut (accu absent, température, durée dépassée) |
-| WIFI | vert | l'ESP32 (IO22) | à définir dans le logiciel (ex. clignote = recherche, fixe = connecté) |
-| TRAIN | blanc | l'ESP32 (IO23) | à définir (ex. flash à chaque passage détecté) |
+| WIFI | vert | l'ESP32 (IO22) | la liaison : le logiciel décide. Usage prévu : clignote = recherche, fixe = relié |
+| TRAIN | blanc | l'ESP32 (IO23) | le passage d'un train : le logiciel décide. Usage prévu : un éclair à chaque passage |
 | ERR | rouge | l'ESP32 (IO15) | défaut : accu trop bas ou mesure incohérente, défaut vérin |
-| LEFT | vert | l'ESP32 | aiguillage à gauche |
-| RIGHT | jaune | l'ESP32 | aiguillage à droite |
+| LEFT | vert | l'ESP32 (IO13) | aiguillage à gauche |
+| RIGHT | jaune | l'ESP32 (IO33) | aiguillage à droite |
 
-Les cinq LED de l'ESP32 s'allument quand sa broche est à 0 (logique inversée) : c'est à prendre en compte dans le programme.
+Les cinq LED de l'ESP32 s'allument quand sa broche est à 0 (logique inversée).
 
 ## 5. Composants « Extended » (30 types, 3 $ de frais chacun)
 
@@ -289,7 +313,7 @@ Tous sont nécessaires car il n'existe pas d'équivalent « Basic » : les 9 cir
 
 Économie possible : souder soi-même la sonde RT101, le condensateur C109 et les deux supports d'accus (carte montée sur une seule face : −30 à −40 $ environ).
 
-## 6. À regarder dans l'aperçu JLCPCB avant de payer
+## 6. Contrôles avant de payer chez JLCPCB
 
 1. **Quantité** : 5 circuits, **2 assemblés**.
 2. **Assemblage double face** (la sonde RT101 et le condensateur C109 sont dessous), type « Standard ». Finition de surface **ENIG** (dorée). « Confirmer le placement des pièces » sur **Oui**, sans validation automatique.
@@ -299,7 +323,7 @@ Tous sont nécessaires car il n'existe pas d'équivalent « Basic » : les 9 cir
 6. Vernis **vert** (choix du 27/12/2026, voir le tableau « Ce qui reste, et pourquoi ») ; marquage blanc. Si JLCPCB questionne le bouchage des vias, répondre : « plug where possible, tent the others, leave the thermal-pad vias as drawn ».
 7. L'**antenne de l'ESP32 dépasse du bord** de 6 mm : c'est voulu. L'écrire en remarque de commande : « ESP32 antenna overhangs the board edge on purpose ».
 8. Les **supports d'accus sont dessous** ; JLCPCB les soude à la main (pièces traversantes), comme les borniers.
-9. Si JLCPCB signale qu'une référence manque au moment de la commande, ne pas valider un remplacement sans me demander.
+9. Si JLCPCB signale qu'une référence manque au moment de la commande, ne pas valider un remplacement sans relire sa notice : brochage, tensions maximales, boîtier.
 
 ## 7. Coût (5 circuits, 2 assemblés) : devis JLCPCB relevé le 27/12/2026
 
@@ -331,7 +355,7 @@ Résumé : à faire **sans accus et sans vérin** d'abord, avec un multimètre.
 1. Inspection visuelle : pas de pont de soudure, surtout autour de l'USB-C, des supports d'accus et de l'ESP32.
 2. Mesurer à l'ohmmètre entre GND et les points BUS, 3V3, VBAT : pas de court-circuit (plus de quelques centaines d'ohms).
 3. Brancher l'USB-C sur une alimentation limitée si possible (0,5 A). Interrupteur sur ON.
-4. Mesurer : point **USB** ≈ 5 V ; **BUS** ≈ 4,8 à 5 V ; **3V3** = 3,2 à 3,45 V. Si le 3,3 V est faux, débrancher tout de suite.
+4. Mesurer : point **USB** ≈ 5 V ; **BUS** ≈ 4,8 à 5 V ; **3V3** = 3,2 à 3,45 V. Si le 3,3 V est faux, débrancher tout de suite. Un BUS proche de 4,5 V suffit au 3,3 V, mais pas au vérin : le pont en H demande au moins 4,5 V, et le BUS baisse encore pendant un mouvement.
 5. Rien ne doit chauffer au doigt après une minute.
 6. L'ordinateur doit voir un port série (CP2102N). Charger un programme de test dans l'ESP32.
 7. Débrancher. Insérer **les deux accus dans le bon sens** (repères + / − dans les logements), chargés entre 3,6 et 3,9 V (sur accus, la carte ne démarre qu'au-dessus de 6,3 à 7,0 V au total).
@@ -349,12 +373,11 @@ Résumé : à faire **sans accus et sans vérin** d'abord, avec un multimètre.
 - **Détecteurs alimentés en 3 V environ** (2,9 à 3,1 V sous quelques mA) : contact à lame (ILS) ou capteur Hall prévu pour 3 V ; pas de capteur Hall 5 V.
 - **Rangement** : interrupteur sur OFF, les accus fournissent encore 50 à 60 µA (environ 40 mAh par mois). Retirer les accus pour un très long rangement.
 - **Entretoises** : les logements d'accus dépassent de 14,9 mm sous la carte ; prévoir des entretoises plus hautes que logement + accu.
-
 - Accus **sans protection intégrée**, de même modèle et de même charge au départ, chacun à plus de 3,0 V à l'insertion. Un accu descendu sous 2,5 V n'est plus rechargé par la carte (sécurité, décidée par le programme).
 - Vérin : 1,1 A maximum. Sur USB seul, il ne reçoit qu'environ 4,8 V (plus lent).
 - **La charge ne fonctionne qu'interrupteur sur ON**, avec le programme en marche : c'est l'ESP32 qui l'autorise (broches IO17 et IO2) après avoir mesuré chaque accu. USB branché sans cette autorisation, la LED CHARGE clignote. Il la met en pause pendant que le vérin tourne sur USB.
 - Charge autorisée entre 2 et 45 °C (mesurés près des accus) ; courant réduit sous 8 °C, charge limitée à 4,0 V par accu au-dessus de 33 °C.
-- Un fil de capteur supporte une erreur de branchement jusqu'à 8,4 V sans dégât, mais ne branche jamais le vérin sur ces borniers.
+- Un fil de capteur supporte une erreur de branchement jusqu'à 8,4 V sans dégât, mais le vérin ne doit jamais être branché sur ces borniers.
 - Capteurs de passage : interrupteur à lame souple « ILS », ou capteur à effet Hall acceptant 2,7 V à sortie collecteur ouvert (par exemple DRV5013, DRV5023, DRV5032). Les modèles courants « 3144 » / KY-003 (4,5 V mini) ne fonctionneront pas. Ils reçoivent environ 2,9 V, 60 mA au total au maximum.
 - Consommation à l'arrêt (interrupteur sur OFF) : environ 50 à 70 µA (les mesures des accus ajoutent 9 µA) ; pour un stockage de plusieurs mois, retirer les accus ou les recharger tous les 6 mois.
 - Demander si possible un nettoyage de la carte après soudure (résidus de flux).

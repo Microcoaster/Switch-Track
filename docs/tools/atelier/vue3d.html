@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>MicroCoaster Switch Track, control board v1.0</title>
+<!-- Page fabriquée par docs/tools/atelier/vue3d.py à partir de docs/tools/atelier/vue3d.html. -->
+<style>
+:root{--fond:#e9eaec;--voile:#e9eaecd9;--texte:#1f2328;--doux:#59616b;--panneau:#ffffffeb;--bord:#cdd1d6;--survol:#eef0f2;--actif:#1f2328;--sur-actif:#ffffff;--trait:#434a53;--point:#ffffff;--rond:#1f2328;--halo:#ffffff}
+@media (prefers-color-scheme:dark){:root{--fond:#24272b;--voile:#24272bd9;--texte:#eceef0;--doux:#aab1b9;--panneau:#17191ceb;--bord:#43484f;--survol:#2b2f34;--actif:#eceef0;--sur-actif:#17191c;--trait:#c3c9d0;--point:#ffffff;--rond:#17191c;--halo:#17191c}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fond);color:var(--texte);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:2px solid var(--trait);outline-offset:-4px}
+#haut{position:fixed;left:12px;top:10px;padding:6px 8px;border-radius:8px;background:var(--voile);max-width:min(480px,calc(100vw - 130px));pointer-events:none}
+h1{margin:0;font-size:17px;font-weight:650;line-height:1.3}
+#haut p{margin:3px 0 0;font-size:13px;color:var(--doux)}
+.groupe{display:flex;border:1px solid var(--bord);border-radius:8px;background:var(--panneau);overflow:hidden}
+button{font:inherit;font-size:13px;color:inherit;background:none;border:0;border-left:1px solid var(--bord);padding:0 13px;height:36px;white-space:nowrap;cursor:pointer}
+button:first-child{border-left:0}
+button:hover{background:var(--survol)}
+button[aria-pressed=true]{background:var(--actif);color:var(--sur-actif)}
+button:focus-visible{outline:2px solid var(--trait);outline-offset:-3px}
+#langue{position:fixed;right:20px;top:16px}
+#bas{position:fixed;left:0;right:0;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:9px;padding:0 12px;pointer-events:none}
+#boutons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#boutons .groupe{pointer-events:auto}
+#aide{margin:0;padding:2px 8px;border-radius:6px;background:var(--voile);font-size:12px;color:var(--doux);text-align:center}
+#reperes,#traits{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#traits{filter:drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1px var(--halo))}
+#traits line{stroke:var(--trait);stroke-width:1}
+#traits circle{fill:var(--point);stroke:var(--rond);stroke-width:1.5}
+.repere{position:absolute;left:0;top:0;padding:2px 8px;font-size:12.5px;line-height:18px;white-space:nowrap;border:1px solid var(--bord);border-radius:6px;background:var(--panneau);visibility:hidden}
+#attente{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--fond);color:var(--doux)}
+@media (max-width:640px){
+  #haut{left:6px;top:6px}h1{font-size:15px}#haut p{font-size:12px}#langue{right:12px;top:12px}
+  .repere{font-size:11.5px;padding:1px 6px}
+  #bas{bottom:12px;padding:0 8px}#boutons{gap:8px}button{height:40px;padding:0 10px;font-size:12.5px}
+}
+@media (max-height:460px){#aide,#etat{display:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" role="img"></canvas>
+<svg id="traits" aria-hidden="true"></svg>
+<div id="reperes"></div>
+<div id="haut"><h1 data-t="titre"></h1><p data-t="faits"></p><p id="etat" data-t="etat"></p></div>
+<div id="langue" class="groupe" role="group" aria-label="Language / Langue"><button data-langue="en" lang="en" title="English">EN</button><button data-langue="fr" lang="fr" title="Français">FR</button></div>
+<div id="bas">
+  <div id="boutons">
+    <div class="groupe" id="vues" role="group"><button data-vue="ensemble"></button><button data-vue="dessus"></button><button data-vue="dessous"></button><button data-vue="prises"></button></div>
+    <div class="groupe" id="options" role="group"><button data-option="reperes"></button><button data-option="accus"></button><button data-option="rotation"></button></div>
+  </div>
+  <p id="aide"></p>
+</div>
+<div id="attente">Loading the 3D model / Chargement du modèle 3D</div>
+<script type="text/plain" id="geometrie">{{GEOMETRIE}}</script>
+<script type="text/plain" id="cuivre-dessus">{{DESSUS}}</script>
+<script type="text/plain" id="cuivre-dessous">{{DESSOUS}}</script>
+<script>
+const MODELE = {{MODELE}};
+const TEXTES = {
+  en: { titre: 'MicroCoaster Switch Track, control board v1.0', faits: '100 × 60 mm, 4 copper layers, 189 components', etat: 'View of the design: this board has not been manufactured yet.',
+    ensemble: 'Overview', dessus: 'Top', dessous: 'Bottom', prises: 'Connectors', reperes: 'Labels', accus: 'Cells', rotation: 'Rotate', vues: 'Views', options: 'Display',
+    souris: 'Drag to rotate, scroll to zoom, right-drag to move. Zoom in to see more labels.', doigts: 'One finger rotates, two fingers zoom and move. Zoom in to see more labels.', scene: 'Interactive 3D view of the board. Arrow keys rotate, plus and minus zoom.' },
+  fr: { titre: 'MicroCoaster Switch Track, carte de commande v1.0', faits: '100 × 60 mm, 4 couches de cuivre, 189 composants', etat: 'Vue de la conception : cette carte n’a pas encore été fabriquée.',
+    ensemble: 'Ensemble', dessus: 'Dessus', dessous: 'Dessous', prises: 'Prises', reperes: 'Repères', accus: 'Accus', rotation: 'Rotation', vues: 'Vues', options: 'Affichage',
+    souris: 'Glisser pour tourner, molette pour zoomer, clic droit pour déplacer. Zoomer montre plus de repères.', doigts: 'Un doigt tourne, deux doigts zooment et déplacent. Zoomer montre plus de repères.', scene: 'Vue 3D interactive de la carte. Les flèches tournent, plus et moins zooment.' },
+};
+// Les repères, du plus important au moins important : quand la place manque, les derniers se cachent.
+// [anglais, français, x, y, z, face : 1 dessus, -1 dessous], en mm, dans le repère des fichiers de fabrication.
+const REPERES = [
+  ['ACTUATOR terminal', 'Bornier ACTUATOR (vérin)', 85.5, 55.8, 10, 1], ['SENSOR 1 and SENSOR 2 inputs', 'Entrées SENSOR 1 et SENSOR 2', 64.2, 56.2, 8.5, 1], ['USB-C port', 'Prise USB-C', 31.5, 57, 3.3, 1], ['BUTTONS connector', 'Prise BUTTONS (boutons externes)', 45.5, 56.4, 7, 1],
+  ['ESP32-WROOM-32E module', 'Module ESP32-WROOM-32E', 10, 30, 3.2, 1], ['Motor driver DRV8876', 'Pilote moteur DRV8876', 84.6, 43.6, 1.2, 1],
+  ['ON / OFF switch', 'Interrupteur ON / OFF', 59.5, 4.5, 5.6, 1], ['Track switch button', 'Bouton d’aiguillage', 69.3, 4.5, 5, 1], ['Status LEDs', 'Voyants d’état', 39.4, 4.6, 1, 1],
+  ['2S charger BQ25886', 'Chargeur 2S BQ25886', 14.2, 51.5, 1, 1], ['USB-UART bridge CP2102N', 'Pont USB-UART CP2102N', 32.5, 43.9, .9, 1], ['3.3 V regulator TPS62130', 'Régulateur 3,3 V TPS62130', 17.3, 8, .8, 1],
+  ['Power source selector TPS2121', 'Sélecteur de source TPS2121', 51, 26.5, .8, 1], ['BOOT and RESET', 'BOOT et RESET', 64.8, 21, 1.6, 1], ['470 µF capacitor', 'Condensateur 470 µF', 80.3, 32, 10.05, 1],
+  ['Cell protection HY2120', 'Protection des accus HY2120', 37.6, 15.7, 1.4, 1], ['Fuse F2', 'Fusible F2', 23.7, 27.4, 2.7, 1], ['Antenna, past the board edge', 'Antenne, hors de la carte', -3.5, 30, .9, 1],
+  ['Cell 1 balancer', 'Équilibrage de l’accu 1', 78.5, 24.2, 1.4, 1], ['Cell 2 balancer', 'Équilibrage de l’accu 2', 78.5, 14, 1.4, 1],
+  ['18650 cell 1', 'Accu 18650 n° 1', 60.85, 41.6, -21.6, -1, 'accus'], ['18650 cell 2', 'Accu 18650 n° 2', 60.85, 17.5, -21.6, -1, 'accus'], ['Temperature probe', 'Sonde de température', 60, 29.55, -2.3, -1], ['Holder of cell 1', 'Support de l’accu 1', 98.6, 49.75, -16.8, -1], ['Holder of cell 2', 'Support de l’accu 2', 98.6, 9.35, -16.8, -1],
+];
+
+const $ = id => document.getElementById(id), cv = $('scene'), gl = cv.getContext('webgl2', { antialias: true, alpha: true });
+const octets = id => Uint8Array.from(atob($(id).textContent.trim()), c => c.charCodeAt(0));
+let langue = /^#(en|fr)$/.test(location.hash) ? location.hash.slice(1) : (navigator.language || 'en').startsWith('fr') ? 'fr' : 'en';
+const montre = { reperes: true, accus: true, rotation: false };
+
+// ───────────── les nuanceurs ─────────────
+const POINT = `#version 300 es
+uniform mat4 uVue; uniform vec3 uPoint; void main(){ gl_Position = uVue * vec4(uPoint, 1.); gl_PointSize = 3.; }`;
+const SOMMETS = `#version 300 es
+in vec3 aP; in vec3 aN; uniform mat4 uVue; uniform mat4 uOmbre[2]; uniform vec3 uOrigine; uniform float uPas; out vec3 vP; out vec3 vN; out vec3 vS[2];
+void main(){ vP = aP * uPas + uOrigine; vN = aN; for (int i = 0; i < 2; i++) vS[i] = (uOmbre[i] * vec4(vP, 1.)).xyz * .5 + .5; gl_Position = uVue * vec4(vP, 1.); }`;
+// Un studio clair, le même au-dessus et au-dessous de la carte : une lampe de chaque côté, avec son ombre, et un ciel de plafonniers.
+const COULEUR = `#version 300 es
+precision highp float; precision highp sampler2DShadow;
+in vec3 vP; in vec3 vN; in vec3 vS[2]; uniform vec3 uCouleur, uOeil, uLampe; uniform float uMetal, uRugosite; uniform bool uCircuit; uniform sampler2D uDessus, uDessous; uniform sampler2DShadow uO0, uO1; out vec4 o;
+vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
+float ciel(vec3 d, float r){ float z = abs(d.z), e = mix(.04, .5, r); float c = mix(.3, .95, smoothstep(.0, .9, z));
+  c += .9 * smoothstep(.34 + e, .34 - e, abs(d.x + .35)) * smoothstep(.3 - e, .3 + e, z); c += .35 * smoothstep(.2 + e, .2 - e, abs(d.y - .72)); return c; }
+float ombre(sampler2DShadow t, vec3 s){ float a = 0.; vec2 p = 1.4 / vec2(textureSize(t, 0)); for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) a += texture(t, vec3(s.xy + vec2(i, j) * p, s.z - .0016)); return a / 25.; }
+void main(){
+  vec3 v = normalize(uOeil - vP), n = normalize(vN); if (dot(n, v) < 0.) n = -n;
+  vec3 c = uCouleur; float m = uMetal, r = uRugosite;
+  if (uCircuit) {
+    if (abs(n.z) < .7) { c = lin(vec3(.60, .585, .42)); m = 0.; r = .8; }
+    else { vec2 uv = (vP.xy + .254) / vec2(100.508, 60.508); vec2 k = n.z > 0. ? texture(uDessus, uv).rg : texture(uDessous, uv).rg;
+      c = mix(lin(vec3(.045, .20, .125)), lin(vec3(.06, .335, .195)), k.r); c = mix(c, mix(lin(vec3(.43, .42, .31)), lin(vec3(.85, .70, .37)), k.r), k.g); m = k.r * k.g; r = mix(.42, .34, m); }
+  }
+  vec3 f0 = mix(vec3(uCircuit ? .018 : .035), c, m), l = vec3(uLampe.xy, uLampe.z * sign(n.z + 1e-4)); float nv = max(dot(n, v), 1e-3), somme = 0., reflet = 0., a2 = max(r * r * r * r, .004);
+  for (int i = 0; i < 2; i++) {                                       // la lampe du dessus, puis celle du dessous
+    vec3 L = normalize(vec3(uLampe.xy, i == 0 ? uLampe.z : -uLampe.z)), h = normalize(L + v); float nl = dot(n, L); if (nl <= 0.) continue;
+    float s = i == 0 ? ombre(uO0, vS[0]) : ombre(uO1, vS[1]), nh = max(dot(n, h), 0.), q = nh * nh * (a2 - 1.) + 1.;
+    somme += nl * s; reflet += nl * s * min(a2 / (3.1416 * q * q) * .25 / max(nl * nv, .08), 6.);
+  }
+  float fr = pow(1. - nv, 5.); vec3 f = f0 + (max(vec3((1. - r) * .7), f0) - f0) * fr;
+  float doux = mix(.52, .74, abs(n.z));
+  vec3 x = c * (1. - m) * (doux * .78 + somme * .62) + f * (ciel(reflect(-v, n), r) * mix(1., .8, r) + reflet * .9);
+  x = mix(x, .72 + .28 * (1. - exp(-(x - .72) / .28)), step(.72, x));
+  o = vec4(pow(x, vec3(1. / 2.2)), 1.);
+}`;
+const NOIR = `#version 300 es
+precision highp float; void main(){}`;
+function programme(s, f) {
+  const p = gl.createProgram();
+  for (const [t, code] of [[gl.VERTEX_SHADER, s], [gl.FRAGMENT_SHADER, f]]) { const n = gl.createShader(t); gl.shaderSource(n, code); gl.compileShader(n); if (!gl.getShaderParameter(n, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(n)); gl.attachShader(p, n); }
+  gl.bindAttribLocation(p, 0, 'aP'); gl.bindAttribLocation(p, 1, 'aN'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const vus = {}; return { p, u: n => vus[n] ??= gl.getUniformLocation(p, n) };
+}
+
+// ───────────── un peu d'algèbre ─────────────
+const moins = (a, b) => a.map((x, i) => x - b[i]), scal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unite = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+const fois = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+const regarde = (e, c, haut) => { const z = unite(moins(e, c)), x = unite(croix(haut, z)), y = croix(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -scal(x, e), -scal(y, e), -scal(z, e), 1]; };
+const perspective = (f, a, n, l) => { const t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (l + n) / (n - l), -1, 0, 0, 2 * l * n / (n - l), 0]; };
+
+// ───────────── la caméra ─────────────
+const CENTRE = [47, 30, -4], VUES = { ensemble: [-1.95, .8, 186], dessus: [-Math.PI / 2, 1.5607, 178], dessous: [-1.2, -.95, 190], prises: [1.42, .6, 180] }, borne = (x, a, b) => Math.max(a, Math.min(b, x));
+let [az, el, dist] = VUES.ensemble, cible = [...CENTRE], trajet = null, oeil = [0, 0, 0], P = null, refaire = true, ombres = true;
+// une fenêtre étroite recule la caméra : la carte y tient toujours en largeur
+const recul = () => Math.max(1, 1.55 * cv.clientHeight / cv.clientWidth);
+function camera() {
+  const d = dist * recul(), c = Math.cos(el), s = Math.sin(el); oeil = [cible[0] + d * c * Math.cos(az), cible[1] + d * c * Math.sin(az), cible[2] + d * s];
+  P = fois(perspective(.52, cv.width / cv.height, d * .05, d * 4), regarde(oeil, cible, Math.abs(s) > .9995 ? [-Math.cos(az) * Math.sign(s), -Math.sin(az) * Math.sign(s), 0] : [0, 0, 1]));
+}
+function va(nom) {
+  let [a, e, d] = VUES[nom]; while (a - az > Math.PI) a -= 2 * Math.PI; while (a - az < -Math.PI) a += 2 * Math.PI;
+  trajet = { t: performance.now(), de: [az, el, dist, ...cible], a: [a, e, d, ...CENTRE], duree: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 650 }; anime();
+}
+
+// ───────────── les repères ─────────────
+const etiquettes = REPERES.map(() => { const d = document.createElement('div'); d.className = 'repere'; $('reperes').append(d); return { d, l: 0, h: 0, place: null, cache: true }; });
+const SENS = [[0, -1], [.75, -1], [-.75, -1], [1, -.35], [-1, -.35], [1, .5], [-1, .5], [0, 1], [.75, 1], [-.75, 1]], ESSAIS = [16, 34, 58, 86, 118, 156].flatMap(r => SENS.map(([x, y]) => [x * r, y * r, Math.sign(x), y]));
+const touche = (a, b, m = 0) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
+const cote = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+const croise = ([a, b], [c, d]) => cote(a, b, c) * cote(a, b, d) < 0 && cote(c, d, a) * cote(c, d, b) < 0;
+// le contour de la carte à l'écran : un repère se pose de préférence à côté, pas dessus
+const enveloppe = q => { q.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const demi = l => { const h = []; for (const p of l) { while (h.length > 1 && cote(h.at(-2), h.at(-1), p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }; return [...demi(q), ...demi(q.toReversed())]; };
+const dedans = (p, h) => h.every((a, i) => cote(a, h[(i + 1) % h.length], p) >= 0);
+const barre = (t, r) => [[[r[0], r[1]], [r[2], r[3]]], [[r[0], r[3]], [r[2], r[1]]]].some(s => croise(t, s));
+let occupe = [];
+function mesure() {
+  for (const e of etiquettes) { e.l = e.d.offsetWidth; e.h = e.d.offsetHeight; e.place = null; }
+  occupe = ['haut', 'langue', 'vues', 'options', 'aide'].map(i => $(i).getBoundingClientRect()).filter(r => r.width).map(r => [r.left - 6, r.top - 6, r.right + 6, r.bottom + 6]);
+}
+// chaque repère essaie sa place d'avant, puis les autres ; il se cache s'il en gêne un plus important
+function reperes() {
+  const L = cv.clientWidth, H = cv.clientHeight, face = oeil[2] > -.8 ? 1 : -1, boites = [], traits = [], points = [], voulus = [];
+  const ecran = (x, y, z) => { const w = P[3] * x + P[7] * y + P[11] * z + P[15]; return w > 0 && [((P[0] * x + P[4] * y + P[8] * z + P[12]) / w * .5 + .5) * L, (.5 - (P[1] * x + P[5] * y + P[9] * z + P[13]) / w * .5) * H]; };
+  const coins = [-7, 100].flatMap(x => [0, 61].flatMap(y => [face > 0 ? 6 : 0, face > 0 ? 0 : -20].map(z => ecran(x, y, z)))).filter(Boolean), contour = enveloppe(coins), dessus = L >= 700 || dist < 130;
+  REPERES.forEach((r, i) => {
+    const [, , x, y, z, f, avec] = r, p = ecran(x, y, z); etiquettes[i].vu = false;
+    if (!montre.reperes || f !== face || (avec && !montre[avec]) || etiquettes[i].cache || !p) return;
+    if (p[0] > 4 && p[0] < L - 4 && p[1] > 4 && p[1] < H - 4 && !occupe.some(o => touche([...p, ...p], o))) voulus.push([i, p]);
+  });
+  let svg = '';
+  for (const [i, p] of voulus) {
+    const e = etiquettes[i], bon = (q, dehors) => {
+      const x = p[0] + q[0] + (q[2] - 1) * e.l / 2, y = p[1] + q[1] + (q[3] < -.4 ? -e.h : q[3] < .4 ? -e.h / 2 : 0), b = [x, y, x + e.l, y + e.h];
+      const t = [p, [borne(p[0], b[0], b[2]), borne(p[1], b[1], b[3])]];
+      if (b[0] < 8 || b[1] < 8 || b[2] > L - 8 || b[3] > H - 8 || touche(b, [p[0] - 5, p[1] - 5, p[0] + 5, p[1] + 5])) return false;
+      if (dehors && [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]], [x + e.l / 2, y + e.h / 2]].some(c => dedans(c, contour))) return false;
+      if (occupe.some(o => touche(b, o)) || boites.some(o => touche(b, o, 5) || barre(t, o)) || traits.some(o => croise(t, o) || barre(o, b)) || points.some(o => touche(b, [o[0] - 5, o[1] - 5, o[0] + 5, o[1] + 5]))) return false;
+      boites.push(b); traits.push(t); points.push(p); e.place = q; e.vu = true; e.d.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+      svg += `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${t[1][0].toFixed(1)}" y2="${t[1][1].toFixed(1)}"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`; return true;
+    };
+    const essais = e.place ? [e.place, ...ESSAIS] : ESSAIS; if (!essais.some(q => bon(q, true)) && !(dessus && essais.some(q => bon(q, false)))) e.place = null;
+  }
+  $('traits').innerHTML = svg; for (const e of etiquettes) e.d.style.visibility = e.vu ? 'visible' : 'hidden';
+}
+
+// ───────────── les textes et les boutons ─────────────
+function ecrit() {
+  const t = TEXTES[langue]; document.documentElement.lang = langue; document.title = t.titre;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t];
+  for (const b of document.querySelectorAll('[data-vue]')) b.textContent = t[b.dataset.vue];
+  for (const b of document.querySelectorAll('[data-option]')) { b.textContent = t[b.dataset.option]; b.setAttribute('aria-pressed', montre[b.dataset.option]); }
+  for (const b of document.querySelectorAll('[data-langue]')) b.setAttribute('aria-pressed', b.dataset.langue === langue);
+  $('vues').setAttribute('aria-label', t.vues); $('options').setAttribute('aria-label', t.options); cv.setAttribute('aria-label', t.scene);
+  $('aide').textContent = matchMedia('(pointer:coarse)').matches ? t.doigts : t.souris;
+  etiquettes.forEach((e, i) => { e.d.textContent = REPERES[i][langue === 'fr' ? 1 : 0]; }); mesure(); refaire = true;
+}
+
+async function demarre() {
+  if (!gl) throw new Error('WebGL 2 is not available in this browser. / WebGL 2 n’est pas disponible dans ce navigateur.');
+  const flux = new Blob([octets('geometrie')]).stream().pipeThrough(new DecompressionStream('deflate-raw')), bin = await new Response(flux).arrayBuffer(); $('geometrie').remove();
+  const groupes = MODELE.groupes.map(g => {
+    const vao = gl.createVertexArray(), met = (cible, donnees) => { gl.bindBuffer(cible, gl.createBuffer()); gl.bufferData(cible, donnees, gl.STATIC_DRAW); }; gl.bindVertexArray(vao);
+    met(gl.ARRAY_BUFFER, new Uint16Array(bin, g.p, g.v * 3)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, false, 0, 0);
+    met(gl.ARRAY_BUFFER, new Int8Array(bin, g.n, g.v * 4)); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 4, 0);
+    met(gl.ELEMENT_ARRAY_BUFFER, new (g.long ? Uint32Array : Uint16Array)(bin, g.i, g.t)); return { ...g, vao };
+  });
+  gl.bindVertexArray(null);
+  const fin = gl.getExtension('EXT_texture_filter_anisotropic');
+  for (const [k, n] of ['cuivre-dessus', 'cuivre-dessous'].entries()) {
+    const im = await createImageBitmap(new Blob([octets(n)], { type: 'image/png' }), { imageOrientation: 'flipY', colorSpaceConversion: 'none' }); $(n).remove();
+    gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const s of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, s, gl.CLAMP_TO_EDGE);
+    if (fin) gl.texParameterf(gl.TEXTURE_2D, fin.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(fin.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  }
+  const peint = programme(SOMMETS, COULEUR), sombre = programme(SOMMETS, NOIR), LAMPE = unite([-.42, -.5, .95]), COTE = Math.min(3072, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  // les deux ombres : une vue sans perspective depuis chaque lampe
+  const cartes = [1, -1].map((s, k) => {
+    const l = [LAMPE[0], LAMPE[1], LAMPE[2] * s], c = [47, 30, -4], R = 66, vue = regarde(c.map((x, i) => x + l[i] * 120), c, [0, 1, 0]), m = fois([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / 90, 0, 0, 0, -120 / 90, 1], vue);
+    gl.activeTexture(gl.TEXTURE2 + k); const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, COTE, COTE);
+    for (const [q, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, q, v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); return { m, f };
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.enable(gl.DEPTH_TEST);
+  for (const q of [sombre, peint]) { gl.useProgram(q.p); gl.uniform3fv(q.u('uOrigine'), MODELE.origine); gl.uniform1f(q.u('uPas'), MODELE.pas); }
+  gl.uniform3fv(peint.u('uLampe'), LAMPE); ['uDessus', 'uDessous', 'uO0', 'uO1'].forEach((n, i) => gl.uniform1i(peint.u(n), i)); cartes.forEach((c, i) => gl.uniformMatrix4fv(peint.u(`uOmbre[${i}]`), false, c.m));
+  // un repère dont le point est caché par une pièce ne s'affiche pas : la carte graphique le dit, une image plus tard
+  const sonde = programme(POINT, `#version 300 es\nprecision highp float; out vec4 o; void main(){ o = vec4(0.); }`), questions = REPERES.map(() => gl.createQuery()), vide = gl.createVertexArray(); let attend = false;
+  const interroge = () => {
+    if (attend) return; attend = true; const suite = []; gl.useProgram(sonde.p); gl.bindVertexArray(vide); gl.uniformMatrix4fv(sonde.u('uVue'), false, P); gl.colorMask(false, false, false, false); gl.depthMask(false);
+    REPERES.forEach((r, i) => { const v = unite(moins(oeil, r.slice(2, 5))); gl.uniform3fv(sonde.u('uPoint'), v.map((x, k) => r[k + 2] + x * .6)); gl.beginQuery(gl.ANY_SAMPLES_PASSED, questions[i]); gl.drawArrays(gl.POINTS, 0, 1); gl.endQuery(gl.ANY_SAMPLES_PASSED); suite.push(i); });
+    gl.colorMask(true, true, true, true); gl.depthMask(true); gl.flush();
+    const lit = () => {
+      if (suite.some(i => !gl.getQueryParameter(questions[i], gl.QUERY_RESULT_AVAILABLE))) return requestAnimationFrame(lit);
+      attend = false; let change = false; for (const i of suite) { const c = !gl.getQueryParameter(questions[i], gl.QUERY_RESULT); if (c !== etiquettes[i].cache) { etiquettes[i].cache = c; change = true; } } if (change) anime();
+    };
+    requestAnimationFrame(lit);
+  };
+  const passe = regle => { for (const g of groupes) { if (g.accus && !montre.accus) continue; regle?.(g); gl.bindVertexArray(g.vao); gl.drawElements(gl.TRIANGLES, g.t, g.long ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); } };
+
+  dessine = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2), l = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (cv.width !== l || cv.height !== h) { cv.width = l; cv.height = h; }
+    if (ombres) {
+      gl.useProgram(sombre.p); gl.viewport(0, 0, COTE, COTE);
+      for (const c of cartes) { gl.bindFramebuffer(gl.FRAMEBUFFER, c.f); gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(sombre.u('uVue'), false, c.m); passe(); }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); ombres = false;
+    }
+    camera(); gl.useProgram(peint.p); gl.viewport(0, 0, l, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(peint.u('uVue'), false, P); gl.uniform3fv(peint.u('uOeil'), oeil);
+    passe(g => { gl.uniform3fv(peint.u('uCouleur'), g.couleur); gl.uniform1f(peint.u('uMetal'), g.metal); gl.uniform1f(peint.u('uRugosite'), g.rugosite); gl.uniform1i(peint.u('uCircuit'), g.circuit || 0); });
+    if (montre.reperes) interroge(); reperes();
+  };
+}
+
+// ───────────── le mouvement ─────────────
+let dessine = null, prevu = 0, avant = 0;
+function anime() { refaire = true; if (!prevu) prevu = requestAnimationFrame(image); }
+function image(t) {
+  prevu = 0; if (!dessine) return;
+  if (trajet) { const k = borne((t - trajet.t) / trajet.duree, 0, 1), s = k * k * (3 - 2 * k), v = trajet.de.map((x, i) => x + (trajet.a[i] - x) * s); [az, el, dist] = v; cible = v.slice(3); if (k >= 1) trajet = null; refaire = true; }
+  if (montre.rotation && !doigts.size && !trajet) { az += Math.min(t - avant, 50) * .00025; refaire = true; }
+  avant = t; if (refaire) { refaire = false; dessine(); }
+  if (trajet || montre.rotation) prevu = requestAnimationFrame(image);
+}
+const doigts = new Map(); let deplace = false;
+const glisse = (dx, dy) => { const k = dist * recul() * .53 / cv.clientHeight, d = [-Math.sin(az), Math.cos(az), 0], h = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)]; cible = cible.map((x, i) => borne(x - d[i] * dx * k + h[i] * dy * k, CENTRE[i] - 70, CENTRE[i] + 70)); };
+const zoome = k => { dist = borne(dist * k, 28, 420); trajet = null; anime(); };
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]); deplace = e.button > 0 || e.shiftKey; trajet = null; });
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { doigts.delete(e.pointerId); anime(); });
+cv.addEventListener('pointermove', e => {
+  const de = doigts.get(e.pointerId); if (!de) return; const a = [e.clientX, e.clientY], dx = a[0] - de[0], dy = a[1] - de[1];
+  if (doigts.size === 2) { const autre = [...doigts].find(([i]) => i !== e.pointerId)[1], ecart = p => Math.hypot(p[0] - autre[0], p[1] - autre[1]); zoome(ecart(de) / Math.max(ecart(a), 1)); glisse(dx / 2, dy / 2); }
+  else if (deplace) glisse(dx, dy); else { az -= dx * .006; el = borne(el + dy * .006, -1.5607, 1.5607); }
+  doigts.set(e.pointerId, a); anime();
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); zoome(Math.exp(borne(e.deltaY * (e.deltaMode ? 30 : 1), -200, 200) * .0011)); }, { passive: false });
+cv.addEventListener('keydown', e => {
+  const f = { ArrowLeft: [-.08, 0], ArrowRight: [.08, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key], z = { '+': .9, '=': .9, '-': 1.11 }[e.key];
+  if (f) { az += f[0]; el = borne(el + f[1], -1.5607, 1.5607); trajet = null; anime(); } else if (z) zoome(z); else return; e.preventDefault();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const { vue, option, langue: l } = b.dataset;
+  if (vue) va(vue); if (option) { montre[option] = !montre[option]; if (option === 'accus') ombres = true; b.setAttribute('aria-pressed', montre[option]); } if (l) { langue = l; ecrit(); } anime();
+});
+addEventListener('resize', () => { mesure(); anime(); });
+ecrit(); demarre().then(() => { $('attente').remove(); anime(); }, e => { $('attente').textContent = e.message; });
+</script>
+</body>
+</html>

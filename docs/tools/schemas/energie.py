@@ -33,8 +33,8 @@ def dessin(s):
     accu = s.boite(24, 77, 222, 152)
     chargeur = s.boite(24, CHARGE - 34, 222, 68, t("Chargeur", "Charger"),
                        ["`BQ25886` · `U101`", t("prend 0,93 A max à l’USB", "draws 0.93 A max from USB")])
-    fusible = s.boite(328, ACCU - 34, 110, 68, t("Fusible", "eFuse"),
-                      [t("électronique", "electronic fuse"), "`TPS2595` · `U7`"])
+    fusible = s.boite(322, ACCU - 34, 122, 68, t("Fusible", "eFuse"),
+                      [t("électronique", "electronic fuse"), "`TPS259571` · `U7`"])
     choix = s.boite(498, 1, 112, ACCU + 33, t("Sélecteur", "Selector"),
                     [t("USB en priorité", "USB first"), "`TPS2121` · `U3`"])
     pont = s.boite(700, USB - 26, 114, 52, t("Pont en H", "H-bridge"), ["`DRV8876` · `U10`"])
@@ -61,9 +61,9 @@ def dessin(s):
     s.lien([usb.d(), choix.g(USB)], "puissance")
     s.texte((246 + 489) / 2, USB - 8, "5 V", ancre="m")
     s.lien([accu.d(ACCU), fusible.g()], "puissance")
-    s.texte((246 + 319) / 2, ACCU - 8, t("6,0 à 8,4 V", "6.0 to 8.4 V"), ancre="m")
+    s.texte((246 + 322) / 2, ACCU - 8, t("6,0 à 8,4 V", "6.0 to 8.4 V"), ancre="m")
     s.lien([fusible.d(), choix.g(ACCU)], "puissance")
-    s.texte((438 + 489) / 2, ACCU - 8, "2 A max", ancre="m")
+    s.texte((444 + 496) / 2, ACCU - 8, "2 A max", ancre="m")
     XB = 674
     s.lien([choix.d(BUS), (XB, BUS)], "puissance", fleche=None)
     s.texte((610 + XB - 4) / 2, BUS - 8, t("2,2 A max", "2.2 A max"), ancre="m")

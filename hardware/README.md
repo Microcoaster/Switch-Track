@@ -1,28 +1,69 @@
-# Switch Track v1.0 – fichiers de la carte
+# La carte Switch Track v1.0
 
-Tout ce qu'il faut pour comprendre, faire fabriquer ou modifier la carte de commande d'aiguillage.
-Présentation de la carte, schémas animés et vues 3D : le [README du dépôt](../README.md).
+Tout ce qu'il faut pour comprendre, faire fabriquer, vérifier ou modifier la carte de commande d'aiguillage : 100 × 60 mm, 4 couches, 189 composants.
 
-*English: everything needed to understand, manufacture or modify the track switch control board. Animated overview, board tour and 3D view at the address above. The manual exists in English; the design report and the test sheet are in French.*
+*In English: everything needed to understand, manufacture, check or modify the track switch control board. The [technical manual](Manual_SwitchTrack_v1.0_EN.pdf) is in English; the design report and the test sheet are in French.*
 
-| Fichier | Contenu |
+> [!IMPORTANT]
+> **Cette carte n'a jamais été fabriquée.** Son schéma et son tracé sont contrôlés par logiciel et relus, pas essayés. Toutes les valeurs de ce dossier sont des valeurs de conception.
+
+## Ce que contient ce dossier
+
+| Pour | Fichier | Contenu |
+|---|---|---|
+| **Comprendre** | [Manuel_SwitchTrack_v1.0.pdf](Manuel_SwitchTrack_v1.0.pdf) | Le manuel technique, 25 pages. [En anglais](Manual_SwitchTrack_v1.0_EN.pdf). |
+| | [schema/](schema/) | Le schéma électrique, en PDF et en images : 2 pages. |
+| | [vue3d/](vue3d/) | La carte en 3D, à ouvrir dans un navigateur. |
+| | [RAPPORT_SwitchTrack_v1.0.md](RAPPORT_SwitchTrack_v1.0.md) | Le rapport de conception : chaque choix, chaque défaut trouvé et sa correction. |
+| **Fabriquer** | [fabrication_v1/](fabrication_v1/) | Les fichiers à envoyer au fabricant, détaillés plus bas. |
+| **Vérifier** | [FICHE_TESTS_SwitchTrack_v1.0.md](FICHE_TESTS_SwitchTrack_v1.0.md) | La mise en service d'une carte neuve, pas à pas. |
+| | [tests/](tests/) | Le programme de test, à charger pendant la mise en service. |
+| **Modifier** | [easyeda/](easyeda/) | Le projet EasyEDA Pro : schéma et tracé. |
+
+## Faire fabriquer la carte
+
+Les fichiers sont prêts pour JLCPCB.
+
+| Fichier de `fabrication_v1/` | Ce qu'il contient |
 |---|---|
-| [Manuel_SwitchTrack_v1.0.pdf](Manuel_SwitchTrack_v1.0.pdf) | Manuel technique, 25 pages |
-| [Manual_SwitchTrack_v1.0_EN.pdf](Manual_SwitchTrack_v1.0_EN.pdf) | Technical manual, 25 pages |
-| [schema/](schema/) | Schéma électrique en PDF et en images (2 pages) |
-| [fabrication_v1/](fabrication_v1/) | Gerber, nomenclature (BOM), placement (CPL), liste des liaisons, plans d'assemblage |
-| [easyeda/](easyeda/) | Projet EasyEDA Pro : schéma et circuit |
-| [tests/](tests/) | Programme de test de la carte, pour la mise en service |
-| [RAPPORT_SwitchTrack_v1.0.md](RAPPORT_SwitchTrack_v1.0.md) | Rapport de conception : ce qui a été trouvé, corrigé, vérifié |
-| [FICHE_TESTS_SwitchTrack_v1.0.md](FICHE_TESTS_SwitchTrack_v1.0.md) | Procédure de réception, pas à pas |
+| `Gerber_SwitchTrack_v1.0.zip` | Le circuit imprimé : couches et perçages. |
+| `BOM_SwitchTrack_v1.0.csv` | La liste des 189 composants, 87 références, avec leurs numéros LCSC. |
+| `CPL_SwitchTrack_v1.0.csv` | La position et le sens de chaque composant. |
+| `PCB_SwitchTrack_v1.0.pdf` | Les plans de placement et de perçage, et la nomenclature. |
+| `Netlist_SwitchTrack_v1.0.net` | La liste des liaisons, pour contrôle. |
+
+1. Déposer le Gerber et choisir : **4 couches**, 1,6 mm, vernis **vert**, finition **ENIG**.
+2. Demander l'assemblage **« Standard », sur les deux faces**. L'assemblage « Économique » ne pose pas l'ESP32.
+3. Déposer la nomenclature (BOM), puis le fichier de placement (CPL).
+4. Mettre **« Confirmer le placement des pièces » sur Oui**, sans validation automatique.
+5. Ajouter cette remarque : *ESP32 antenna overhangs the board edge on purpose*. L'antenne dépasse de 6 mm ; c'est voulu.
+6. Avant de payer, contrôler le sens des pièces sur l'image de placement, avec la [liste du rapport](RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb).
+
+Le vert n'est pas un choix de couleur : les bandes de vernis les plus fines font 0,10 mm, et JLCPCB en demande 0,13 mm en noir.
+
+Autre chemin, plus court : ouvrir le projet dans EasyEDA Pro et choisir « Commander PCB/SMT chez JLCPCB ». L'éditeur envoie lui-même ces trois fichiers.
+
+Devis relevé le 27 décembre 2026 pour 5 circuits, dont 2 assemblés : 283,02 € hors port. Les prix et le stock changent.
+
+Les deux accus 18650 ne sont pas fournis. Il en faut deux du même modèle, **sans protection intégrée**.
 
 ## À savoir avant de s'en servir
 
-- **Aucune carte n'a encore été fabriquée.** Le schéma et le circuit ont été contrôlés et relus, pas essayés. Suivre la fiche de tests à la première mise sous tension.
-- La carte contient **deux accus au lithium**. Sans logiciel qui surveille chaque accu, elle ne les charge pas : c'est voulu.
-- **Le firmware de cette carte n'est pas encore écrit.** L'ancien programme (v2.0.0), fait pour le montage précédent (pont DRV8871, GPIO 21, 22, 2 et 4), a été retiré du dépôt : il ne doit pas être téléversé sur cette carte, où IO2 est l'une des deux autorisations de charge. Seul le [programme de test](tests/) lui est destiné. Les exigences du futur firmware sont dans le manuel, section 11.
+- **Suivre la fiche de tests à la première mise sous tension.** Elle commence sans accus et sans vérin.
+- **La charge est bloquée par défaut.** La carte ne charge ses accus que si un programme l'autorise par deux commandes à la fois, IO17 et IO2.
+- **Un seul programme est fait pour cette carte : le [programme de test](tests/).** Il ne surveille pas la charge dans la durée. Le programme définitif de la carte n'existe pas ; le manuel, section 11, dit ce qu'il devra respecter.
+
+> [!CAUTION]
+> **Ne pas téléverser le programme du dépôt (`src/`) sur cette carte.** Il est fait pour un ESP32 nu, où trois broches allument de simples voyants. Sur la carte, les mêmes broches commandent autre chose :
+>
+> | Broche | ESP32 nu | Carte v1.0 | Ce que le programme y ferait |
+> |---|---|---|---|
+> | IO2 | LED bleue | Seconde autorisation de charge | Relié au serveur, il la laisse à 1 : l'un des deux verrous de charge est levé. |
+> | IO26 | Voyant `LEFT` | Entrée 2 du pont du vérin | Il la met à 1, table à gauche. |
+> | IO27 | Voyant `RIGHT` | Réveil du pont du vérin | Il la met à 1, table à droite. |
+>
+> Pendant un arrêt d'urgence, il fait clignoter IO26 et IO27 **ensemble** : le pont serait réveillé et le vérin alimenté par à-coups, sans la limite de 6 V.
 
 ## Licence
 
-Les fichiers de ce dossier `hardware/` sont du matériel libre, sous licence **CERN-OHL-S v2** (texte dans [LICENSE](LICENSE)).
-Cette licence ne couvre que ce dossier : le logiciel du dépôt garde sa propre licence, décrite dans le fichier `LICENCE` à la racine. Le nom et le logo MicroCoaster ne sont pas couverts.
+Ce dossier est du matériel libre, sous licence **CERN-OHL-S v2** : [LICENSE](LICENSE). Elle ne couvre que `hardware/`. Le reste du dépôt suit le fichier [LICENCE](../LICENCE) de la racine. Le nom et le logo MicroCoaster ne sont pas couverts.

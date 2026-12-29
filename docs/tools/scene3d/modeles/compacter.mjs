@@ -37,7 +37,8 @@ const FAMILLES = {
   'Base': () => (centre.z > 60 ? 'voies_fixes' : 'socle'),
   'Switch-Trackstep': () => 'table',
   'Catwalkstep': () => 'passerelle',
-  'LA-T8-6-30-3085-32STEP': noms => (noms.some(n => n.startsWith('Part5^LA')) ? null : noms.some(n => /^Part4\^LA.*_1$/.test(n)) ? 'tige' : 'verin'),
+  // l'export contient la tige du vérin deux fois, sortie (Part4…_1) et rentrée (Part4) : seule la première est gardée, elle glisse avec la table
+  'LA-T8-6-30-3085-32STEP': noms => (noms.some(n => n.startsWith('Part5^LA')) ? null : noms.some(n => /^Part4\^LA.*_1$/.test(n)) ? 'tige' : noms.some(n => n.startsWith('Part4^LA')) ? null : 'verin'),
   'SLS_Supportsstep': () => (centre.x > 225 ? 'pieds_droite' : 'pieds_gauche'),
   'SLS_Jointsstep': () => (centre.x > 225 ? 'pieds_droite' : 'pieds_gauche'),
   'Ext': () => (centre.x > 225 ? 'pieds_droite' : 'pieds_gauche'),

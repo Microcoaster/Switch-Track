@@ -1,129 +1,158 @@
-# Banc d'essai
+# Le serveur
 
-Un petit programme pour PC qui remplace le serveur le temps des essais. Il fait deux choses :
+Un programme Node.js qui relie les modules aux pages, sur un ordinateur de la maison.
 
-- il reçoit et distribue les messages des modules (serveur MQTT, port 1883) ;
-- il affiche une page où l'on voit chaque module en direct et où on le commande.
+- Il reçoit et distribue les messages des modules : c'est le serveur MQTT.
+- Il sert les pages de conduite à cet ordinateur.
+- Il propose aux modules le programme compilé ici.
 
-À n'utiliser que sur le réseau de la maison : voir « Ce qui est protégé » plus bas.
+Il n'est fait que pour le réseau de la maison : voir [Ce qui est protégé](#ce-qui-est-protégé).
 
-## Le lancer
+| Page | Adresse | Rôle |
+|---|---|---|
+| **Le poste** | `/poste/` | La page de conduite actuelle. Voir [tools/poste](../poste/README.md). |
+| **Les boîtiers** | `/poste/boitiers.html` | Un boîtier d'opérateur par module. |
+| **Le banc** | `/` | La page technique : chaque message, chaque réglage, les mises à jour. |
+| **L'ancien pupitre** | `/pupitre/` | La première page de conduite. Voir [tools/pupitre](../pupitre/README.md). |
 
-Il faut [Node.js](https://nodejs.org) 22.19 ou plus récent. Dans ce dossier, une seule fois :
+## Démarrer
 
-```
+Il faut [Node.js](https://nodejs.org) 22.19 ou plus récent. Une seule fois, dans ce dossier :
+
+```sh
 npm ci --ignore-scripts
 ```
 
-Puis, à chaque essai :
+Puis, à chaque fois :
 
-```
+```sh
 npm start
 ```
 
-Le programme affiche l'adresse de la page (`http://localhost:8080`) et **l'adresse à donner au module**.
+Le programme affiche l'adresse de la page (`http://localhost:8080`) et l'adresse à donner au module.
 
-## Sans ESP32
+## Sans matériel
 
-Dans une deuxième fenêtre :
+Dans un second terminal, dans ce dossier :
 
-```
+```sh
 npm run faux-module
 ```
 
-Un module `MC-ST-FA0001` apparaît (son code : `12345678`) sur la page. Un train y passe toutes les 20 secondes : pendant 2 secondes, il refuse de changer de voie.
+Un module `MC-ST-FA0001` apparaît, code `12345678`. Un train y passe toutes les 20 secondes ; pendant 2 secondes, il refuse de changer de voie. Il reste en manuel et ne déroule pas de séquence.
 
-## Avec un ESP32
+| Variable | Par défaut | Rôle |
+|---|---|---|
+| `MODULE_ID` | `MC-ST-FA0001` | Son identifiant. Un autre, et un second module apparaît. |
+| `MODULE_CODE` | `12345678` | Son code d'appairage. |
+| `MODULE_HW` | `pc` | `devkit` : il accepte « Simuler un passage ». |
+| `TRAINS` | | `0` : aucun train ne passe seul. |
+| `TRAIN_MS` | `20000` | L'écart entre deux trains. |
+| `HOTE`, `MQTT_PORT` | `127.0.0.1`, `1883` | Le serveur à rejoindre. |
 
-1. Téléverser le programme du dépôt (`pio run -t upload`, ou le bouton « Upload » de PlatformIO dans VS Code).
-2. Sur la page du banc, ouverte dans Chrome ou Edge sur un PC qui a le Bluetooth, cliquer sur **« Ajouter un module »** et choisir « Switch Track XXXX » (XXXX : la fin de son identifiant, celle de `MC-ST-…XXXX`).
-3. Taper le code à huit chiffres du module. Tant qu'il n'a pas d'étiquette, il l'affiche au démarrage sur le port série (`pio device monitor`).
-4. Choisir son Wi-Fi dans la liste et donner son mot de passe.
-5. Le module apparaît sur la page. La LED bleue reste allumée.
+## Avec un ESP32 nu
 
-Aucune adresse à taper : la page donne elle-même celle du PC au module.
+1. Téléverser le programme du dépôt, depuis sa racine : `pio run -t upload`.
+2. Lire le code à huit chiffres du module sur le port série, au démarrage : `pio device monitor`.
+3. Ouvrir la page dans Chrome ou Edge, sur un ordinateur qui a le Bluetooth, et choisir **Ajouter un module**.
+4. Choisir « Switch Track XXXX » (la fin de son identifiant), puis taper le code, choisir le Wi-Fi et donner son mot de passe.
+
+> [!CAUTION]
+> Ce programme est fait pour un ESP32 nu. Ne pas le téléverser sur la carte Switch Track v1.0 : il y commanderait la charge des accus et le vérin sans le savoir. Voir [hardware](../../hardware/README.md#à-savoir-avant-de-sen-servir).
 
 Sur l'ESP32 :
 
 | Élément | Rôle |
 |---|---|
-| Bouton `BOOT` | Appui court : change de voie. 5 à 10 secondes : rallume le Bluetooth 2 minutes, pour changer de Wi-Fi. 10 secondes : efface les réglages. |
-| LED bleue | Clignote lentement : attend ses réglages. Clignote vite : Wi-Fi ou serveur absent. Fixe : relié. |
-| Broche `14` reliée à `GND` | Le détecteur 1 voit le train. |
-| Broche `5` reliée à `GND` | Le détecteur 2 voit le train. |
-| Bouton `BOOT`, 2 à 5 secondes | Arrêt d'urgence enclenché : le réarme, rien d'autre. Sinon « la voie est libre » : rend la main après un blocage. |
-| Broches `26` et `27` | Voyants `LEFT` et `RIGHT`, si l'on branche deux LED (facultatif). |
+| Bouton `BOOT` | Court : change de voie. De 2 à 5 s : réarme après un arrêt, sinon déclare la voie libre. De 5 à 10 s : rallume le Bluetooth 2 minutes. 10 s : efface tout. |
+| LED bleue (IO2) | Clignote lentement : attend sa mise en route. Clignote vite : Wi-Fi ou serveur absent. Fixe : relié. |
+| IO14 reliée à `GND` | Le détecteur 1 voit le train. |
+| IO5 reliée à `GND` | Le détecteur 2 voit le train. |
+| IO26 et IO27 | Voyants `LEFT` et `RIGHT`, si l'on y branche deux LED. |
 
-## Essais automatiques
+## Mettre à jour un module
 
-Ces essais envoient aussi des ordres que les pages n'ont pas le droit d'envoyer. Il faut donc lancer le banc **en mode essais**, à la place de `npm start` :
+Le serveur propose le programme compilé sur cet ordinateur (`pio run`). Quand sa version diffère de celle d'un module, les pages offrent de l'installer. Le module télécharge, vérifie, redémarre, puis confirme ; s'il n'y arrive pas, il revient seul à l'ancien. Le détail est dans [le protocole](../../docs/protocole.md#les-mises-à-jour).
 
-```
-npm run start:essais
-```
+## Les modules retenus
 
-Puis, module en ligne, dans une deuxième fenêtre :
+Le serveur retient 200 modules au plus. Il en accepte trois nouveaux d'un coup, puis un toutes les 20 secondes ; un module refusé pour cela réessaie tout seul.
 
-```
-node essais.js MC-ST-XXXXXX
-```
+Un module **hors ligne** se retire sans son code, depuis les pages. Rien n'est effacé dans le module : s'il revient, il est accepté comme un nouveau. C'est aussi ce qu'il faut faire quand toute la mémoire d'un module a été effacée, puisque son code a changé.
 
-Le programme envoie des ordres au module et vérifie chaque réponse : messages, réglages, redémarrage, séquences, second détecteur, et les vraies broches des détecteurs (la broche se met elle-même à la masse, sans fil). Ajouter `maj` pour essayer aussi la mise à jour à distance, ou `entretien` pour le bouton, le Bluetooth et le Wi-Fi : cette partie demande le code du module dans la variable d'environnement `CODE`. Le détail de ce qui est couvert est dans [`docs/essais.md`](../../docs/essais.md).
+Certains modules retenus n'apparaissent sur aucune page. La liste complète est à `http://localhost:8080/module/connus`. Pour en retirer un, sur cet ordinateur :
 
-## Wi-Fi et module
-
-Sur la carte du module, « Wi-Fi et module » permet de lui donner un autre Wi-Fi (il revient seul à l'ancien si le nouveau ne marche pas) et de l'oublier. Les deux demandent le code à huit chiffres du module : le banc le vérifie, mais ne le donne plus.
-
-## Modules retenus
-
-Le banc retient 200 modules au plus, et n'accepte que trois modules jamais vus d'un coup, puis un toutes les 20 secondes. Un module refusé pour cela réessaie tout seul.
-
-Un module **hors ligne** se retire du banc sans son code : sur sa carte, « Supprimer de la page ». Rien n'est effacé dans le module ; s'il revient, il est accepté comme un nouveau. À faire aussi pour un module qui a vraiment changé de code (mémoire entièrement effacée) : le banc le refuse tant que l'ancien code est retenu.
-
-Certains modules retenus n'ont pas de carte : absents depuis le lancement du banc, ou inventés par un curieux du réseau. La liste complète est à `http://localhost:8080/module/connus`. Pour en retirer un, sur ce PC (Git Bash) :
-
-```
+```sh
 curl -H "Content-Type: application/json" -d '{"id":"MC-ST-XXXXXX"}' http://localhost:8080/module/retirer
 ```
 
-Un module en ligne est refusé (`en_ligne`) : passer par « Oublier ce module », avec son code. Les deux adresses ne répondent qu'à ce PC.
+Un module en ligne est refusé (`en_ligne`) : il faut alors l'oublier, avec son code.
 
-## Ce qui est protégé
-
-- **Les pages ne sont servies qu'à ce PC.** Un autre site ouvert dans le navigateur ne peut ni les lire, ni les afficher dans un cadre, ni envoyer d'ordre.
-- **Les pages ne peuvent demander que des ordres simples** (voie, arrêt, réglages). Wi-Fi, oubli et mise à jour ont leurs propres contrôles.
-- **Un module est reconnu à son code.** À sa première visite, le banc en retient une empreinte dans `donnees.json` (sur ce PC, ignoré par git) ; ensuite, personne ne peut se faire passer pour lui sans ce code. Dix codes faux, d'où qu'ils viennent, et ce module n'est plus accepté pendant 5 minutes que depuis son adresse habituelle. Un module n'écrit que sur ses propres sujets, et personne sur le réseau ne peut envoyer d'ordre.
-- **Une demande tordue n'arrête plus le banc**, et l'arrêt d'urgence n'est jamais freiné.
-
-Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code du module y passe en clair, et le premier qui se présente avec un identifiant inconnu est cru sur parole. Il n'y a pas de comptes : qui utilise ce PC commande tout.
+## Les réglages du serveur
 
 | Variable | Par défaut | Rôle |
 |---|---|---|
 | `MQTT_PORT` | `1883` | Port des modules, ouvert au réseau. |
 | `WEB_PORT` | `8080` | Port des pages, fermé au réseau. |
 | `FIRMWARE_PORT` | `WEB_PORT` + 1 | Port des mises à jour, ouvert au réseau. Il ne sert que `/firmware.bin`. |
-| `MC_BIND` | ce PC seulement | Adresse où servir les pages. `0.0.0.0` les ouvre à tout le réseau (tablette, téléphone), **sans mot de passe**. |
-| `MC_HOTES` | | Autres noms acceptés pour ce PC, séparés par des virgules. |
-| `MC_BANC` | | `1` : mode essais (`npm run start:essais`). Un compte `banc`, depuis ce PC seulement, envoie n'importe quel ordre. À ne pas laisser en service. |
-| `MC_BANC_PASSE` | `banc` | Mot de passe de ce compte. |
-| `MC_DONNEES`, `MC_FIRMWARE` | | Autre emplacement pour `donnees.json` et pour le programme proposé. |
+| `MC_BIND` | cet ordinateur seulement | Adresse où servir les pages. `0.0.0.0` les ouvre à tout le réseau, **sans mot de passe**. |
+| `MC_HOTES` | | Autres noms acceptés pour cet ordinateur, séparés par des virgules. |
+| `MC_DONNEES` | `donnees.json` | Où garder les noms et les empreintes des codes. |
+| `MC_FIRMWARE` | le programme compilé | Un autre programme à proposer. |
+| `MC_BANC` | | `1` : [mode essais](#essayer-un-esp32). |
+| `MC_BANC_PASSE` | `banc` | Le mot de passe du compte d'essai. |
 
-Essais de sécurité, sans matériel et sans déranger un banc déjà ouvert (environ une minute) :
+## Les essais
 
-```
+### Essayer le serveur
+
+Sans matériel, et sans déranger un serveur déjà ouvert. Environ une minute :
+
+```sh
 npm run securite
 ```
 
-## Types de circuit
+### Essayer un ESP32
 
-Sur la carte du module, « Type de circuit » ouvre les réglages : manuel, ou automatique avec le nombre de passages avant et après le changement de voie. La page dit en clair ce que le module fera. Avec un ESP32 nu, le bouton « Simuler un passage » remplace le détecteur. Le faux module, lui, reste en manuel.
+Ces essais envoient des ordres que les pages n'ont pas le droit d'envoyer. Le serveur doit donc être lancé en mode essais, à la place de `npm start` :
 
-## Mettre à jour un module
+```sh
+npm run start:essais
+```
 
-Le banc propose aux modules le programme compilé sur ce PC (`pio run`). Quand sa version diffère de celle d'un module, un bouton « Installer » apparaît sur sa carte. Le module télécharge, vérifie, redémarre, puis confirme la nouvelle version ; s'il n'y arrive pas, il revient seul à l'ancienne.
+Module en ligne, dans un second terminal :
 
-Les messages échangés sont décrits dans [docs/protocole.md](../../docs/protocole.md).
+```sh
+node essais.js MC-ST-XXXXXX
+```
 
-## Le pupitre
+Le programme envoie des ordres et vérifie chaque réponse : messages, réglages, redémarrage, séquences, second détecteur, arrêt d'urgence. Il actionne aussi les vraies broches des détecteurs, sans fil. Deux parties se demandent par leur nom, à la suite de l'identifiant :
 
-Le même serveur sert aussi le pupitre du module, avec sa maquette 3D en direct : `http://localhost:8080/pupitre/`. Voir `tools/pupitre/README.md`.
+- `maj` : installe par le réseau le programme compilé ici ;
+- `entretien` : le bouton, le Bluetooth et le Wi-Fi. Cette partie demande le code du module dans la variable `CODE`.
+
+> [!NOTE]
+> La dernière vérification de `maj`, « version confirmée », peut échouer alors que la mise à jour a réussi. Quand un module publie `status` puis `update_done` d'un seul trait, la bibliothèque MQTT du serveur ne transmet pas toujours le premier aux autres abonnés MQTT. Les pages, elles, reçoivent les deux.
+
+Ce qui est couvert, et ce qui ne l'est pas : [docs/essais.md](../../docs/essais.md).
+
+## Ce qui est protégé
+
+- **Les pages ne sont servies qu'à cet ordinateur.** Un autre site ouvert dans le navigateur ne peut ni les lire, ni les afficher dans un cadre, ni envoyer d'ordre.
+- **Les pages ne demandent que des ordres simples** : voie, arrêt, réglages. Wi-Fi, oubli et mise à jour ont leurs propres contrôles.
+- **Un module est reconnu à son code.** Le serveur en retient une empreinte à la première visite, puis l'exige. Le code tapé dans une page est vérifié, jamais renvoyé.
+- **Un module n'écrit que sur ses propres sujets**, et personne sur le réseau ne peut envoyer d'ordre.
+- **L'arrêt d'urgence n'est jamais freiné.**
+
+Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code y passe en clair, et le premier qui se présente avec un identifiant inconnu est cru. Il n'y a pas de comptes. La liste complète est dans [les limites du protocole](../../docs/protocole.md#les-limites).
+
+## Les fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `serveur.js` | Le serveur : messages, pages, mises à jour. |
+| `gardes.js` | Ce qui est permis : identifiants, ordres, réglages, cadence. |
+| `donnees.js` | Ce qui est retenu : noms et empreintes des codes. |
+| `page.html`, `page.js` | La page du banc. |
+| `faux-module.js` | Un module simulé. |
+| `securite.js`, `essais.js` | Les essais du serveur, les essais d'un ESP32. |

@@ -18,9 +18,34 @@ Il faut Python 3.10 ou plus, Pillow (`pip install pillow`), et Edge ou Chrome. R
 
 | Fichier produit | Où il sert |
 |---|---|
-| `docs/schemas/<nom>.png` | français, thème clair |
-| `docs/schemas/<nom>-dark.png` | français, thème sombre |
-| `docs/en/schemas/<nom>.png` et `<nom>-dark.png` | anglais |
+| `docs/img/schemas/<nom>.png` | français, thème clair |
+| `docs/img/schemas/<nom>-dark.png` | français, thème sombre |
+| `docs/en/img/schemas/<nom>.png` et `<nom>-dark.png` | anglais |
+
+| Schéma | Ce qu'il montre | Ce qu'il relit à chaque rendu |
+|---|---|---|
+| `reperes` | où est chaque fonction sur la carte | placement, sérigraphie |
+| `ports` | les cinq prises, broche par broche | placement, netlist |
+| `cotes` | la carte et ses dimensions | contour, perçages, placement, sérigraphie |
+| `couches` | les quatre couches de cuivre | `sources/cuivre-*.png`, perçages |
+| `brochage` | les 38 pastilles de l'ESP32 | netlist, programme de test |
+| `energie` | le chemin de l'énergie | rien : valeurs écrites, source en tête du fichier |
+| `charge` | le déroulement d'une charge | rien : valeurs écrites, source en tête du fichier |
+| `mouvement` | la table sur `LEFT` et sur `RIGHT` | `tools/pupitre/geometrie.js` et `maquette.js` |
+
+Un schéma est refusé quand ce qu'il écrit n'est plus ce que disent ces fichiers.
+
+## Les fonds tirés de la carte
+
+`sources/` contient les images posées dans les schémas et ce qui lit les fichiers de fabrication. Elles ne changent que si la carte change :
+
+    python docs/tools/schemas/sources/refaire.py
+
+| Fichier | Ce que c'est |
+|---|---|
+| `cuivre-1.png` à `cuivre-4.png` | le cuivre de chaque couche, tiré des Gerber, trous percés (`refaire.py cuivre`, demande `pygerber`) |
+| `carte-dessus.png`, `carte-prises.png` | la carte en 3D, vue sans perspective (`refaire.py carte`, passe par `../atelier/photos.py`) |
+| `fabrication.py` | contour, perçages, placement, netlist et sérigraphie de `hardware/fabrication_v1`, en millimètres |
 
 ## Ajouter un schéma
 
@@ -53,12 +78,12 @@ Les unités sont des pixels à l'écran. La feuille fait 1012 de large, la colon
 | `legende(x, y, [(couleur, texte, tirets)])` | une ligne de légende |
 | `texte(x, y, mot, taille, couleur, gras, mono, ancre)`, `lignes(...)` | du texte ; `ancre` vaut `g`, `m` ou `d` |
 | `filet(x1, y1, x2, y2)`, `aplat(x, y, l, h, couleur, force)` | un trait fin, un fond plein |
-| `image(clair, x, y, l, h, sombre)` | une image déjà faite, une par thème au besoin |
+| `image(clair, x, y, l, h, sombre)` | une image déjà faite, une par thème au besoin : un chemin, ou une image Pillow, alors réduite à sa taille exacte |
 | `brut(svg)` | du SVG libre, avec `var(--puissance)` et les autres couleurs |
 
 ## Les règles
 
-Le texte a trois tailles : 14 pour un titre, 12 pour le reste, 10 seulement s'il n'y a pas la place. Les traits font 2 pour une liaison et 1 pour un filet ou un bord. Pas de titre ni de numéro de figure dans l'image : ils vont dans la légende, sous elle.
+Le texte a deux tailles : 14 pour un titre, 12 pour le reste. Les traits font 2 pour une liaison et 1 pour un filet ou un bord. Pas de titre ni de numéro de figure dans l'image : ils vont dans la légende, sous elle.
 
 | Couleur | Clair | Sombre | Sens |
 |---|---|---|---|
@@ -89,13 +114,13 @@ Le SVG passé à `brut()` échappe à ces contrôles, sauf ses textes. Le regard
 
 ```html
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/schemas/energie-dark.png">
-  <img src="docs/schemas/energie.png" alt="Ce que montre le schéma, en une ou deux phrases." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/energie-dark.png">
+  <img src="docs/img/schemas/energie.png" alt="Ce que montre le schéma, en une ou deux phrases." width="100%">
 </picture>
-<p align="center"><em>Figure 1. Le chemin de l'énergie.</em></p>
+<p align="center"><em>Le chemin de l'énergie.</em></p>
 ```
 
-Dans `README.en.md`, les deux chemins commencent par `docs/en/schemas/`.
+Dans `README.en.md`, les deux chemins commencent par `docs/en/img/schemas/`.
 
 - Garder une ligne vide avant `<picture>` et après `</p>`, et aucune ligne vide entre les deux.
 - Dans la légende, le Markdown n'est pas lu : écrire `<code>IO17</code>`, pas des accents graves.

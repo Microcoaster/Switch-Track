@@ -1,41 +1,37 @@
-# Pupitre du Switch Track
+# L'ancien pupitre
 
-La page de conduite des modules : leur maquette 3D en direct, et les commandes.
+La première page de conduite, avec l'aiguillage en 3D. Elle marche toujours, mais les nouvelles fonctions vont dans [le poste](../poste/README.md), la page actuelle.
 
-```
+Ce dossier reste utile : le poste s'en sert pour sa vue 3D, l'ajout d'un module, ses polices et son logo.
+
+## Ouvrir
+
+```sh
 cd tools/banc
-npm install
-node serveur.js
+npm ci --ignore-scripts   # la première fois
+npm start
 ```
 
-Puis ouvrir `http://localhost:8080/pupitre/`. Le pupitre passe par le serveur du banc d'essai (`tools/banc`), qui lui transmet l'état des modules et envoie ses ordres. Il ne décide rien : un voyant change quand le module confirme, jamais au clic.
-
-Un onglet caché se débranche du serveur et reprend l'état du moment quand on y revient : un navigateur n'ouvre que six liaisons vers le même serveur, et l'arrêt d'urgence doit toujours en trouver une libre. L'arrêt est envoyé même si la page croit le serveur perdu.
+Puis <http://localhost:8080/pupitre/>. Le serveur est décrit dans [tools/banc](../banc/README.md).
 
 ## Ce qu'on y voit
 
 - **Modules** : tous les modules, chacun avec son image, son état et ses deux voies. « Tout arrêter » enclenche l'arrêt d'urgence de tous les modules en ligne.
-- **Le pupitre d'un module**, sur un seul écran :
-  - le module vu de dessus, en 3D : la table coulisse quand il change de voie, la voie ouverte s'éclaire, le détecteur s'allume au passage d'un train ;
-  - les commandes : `LEFT`, `RIGHT`, sélecteur `MANU` / `AUTO`, `VOIE LIBRE`, arrêt d'urgence. L'arrêt part dès l'appui. Réarmer et libérer la voie se maintiennent une seconde. Arrêt enclenché, seuls le sélecteur et le réarmement répondent ;
-  - les réglages : place du second détecteur, séquence automatique. Rien ne part avant « Appliquer » ;
-  - le test, avec un ESP32 nu seulement : simuler un passage, ou toute la séquence.
-- **Ajouter un module** : appairage en Bluetooth, avec Chrome ou Edge. Le mot de passe du Wi-Fi n'est ni gardé ni affiché.
+- **Le pupitre d'un module**, sur un seul écran : la vue de dessus en 3D, où la table coulisse quand le module change de voie ; les commandes `LEFT`, `RIGHT`, `MANU` / `AUTO`, `VOIE LIBRE` et l'arrêt d'urgence ; les réglages du second détecteur et de la séquence ; un essai, avec un ESP32 nu seulement.
+- **Ajouter un module** : la mise en route par Bluetooth, dans Chrome ou Edge. Le mot de passe du Wi-Fi n'est ni gardé ni affiché.
 
-La page marche aussi sur téléphone et au clavier.
+Un voyant change quand le module confirme, jamais au clic. Un onglet caché se débranche du serveur, pour toujours laisser une liaison libre à l'arrêt d'urgence, et reprend l'état du moment quand on y revient.
 
-## Fichiers
+## Les fichiers
 
-| Fichier | Rôle |
-| --- | --- |
-| `index.html` | La structure des trois pages. |
-| `style.css` | Les couleurs, les boutons, la mise en page. |
-| `app.js` | L'état des modules, les ordres, les réglages, la navigation. |
-| `ajouter.js` | L'appairage en Bluetooth. |
-| `scene.js` | La vue 3D : lumière, caméra, état en direct. |
-| `maquette.js` | La maquette du module, commune au pupitre et aux images du dépôt. |
-| `geometrie.js` | Le cadrage et la position des voies, communs à la 3D et à la page. |
-| `images/` | Le module en images : tuiles, et vue de secours sans la 3D. |
-| `polices/` | Instrument Sans, Bricolage Grotesque, JetBrains Mono (licence OFL). |
+| Fichier | Rôle | Sert aussi au poste |
+|---|---|---|
+| `index.html`, `style.css`, `app.js` | La page, ses couleurs, ses ordres et sa navigation. | |
+| `ajouter.js` | L'appairage en Bluetooth. | oui |
+| `scene.js` | La vue 3D en direct : lumière, caméra, mouvement. | oui |
+| `maquette.js` | La maquette du module. Les images 3D du dépôt en viennent aussi. | oui |
+| `geometrie.js` | Le cadrage et la position des voies. | oui |
+| `images/` | Les images fixes du module. | |
+| `polices/`, `microcoaster_blanc.svg` | Instrument Sans, Bricolage Grotesque et JetBrains Mono (licence OFL) ; le logo. | oui |
 
-Les modèles 3D sont dans `docs/tools/scene3d/modeles/`, que le serveur donne à l'adresse `/modeles/`. Sans eux, le pupitre montre une image fixe.
+Les modèles 3D sont dans `docs/tools/scene3d/modeles/`. Le serveur les donne à l'adresse `/modeles/`. S'ils manquent, le pupitre montre une image fixe.

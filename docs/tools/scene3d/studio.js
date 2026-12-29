@@ -15,6 +15,9 @@ import { habille } from './matieres.js';
 export const FOND = '#e9eaec';
 const EPAULE = .72;                                             // la courbe est droite jusque-là, puis s'arrondit : aucun blanc brûlé
 
+// ces boulons et ces vis vont avec leur pièce : cachés ou écartés avec elle, sauf réglage à leur nom
+const SUIT = { boulons_gauche: 'pieds_gauche', boulons_droite: 'pieds_droite', vis_support: 'support' };
+
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, frac = x => x - Math.floor(x);
 const V = a => new T.Vector3(...a);
 
@@ -97,6 +100,8 @@ export class Studio {
   etat({ decor = 'module', table = 0, train = null, cache = [], ecarte = {}, voyants, brille = [1.6, .5, 5] }) {
     const sans = new Set(cache); if (decor === 'module') sans.add('circuit');
     for (const n of [...sans, ...Object.keys(ecarte)]) if (!this.pieces[n] && n !== 'accus') throw new Error(`pièce inconnue : ${n}. Les pièces : ${Object.keys(this.pieces).join(', ')}, accus`);
+    ecarte = { ...ecarte };
+    for (const [n, avec] of Object.entries(SUIT)) { if (sans.has(avec)) sans.add(n); if (ecarte[avec]) ecarte[n] ||= ecarte[avec]; }
     for (const [n, g] of Object.entries(this.pieces)) { g.visible = !sans.has(n); g.position.copy(this.origines[n]); if (ecarte[n]) g.position.add(V(ecarte[n])); }
     this.maquette.pieces.carte.getObjectByName('accus').visible = !sans.has('accus');
     this.maquette.table(table);

@@ -56,6 +56,18 @@ async function module(glb) {
   return { familles, encres, axe };
 }
 
+// Sort d'une famille les triangles dont le centre répond à `dedans` : ils forment une pièce à part.
+function separe(g, dedans) {
+  const sortis = new T.Group();
+  for (const o of [...g.children]) {
+    const p = o.geometry.attributes.position, ix = o.geometry.index.array, reste = [], part = [];
+    for (let i = 0; i < ix.length; i += 3) { const c = k => (p.getComponent(ix[i], k) + p.getComponent(ix[i + 1], k) + p.getComponent(ix[i + 2], k)) / 3; (dedans(c(0), c(1), c(2)) ? part : reste).push(ix[i], ix[i + 1], ix[i + 2]); }
+    if (!part.length) continue;
+    const geo = o.geometry.clone(); geo.setIndex(part); o.geometry.setIndex(reste); sortis.add(maille(geo, o.material));
+  }
+  return sortis;
+}
+
 // ───────────── la carte v1.0, telle que la visionneuse du dépôt la montre ─────────────
 function carte(json, bin) {
   const g = new T.Group();
@@ -70,7 +82,8 @@ function carte(json, bin) {
   }
   return g;
 }
-// les voyants : une lentille posée sur chaque LED du modèle, et son halo quand elle est allumée
+// les voyants : une lentille à la place de celle de chaque LED du modèle, et son halo quand elle est allumée.
+// POWER, CHARGE et ERR sont en boîtier 0603, les quatre autres en 0805.
 function voyants(surCarte) {
   let halo = null;
   if (globalThis.document) {
@@ -80,10 +93,11 @@ function voyants(surCarte) {
     x.fillStyle = d; x.fillRect(0, 0, 128, 128); halo = new T.CanvasTexture(c);
   }
   return Object.fromEntries(VOYANTS.map(([nom, couleur], i) => {
-    const m = matiere('#e9e9e4', 0, .4, { emissive: couleur, emissiveIntensity: 0 }), x = 26.8 + 4.2 * i;
-    const lentille = maille(boite(x - .75, x + .75, 4.2, 5, .2, .78), m, 'voyant'); lentille.castShadow = false;
-    const lueur = new T.Sprite(new T.SpriteMaterial({ map: halo, color: couleur, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
-    lueur.scale.set(9, 9, 1); lueur.position.set(x, 4.6, 1.6); surCarte.add(lentille, lueur);
+    const m = matiere('#e9e9e4', 0, .4, { emissive: couleur, emissiveIntensity: 0 }), x = 26.8 + 4.2 * i, [l, h] = nom === 'POWER' ? [.42, .82] : nom === 'CHARGE' || nom === 'ERR' ? [.42, .73] : [.65, 1.02];
+    const lentille = maille(boite(x - l, x + l, 4, 5.2, .3, h), m, 'voyant'); lentille.castShadow = false;
+    // le halo est couché sur la carte, comme une lumière qui s'y pose ; il n'existe que voyant allumé
+    const lueur = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: halo, color: couleur, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
+    lueur.visible = false; lueur.scale.set(9, 9, 1); lueur.position.set(x, 4.6, .06); surCarte.add(lentille, lueur);
     return [nom, { matiere: m, lueur }];
   }));
 }
@@ -93,7 +107,7 @@ function voyants(surCarte) {
 // tiennent sous les deux poutres extérieures du châssis : deux larges à gauche, une fine à l'avant droit,
 // entre l'interrupteur et le bouton. Rien devant les borniers, rien d'accroché aux pieds.
 function support() {
-  const [X, Y, Z] = CARTE, DESSOUS = -1.86, EP = 3, noir = matiere('#17181a', 0, .62), acier = matiere('#9a9da3', .8, .35), P = [], V = [], S = [];
+  const [X, Y, Z] = CARTE, DESSOUS = -1.86, EP = 3, noir = matiere('#17181a', 0, .62), acier = matiere('#9a9da3', .8, .35), P = [], V = [], S = [], D = [];
   const trace = pts => new T.Shape(pts.map(p => new T.Vector2(...p)));
   // le plateau, en repère de la carte ; à droite il se rétrécit pour passer entre les deux pieds, et contourne les logements des accus
   const contour = trace([[-2.6, -3], [91, -3], [91, -.4], [103.2, -.4], [103.2, 60.8], [91, 60.8], [91, 63], [-2.6, 63]]);
@@ -102,8 +116,8 @@ function support() {
   // un rebord cale la carte sur trois côtés, au ras de son dessus : l'antenne, les voyants et les prises restent libres
   for (const b of [[-2.6, 91, -3, -.4], [-2.6, -.4, -3, 63], [-2.6, 24, 60.4, 63]]) P.push(boite(...b, DESSOUS - .3, -.15));
   for (const g of P) g.translate(X, Y, Z);
-  // les quatre vis de la carte, posées dessus
-  for (const x of [4, 96]) for (const y of [4, 56]) { V.push(rond(2.6, 1.5, X + x, Y + y, Z + .7, 32)); S.push(rond(1.2, .1, X + x, Y + y, Z + 1.46, 6)); }
+  // les quatre vis de la carte, posées dessus : trous de 3,2 mm au pas de 92 x 53 (Drill_NPTH des Gerbers)
+  for (const x of [4, 96]) for (const y of [3.5, 56.5]) { V.push(rond(2.6, 1.5, X + x, Y + y, Z + .7, 32)); S.push(rond(1.2, .1, X + x, Y + y, Z + 1.46, 6)); }
   // les pattes : un montant, une semelle à plat sous la poutre (z = 63), deux vis dessous, deux équerres dehors
   const bas = Z + DESSOUS - EP, HAUT = 63;
   for (const { x0, x1, y0, y1, vers, large } of [
@@ -112,16 +126,16 @@ function support() {
     { x0: 241.7, x1: 244.9, y0: 361.9, y1: 364.5, vers: -1, large: false }]) {
     const xm = (x0 + x1) / 2, a = large ? x0 : xm - 4.6, b = large ? x1 : xm + 4.6, s0 = vers < 0 ? y0 : y1 - 5.8, s1 = s0 + 5.8;
     P.push(boite(x0, x1, y0, y1, bas, HAUT - .5), boite(a, b, s0, s1, HAUT - 1.8, HAUT));
-    for (const x of large ? [x0 + 3.4, x1 - 3.4] : [xm - 3.1, xm + 3.1]) V.push(rond(large ? 1.7 : 1.3, 1, x, (s0 + s1) / 2 + (large ? -vers * .8 : 0), HAUT - 2.2, 24));
+    for (const x of large ? [x0 + 3.4, x1 - 3.4] : [xm - 3.1, xm + 3.1]) D.push(rond(large ? 1.7 : 1.3, 1, x, (s0 + s1) / 2 + (large ? -vers * .8 : 0), HAUT - 2.2, 24));
     if (large) for (const x of [x0, x1 - 2]) {
       const e = vers < 0 ? y0 : y1, coin = trace(vers < 0 ? [[e + .2, 0], [e + .2, 13], [e - 6, 0]] : [[e - .2, 0], [e + 6, 0], [e - .2, 13]]);
       P.push(new T.ExtrudeGeometry(coin, { depth: 2, bevelEnabled: false }).applyMatrix4(new T.Matrix4().makeBasis(v3([0, 1, 0]), v3([0, 0, 1]), v3([1, 0, 0])).setPosition(x, 0, bas)));
     }
   }
-  const g = new T.Group(), vis = new T.Group();
+  const g = new T.Group(), vis = new T.Group(), dessous = new T.Group();
   g.add(maille(soude(P), noir));
-  vis.add(maille(soude(V), acier), maille(soude(S), noir));
-  return { g, vis };
+  vis.add(maille(soude(V), acier), maille(soude(S), noir)); dessous.add(maille(soude(D), acier));
+  return { g, vis, dessous };
 }
 
 // ───────────── les fils ─────────────
@@ -174,8 +188,11 @@ export async function construit(donnees) {
   const groupe = new T.Group(), mobile = new T.Group(), pieces = {};
   const range = (nom, g) => { g.name = nom; pieces[nom] = g; (MOBILES.has(nom) ? mobile : groupe).add(g); };
   for (const [nom, g] of Object.entries(familles)) range(nom, g);
+  // les boulons des articulations des pieds vont avec leurs pieds, pas avec la visserie du châssis
+  const boulon = (x, z) => z < 20 || (z > 84 && z < 90.1 && (x < 131 || x > 271));
+  range('boulons_gauche', separe(familles.vis, (x, y, z) => x < 200 && boulon(x, z))); range('boulons_droite', separe(familles.vis, (x, y, z) => boulon(x, z)));
   const c = carte(json, bin); c.position.set(...CARTE); range('carte', c);
-  const s = support(); range('support', s.g); range('vis_carte', s.vis);
+  const s = support(); range('support', s.g); range('vis_carte', s.vis); range('vis_support', s.dessous);
   const f = cablage(); range('fils_verin', f.verin); range('fils_detecteur', f.detecteur);
   range('detecteur', capteur());
   mobile.name = 'mobile'; groupe.add(mobile);
@@ -184,6 +201,6 @@ export async function construit(donnees) {
     groupe, pieces, mobile, lampes, encres, axe,
     // la table, de 0 (LEFT) à 1 (RIGHT) : elle glisse d'un seul tenant avec la tige du vérin
     table(k) { mobile.position.y = k * DEC; },
-    allume(nom, oui, force = 6, halo = .95) { const l = lampes[nom]; if (l) { l.matiere.emissiveIntensity = oui ? force : 0; l.lueur.material.opacity = oui ? halo : 0; } },
+    allume(nom, oui, force = 6, halo = .95) { const l = lampes[nom]; if (l) { l.matiere.emissiveIntensity = oui ? force : 0; l.lueur.material.opacity = oui ? halo : 0; l.lueur.visible = !!oui; } },
   };
 }

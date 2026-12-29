@@ -22,6 +22,7 @@ hors de Python : Pillow. L'image est prise par Edge ou Chrome, sans fenêtre.
 """
 import base64
 import html
+import io
 import json
 import os
 import re
@@ -55,7 +56,7 @@ JETONS = {
     "charge":    ("#1a7f37", "#3fb950"),  # charge, état correct
 }
 THEMES = {"clair": 0, "sombre": 1}
-TAILLES = (14, 12, 10)  # 28, 24 et 20 px dans l'image ; 10 à éviter
+TAILLES = (14, 12)      # 28 et 24 px dans l'image
 TRAIT, FILET = 2, 1     # épaisseurs, en pixels CSS
 FLECHE_L, FLECHE_H = 9, 4.5
 
@@ -124,6 +125,7 @@ class Page:
         self.nom, self.l, self.h = nom, largeur, hauteur
         self.svg = []       # dessous : aplats et boîtes ; dessus : traits et textes
         self.boites, self.liens, self.noeuds, self.obstacles = [], [], [], []
+        self.images = 0
 
     # ----------------------------------------------------------- textes ---
     def texte(self, x, y, contenu, taille=12, couleur="encre", gras=False, mono=False, ancre="g", autour=False):
@@ -274,11 +276,23 @@ class Page:
             x += p if isinstance(p, (int, float)) else 32 + len(mot) * 6.6 + 24
 
     def image(self, clair, x, y, l, h, sombre=None):
-        """Une image déjà faite (un cuivre, un rendu), une par thème au besoin."""
+        """Une image déjà faite (un cuivre, un rendu), une par thème au besoin.
+
+        Un chemin, ou une image Pillow : elle est alors réduite ici à sa taille
+        exacte dans le fichier final, un point pour un point, sans moiré.
+        """
+        self.images += 1
         for chemin, cls in ((clair, "clair" if sombre else ""), (sombre, "sombre")):
             if chemin:
-                donnees = base64.b64encode(Path(chemin).read_bytes()).decode()
-                typ = "jpeg" if str(chemin).lower().endswith(("jpg", "jpeg")) else Path(chemin).suffix[1:]
+                if isinstance(chemin, Image.Image):
+                    im, f = chemin.convert("RGBA"), io.BytesIO()
+                    voulu = round(l * DENSITE), round(h * DENSITE)
+                    (im if im.size == voulu else im.resize(voulu, Image.LANCZOS)).save(f, "PNG")
+                    octets, typ = f.getvalue(), "png"
+                else:
+                    octets = Path(chemin).read_bytes()
+                    typ = "jpeg" if str(chemin).lower().endswith(("jpg", "jpeg")) else Path(chemin).suffix[1:]
+                donnees = base64.b64encode(octets).decode()
                 self.svg.append(f'<image class="{cls}" x="{_n(x)}" y="{_n(y)}" width="{_n(l)}" height="{_n(h)}"'
                                 f' href="data:image/{typ};base64,{donnees}"/>')
 
@@ -441,7 +455,7 @@ class Schema:
     sortie : le sous-dossier de docs/ (et de docs/en/).
     """
 
-    def __init__(self, nom, hauteur, dessin, largeur=LARGEUR, langues=("fr", "en"), sortie="schemas"):
+    def __init__(self, nom, hauteur, dessin, largeur=LARGEUR, langues=("fr", "en"), sortie="img/schemas"):
         self.nom, self.h, self.l, self.dessin = nom, hauteur, largeur, dessin
         self.langues, self.sortie = langues, sortie
 
@@ -476,7 +490,7 @@ class Schema:
                     # fenêtre plus haute que la page : l'image est coupée au pixel ensuite
                     _lancer([f"--screenshot={brut}", f"--window-size={self.l},{self.h + 120}"], f, tmp)
                     sortie = self.chemin(langue, theme)
-                    im = self._verifier(brut)
+                    im = self._verifier(brut, p.images)
                     sortie.parent.mkdir(parents=True, exist_ok=True)
                     im.save(sortie, optimize=True)
                     faits.append(sortie)
@@ -485,7 +499,7 @@ class Schema:
             self._apercu(Path(apercu))
         return faits
 
-    def _verifier(self, chemin):
+    def _verifier(self, chemin, images):
         if not chemin.exists():
             raise SchemaRefuse(f"{self.nom} : le navigateur n'a pas rendu d'image")
         l, h = self.l * DENSITE, self.h * DENSITE
@@ -494,7 +508,8 @@ class Schema:
             raise SchemaRefuse(f"{self.nom} : capture {im.mode} {im.size}, attendu RGBA {l} x {h} au moins")
         im = im.crop((0, 0, l, h))
         alpha = im.getchannel("A")
-        if alpha.histogram()[0] < 0.4 * l * h:
+        # une image posée (la carte, un cuivre) peut couvrir la feuille : ses bords restent contrôlés
+        if alpha.histogram()[0] < (0.05 if images else 0.4) * l * h:
             raise SchemaRefuse(f"{self.nom} : le fond n'est pas transparent")
         x0, y0, x1, y1 = alpha.getbbox()
         if (x0 == 0 or y0 == 0 or x1 == l or y1 == h):

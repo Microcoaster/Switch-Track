@@ -1,68 +1,90 @@
 # Le poste de conduite
 
-La page qui sert à faire rouler le circuit. Elle dit d'abord ce qui t'attend, pourquoi, et te donne le bouton pour le régler au même endroit. La liste des modules et le module ouvert viennent ensuite.
+Les pages qui servent à faire rouler le circuit. C'est l'interface actuelle ; [l'ancien pupitre](../pupitre/README.md) reste en place à côté.
 
-Le pupitre (`/pupitre/`) reste en place et ne change pas.
+| Page | Adresse | Ce qu'on y fait |
+|---|---|---|
+| **Le circuit** | `/poste/` | Voir d'abord ce qui demande un geste, pourquoi, et le régler au même endroit. La liste des modules vient ensuite. |
+| **Les boîtiers** | `/poste/boitiers.html` | Voir tous les modules d'un coup, chacun en miniature de son boîtier. |
+| **Le boîtier** | `/poste/boitier.html#/MC-ST-…` | Conduire un module : voie, mode, voie libre, arrêt d'urgence. Le loquet ouvre la porte sur ses réglages. |
 
 ## Ouvrir
 
-```
+Les pages sont servies par le serveur de [tools/banc](../banc/README.md) :
+
+```sh
 cd tools/banc
-npm install      # la première fois
-node serveur.js
+npm ci --ignore-scripts   # la première fois
+npm start
 ```
 
-Puis <http://localhost:8080/poste/>. Si le serveur tournait déjà avant l'ajout du poste, il faut le relancer.
-
-Sans carte branchée, `node faux-module.js` dans un autre terminal fait un module d'essai (`MODULE_ID=MC-ST-000002` pour un second).
+Puis <http://localhost:8080/poste/>. Sans carte branchée, `npm run faux-module` dans un second terminal fait un module d'essai.
 
 ## La démonstration
 
-<http://localhost:8080/poste/?demo=1> montre dix modules **fictifs**. Un bandeau le dit en haut de la page, et aucun ordre ne part au serveur. Tout ce qui est inventé est dans `demo.js`, qui n'est chargé que dans ce cas. Le code de leur étiquette est `12345678`.
+<http://localhost:8080/poste/boitiers.html?demo=1> montre dix modules **fictifs**. Un bandeau le dit en haut de la page, et aucun ordre ne part au serveur. Leur code est `12345678`.
 
-Une situation précise : `?demo=1&cas=` suivi de `calme`, `arret`, `horsligne`, `muet`, `vide`, `chargement` ou `perdu`.
+`?demo=1` marche sur les trois pages. Pour une situation précise, ajouter `&cas=` suivi de `calme`, `arret`, `horsligne`, `muet`, `vide`, `chargement` ou `perdu`.
 
-Hors démonstration, rien n'est inventé : tout vient du serveur (`/flux`).
+Hors démonstration, tout vient du serveur.
+
+## Conduire
+
+- **Un voyant change quand le module confirme**, jamais au clic.
+- **L'arrêt d'urgence part dès l'appui**, et la page l'envoie jusqu'à quatre fois tant que le module n'a pas répondu. Il part même si la page croit le serveur perdu.
+- **Réarmer et déclarer la voie libre** demandent un appui maintenu d'une seconde.
+- **Rien ne part avant APPLIQUER** dans les réglages. Un brouillon survit à un rechargement.
+- **« Tout arrêter »** ne touche pas un module hors ligne : la page le nomme, il faut couper son alimentation.
+- **Après un réarmement**, chaque module en automatique attend sa propre confirmation VOIE LIBRE. C'est le module qui l'exige.
+
+Retirer un module hors ligne et installer une mise à jour ne se font que depuis l'ordinateur du serveur. Les durées affichées (« hors ligne depuis 3 min ») repartent de zéro quand le serveur redémarre.
 
 ## L'adresse garde l'écran
 
-| Dans l'adresse | Ce que ça garde |
+| Dans l'adresse | Ce qu'elle garde |
 |---|---|
-| `?filtre=traiter` | `tous`, `traiter`, `ligne`, `hors`, `auto` |
-| `?tri=gravite` | `nom`, `gravite`, `activite` |
-| `?q=gare` | la recherche |
-| `#/MC-ST-000001` | le module ouvert |
-| `#/MC-ST-000001/sequence` | ses réglages : `detecteur`, `sequence`, `test`, `module` |
-| `#/ajouter` | l'ajout d'un module |
+| `?filtre=traiter` | Le filtre : `tous`, `traiter`, `ligne`, `hors`, `auto`. |
+| `?tri=gravite` | Le tri : `nom`, `gravite`, `activite`. |
+| `?q=gare` | La recherche. |
+| `#/MC-ST-000001` | Le module ouvert. |
+| `#/MC-ST-000001/sequence` | Ses réglages : `detecteur`, `sequence`, `test`, `module`. |
+| `#/ajouter` | L'ajout d'un module. |
 
 ## Les fichiers
 
+**Communs aux trois pages**
+
 | Fichier | Rôle |
 |---|---|
-| `regles.js` | ce qui va dans « À traiter », dans quel ordre, et la phrase du haut. Sans page ni réseau. |
-| `etat.js` | ce que le serveur dit des modules |
-| `liaison.js` | le serveur : flux, demandes, reconnexion |
-| `ordres.js` | les ordres, leurs réponses, les refus en clair |
-| `actions.js` | les boutons de « À traiter » reliés aux ordres |
-| `url.js` | lire et écrire l'adresse |
-| `demo.js` | les modules fictifs |
-| `vues/` | une vue par partie de l'écran |
-| `images/` | l'icône, et les vues fixes montrées pendant que la 3D charge (faites avec `scene3d.photo(k, 1440, 810)`) |
+| `regles.js` | Ce qui va dans « À traiter », dans quel ordre, et la phrase du haut. Sans page ni réseau. Les types de module y sont déclarés (`TYPES`). |
+| `etat.js` | Ce que le serveur dit des modules. |
+| `liaison.js` | Le serveur : flux, demandes, reconnexion. |
+| `ordres.js` | Les ordres, leurs réponses, les refus en clair. |
+| `url.js`, `outils.js` | L'adresse de la page, les petits outils. |
+| `demo.js` | Les modules fictifs, chargés seulement en démonstration. |
 
-La vue 3D et l'ajout par Bluetooth sont ceux du pupitre (`../pupitre/scene.js`, `../pupitre/ajouter.js`), pas une copie.
+**Le circuit** : `index.html`, `app.js`, `actions.js` (les boutons de « À traiter ») et `vues/`, une vue par partie de l'écran.
+
+**Les boîtiers** : `boitiers.html`, `boitiers.js`.
+
+**Le boîtier**
+
+| Fichier | Rôle |
+|---|---|
+| `boitier.html`, `boitier.js` | Le boîtier et ses commandes. |
+| `porte.js` | L'ouverture de la porte. |
+| `terminal.js` | Les réglages, derrière la porte. |
+| `table.js` | L'aiguillage vu de dessus : 201 images du modèle 3D, rendues d'avance (`images/table`). |
+| `afficheur.js` | La ligne de texte de l'écran. |
+
+`reglages.html` renvoie les anciennes adresses vers le boîtier. La vue 3D du circuit et l'ajout par Bluetooth viennent de l'ancien pupitre (`../pupitre/scene.js`, `../pupitre/ajouter.js`), sans copie : ne pas supprimer ce dossier.
 
 ## Les essais
 
-```
+Depuis la racine du dépôt :
+
+```sh
 node tools/poste/regles.test.js     # les règles et la phrase du haut
 node tools/poste/gestes.test.js     # maintenir, arrêter, au clavier et au doigt
 node tools/banc/securite.js         # le serveur, dont les adresses du poste
 ```
-
-## À savoir
-
-- Les durées (« hors ligne depuis 3 min ») sont gardées en mémoire par le serveur : elles repartent de zéro quand il redémarre.
-- Retirer un module hors ligne et installer une mise à jour se font depuis l'ordinateur du serveur.
-- La page s'installe comme une application depuis <http://localhost:8080/poste/> (Chrome ou Edge). Depuis un autre appareil, sans HTTPS, le navigateur ne propose qu'un raccourci.
-- Après un arrêt général, chaque module en AUTO demande sa propre confirmation VOIE LIBRE : c'est le programme de la carte qui l'exige.
-- « Tout arrêter » ne touche pas un module hors ligne. La page le nomme, il faut couper son alimentation.

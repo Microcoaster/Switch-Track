@@ -1,97 +1,104 @@
-"""Les images 3D de la carte seule : ouvre studio.html dans un navigateur sans
-affichage, lui demande des prises de vue et range ce qu'il renvoie.
+# -*- coding: utf-8 -*-
+"""Les images de la carte seule, dans le studio de ../scene3d.
 
-    python docs/tools/atelier/photos.py                  # toutes, dans docs/tools/src
-    python docs/tools/atelier/photos.py carte-face ...   # seulement celles-là
-    python docs/tools/atelier/photos.py --essai DOSSIER [--n PASSAGES]  PRISE ...
+    python docs/tools/atelier/photos.py                          # les quatre photos, dans docs/img/3d
+    python docs/tools/atelier/photos.py carte-detail             # seulement celle-là
+    python docs/tools/atelier/photos.py --plat --sortie DOSSIER  # les vues à plat, fond transparent, pour les schémas
+    python docs/tools/atelier/photos.py --plat dessus --sortie DOSSIER
+    python docs/tools/atelier/photos.py carte-prises --largeur 1280 --passes 100 --sortie essai.png
 
-Il faut le modèle 3D de la carte (carte.json et carte.bin, dans tools/pupitre ;
-la variable MODELE indique un autre dossier) et le cuivre des quatre couches,
-que cuivre.py tire des Gerber au premier passage. Le serveur n'écoute que sur
-cette machine et s'arrête avec le navigateur.
+Les vues à plat sont à l'échelle : 20 points par millimètre, 8 mm de marge autour de la carte et de
+son antenne. Il faut ce que demande ../scene3d/rendre.py, et pygerber au premier passage : cuivre.py
+tire des Gerber le cuivre qu'on devine sous le vernis (dans docs/tools/html, ignoré par git).
 """
-import http.server, io, json, os, shutil, subprocess, sys, tempfile, threading, urllib.parse, zipfile
+import argparse, io, json, os, shutil, subprocess, sys, tempfile, zipfile
 from PIL import Image
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-OUTILS = os.path.dirname(ICI); DEPOT = os.path.dirname(os.path.dirname(OUTILS))
-MODELE = os.environ.get('MODELE') or os.path.join(DEPOT, 'tools', 'pupitre')
-TRAVAIL = os.environ.get('TRAVAIL') or os.path.join(OUTILS, 'html')      # ignoré par git
-NAVIGATEURS = [os.environ.get('CHROME'), r'C:\Program Files\Google\Chrome\Application\chrome.exe',
-               r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe']
+OUTILS = os.path.dirname(ICI)
+sys.path.insert(0, os.path.join(OUTILS, 'scene3d'))
+import rendre as studio                                                     # noqa: E402
 
-# nom -> (demande au studio, format). Les photos sont posées sur le fond de la
-# page (#0D1117) ; les autres gardent un fond transparent pour les planches.
-PRISES = {
-    'carte-face': ('carte-face', 'jpg'), 'carte-accus': ('carte-accus', 'jpg'), 'carte-prises': ('carte-prises', 'jpg'),
-    'carte-dessus': ('ortho:dessus:20', 'png'), 'carte-dessous': ('ortho:dessous:20', 'png'),
-    'carte-chant': ('ortho:chant:20', 'png'), 'carte-eclatee': ('eclate', 'png'),
-    'carte-bornes': ('gros:carte-bornes:61:53:80:18:44', 'jpg'),      # le bord des prises, vu de dessus, de près
+DEPOT = studio.DEPOT
+IMAGES = os.path.join(DEPOT, 'docs', 'img', '3d')
+PORTS = range(8420, 8430)
+
+# Le format est celui de scene3d/vues.json. Repère de la carte, en mm : x de 0 à 100, y de 0 (voyants)
+# à 60 (prises), le dessus du circuit à z = 21,75 ; retournée, son dessous est à z = 11,75.
+PHOTOS = {
+    'carte-dessus': {'format': '16:9', 'position': [66, -4, 190], 'cible': [66, 31, 20], 'decentre': [-.154, .003], 'focale': 50, 'mat': .6, 'lumiere': [1.45, 1.3]},
+    'carte-dessous': {'format': '16:9', 'retournee': True, 'orbite': [-64, 38, 208], 'cible': [51, 30, 12], 'decentre': [0, .035], 'focale': 50, 'lumiere': [1.35, 1.3]},
+    'carte-prises': {'format': '16:9', 'orbite': [95, 24, 192], 'cible': [49.4, 34, 15.5], 'focale': 50},
+    'carte-detail': {'format': '3:2', 'orbite': [-139, 36, 127], 'cible': [42.5, 38.5, 23.6], 'focale': 50},
 }
+X0, X1 = -14.2, 108
+PLATS = {
+    'dessus': {'taille': [2444, 1526], 'plat': [X0, X1, -8, 68.3], 'position': [0, 0, 500], 'cible': [0, 0, 0], 'haut': [0, 1, 0]},
+    'dessous': {'taille': [2444, 1526], 'retournee': True, 'plat': [X0, X1, -8.3, 68], 'position': [0, 0, 500], 'cible': [0, 0, 0], 'haut': [0, 1, 0]},
+    'chant': {'taille': [2444, 970], 'plat': [X0, X1, -8.25, 40.25], 'position': [0, -500, 0], 'cible': [0, 0, 0], 'haut': [0, 0, 1]},
+    'eclatee': {'taille': [2400, 2400], 'couches': 25, 'plat': [-95, 95, -95, 95], 'position': [350, -400, 268], 'cible': [47, 30, -38], 'haut': [0, 0, 1],
+                'reperes': {'dessus': [100, 0, 20.75], 'cuivre 1': [100, 0, -5.05], 'cuivre 2': [100, 0, -30.05], 'cuivre 3': [100, 0, -55.05], 'cuivre 4': [100, 0, -80.05], 'accus': [94, 17.5, -110]}},
+}
+for v in PHOTOS.values():
+    v.update({'ombre': 120, 'lumiere': [1.7, 1.5], 'reflets': .45, 'brille': [.9, .5, 4.5], **v})
+for v in PLATS.values():
+    v.update(transparent=True, mat=.8)
 
 
 def cuivre():
-    d = os.path.join(TRAVAIL, 'cu')
+    travail = os.path.join(OUTILS, 'html'); d = os.path.join(travail, 'cu')
     if not os.path.isfile(os.path.join(d, 'vbottom.png')):
-        os.makedirs(d, exist_ok=True); g = os.path.join(TRAVAIL, 'gerber')
+        os.makedirs(d, exist_ok=True); g = tempfile.mkdtemp(prefix='gerber-')
         zipfile.ZipFile(os.path.join(DEPOT, 'hardware', 'fabrication_v1', 'Gerber_SwitchTrack_v1.0.zip')).extractall(g)
-        subprocess.run([sys.executable, os.path.join(ICI, 'cuivre.py'), g, d], check=True)
-    return d
+        subprocess.run([sys.executable, os.path.join(ICI, 'cuivre.py'), g, d], check=True); shutil.rmtree(g, ignore_errors=True)
 
 
-def tirer(demandes, n, recu):
-    """Lance le studio, attend la fin, appelle recu(nom, octets) à chaque image."""
-    cu = cuivre(); fin = threading.Event(); notes = {}
-
-    class H(http.server.BaseHTTPRequestHandler):
-        def log_message(self, *a): os.environ.get('BAVARD') and print(*a[1:], file=sys.stderr, flush=True)
-
-        def do_GET(self):
-            p = urllib.parse.urlparse(self.path).path
-            f = {'/': os.path.join(ICI, 'studio.html'), '/matieres.js': os.path.join(ICI, 'matieres.js')}.get(p)
-            if p in ('/carte.json', '/carte.bin'): f = os.path.join(MODELE, p[1:])
-            if p.startswith('/cu/'): f = os.path.join(cu, os.path.basename(p))
-            if not f or not os.path.isfile(f): self.send_response(404); self.end_headers(); return
-            b = open(f, 'rb').read(); self.send_response(200)
-            self.send_header('Content-Type', {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png'}.get(os.path.splitext(f)[1], 'application/octet-stream'))
-            self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
-
-        def do_POST(self):
-            b = self.rfile.read(int(self.headers['Content-Length'])); u = urllib.parse.urlparse(self.path)
-            self.send_response(200); self.send_header('Content-Length', '0'); self.end_headers()
-            if u.path == '/fin': notes.update(json.loads(b)); fin.set()
-            else: recu(os.path.basename(urllib.parse.parse_qs(u.query)['n'][0]), b)
-
-    port = int(os.environ.get('PORT_STUDIO', 8431))
-    s = http.server.ThreadingHTTPServer(('127.0.0.1', port), H); threading.Thread(target=s.serve_forever, daemon=True).start()
-    profil = tempfile.mkdtemp(prefix='studio-carte-', dir=TRAVAIL)
-    nav = next(x for x in NAVIGATEURS if x and os.path.isfile(x))
-    url = 'http://127.0.0.1:%d/?n=%d&p=%s' % (s.server_address[1], n, ','.join(demandes))
-    p = subprocess.Popen([nav, '--headless=new', '--use-angle=d3d11', '--enable-gpu', '--enable-unsafe-swiftshader', '--no-first-run', '--disable-gpu-watchdog', '--user-data-dir=' + profil, url],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    ok = fin.wait(1800)
-    subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) if os.name == 'nt' else p.kill()
-    p.wait(); s.shutdown(); shutil.rmtree(profil, ignore_errors=True)
-    if not ok or 'erreur' in notes: sys.exit('studio : ' + notes.get('erreur', 'pas de réponse'))
-    return notes
+class Tirage(studio.Rendu):
+    def range(self, c, i, octets):
+        c = self.commandes[c]; f = c['sortie']; im = Image.open(io.BytesIO(octets))
+        os.makedirs(os.path.dirname(os.path.abspath(f)), exist_ok=True)
+        if f.lower().endswith('.jpg'):
+            im.convert('RGB').save(f, quality=90, subsampling=0, optimize=True, progressive=True)
+        else:
+            im.convert('RGBA' if c['plat'] else 'RGB').save(f, optimize=True)
+        print('  %s  %dx%d  %d Ko' % (f, *im.size, os.path.getsize(f) // 1024), flush=True)
 
 
-def sur_fond(b):
-    i = Image.open(io.BytesIO(b)).convert('RGBA'); f = Image.new('RGBA', i.size, '#0D1117'); f.alpha_composite(i); return f.convert('RGB')
+def main():
+    p = argparse.ArgumentParser(description='Les images de la carte seule.')
+    p.add_argument('noms', nargs='*', help=', '.join(PHOTOS) + ' ; avec --plat : ' + ', '.join(PLATS))
+    p.add_argument('--plat', action='store_true', help='les vues à plat, fond transparent')
+    p.add_argument('--sortie', help='un dossier, ou un fichier pour une seule image')
+    p.add_argument('--largeur', type=int, default=2560)
+    p.add_argument('--passes', type=int, help='1500 par défaut ; 60 suffit pour un essai')
+    p.add_argument('--avec', help='réglages ajoutés à la vue, en JSON, pour un essai')
+    a = p.parse_args()
+    vues = PLATS if a.plat else PHOTOS
+    for n in a.noms:
+        if n not in vues:
+            p.error('image inconnue : %s. Au choix : %s' % (n, ', '.join(vues)))
+    if a.plat and not a.sortie:
+        p.error('--plat demande --sortie')
+    if a.avec:
+        vues = {n: {**v, **json.loads(a.avec)} for n, v in vues.items()}
+    noms = a.noms or list(vues); d = a.sortie or IMAGES; seul = d.lower().endswith(('.png', '.jpg'))
+    if seul and len(noms) > 1:
+        p.error('plusieurs images : --sortie doit être un dossier')
+    cuivre()
+    commandes = [{'n': i, 'vue': n, 'largeur': a.largeur, 'passes': a.passes, 'plat': a.plat,
+                  'sortie': d if seul else os.path.join(d, 'carte-%s.png' % n if a.plat else n + '.jpg')} for i, n in enumerate(noms)]
+    r = Tirage(vues, commandes, os.environ.get('THREE', os.path.join(DEPOT, 'tools', 'banc', 'node_modules', 'three')), PORTS)
+    profil = tempfile.mkdtemp(prefix='atelier-')
+    nav = subprocess.Popen([studio.navigateur(), '--headless=new', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--no-first-run',
+                            '--disable-background-timer-throttling', '--user-data-dir=' + profil, 'http://127.0.0.1:%d/docs/tools/atelier/studio.html' % r.port],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        ok = r.fini.wait(1800)
+    finally:
+        studio.ferme(nav, os.path.basename(profil)); r.serveur.shutdown(); r.serveur.server_close(); shutil.rmtree(profil, ignore_errors=True)
+    if r.erreurs or not ok:
+        sys.exit(1)
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; n = 256; dst = os.path.join(OUTILS, 'src')
-    if '--n' in a: k = a.index('--n'); n = int(a[k + 1]); del a[k:k + 2]
-    if '--essai' in a: k = a.index('--essai'); dst = a[k + 1]; del a[k:k + 2]
-    noms = a or list(PRISES); os.makedirs(dst, exist_ok=True)
-
-    def recu(nom, b):
-        fmt = PRISES.get(nom, ('', 'png'))[1]; f = os.path.join(dst, nom + '.' + fmt)
-        if fmt == 'jpg': sur_fond(b).save(f, quality=93, subsampling=0, optimize=True)
-        else: Image.open(io.BytesIO(b)).save(f, optimize=True)
-        print(' ', f, Image.open(f).size, os.path.getsize(f) // 1024, 'Ko')
-    r = tirer([PRISES[x][0] if x in PRISES else x for x in noms], n, recu)
-    if r:                                    # où tombent les pièces dans les images : planches.py s'en sert pour ses traits
-        f = os.path.join(dst, 'carte-notes.json'); v = json.load(open(f)) if os.path.isfile(f) else {}
-        v.update({k: x for k, x in r.items() if not k.startswith('ortho')}); json.dump(v, open(f, 'w', newline='\n'), indent=1); print(' ', f)
+    main()

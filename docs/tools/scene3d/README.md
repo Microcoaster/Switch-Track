@@ -13,6 +13,16 @@ python docs/tools/scene3d/rendre.py --film cycle --instant 4.8 --sortie essai.pn
 
 Il faut Python avec Pillow, et Edge ou Chrome. Le rendu passe par un serveur local, sur un port libre entre 8460 et 8499, fermé à la fin.
 
+## Refaire les images du dépôt
+
+```
+python docs/tools/scene3d/images.py               les images de docs/img/3d
+python docs/tools/scene3d/images.py module train  seulement celles-là
+python docs/tools/scene3d/images.py pupitre       les quatre images de tools/pupitre/images
+```
+
+Chaque image de `docs/img/3d` est la vue du même nom dans `vues.json`. À relancer après une retouche de la maquette.
+
 ## Une vue
 
 Une ligne de `vues.json`. Les longueurs sont en millimètres, les angles en degrés, z vers le haut.
@@ -26,13 +36,13 @@ Une ligne de `vues.json`. Les longueurs sont en millimètres, les angles en degr
 | `format` | `16:9` ou `3:2`. |
 | `table` | De 0 (LEFT) à 1 (RIGHT). |
 | `train` | `{"voie": "directe" ou "deviee", "x": …}`, ou rien. Sur la voie directe, le train monte dans le spike quand x descend sous -113. |
-| `cache` | Les pièces à cacher. |
+| `cache` | Les pièces à cacher. Les boulons d'un pied et les vis du support suivent leur pièce. |
 | `ecarte` | Les pièces à éloigner : `{"carte": [0, 0, -60]}`. |
 | `voyants`, `brille` | Les voyants allumés, et leur éclat `[force, halo, taille]`. |
 | `lumiere`, `reflets`, `cle` | `[lampe, ciel]`, reflets de 0 à 1, direction de la lampe. |
 | `ombre`, `ombre_centre`, `mat`, `decentre`, `passes` | Réglages fins, voir `studio.js`. |
 
-Les pièces : `chassis`, `passerelle`, `pieds_droite`, `pieds_gauche`, `socle`, `table`, `tige`, `verin`, `vis`, `vis_table`, `voies_fixes`, `carte`, `support`, `vis_carte`, `fils_verin`, `fils_detecteur`, `detecteur`.
+Les pièces : `chassis`, `passerelle`, `pieds_droite`, `pieds_gauche`, `socle`, `table`, `tige`, `verin`, `vis`, `boulons_gauche`, `boulons_droite`, `vis_table`, `voies_fixes`, `carte`, `support`, `vis_carte`, `vis_support`, `fils_verin`, `fils_detecteur`, `detecteur`.
 
 `--vues autre.json` ajoute d'autres vues ; `--avec '{"table": 1}'` change un réglage le temps d'un essai. La caméra ne passe jamais sous le sol.
 
@@ -45,6 +55,7 @@ Les pièces : `chassis`, `passerelle`, `pieds_droite`, `pieds_gauche`, `socle`, 
 | Fichier | Rôle |
 | --- | --- |
 | `rendre.py`, `page.html` | La commande, et la page qu'elle ouvre. |
+| `images.py` | Refait les images fixes du dépôt. |
 | `studio.js` | Lumière, fond, ombres, caméra. |
 | `matieres.js` | Les matières de la carte et les accus. |
 | `circuit.js`, `pieces/` | La voie, le spike, les supports, le train. |

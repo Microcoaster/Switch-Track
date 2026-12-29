@@ -1,8 +1,9 @@
 name: Build
 
-# Compile le firmware à chaque pull request. Aucun secret n'est écrit dans le
-# programme : le Wi-Fi et le serveur se règlent sur le module lui-même.
-# On vérifie que le code compile, pas qu'il se connecte.
+# À chaque pull request : essaie la logique de circuit sur PC, puis compile le
+# programme de l'ESP32. Il ne contient aucun secret : le Wi-Fi et le serveur se
+# règlent sur le module lui-même. Rien n'est essayé ici sur un vrai module ;
+# ce qui l'a été est dans docs/essais.md.
 on:
   push:
     branches: [main, develop]
@@ -16,8 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Tant que le dépôt ne contient pas de firmware (pas de platformio.ini),
-      # il n'y a rien à compiler : les étapes suivantes sont sautées.
+      # Sans platformio.ini, il n'y a rien à compiler : les étapes suivantes sont sautées.
       - name: Chercher un firmware à compiler
         id: fw
         run: |

@@ -4,7 +4,7 @@
 
 Le rôle de chaque couche est relevé sur les Gerber de hardware/fabrication :
 
-  1  TopLayer      pistes de puissance de 1 mm (BUS, accus), signaux, masse autour ; 205 composants dessus
+  1  TopLayer      pistes de puissance de 1,2 mm (BUS, accus), signaux, masse autour ; 205 composants dessus
   2  InnerLayer1   un plan de masse d'un seul morceau ; aucune piste
   3  InnerLayer2   des signaux de 0,2 mm, et 80 mm de pistes 3,3 V de 0,4 mm ; aucun plan
   4  BottomLayer   puissance des accus et de l'USB en 1 mm, signaux, masse autour ; 27 composants dessous

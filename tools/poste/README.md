@@ -1,6 +1,10 @@
 # Le poste de conduite
 
-Les pages qui servent à faire rouler le circuit. C'est l'interface actuelle ; [l'ancien pupitre](../pupitre/README.md) reste en place à côté.
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a>
+
+Les pages qui servent à faire rouler le circuit. C'est l'interface actuelle ; l'ancien pupitre reste en place à côté.
+
+<a href="../pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/pupitre-dark.svg"><img src="../../docs/img/boutons/pupitre.svg" alt="Premier pupitre" height="44"></picture></a>
 
 | Page | Adresse | Ce qu'on y fait |
 |---|---|---|
@@ -10,7 +14,7 @@ Les pages qui servent à faire rouler le circuit. C'est l'interface actuelle ; [
 
 ## Ouvrir
 
-Les pages sont servies par le serveur de [tools/banc](../banc/README.md) :
+Les pages sont servies par le serveur de `tools/banc` :
 
 ```sh
 cd tools/banc
@@ -18,11 +22,13 @@ npm ci --ignore-scripts   # la première fois
 npm start
 ```
 
-Puis <http://localhost:8080/poste/>. Sans carte branchée, `npm run faux-module` dans un second terminal fait un module d'essai.
+Puis ouvrir `http://localhost:8080/poste/`. Sans carte branchée, `npm run faux-module` dans un second terminal fait un module d'essai.
+
+<a href="../banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/banc-dark.svg"><img src="../../docs/img/boutons/banc.svg" alt="Serveur et banc d'essai" height="44"></picture></a>
 
 ## La démonstration
 
-<http://localhost:8080/poste/boitiers.html?demo=1> montre dix modules **fictifs**. Un bandeau le dit en haut de la page, et aucun ordre ne part au serveur. Leur code est `12345678`.
+`http://localhost:8080/poste/boitiers.html?demo=1` montre dix modules **fictifs**. Un bandeau le dit en haut de la page, et aucun ordre ne part au serveur. Leur code est `12345678`.
 
 `?demo=1` marche sur les trois pages. Pour une situation précise, ajouter `&cas=` suivi de `calme`, `arret`, `horsligne`, `muet`, `vide`, `chargement` ou `perdu`.
 
@@ -74,7 +80,7 @@ Retirer un module hors ligne et installer une mise à jour ne se font que depuis
 |---|---|
 | `boitier.html`, `boitier.js` | Le boîtier et ses commandes. |
 | `porte.js` | L'ouverture des deux volets, et la vue qui s'approche. |
-| `images/porte/` | Le revers des volets pendant qu'ils tournent, rendu d'avance par [`rendu-porte/`](rendu-porte/README.md). |
+| `images/porte/` | Le revers des volets pendant qu'ils tournent, rendu d'avance par `rendu-porte/`. |
 | `terminal.js` | L'intérieur : la séquence sur le second volet, le module au fond. |
 | `table.js` | L'aiguillage vu de dessus : 201 images du modèle 3D, rendues d'avance (`images/table`). |
 | `afficheur.js` | La ligne de texte de l'écran. |
@@ -90,3 +96,5 @@ node tools/poste/regles.test.js     # les règles et la phrase du haut
 node tools/poste/gestes.test.js     # maintenir, arrêter, au clavier et au doigt
 node tools/banc/securite.js         # le serveur, dont les adresses du poste
 ```
+
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#le-poste-de-conduite"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>

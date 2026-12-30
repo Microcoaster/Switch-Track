@@ -1,17 +1,21 @@
 # Premiers essais du programme sur la carte v1.0
 
-*Version anglaise : [board-tests-v1.md](en/board-tests-v1.md).*
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-actif-dark.svg"><img src="img/boutons/francais-actif.svg" alt="Français" height="44"></picture></a> <a href="en/board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-dark.svg"><img src="img/boutons/english.svg" alt="English" height="44"></picture></a>
 
-À faire **après** la [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md), carte par carte, toutes parties réussies. La fiche emploie un programme de test, qui met la carte sous tension partie par partie. Ici, on charge à sa place le vrai programme, `carte-v1`, et on vérifie qu'il s'en sert bien.
+À faire **après** la fiche de mise en service, carte par carte, toutes parties réussies. La fiche emploie un programme de test, qui met la carte sous tension partie par partie. Ici, on charge à sa place le vrai programme, `carte-v1`, et on vérifie qu'il s'en sert bien.
+
+<a href="../hardware/FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-dark.svg"><img src="img/boutons/fiche.svg" alt="Fiche de mise en service" height="44"></picture></a>
 
 > [!IMPORTANT]
-> La carte n'a jamais été fabriquée. Tout ce qui suit est une procédure **proposée**, jamais suivie. Les seuils du programme viennent d'une [simulation](verin-simulation.md), pas de mesures.
+> La carte n'a jamais été fabriquée. Tout ce qui suit est une procédure **proposée**, jamais suivie. Les seuils du programme viennent d'une simulation, pas de mesures.
 
 **Ce qui n'a aucun essai automatique.** Les règles (vérin, accus, charge, auto-réglage) sont essayées sur PC. Le fichier `src/power_v1.cpp`, lui, ne l'est pas : il parle directement à l'ESP32. Il contient la coupure des sorties par les registres, la garde de 500 ms, le chien de garde, la mesure du courant sur deux plages et la veille. Tant que la partie 2 ci-dessous n'est pas faite, **rien ne prouve que ces gardes marchent**.
 
 Règles : on ne pose les accus, on ne branche et on ne câble que carte éteinte, USB débranché et interrupteur sur OFF. Charge toujours sous surveillance, sur une surface qui ne brûle pas. Interrupteur de la carte à portée de main : l'arrêt envoyé par le réseau peut se perdre. Une étape échoue : on s'arrête, on note, on ne passe pas à la suivante.
 
-Les ordres s'envoient avec `tools/banc/ordre.js` ([mode d'emploi](../tools/banc/README.md#envoyer-un-ordre-à-la-main)). Sous Windows, les taper dans Git Bash. Les champs cités (`power`, `actuator`, `fault`…) ne s'affichent pas dans les pages : les lire sur `http://localhost:8080/flux`, serveur lancé. Leur sens est dans [le protocole](protocole.md).
+Les ordres s'envoient avec `tools/banc/ordre.js`. Sous Windows, les taper dans Git Bash. Les champs cités (`power`, `actuator`, `fault`…) ne s'affichent pas dans les pages : les lire sur `http://localhost:8080/flux`, serveur lancé. Leur sens est dans le protocole.
+
+<a href="../tools/banc/README.md#envoyer-un-ordre-à-la-main"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/ordre-main-dark.svg"><img src="img/boutons/ordre-main.svg" alt="Envoyer un ordre à la main" height="44"></picture></a> <a href="protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/protocole-dark.svg"><img src="img/boutons/protocole.svg" alt="Protocole complet" height="44"></picture></a>
 
 Matériel : un multimètre pour toutes les parties ; un oscilloscope et une résistance de 47 ohms, 2 W ou plus, pour la partie 2 ; un ampèremètre d'au moins 2 A pour la partie 4 (le calibre 10 A d'un multimètre convient). PlatformIO s'installe avec `pip install platformio`.
 
@@ -61,7 +65,9 @@ CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3
 
 Attendu : `done`, et `power.cells` égal au multimètre à 0,02 V près. Au-delà de 8 % d'écart, le programme refuse : le défaut est sur la carte. **La charge reste interdite avant cette étape.**
 
-**Avant la partie 4**, éteindre la carte, la monter sous la voie et câbler le vérin et le détecteur : étape 7 de [Construire le sien](../README.md#construire-le-sien), sections 7 et 8 du [manuel](../hardware/manuel/Manuel_SwitchTrack_v1.0.pdf).
+**Avant la partie 4**, éteindre la carte, la monter sous la voie et câbler le vérin et le détecteur : étape 7 de **Construire le sien**, sur la page du projet, et sections 7 et 8 du manuel.
+
+<a href="../README.md#construire-le-sien"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/construire-dark.svg"><img src="img/boutons/construire.svg" alt="Construire le sien" height="44"></picture></a> <a href="../hardware/manuel/Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/manuel-dark.svg"><img src="img/boutons/manuel.svg" alt="Manuel (PDF)" height="44"></picture></a>
 
 ## 4. Le vérin
 
@@ -72,7 +78,7 @@ Le module est maintenant **monté et câblé**, carte sous la voie, vérin attac
 
 1. Rallumer : USB branché, puis interrupteur sur ON. Laisser l'auto-réglage aller au bout. Attendu : l'événement `actuator_tuned`, et `tune` : `done` dans `state.actuator`, avec les mesures et les seuils. S'il n'est pas parti ou s'il a échoué, le lancer : `{"cmd":"tune_actuator"}`.
 2. Un ordre `left`, un ordre `right`. Si gauche et droite sont inversées : `{"cmd":"set_actuator","invert":true}`.
-3. Comparer `startMa`, `peakMa`, `meanMa` et `runMs` aux [chiffres simulés](verin-simulation.md#chiffres-sur-1-875-vérins-tirés-au-hasard). Vérifier `startMa` avec un ampèremètre, posé en série carte éteinte, table bloquée un court instant. Noter ces mesures : les chiffres simulés, eux, n'ont jamais été comparés à un vrai vérin.
+3. Comparer `startMa`, `peakMa`, `meanMa` et `runMs` aux chiffres simulés. Vérifier `startMa` avec un ampèremètre, posé en série carte éteinte, table bloquée un court instant. Noter ces mesures : les chiffres simulés, eux, n'ont jamais été comparés à un vrai vérin.
 4. Vingt courses dans chaque sens, sur USB, puis sur accus. À refaire après la partie 5, sur accus pleins, puis presque vides. Attendu : toujours `ok`, `checks` à 1.
 5. Provoquer chaque défaut, une fois. À chaque fois le vérin s'arrête et la position devient `unknown` :
 
@@ -109,4 +115,8 @@ Après l'essai des deux blocages, le témoin du chargeur reste surveillé : s'il
 | Couper l'interrupteur en pleine course | Au retour, `position` : `unknown`, rien ne bouge |
 | Mise à jour à distance depuis le banc, les deux programmes compilés | Le programme de la carte v1.0 est proposé, installé, confirmé |
 
-Garder ces mesures avec la fiche de la carte. Pour les comparer au modèle qui a donné les seuils de départ : [le vérin simulé](verin-simulation.md#comparer-avec-votre-vérin).
+Garder ces mesures avec la fiche de la carte. Pour les comparer au modèle qui a donné les seuils de départ :
+
+<a href="verin-simulation.md#comparer-avec-votre-vérin"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="Le vérin simulé" height="44"></picture></a>
+
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#premiers-essais-du-programme-sur-la-carte-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>

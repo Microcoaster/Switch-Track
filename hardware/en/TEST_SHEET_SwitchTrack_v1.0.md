@@ -2,11 +2,11 @@
 
 # Commissioning the Switch Track v1.0 board
 
-How to check a new board, fresh from assembly. Follow it **in order**, one sheet per board. Allow about 45 minutes, as an estimate.
-
 <!--github-->
-To print, with boxes to fill in: [Commissioning_sheet_SwitchTrack_v1.0_EN.pdf](../manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf). *En français : [fiche de mise en service](../FICHE_TESTS_SwitchTrack_v1.0.md).*
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/projet-dark.svg"><img src="../../docs/en/img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="../FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/francais-dark.svg"><img src="../../docs/en/img/boutons/francais.svg" alt="Français" height="44"></picture></a> <a href="TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/english-actif-dark.svg"><img src="../../docs/en/img/boutons/english-actif.svg" alt="English" height="44"></picture></a> <a href="../manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/fiche-pdf-dark.svg"><img src="../../docs/en/img/boutons/fiche-pdf.svg" alt="Printable sheet (PDF)" height="44"></picture></a>
 <!--fin-->
+
+How to check a new board, fresh from assembly. Follow it **in order**, one sheet per board. Allow about 45 minutes, as an estimate.
 
 > [!IMPORTANT]
 > The board has never been manufactured: none has been through this sheet. The expected values are **design values**: they come from the schematic and the datasheets, not from a measurement. The "Reading" columns are there for the real ones.
@@ -21,14 +21,18 @@ The order goes from the least to the most risky: the board alone, then USB, then
 
 | Part | The board is connected to | What is checked |
 |---|---|---|
-| [1](#part-1-board-alone) | Nothing | Solder joints, shorts |
-| [2](#part-2-on-usb-without-cells-or-actuator) | USB | Voltages, heat, serial port |
-| [3](#part-3-test-program) | USB | LEDs, buttons, detectors |
-| [4](#part-4-with-the-cells) | USB and cells | Cell polarity, protection, readings |
-| [5](#part-5-the-two-charge-locks) | USB and cells | The board refuses to charge without permission |
-| [6](#part-6-real-charge-10-seconds) | USB and cells | The board charges when it is allowed to |
-| [7](#part-7-running-on-cells) | Cells | Switching from USB to the cells |
-| [8](#part-8-the-actuator) | USB, cells and actuator | Both directions, the end of travel |
+| 1 | Nothing | Solder joints, shorts |
+| 2 | USB | Voltages, heat, serial port |
+| 3 | USB | LEDs, buttons, detectors |
+| 4 | USB and cells | Cell polarity, protection, readings |
+| 5 | USB and cells | The board refuses to charge without permission |
+| 6 | USB and cells | The board charges when it is allowed to |
+| 7 | Cells | Switching from USB to the cells |
+| 8 | USB, cells and actuator | Both directions, the end of travel |
+
+<!--github-->
+<a href="#part-1-board-alone"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/numero-1-dark.svg"><img src="../../docs/en/img/boutons/numero-1.svg" alt="1" height="44"></picture></a> <a href="#part-2-on-usb-without-cells-or-actuator"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/numero-2-dark.svg"><img src="../../docs/en/img/boutons/numero-2.svg" alt="2" height="44"></picture></a> <a href="#part-3-test-program"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/numero-3-dark.svg"><img src="../../docs/en/img/boutons/numero-3.svg" alt="3" height="44"></picture></a> <a href="#part-4-with-the-cells"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/numero-4-dark.svg"><img src="../../docs/en/img/boutons/numero-4.svg" alt="4" height="44"></picture></a> <a href="#part-5-the-two-charge-locks"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/numero-5-dark.svg"><img src="../../docs/en/img/boutons/numero-5.svg" alt="5" height="44"></picture></a> <a href="#part-6-real-charge-10-seconds"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/numero-6-dark.svg"><img src="../../docs/en/img/boutons/numero-6.svg" alt="6" height="44"></picture></a> <a href="#part-7-running-on-cells"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/numero-7-dark.svg"><img src="../../docs/en/img/boutons/numero-7.svg" alt="7" height="44"></picture></a> <a href="#part-8-the-actuator"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/numero-8-dark.svg"><img src="../../docs/en/img/boutons/numero-8.svg" alt="8" height="44"></picture></a>
+<!--fin-->
 
 ## Safety
 
@@ -38,7 +42,11 @@ The order goes from the least to the most risky: the board alone, then USB, then
 - `x` key in the serial monitor: stops everything.
 
 > [!CAUTION]
-> For the whole sheet, a single program: [SwitchTrack_test.ino](../tests/SwitchTrack_test/SwitchTrack_test.ino). The board's real program, `carte-v1`, comes [afterwards](#after-this-sheet). The bare ESP32 program, `devkit`, never goes on the board: it watches neither the actuator nor the cells.
+> For the whole sheet, a single program: `SwitchTrack_test.ino`. The board's real program, `carte-v1`, comes afterwards, as the end of the sheet explains. The bare ESP32 program, `devkit`, never goes on the board: it watches neither the actuator nor the cells.
+
+<!--github-->
+<a href="../tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/programme-test-dark.svg"><img src="../../docs/en/img/boutons/programme-test.svg" alt="Test program" height="44"></picture></a>
+<!--fin-->
 
 ## Equipment
 
@@ -80,7 +88,7 @@ The SYS and EN points also exist; they are not used here.
 Once, before starting. This is **the** program for a new board: it does nothing by itself, charging is locked and the actuator sleeps until a key asks for it. Its messages are in French; this sheet quotes them as they appear.
 
 1. Download the repository: "Code" button, then "Download ZIP", or `git clone https://github.com/Microcoaster/Switch-Track.git`.
-2. Install the [Arduino IDE](https://www.arduino.cc/en/software) 2.
+2. Install the Arduino IDE 2 (`arduino.cc/en/software`).
 3. In its boards manager, install "esp32" by Espressif Systems.
 4. Open `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`. Keep the file in its folder.
 5. Choose the "ESP32 Dev Module" board. The port is chosen at step 3.1, with the board plugged in.
@@ -224,7 +232,7 @@ On cells, the board only starts above a total of 6.3 to 7.0 V depending on the b
 
 Board off, USB unplugged and switch on OFF, connect the actuator to the ACTUATOR terminal. Nothing must be in its way. Then USB to the computer, switch on ON.
 
-Before starting, measure **BUS**: about 4.8 V. Reading: ____ V. Below that, change the USB cable or port ([why](#part-2-on-usb-without-cells-or-actuator)).
+Before starting, measure **BUS**: about 4.8 V. Reading: ____ V. Below that, change the USB cable or port (part 2 says why).
 
 | No. | Action | Expected | Reading | Done |
 |---|---|---|---|---|
@@ -240,7 +248,7 @@ Before starting, measure **BUS**: about 4.8 V. Reading: ____ V. Below that, chan
 
 ## After this sheet
 
-Every part is good: switch the board off (USB unplugged, switch on OFF), remove the cells and disconnect the actuator. Then load the real program from the root of the repository, with [Python](https://www.python.org/downloads/) and [PlatformIO](https://platformio.org):
+Every part is good: switch the board off (USB unplugged, switch on OFF), remove the cells and disconnect the actuator. Then load the real program from the root of the repository, with Python (`python.org`) and PlatformIO (`platformio.org`):
 
 ```sh
 pip install platformio
@@ -250,7 +258,11 @@ python -m platformio run -e carte-v1 -t upload
 > [!CAUTION]
 > **With this program, the table moves by itself**, 15 s after power-up at the earliest, in manual mode, until the actuator has been tuned. Once the actuator is connected again, keep the track clear at every power-up.
 
-Then follow the [first tests of the program](../../docs/en/board-tests-v1.md). On the table, they check its guards, without cells or actuator, then calibrate the cell reading. The board is then mounted and wired, switched off. Last come the tuning of the actuator and a first full charge, under supervision.
+Then follow the first tests of the program, in `docs/en/board-tests-v1.md`. On the table, they check its guards, without cells or actuator, then calibrate the cell reading. The board is then mounted and wired, switched off. Last come the tuning of the actuator and a first full charge, under supervision.
+
+<!--github-->
+<a href="../../docs/en/board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/essais-carte-dark.svg"><img src="../../docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a>
+<!--fin-->
 
 ## What this sheet does not check
 
@@ -260,3 +272,7 @@ Then follow the [first tests of the program](../../docs/en/board-tests-v1.md). O
 - The Wi-Fi and its range.
 - The battery life and the drain when switched off.
 - The protections against wiring mistakes: they are not triggered on purpose.
+
+<!--github-->
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/projet-dark.svg"><img src="../../docs/en/img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="#commissioning-the-switch-track-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/haut-dark.svg"><img src="../../docs/en/img/boutons/haut.svg" alt="Back to top" height="44"></picture></a>
+<!--fin-->

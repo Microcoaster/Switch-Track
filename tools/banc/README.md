@@ -1,23 +1,27 @@
 # Le serveur
 
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a>
+
 Un programme Node.js qui relie les modules aux pages, sur un ordinateur de la maison.
 
 - Il reçoit et distribue les messages des modules : c'est le serveur MQTT.
 - Il sert les pages de conduite à cet ordinateur.
 - Il propose aux modules le programme compilé ici.
 
-Il n'est fait que pour le réseau de la maison : voir [Ce qui est protégé](#ce-qui-est-protégé).
+Il n'est fait que pour le réseau de la maison : voir **Ce qui est protégé**, plus bas.
 
 | Page | Adresse | Rôle |
 |---|---|---|
-| **Le poste** | `/poste/` | La page de conduite actuelle. Voir [tools/poste](../poste/README.md). |
+| **Le poste** | `/poste/` | La page de conduite actuelle. |
 | **Les boîtiers** | `/poste/boitiers.html` | Un boîtier d'opérateur par module. |
 | **Le banc** | `/` | La page technique : chaque message, chaque réglage, les mises à jour. |
-| **L'ancien pupitre** | `/pupitre/` | La première page de conduite. Voir [tools/pupitre](../pupitre/README.md). |
+| **L'ancien pupitre** | `/pupitre/` | La première page de conduite. |
+
+<a href="../poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/poste-dark.svg"><img src="../../docs/img/boutons/poste.svg" alt="Poste de conduite" height="44"></picture></a> <a href="../pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/pupitre-dark.svg"><img src="../../docs/img/boutons/pupitre.svg" alt="Premier pupitre" height="44"></picture></a>
 
 ## Démarrer
 
-Il faut [Node.js](https://nodejs.org) 22.19 ou plus récent. Une seule fois, dans ce dossier :
+Il faut Node.js 22.19 ou plus récent (`nodejs.org`). Une seule fois, dans ce dossier :
 
 ```sh
 npm ci --ignore-scripts
@@ -74,7 +78,9 @@ Sur l'ESP32 :
 
 Le serveur propose à chaque module le programme compilé sur cet ordinateur pour sa carte : `python -m platformio run -e devkit` pour un ESP32 nu, `python -m platformio run -e carte-v1` pour la carte v1.0. Une carte ne reçoit jamais le programme d'une autre.
 
-Quand sa version diffère de celle d'un module, les pages offrent de l'installer. Le module télécharge, vérifie, redémarre, puis confirme ; s'il n'y arrive pas, il revient seul à l'ancien. Le détail est dans [le protocole](../../docs/protocole.md#les-mises-à-jour).
+Quand sa version diffère de celle d'un module, les pages offrent de l'installer. Le module télécharge, vérifie, redémarre, puis confirme ; s'il n'y arrive pas, il revient seul à l'ancien. Le détail est dans le protocole.
+
+<a href="../../docs/protocole.md#les-mises-à-jour"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/protocole-dark.svg"><img src="../../docs/img/boutons/protocole.svg" alt="Protocole complet" height="44"></picture></a>
 
 > [!NOTE]
 > Les pages lisent la version proposée dans le programme `devkit`. Il doit donc être compilé aussi, même si l'on n'a que des cartes v1.0 : `python -m platformio run -e devkit -e carte-v1`.
@@ -105,7 +111,7 @@ Un module en ligne est refusé (`en_ligne`) : il faut alors l'oublier, avec son 
 | `MC_DONNEES` | `donnees.json` | Où garder les noms et les empreintes des codes. |
 | `MC_FIRMWARE` | le programme `devkit` compilé | Un autre programme à proposer aux ESP32 nus. |
 | `MC_FIRMWARE_V1` | le programme `carte-v1` compilé | Un autre programme à proposer aux cartes v1.0. |
-| `MC_BANC` | | `1` : [mode essais](#essayer-un-esp32). |
+| `MC_BANC` | | `1` : mode essais, voir **Essayer un ESP32**. |
 | `MC_BANC_PASSE` | `banc` | Le mot de passe du compte d'essai. |
 
 ## Les essais
@@ -150,11 +156,13 @@ CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"tune_actuator"}'
 
 `CODE` est le code d'appairage du module. C'est ainsi que se demandent les ordres de la carte v1.0 qui n'ont pas de bouton dans les pages : auto-réglage et réglage du vérin, étalonnage, réveil des accus. Sous Windows, taper cette ligne dans **Git Bash** : PowerShell enlève les guillemets de l'ordre, et `ordre.js` ne le comprend plus.
 
-Ils sont décrits dans [le protocole](../../docs/protocole.md#les-ordres-de-la-carte-v10).
+<a href="../../docs/protocole.md#les-ordres-de-la-carte-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/ordres-carte-dark.svg"><img src="../../docs/img/boutons/ordres-carte.svg" alt="Ordres de la carte v1.0" height="44"></picture></a>
 
 Ce que ces ordres changent (accus, charge, seuils du vérin) ne s'affiche pas dans les pages. L'adresse `http://localhost:8080/flux`, ouverte dans un navigateur, donne tous les messages tels quels.
 
-Ce qui est couvert, et ce qui ne l'est pas : [docs/essais.md](../../docs/essais.md).
+Ce qui est couvert, et ce qui ne l'est pas :
+
+<a href="../../docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/essais-dark.svg"><img src="../../docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="44"></picture></a>
 
 ## Ce qui est protégé
 
@@ -164,7 +172,9 @@ Ce qui est couvert, et ce qui ne l'est pas : [docs/essais.md](../../docs/essais.
 - **Un module n'écrit que sur ses propres sujets**, et personne sur le réseau ne peut envoyer d'ordre.
 - **L'arrêt d'urgence n'est jamais freiné.**
 
-Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code y passe en clair, et le premier qui se présente avec un identifiant inconnu est cru. Il n'y a pas de comptes. La liste complète est dans [les limites du protocole](../../docs/protocole.md#les-limites).
+Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code y passe en clair, et le premier qui se présente avec un identifiant inconnu est cru. Il n'y a pas de comptes. La liste complète est à la fin du protocole.
+
+<a href="../../docs/protocole.md#les-limites"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/protocole-dark.svg"><img src="../../docs/img/boutons/protocole.svg" alt="Protocole complet" height="44"></picture></a>
 
 ## Les fichiers
 
@@ -177,3 +187,5 @@ Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code y passe en clair, 
 | `faux-module.js` | Un module simulé. |
 | `securite.js`, `essais.js` | Les essais du serveur, les essais d'un ESP32. |
 | `ordre.js` | Un ordre envoyé à la main, en mode essais. |
+
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#le-serveur"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>

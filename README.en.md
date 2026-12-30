@@ -1,11 +1,11 @@
-<h1 align="center">Switch Track</h1>
+<h1 align="center" id="switch-track">Switch Track</h1>
 
 <p align="center">
   The motorised track switch of MicroCoaster, a miniature roller coaster.<br>
   The mechanism, the control board, the firmware and the web app.
 </p>
 
-<p align="center"><a href="README.md">Français</a> · <b>English</b></p>
+<p align="center"><a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/francais-dark.svg"><img src="docs/en/img/boutons/francais.svg" alt="Français" height="44"></picture></a> <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/english-actif-dark.svg"><img src="docs/en/img/boutons/english-actif.svg" alt="English" height="44"></picture></a></p>
 
 <p align="center"><img src="docs/img/3d/module-large.jpg" alt="The switch in a layout: a small white train runs on the curved track, the green board is under the track" width="100%"></p>
 <p align="center"><em>Figure 1. The Switch Track in its layout: a train takes the diverging track, above the control board.</em></p>
@@ -22,14 +22,16 @@ Clicking an animation on this page downloads its 4K version, at 60 frames per se
 | **What it is** | A track switch that changes track on command, or on its own behind the train. |
 | **How it works** | A 6 V actuator pushes a table carrying two pieces of track, one straight and one curved. A detector set between the rails counts the trains and locks the table while one goes by. |
 | **What is in this repository** | The v1.0 board, ready to manufacture, the ESP32 firmware, the server and its pages, the 3D model, the manual and the tools that draw every picture. |
-| **Where the project stands** | Designed and simulated from end to end. The details are in [Project status](#project-status). |
+| **Where the project stands** | Designed and simulated from end to end. The details are at the bottom of the page, in **Project status**. |
 
-**Contents**
-
-- **The module**: [What it is for](#what-it-is-for) · [How it switches](#how-it-switches) · [The mechanism and its assembly](#the-mechanism-and-its-assembly)
-- **The board**: [The control board](#the-control-board) · [Power](#power) · [Charging](#charging) · [Connectors, LEDs and buttons](#connectors-leds-and-buttons) · [The ESP32 pinout](#the-esp32-pinout)
-- **The software**: [The firmware](#the-firmware) · [The web app](#the-web-app) · [The protocol](#the-protocol) · [Security](#security)
-- **The repository**: [Build your own](#build-your-own) · [What is in the repository](#what-is-in-the-repository) · [Making the pictures again](#making-the-pictures-again) · [Project status](#project-status) · [Licences](#licences)
+<p align="center"><b>The module</b><br>
+<a href="#what-it-is-for"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-utilite-dark.svg"><img src="docs/en/img/boutons/section-utilite.svg" alt="What it is for" height="44"></picture></a> <a href="#how-it-switches"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-bascule-dark.svg"><img src="docs/en/img/boutons/section-bascule.svg" alt="How it switches" height="44"></picture></a> <a href="#the-mechanism-and-its-assembly"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-mecanisme-dark.svg"><img src="docs/en/img/boutons/section-mecanisme.svg" alt="The mechanism and its assembly" height="44"></picture></a></p>
+<p align="center"><b>The board</b><br>
+<a href="#the-control-board"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-carte-dark.svg"><img src="docs/en/img/boutons/section-carte.svg" alt="The control board" height="44"></picture></a> <a href="#power"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-energie-dark.svg"><img src="docs/en/img/boutons/section-energie.svg" alt="Power" height="44"></picture></a> <a href="#charging"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-charge-dark.svg"><img src="docs/en/img/boutons/section-charge.svg" alt="Charging" height="44"></picture></a> <a href="#connectors-leds-and-buttons"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-prises-dark.svg"><img src="docs/en/img/boutons/section-prises.svg" alt="Connectors, LEDs and buttons" height="44"></picture></a> <a href="#the-esp32-pinout"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-brochage-dark.svg"><img src="docs/en/img/boutons/section-brochage.svg" alt="The pinout" height="44"></picture></a></p>
+<p align="center"><b>The software</b><br>
+<a href="#the-firmware"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-firmware-dark.svg"><img src="docs/en/img/boutons/section-firmware.svg" alt="The firmware" height="44"></picture></a> <a href="#the-web-app"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-web-dark.svg"><img src="docs/en/img/boutons/section-web.svg" alt="The web app" height="44"></picture></a> <a href="#the-protocol"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-protocole-dark.svg"><img src="docs/en/img/boutons/section-protocole.svg" alt="The protocol" height="44"></picture></a> <a href="#security"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-securite-dark.svg"><img src="docs/en/img/boutons/section-securite.svg" alt="Security" height="44"></picture></a></p>
+<p align="center"><b>The repository</b><br>
+<a href="#build-your-own"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-construire-dark.svg"><img src="docs/en/img/boutons/section-construire.svg" alt="Build your own" height="44"></picture></a> <a href="#what-is-in-the-repository"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-depot-dark.svg"><img src="docs/en/img/boutons/section-depot.svg" alt="Repository contents" height="44"></picture></a> <a href="#making-the-pictures-again"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-images-dark.svg"><img src="docs/en/img/boutons/section-images.svg" alt="Making the pictures" height="44"></picture></a> <a href="#project-status"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-etat-dark.svg"><img src="docs/en/img/boutons/section-etat.svg" alt="Project status" height="44"></picture></a> <a href="#licences"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-licences-dark.svg"><img src="docs/en/img/boutons/section-licences.svg" alt="Licences" height="44"></picture></a></p>
 
 ## What it is for
 
@@ -180,9 +182,11 @@ The copper is spread over four sheets. Power tracks are 1 mm wide almost everyw
 <p align="center"><a href="docs/en/anim/couches-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/en/anim/couches.avif"><img src="docs/en/anim/couches.webp" alt="The board opens level by level, from the components to the cells, then closes again" width="540"></picture></a></p>
 <p align="center"><em>Figure 15. The board opens level by level, then goes back together, in the real order: components, green solder mask and silkscreen, four copper layers, bottom solder mask, holders and cells. The gaps are enlarged, the circuit board itself is only 1.6 mm thick.</em></p>
 
-The same view exists [as a still picture](docs/en/img/schemas/couches.png) and [as a 4K video, to download](docs/en/anim/couches-4k.mp4?raw=true).
+<p align="center"><a href="docs/en/img/schemas/couches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/couches-image-dark.svg"><img src="docs/en/img/boutons/couches-image.svg" alt="Exploded view, still" height="44"></picture></a> <a href="docs/en/anim/couches-4k.mp4?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/couches-video-dark.svg"><img src="docs/en/img/boutons/couches-video.svg" alt="4K video" height="44"></picture></a></p>
 
-The board was reviewed several times, then its files were checked: 0 errors in the electrical check of the schematic, 0 errors in the check of the layout, and 113 nets out of 113 found again in the copper of the Gerber files. Every choice and every correction is in the [design report](hardware/RAPPORT_SwitchTrack_v1.0.md) (in French). The board can also be viewed [in 3D in a browser](hardware/vue3d/SwitchTrack_3D.html), once downloaded: rotate it, zoom in and read the part names.
+The board was reviewed several times, then its files were checked: 0 errors in the electrical check of the schematic, 0 errors in the check of the layout, and 113 nets out of 113 found again in the copper of the Gerber files. Every choice and every correction is in the design report (in French). The board can also be viewed in 3D in a browser, once the file is downloaded: rotate it, zoom in and read the part names.
+
+<a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-dark.svg"><img src="docs/en/img/boutons/rapport.svg" alt="Design report" height="44"></picture></a> <a href="hardware/vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/vue3d-dark.svg"><img src="docs/en/img/boutons/vue3d.svg" alt="Board in 3D, to download" height="44"></picture></a>
 
 ## Power
 
@@ -221,7 +225,9 @@ The board's own program, `carte-v1`, applies these rules. Before the first charg
 When the cells run low, the module gives a warning below 7.2 V, refuses to move below 7.0 V, then goes to sleep near 6.6 V. Only USB wakes it.
 
 > [!IMPORTANT]
-> This charging has only been tested on a PC, with **simulated** cells and charger. The first real charge is done under supervision, multimeter in hand, following the [first tests of the program](docs/en/board-tests-v1.md#5-charging).
+> This charging has only been tested on a PC, with **simulated** cells and charger. The first real charge is done under supervision, multimeter in hand, following the first tests of the program, part 5.
+>
+> <a href="docs/en/board-tests-v1.md#5-charging"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a>
 
 ## Connectors, LEDs and buttons
 
@@ -261,7 +267,7 @@ The connector edge, seen from the front as when plugging in a cable: the order i
 
 A Hall sensor must accept 2.7 V and have an open-collector output. The common 5 V parts, `3144` or `KY-003`, are not suitable.
 
-**The cells** are fitted head to tail. Use two of the same model, without built-in protection, each between 3.6 and 3.9 V the first time they are fitted, and less than 0.1 V apart. **No cells in a board that has not been checked**: the order to follow is in [Build your own](#build-your-own).
+**The cells** are fitted head to tail. Use two of the same model, without built-in protection, each between 3.6 and 3.9 V the first time they are fitted, and less than 0.1 V apart. **No cells in a board that has not been checked**: the order to follow is in **Build your own**, further down.
 
 | Holder | Antenna side | Opposite side |
 |---|:---:|:---:|
@@ -293,7 +299,7 @@ The opposite edge carries seven LEDs, the main switch and the `SWITCH` button:
 | Control | Effect |
 |---|---|
 | `OFF` / `ON` | Turns the board on or off. On `OFF`, it does not charge and cannot be programmed. |
-| `SWITCH` | Short press: changes track. Long presses are those of the bare ESP32 button: [the button](#the-firmware). |
+| `SWITCH` | Short press: changes track. Long presses are those of the bare ESP32 button, described in **The firmware**. |
 | `RESET` | Restarts the ESP32. |
 | `BOOT` | Held during a restart, it opens the programming mode. It erases nothing. |
 
@@ -360,7 +366,9 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
 | Upper cell, `BT1` | total − lower cell | 7.76 − 3.80 = 3.96 V |
 | Actuator current | V(`IO36`) ÷ 2.2 | 1.10 V → 0.50 A |
 
-Read the cell voltages with the charge stopped and the actuator at rest. Each board must be calibrated once with a multimeter, using the [`calibrate`](docs/en/protocol.md#the-commands-of-the-v10-board) command: without that, the error can reach 0.3 V on the upper cell, and the program refuses to charge.
+Read the cell voltages with the charge stopped and the actuator at rest. Each board must be calibrated once with a multimeter, using the `calibrate` command: without that, the error can reach 0.3 V on the upper cell, and the program refuses to charge.
+
+<a href="docs/en/protocol.md#the-commands-of-the-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/ordres-carte-dark.svg"><img src="docs/en/img/boutons/ordres-carte.svg" alt="v1.0 board commands" height="44"></picture></a>
 
 | Pin | What to avoid |
 |---|---|
@@ -396,7 +404,9 @@ The actuator has only two wires, and no position sensor. The program follows it 
 - **Faults stop the move**: table blocked, wire cut, stroke too long or too short, cells too weak, chip fault. The position becomes `unknown`, and the answer says why.
 - **Self-tuning adapts the thresholds to the real actuator.** Until it has been done, and in manual mode, the table makes five or six moves by itself, in half a minute, 15 s after power-up at the earliest. The program measures the current and the duration, then works out its thresholds. If the measurements do not agree, it keeps the starting values and says so. The `tune_actuator` command runs it again.
 
-The starting values come from a **computed model**, based on seller data sheets: [the simulated actuator](docs/en/actuator-simulation.md).
+The starting values come from a **computed model**, based on seller data sheets.
+
+<a href="docs/en/actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/verin-dark.svg"><img src="docs/en/img/boutons/verin.svg" alt="The simulated actuator" height="44"></picture></a>
 
 > [!WARNING]
 > Self-tuning moves the table without being asked. Until it is done, the track must be clear at every power-up. A detected train or an emergency stop delays it without cancelling it: the table then moves as soon as the track is clear, or as soon as the stop is reset.
@@ -428,7 +438,7 @@ In automatic mode, a pass starts the sequence: count, wait for the track to clea
 
 ### Build, test, flash
 
-[Python](https://www.python.org/downloads/) is needed, and [PlatformIO](https://platformio.org), which installs with it:
+Python (`python.org`) is needed, and PlatformIO (`platformio.org`), which installs with it:
 
 ```sh
 pip install platformio
@@ -448,7 +458,7 @@ python -m platformio device monitor
 ```
 
 > [!CAUTION]
-> **Before flashing `carte-v1` to the v1.0 board: switch the board off, remove the cells and disconnect the actuator.** Once an actuator is connected, the table will move by itself, 15 s after power-up at the earliest, for its self-tuning. The full order is in [Build your own](#build-your-own).
+> **Before flashing `carte-v1` to the v1.0 board: switch the board off, remove the cells and disconnect the actuator.** Once an actuator is connected, the table will move by itself, 15 s after power-up at the earliest, for its self-tuning. The full order is in **Build your own**, further down.
 
 Once the cells are out and the actuator is disconnected:
 
@@ -608,7 +618,7 @@ The modules do not talk to each other. The browser only talks directly to a modu
 
 ### Starting it
 
-[Node.js](https://nodejs.org) 22.19 or later is needed.
+Node.js 22.19 or later is needed (`nodejs.org`).
 
 ```sh
 cd tools/banc
@@ -623,7 +633,13 @@ cd tools/banc
 npm run faux-module
 ```
 
-Then open **<http://localhost:8080/poste/boitiers.html>**. With [`?demo=1`](http://localhost:8080/poste/boitiers.html?demo=1) added to this address, the page shows ten made-up modules, with nothing plugged in.
+Then open this address in a browser:
+
+```text
+http://localhost:8080/poste/boitiers.html
+```
+
+With `?demo=1` added at the end, the page shows ten made-up modules, with nothing plugged in.
 
 ### Adding a module
 
@@ -696,7 +712,11 @@ With the factory settings, the automatic sequence starts with the table on `RIGH
 
 </details>
 
-The same server also provides the [test bench](tools/banc/README.md), which shows every message, and the [first console](tools/pupitre/README.md), in 3D. The tests of the pages and of the server run from the root of the repository:
+The same server also provides the test bench, which shows every message, and the first console, in 3D. Their guides are in French.
+
+<a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/banc-dark.svg"><img src="docs/en/img/boutons/banc.svg" alt="Server and test bench" height="44"></picture></a> <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/poste-dark.svg"><img src="docs/en/img/boutons/poste.svg" alt="Driving console" height="44"></picture></a> <a href="tools/pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/pupitre-dark.svg"><img src="docs/en/img/boutons/pupitre.svg" alt="First console" height="44"></picture></a>
+
+The tests of the pages and of the server run from the root of the repository:
 
 ```sh
 node tools/poste/regles.test.js     # 29 tests: what the page shows
@@ -738,7 +758,9 @@ The state of a module while it changes track:
 }
 ```
 
-A module that disappears is declared absent after about 6 s. All the commands, the settings, the Bluetooth dialogue and the updates are described in [docs/en/protocol.md](docs/en/protocol.md).
+A module that disappears is declared absent after about 6 s. All the commands, the settings, the Bluetooth dialogue and the updates are described in the full protocol.
+
+<a href="docs/en/protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/protocole-dark.svg"><img src="docs/en/img/boutons/protocole.svg" alt="Full protocol" height="44"></picture></a>
 
 ## Security
 
@@ -770,28 +792,42 @@ They are feasible on this board. They also burn fuses inside the ESP32, with no 
 > [!CAUTION]
 > **No cells in a board that has not been checked.** The points `B+`, `MID` and `B-` go straight to the cells, with no fuse at all: a short between them can start a fire. The ohmmeter first, the cells afterwards, and never connect these points together.
 
-1. **Read the [manual](hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf)**: the board, its limits, its commissioning and its assembly.
-2. **Order the board.** The files in [`hardware/fabrication/`](hardware/fabrication/) are in JLCPCB format: the Gerber for the circuit, the parts list (`BOM`) and the placement (`CPL`) for assembly. Choose 4 layers, 1.6 mm, ENIG finish, "Standard" assembly on both sides, and any solder-mask colour. The thinnest strip of solder mask is 0.149 mm; JLCPCB asks for 0.13 mm in black or white, and 0.10 mm in the other colours. Add these remarks to the order:
+1. **Read the manual**: the board, its limits, its commissioning and its assembly.
+
+   <a href="hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/manuel-dark.svg"><img src="docs/en/img/boutons/manuel.svg" alt="Manual (PDF)" height="44"></picture></a>
+
+2. **Order the board.** The files in `hardware/fabrication/` are in JLCPCB format: the Gerber for the circuit, the parts list (`BOM`) and the placement (`CPL`) for assembly. Choose 4 layers, 1.6 mm, ENIG finish, "Standard" assembly on both sides, and any solder-mask colour. The thinnest strip of solder mask is 0.149 mm; JLCPCB asks for 0.13 mm in black or white, and 0.10 mm in the other colours. Add these remarks to the order:
 
    ```text
    Solder mask bridge is required.
    ESP32 antenna overhangs the board edge on purpose.
    ```
 
-3. **Check the placement before paying.** This is where the direction of every polarised part is checked. Compare the manufacturer's picture with the "Orientation of the parts" table of the [manual](hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf), section 4.2, then go through the [list in the report](hardware/RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb) (in French). The drawing `PCB_SwitchTrack_v1.0.pdf` shows neither pin 1 nor the polarities: it is no use for this check.
-4. **Check the bare board, then commission it**, lying on a table, with the [commissioning sheet](hardware/en/TEST_SHEET_SwitchTrack_v1.0.md), also [for printing](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf). It starts with the ohmmeter, with nothing plugged in. Then come USB, the cells, charging, and the actuator last. Its [test program](hardware/tests/SwitchTrack_test/SwitchTrack_test.ino) does nothing by itself: it serves to check the board, not to run it.
-5. **Load the real program**, `carte-v1`, once the whole sheet has passed. First switch off, remove the cells and disconnect the actuator, then [flash it](#build-test-flash).
-6. **Start the [first tests of the program](docs/en/board-tests-v1.md)**, still on the table, parts 1 to 3: the board without cells or actuator, then the guards, then the calibration, with the cells put back while the board is off. The [server](#starting-it) must be running and the [module added](#adding-a-module): the commands go through it.
-7. **Switch off: USB unplugged, power switch on `OFF`.** Remove the cells, screw the board onto its support, put the cells back. Then mount the support under the track, and wire the actuator and the detector, as in [The mechanism and its assembly](#the-mechanism-and-its-assembly). All of this is done with the board off.
+   <a href="hardware/fabrication/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fabrication-dark.svg"><img src="docs/en/img/boutons/fabrication.svg" alt="Manufacturing files" height="44"></picture></a>
+
+3. **Check the placement before paying.** This is where the direction of every polarised part is checked. Compare the manufacturer's picture with the "Orientation of the parts" table of the manual, section 4.2, then go through the list in the report (in French). The drawing `PCB_SwitchTrack_v1.0.pdf` shows neither pin 1 nor the polarities: it is no use for this check.
+
+   <a href="hardware/RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-controles-dark.svg"><img src="docs/en/img/boutons/rapport-controles.svg" alt="Checks before paying" height="44"></picture></a>
+
+4. **Check the bare board, then commission it**, lying on a table, with the commissioning sheet, to read here or to print. It starts with the ohmmeter, with nothing plugged in. Then come USB, the cells, charging, and the actuator last. Its test program does nothing by itself: it serves to check the board, not to run it.
+
+   <a href="hardware/en/TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fiche-dark.svg"><img src="docs/en/img/boutons/fiche.svg" alt="Commissioning sheet" height="44"></picture></a> <a href="hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fiche-pdf-dark.svg"><img src="docs/en/img/boutons/fiche-pdf.svg" alt="Printable sheet (PDF)" height="44"></picture></a> <a href="hardware/tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/programme-test-dark.svg"><img src="docs/en/img/boutons/programme-test.svg" alt="Test program" height="44"></picture></a>
+
+5. **Load the real program**, `carte-v1`, once the whole sheet has passed. First switch off, remove the cells and disconnect the actuator, then flash it, as in **Build, test, flash**.
+6. **Start the first tests of the program**, still on the table, parts 1 to 3: the board without cells or actuator, then the guards, then the calibration, with the cells put back while the board is off. The server must be running and the module added, as in **The web app**: the commands go through it.
+
+   <a href="docs/en/board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a>
+
+7. **Switch off: USB unplugged, power switch on `OFF`.** Remove the cells, screw the board onto its support, put the cells back. Then mount the support under the track, and wire the actuator and the detector, as in **The mechanism and its assembly**. All of this is done with the board off.
 8. **Switch on again, track clear, and finish the first tests**, parts 4 to 6: the actuator, then a first full charge, under supervision. Clear the track before every power-up: the table moves by itself, 15 s later at the earliest, until self-tuning has been done.
 
-To try the software without the board, a bare ESP32 with the `devkit` program is enough, or no hardware at all: see [The web app](#the-web-app).
+To try the software without the board, a bare ESP32 with the `devkit` program is enough, or no hardware at all: see **The web app**, further up.
 
 ### The parts around the board
 
 | Part | What is needed |
 |---|---|
-| **Board support** | A printed frame, held to the chassis by three legs. Its dimensioned drawing is in the [manual](hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf), section 7.1. |
+| **Board support** | A printed frame, held to the chassis by three legs. Its dimensioned drawing is in the manual, section 7.1. |
 | **Actuator** | 6 V, two wires, 30 mm stroke, about 30 mm/s, internal limit switches, 1.1 A at most. |
 | **Detector** | A reed switch, or a Hall-effect sensor with an open collector that works from 2.7 V. It pulls its output to 0 V when the train passes. |
 | **Magnet** | Under the train, in line with the detector. It must trigger it for at least 20 ms at every pass: below that, the program ignores it. |
@@ -828,14 +864,15 @@ Switch-Track/
 
 | To | Read |
 |---|---|
-| Manufacture, check, modify the board | [hardware/en](hardware/en/README.md) |
-| Follow a signal, troubleshoot | [The electrical schematic](hardware/schema/Schematic_SwitchTrack_v1.0_EN.pdf) |
-| Understand a design choice | [The design report](hardware/RAPPORT_SwitchTrack_v1.0.md) (in French) |
-| Write a client or a new module | [docs/en/protocol.md](docs/en/protocol.md) |
-| Know what has been tested | [docs/en/tests.md](docs/en/tests.md) |
-| Put the program on the board | [docs/en/board-tests-v1.md](docs/en/board-tests-v1.md) |
-| Understand the actuator thresholds | [docs/en/actuator-simulation.md](docs/en/actuator-simulation.md) |
-| Set up the server, drive | [tools/banc](tools/banc/README.md) and [tools/poste](tools/poste/README.md) (in French) |
+| Manufacture, check, modify the board | <a href="hardware/en/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/carte-dark.svg"><img src="docs/en/img/boutons/carte.svg" alt="Board folder" height="44"></picture></a> |
+| Follow a signal, troubleshoot | <a href="hardware/schema/Schematic_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/schema-dark.svg"><img src="docs/en/img/boutons/schema.svg" alt="Schematic (PDF)" height="44"></picture></a> |
+| Understand a design choice (in French) | <a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-dark.svg"><img src="docs/en/img/boutons/rapport.svg" alt="Design report" height="44"></picture></a> |
+| Write a client or a new module | <a href="docs/en/protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/protocole-dark.svg"><img src="docs/en/img/boutons/protocole.svg" alt="Full protocol" height="44"></picture></a> |
+| Know what has been tested | <a href="docs/en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-dark.svg"><img src="docs/en/img/boutons/essais.svg" alt="What is tested" height="44"></picture></a> |
+| Put the program on the board | <a href="docs/en/board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a> |
+| Understand the actuator thresholds | <a href="docs/en/actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/verin-dark.svg"><img src="docs/en/img/boutons/verin.svg" alt="The simulated actuator" height="44"></picture></a> |
+| Install and set up the server (in French) | <a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/banc-dark.svg"><img src="docs/en/img/boutons/banc.svg" alt="Server and test bench" height="44"></picture></a> |
+| Drive the modules (in French) | <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/poste-dark.svg"><img src="docs/en/img/boutons/poste.svg" alt="Driving console" height="44"></picture></a> |
 
 ## Making the pictures again
 
@@ -845,7 +882,9 @@ No picture is drawn by hand. The 3D views and the animations come from the 3D mo
 python docs/tools/tout.py
 ```
 
-`python docs/tools/tout.py --liste` gives the families of pictures and how long they take, to make only one of them again. The tools are described in [docs/tools](docs/tools/README.md) (in French).
+`python docs/tools/tout.py --liste` gives the families of pictures and how long they take, to make only one of them again. The tools have their own guide, in French.
+
+<a href="docs/tools/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/outils-dark.svg"><img src="docs/en/img/boutons/outils.svg" alt="Picture tools" height="44"></picture></a>
 
 ## Project status
 
@@ -855,13 +894,19 @@ python docs/tools/tout.py
 | **Support and wiring** | Modelled in 3D. The support has never been printed. |
 | **Firmware** | `devkit` runs on a bare ESP32, with a simulated move. `carte-v1` drives the actuator, the cells and charging, but has only run on a PC, against a simulated board. |
 | **Server and pages** | Work on a PC, with a bare ESP32 or a simulated module. |
-| **Tests** | On a PC: 355 checks of the circuit, 134 tests of the simulated v1.0 board, 309 checks of the server. On a bare ESP32: 140 checks, with version `1.0.0-dev.12`. No test with the board, an actuator, a detector or a train. The details are in [docs/en/tests.md](docs/en/tests.md). |
+| **Tests** | On a PC: 355 checks of the circuit, 134 tests of the simulated v1.0 board, 309 checks of the server. On a bare ESP32: 140 checks, with version `1.0.0-dev.12`. No test with the board, an actuator, a detector or a train. |
+
+<a href="docs/en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-dark.svg"><img src="docs/en/img/boutons/essais.svg" alt="What is tested" height="44"></picture></a>
 
 All the views of the module and of the board are computer renders.
 
 ## Licences
 
-- **The board**: the whole [`hardware/`](hardware/) folder is open hardware, under the [CERN-OHL-S v2](hardware/LICENSE) licence. It can be manufactured, modified and redistributed under the terms of that licence.
-- **The rest of the repository**, including the firmware and the web app, is not free software: it follows the [repository licence](LICENCE) (in French). The public may view the code, study it for educational purposes and report bugs. It is forbidden to use it in production, commercially or not, to copy it, modify it, redistribute it, use it in other projects or remove the copyright notices. Only the text of the licence is authoritative.
+- **The board**: the whole `hardware/` folder is open hardware, under the **CERN-OHL-S v2** licence. It can be manufactured, modified and redistributed under the terms of that licence.
+- **The rest of the repository**, including the firmware and the web app, is not free software: it follows the repository licence (in French). The public may view the code, study it for educational purposes and report bugs. It is forbidden to use it in production, commercially or not, to copy it, modify it, redistribute it, use it in other projects or remove the copyright notices. Only the text of the licence is authoritative.
 
 The MicroCoaster name and logo are not covered by either of these licences.
+
+<a href="hardware/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/licence-carte-dark.svg"><img src="docs/en/img/boutons/licence-carte.svg" alt="Board licence" height="44"></picture></a> <a href="LICENCE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/licence-depot-dark.svg"><img src="docs/en/img/boutons/licence-depot.svg" alt="Repository licence" height="44"></picture></a>
+
+<p align="center"><a href="#switch-track"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/haut-dark.svg"><img src="docs/en/img/boutons/haut.svg" alt="Back to top" height="44"></picture></a></p>

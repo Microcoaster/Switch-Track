@@ -1,5 +1,7 @@
 # Les schémas
 
+<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/outils-dark.svg"><img src="../../img/boutons/outils.svg" alt="Outils des images" height="44"></picture></a>
+
 Chaque schéma du dépôt est un petit fichier Python. Le moteur en tire un dessin vectoriel et une image de 4400 pixels de large, à fond transparent, pour chacun des deux thèmes de GitHub, en français et en anglais.
 
 ## Tout refaire
@@ -60,7 +62,9 @@ Un schéma est refusé quand ce qu'il écrit n'est plus ce que disent ces fichie
 
     python docs/tools/scene3d/couches.py film
 
-Les réglages, les formats et les mesures de fluidité sont dans [`../scene3d/README.md`](../scene3d/README.md#la-carte-ouverte).
+Les réglages, les formats et les mesures de fluidité sont dans le guide de la 3D.
+
+<a href="../scene3d/README.md#la-carte-ouverte"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/outils-3d-dark.svg"><img src="../../img/boutons/outils-3d.svg" alt="Outils de la 3D" height="44"></picture></a>
 
 ## Ajouter un schéma
 
@@ -111,6 +115,7 @@ Dans l'image, seulement des étiquettes de quelques mots, posées sur ce qu'elle
 | `titre` | 16 | le nom d'une boîte |
 | `texte` | 13 | tout le reste |
 | `petit` | 11,5 | un numéro de pastille, une graduation |
+| `bouton` | 14 | les boutons des pages, faits par `../boutons.py` ; jamais dans un schéma |
 
 | Couleur | Clair | Sombre | Sens |
 |---|---|---|---|
@@ -159,3 +164,5 @@ Il signale aussi une marge vide de plus de 16 unités. Le SVG passé à `brut()`
 - Dans la légende, le Markdown n'est pas lu : écrire `<code>IO17</code>`, pas des accents graves.
 - GitHub garde `<picture>`, `<source media srcset>`, `<img width>` et `<p align>`. Il retire `style` et `class`.
 - `<img>` porte la version claire : c'est elle qui s'affiche là où `<picture>` n'est pas compris.
+
+<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#les-schémas"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/haut-dark.svg"><img src="../../img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>

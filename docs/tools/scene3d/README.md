@@ -1,5 +1,7 @@
 # La scène 3D
 
+<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/outils-dark.svg"><img src="../../img/boutons/outils.svg" alt="Outils des images" height="44"></picture></a>
+
 Toutes les images et animations 3D du dépôt viennent d'ici. La maquette est construite par `tools/pupitre/maquette.js`, le même fichier que celui du pupitre : une correction s'y fait une seule fois.
 
 ```
@@ -124,3 +126,5 @@ Après toute retouche de la maquette (une minute environ) :
 ```
 node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier.mjs
 ```
+
+<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#la-scène-3d"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/haut-dark.svg"><img src="../../img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>

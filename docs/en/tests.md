@@ -1,6 +1,6 @@
 # What has been tested, and what has not
 
-*French version: [essais.md](../essais.md).*
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="../essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="44"></picture></a> <a href="tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="44"></picture></a>
 
 Each behaviour of the module, with the test that covers it.
 
@@ -11,12 +11,12 @@ Each behaviour of the module, with the test that covers it.
 
 | Suite | What it tests | Result | To run it again |
 |---|---|---|---|
-| **Circuit logic** | Sequences, detectors, emergency stop and sorting of commands, on a PC, with simulated time. | 355 checks, 0 failures. Run again at each pull request. | [test/](../../test/README.md) (in French) |
+| **Circuit logic** | Sequences, detectors, emergency stop and sorting of commands, on a PC, with simulated time. | 355 checks, 0 failures. Run again at each pull request. | `test/`, see **Tests on a PC** |
 | **Simulated v1.0 board** | The `carte-v1` program on a PC: actuator, self-tuning, cells, charging, pins, buttons, LEDs. | 134 tests passed, on `1.0.0-dev.13`. Run again at each pull request. | `python -m platformio test -e native` |
 | **Server** | Rights, wrong codes, damaged messages, rate limits. No hardware. | 309 checks, 0 failures. | `node tools/banc/securite.js` |
 | **Station rules** | What the page shows depending on the state of the modules. | 29 tests passed. | `node tools/poste/regles.test.js` |
 | **Station gestures** | Hold, stop, by keyboard and by touch. | 12 tests passed. | `node tools/poste/gestes.test.js` |
-| **ESP32, main suite** | The real program on a bare ESP32, through the server. | 140 checks, 0 failures, on `1.0.0-dev.12`. | [tools/banc](../../tools/banc/README.md#essayer-un-esp32) (in French) |
+| **ESP32, main suite** | The real program on a bare ESP32, through the server. | 140 checks, 0 failures, on `1.0.0-dev.12`. | `tools/banc/`, see **Testing an ESP32** |
 | **ESP32, maintenance** | Button, Bluetooth, Wi-Fi, forgetting a module. | 19 checks, 0 failures, on `1.0.0-dev.10`. | same |
 | **ESP32, update** | An update over the network. | 7 checks, 0 failures, on `1.0.0-dev.10`. | same |
 
@@ -136,7 +136,9 @@ In the tables below, **PC** means the circuit logic and **ESP32** the last three
 
 ## The v1.0 board, simulated
 
-The real driver code runs on a PC against a computed actuator. Nothing is measured: currents and durations come from seller data sheets, with wide margins ([the model and its figures](actuator-simulation.md)).
+The real driver code runs on a PC against a computed actuator. Nothing is measured: currents and durations come from seller data sheets, with wide margins.
+
+<a href="actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="The simulated actuator" height="44"></picture></a>
 
 | Behaviour | Test |
 |---|---|
@@ -156,13 +158,15 @@ The real driver code runs on a PC against a computed actuator. Nothing is measur
 | Bare ESP32 program put on the board by mistake: no output on the actuator, charging locked | simulated |
 | Update: never the program of another board | simulated |
 
-`src/power_v1.cpp` has **no automatic test**: it talks directly to the ESP32. It contains the cut-off of the outputs, the 500 ms guard, the watchdog and the sleep mode. It is checked on the board, with the [first tests of the program](board-tests-v1.md).
+`src/power_v1.cpp` has **no automatic test**: it talks directly to the ESP32. It contains the cut-off of the outputs, the 500 ms guard, the watchdog and the sleep mode. It is checked on the board, with the first tests of the program.
+
+<a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a>
 
 ## Never tested
 
 | What | Why |
 |---|---|
-| **The v1.0 board**: power, charging, actuator, LEDs, inputs | It has never been built. Its schematic and layout are checked by software and reviewed. The [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md) describes its bring-up, then the [first tests of the program](board-tests-v1.md) take over. |
+| **The v1.0 board**: power, charging, actuator, LEDs, inputs | It has never been built. Its schematic and layout are checked by software and reviewed. The commissioning sheet describes its bring-up, then the first tests of the program take over. |
 | **The `carte-v1` program on an ESP32** | It compiles, and its logic is tested on a PC. It has run on no board. |
 | **The test program of the board** | It compiles. It has run on no board. |
 | **A real actuator**: currents, durations, 1.1 A limit, stop on fault | Everything is simulated. The starting thresholds are to be compared with the real actuator. |
@@ -176,3 +180,5 @@ The real driver code runs on a PC against a computed actuator. Nothing is measur
 | Download dragging on, power cut while writing | No test written. |
 | Module on for more than 25 days, then server restarted | Too long; fixed by reading the code. |
 | Button pressed while the program is busy | The press is ignored: tested on a PC only. |
+
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="#what-has-been-tested-and-what-has-not"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Back to top" height="44"></picture></a>

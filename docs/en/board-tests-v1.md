@@ -1,17 +1,21 @@
 # First tests of the program on the v1.0 board
 
-*French version: [essais-carte-v1.md](../essais-carte-v1.md).*
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="../essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="44"></picture></a> <a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="44"></picture></a>
 
-To be done **after** the [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md), board by board, with every part passed. The sheet uses a test program, which powers the board part by part. Here, the real program, `carte-v1`, is loaded in its place, and you check that it uses the board well.
+To be done **after** the commissioning sheet, board by board, with every part passed. The sheet uses a test program, which powers the board part by part. Here, the real program, `carte-v1`, is loaded in its place, and you check that it uses the board well.
+
+<a href="../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-dark.svg"><img src="img/boutons/fiche.svg" alt="Commissioning sheet" height="44"></picture></a>
 
 > [!IMPORTANT]
-> The board has never been built. Everything below is a **proposed** procedure, never followed. The thresholds of the program come from a [simulation](actuator-simulation.md), not from measurements.
+> The board has never been built. Everything below is a **proposed** procedure, never followed. The thresholds of the program come from a simulation, not from measurements.
 
 **What has no automatic test.** The rules (actuator, cells, charging, self-tuning) are tested on a PC. The file `src/power_v1.cpp` is not: it talks directly to the ESP32. It contains the cut-off of the outputs through the registers, the 500 ms guard, the watchdog, the current reading on two ranges and the sleep mode. As long as part 2 below has not been done, **nothing proves that these guards work**.
 
 Rules: only fit cells, connect or wire with the board off, USB unplugged and switch on OFF. Always charge under supervision, on a surface that does not burn. Keep the power switch of the board within reach: a stop sent over the network can get lost. If a step fails: stop, write it down, do not go on to the next one.
 
-Commands are sent with `tools/banc/ordre.js` ([how to use it](../../tools/banc/README.md#envoyer-un-ordre-à-la-main), in French). On Windows, type them in Git Bash. The fields quoted (`power`, `actuator`, `fault`…) are not shown in the pages: read them on `http://localhost:8080/flux`, with the server running. Their meaning is in [the protocol](protocol.md).
+Commands are sent with `tools/banc/ordre.js` (its guide is in French). On Windows, type them in Git Bash. The fields quoted (`power`, `actuator`, `fault`…) are not shown in the pages: read them on `http://localhost:8080/flux`, with the server running. Their meaning is in the protocol.
+
+<a href="../../tools/banc/README.md#envoyer-un-ordre-à-la-main"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/ordre-main-dark.svg"><img src="img/boutons/ordre-main.svg" alt="Sending a command by hand" height="44"></picture></a> <a href="protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/protocole-dark.svg"><img src="img/boutons/protocole.svg" alt="Full protocol" height="44"></picture></a>
 
 Equipment: a multimeter for every part; an oscilloscope and a 47 ohm resistor, 2 W or more, for part 2; an ammeter for at least 2 A for part 4 (the 10 A range of a multimeter will do). PlatformIO installs with `pip install platformio`.
 
@@ -61,7 +65,9 @@ CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3
 
 Expected: `done`, and `power.cells` equal to the multimeter within 0.02 V. Beyond 8% of difference, the program refuses: the fault is on the board. **Charging stays forbidden before this step.**
 
-**Before part 4**, switch the board off, mount it under the track, and wire the actuator and the detector: step 7 of [Build your own](../../README.en.md#build-your-own), sections 7 and 8 of the [manual](../../hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf).
+**Before part 4**, switch the board off, mount it under the track, and wire the actuator and the detector: step 7 of **Build your own**, on the project page, and sections 7 and 8 of the manual.
+
+<a href="../../README.en.md#build-your-own"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/construire-dark.svg"><img src="img/boutons/construire.svg" alt="Build your own" height="44"></picture></a> <a href="../../hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/manuel-dark.svg"><img src="img/boutons/manuel.svg" alt="Manual (PDF)" height="44"></picture></a>
 
 ## 4. The actuator
 
@@ -72,7 +78,7 @@ The module is now **mounted and wired**, board under the track, actuator attache
 
 1. Switch on again: USB plugged in, then switch on ON. Let self-tuning run to the end. Expected: the `actuator_tuned` event, and `tune`: `done` in `state.actuator`, with the measurements and the thresholds. If it did not start or if it failed, start it: `{"cmd":"tune_actuator"}`.
 2. A `left` command, a `right` command. If left and right are swapped: `{"cmd":"set_actuator","invert":true}`.
-3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the [simulated figures](actuator-simulation.md#figures-over-1875-actuators-drawn-at-random). Check `startMa` with an ammeter, fitted in series with the board off, table blocked for a short moment. Write these measurements down: the simulated figures have never been compared with a real actuator.
+3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the simulated figures. Check `startMa` with an ammeter, fitted in series with the board off, table blocked for a short moment. Write these measurements down: the simulated figures have never been compared with a real actuator.
 4. Twenty strokes in each direction, on USB, then on cells. To be done again after part 5, on full cells, then on almost empty ones. Expected: always `ok`, `checks` at 1.
 5. Cause each fault, once. Each time the actuator stops and the position becomes `unknown`:
 
@@ -109,4 +115,8 @@ After the test of the two locks, the charger indicator stays monitored: if it sh
 | Turn off the switch in the middle of a stroke | When it comes back, `position`: `unknown`, nothing moves |
 | Remote update from the bench page, with both programs compiled | The v1.0 board program is offered, installed, confirmed |
 
-Keep these measurements with the board's sheet. To compare them with the model that gave the starting thresholds: [the simulated actuator](actuator-simulation.md#comparing-with-your-actuator).
+Keep these measurements with the board's sheet. To compare them with the model that gave the starting thresholds:
+
+<a href="actuator-simulation.md#comparing-with-your-actuator"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="The simulated actuator" height="44"></picture></a>
+
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="#first-tests-of-the-program-on-the-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Back to top" height="44"></picture></a>

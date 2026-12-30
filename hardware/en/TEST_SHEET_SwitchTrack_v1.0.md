@@ -138,7 +138,7 @@ A value that stays close to 0 Ω is a short: do not power the board.
 |---|---|---|---|---|
 | 3.1 | In the IDE, choose the port that appeared at step 2.8, then upload `SwitchTrack_test.ino`. | The upload succeeds without touching the buttons. Otherwise, hold BOOT during "Connecting…" and try again before calling it a fault. | | ☐ |
 | 3.2 | Open the serial monitor at 115200 baud. | The menu appears, then the general status. Otherwise, type `?`. | | ☐ |
-| 3.3 | Read the general status (`e` key). | Source: USB. "Fusible": OK. "Pilote du verin" (actuator driver): OK or DEFAUT, both are fine, as it sleeps. Charge signals: IO17=0, IO2=0. "Accu du bas lu a presque 0 : accus absents" (no cells). "Temoin de charge" (charge signal): blinking, or steady at 1. | | ☐ |
+| 3.3 | Read the general status (`e` key). | Source: USB. "Fusible electronique" (electronic fuse): OK. "Pilote du verin" (actuator driver): OK or DEFAUT, both are fine, as it sleeps. Charge signals: IO17=0, IO2=0. "Accu du bas lu a presque 0 : accus absents" (no cells). "Temoin de charge" (charge signal): blinking, or steady at 1. | | ☐ |
 | 3.4 | `l` key. | From left to right, one by one: WIFI green, TRAIN white, ERR red, LEFT green, RIGHT yellow. | | ☐ |
 | 3.5 | `b` key, then press the SWITCH button. | SWITCH: "ACTIF" (pressed), then "relache" (released). | | ☐ |
 | 3.6 | Still in `b`: with a wire, connect **S** to **G** on the SENSOR 1 terminal, then on SENSOR 2. | SENSOR 1: "ACTIF", then SENSOR 2: "ACTIF". | | ☐ |
@@ -222,7 +222,7 @@ On cells, the board only starts above a total of 6.3 to 7.0 V depending on the b
 
 ## Part 8: the actuator
 
-Board off, USB unplugged, connect the actuator to the ACTUATOR terminal. Nothing must be in its way. Then USB to the computer, switch on ON.
+Board off, USB unplugged and switch on OFF, connect the actuator to the ACTUATOR terminal. Nothing must be in its way. Then USB to the computer, switch on ON.
 
 Before starting, measure **BUS**: about 4.8 V. Reading: ____ V. Below that, change the USB cable or port ([why](#part-2-on-usb-without-cells-or-actuator)).
 
@@ -240,7 +240,7 @@ Before starting, measure **BUS**: about 4.8 V. Reading: ____ V. Below that, chan
 
 ## After this sheet
 
-Every part is good: remove the cells, disconnect the actuator, then load the real program from the root of the repository, with [Python](https://www.python.org/downloads/) and [PlatformIO](https://platformio.org):
+Every part is good: switch the board off (USB unplugged, switch on OFF), remove the cells and disconnect the actuator. Then load the real program from the root of the repository, with [Python](https://www.python.org/downloads/) and [PlatformIO](https://platformio.org):
 
 ```sh
 pip install platformio
@@ -250,7 +250,7 @@ python -m platformio run -e carte-v1 -t upload
 > [!CAUTION]
 > **With this program, the table moves by itself**, 15 s after power-up at the earliest, in manual mode, until the actuator has been tuned. Once the actuator is connected again, keep the track clear at every power-up.
 
-Then follow the [first tests of the program](../../docs/en/board-tests-v1.md). They check its guards before the actuator is connected again, calibrate the cell reading, tune the actuator, then supervise a first full charge.
+Then follow the [first tests of the program](../../docs/en/board-tests-v1.md). On the table, they check its guards, without cells or actuator, then calibrate the cell reading. The board is then mounted and wired, switched off. Last come the tuning of the actuator and a first full charge, under supervision.
 
 ## What this sheet does not check
 

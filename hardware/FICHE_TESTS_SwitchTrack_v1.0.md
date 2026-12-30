@@ -138,7 +138,7 @@ Une valeur qui reste proche de 0 Ω est un court-circuit : ne pas brancher la ca
 |---|---|---|---|---|
 | 3.1 | Dans l'IDE, choisir le port apparu à l'étape 2.8, puis téléverser `SwitchTrack_test.ino`. | Téléversement réussi sans toucher aux boutons. Sinon, maintenir BOOT pendant « Connecting… » et réessayer avant de conclure à une panne. | | ☐ |
 | 3.2 | Ouvrir le moniteur série à 115200 bauds. | Le menu s'affiche, puis l'état général. Sinon, taper `?`. | | ☐ |
-| 3.3 | Lire l'état général (touche `e`). | Source : USB. Fusible : OK. Pilote du vérin : OK ou DEFAUT, les deux conviennent, car il dort. Commandes de charge : IO17=0, IO2=0. « Accu du bas lu a presque 0 : accus absents ». Témoin de charge : clignote, ou fixe à 1. | | ☐ |
+| 3.3 | Lire l'état général (touche `e`). | Source : USB. Fusible électronique : OK. Pilote du vérin : OK ou DEFAUT, les deux conviennent, car il dort. Commandes de charge : IO17=0, IO2=0. « Accu du bas lu a presque 0 : accus absents ». Témoin de charge : clignote, ou fixe à 1. | | ☐ |
 | 3.4 | Touche `l`. | De gauche à droite, une par une : WIFI verte, TRAIN blanche, ERR rouge, LEFT verte, RIGHT jaune. | | ☐ |
 | 3.5 | Touche `b`, puis appuyer sur le bouton SWITCH. | SWITCH : « ACTIF », puis « relache ». | | ☐ |
 | 3.6 | Toujours dans `b` : relier avec un fil **S** et **G** du bornier SENSOR 1, puis du bornier SENSOR 2. | SENSOR 1 : « ACTIF », puis SENSOR 2 : « ACTIF ». | | ☐ |
@@ -222,7 +222,7 @@ Sur accus, la carte ne démarre qu'au-dessus d'un total de 6,3 à 7,0 V selon le
 
 ## Partie 8 : le vérin
 
-Carte éteinte, USB débranché, brancher le vérin sur le bornier ACTUATOR. Rien ne doit gêner sa course. Puis USB sur l'ordinateur, interrupteur sur ON.
+Carte éteinte, USB débranché et interrupteur sur OFF, brancher le vérin sur le bornier ACTUATOR. Rien ne doit gêner sa course. Puis USB sur l'ordinateur, interrupteur sur ON.
 
 Avant de commencer, mesurer **BUS** : environ 4,8 V. Relevé : ____ V. En dessous, changer de câble ou de prise USB ([pourquoi](#partie-2--sur-usb-sans-accus-ni-vérin)).
 
@@ -240,7 +240,7 @@ Avant de commencer, mesurer **BUS** : environ 4,8 V. Relevé : ____ V. En dessou
 
 ## Après cette fiche
 
-Toutes les parties sont bonnes : retirer les accus, débrancher le vérin, puis charger le vrai programme depuis la racine du dépôt, avec [Python](https://www.python.org/downloads/) et [PlatformIO](https://platformio.org) :
+Toutes les parties sont bonnes : éteindre la carte (USB débranché, interrupteur sur OFF), retirer les accus et débrancher le vérin. Charger ensuite le vrai programme depuis la racine du dépôt, avec [Python](https://www.python.org/downloads/) et [PlatformIO](https://platformio.org) :
 
 ```sh
 pip install platformio
@@ -250,7 +250,7 @@ python -m platformio run -e carte-v1 -t upload
 > [!CAUTION]
 > **Avec ce programme, la table bouge toute seule**, au plus tôt 15 s après l'allumage, en mode manuel, tant que le vérin n'a pas été réglé. Une fois le vérin rebranché, garder la voie libre à chaque allumage.
 
-Suivre alors les [premiers essais du programme](../docs/essais-carte-v1.md). Ils vérifient ses gardes avant de rebrancher le vérin, étalonnent la mesure des accus, règlent le vérin, puis surveillent une première charge complète.
+Suivre alors les [premiers essais du programme](../docs/essais-carte-v1.md). Sur la table, ils vérifient ses gardes, sans accus ni vérin, puis étalonnent la mesure des accus. La carte est ensuite montée et câblée, éteinte. Viennent enfin le réglage du vérin et une première charge complète, sous surveillance.
 
 ## Ce que cette fiche ne vérifie pas
 

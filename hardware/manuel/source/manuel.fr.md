@@ -8,7 +8,7 @@ pied: MicroCoaster Switch Track v1.0, manuel
 <img class="logo" src="{{logo-blanc}}" alt="MicroCoaster">
 <h1>Switch Track</h1>
 <p class="sous">Manuel : construire, câbler, programmer et conduire l'aiguillage motorisé</p>
-<dl><div><dt>Carte</dt><dd>v1.0</dd></div><div><dt>Programme</dt><dd>1.0.0-dev.13</dd></div><div><dt>Édition</dt><dd>B, 29 décembre 2026</dd></div><div><dt>Licence du matériel</dt><dd>CERN-OHL-S v2</dd></div></dl>
+<dl><div><dt>Carte</dt><dd>v1.0</dd></div><div><dt>Programme</dt><dd>1.0.0-dev.13</dd></div><div><dt>Édition</dt><dd>B, 30 décembre 2026</dd></div><div><dt>Licence du matériel</dt><dd>CERN-OHL-S v2</dd></div></dl>
 </div>
 </section>
 !fin
@@ -29,7 +29,7 @@ pied: MicroCoaster Switch Track v1.0, manuel
 
 Switch Track est l'aiguillage motorisé de MicroCoaster, un circuit de montagnes russes miniatures. Un vérin électrique fait glisser une portion de voie sur le côté, et le train prend la voie choisie.
 
-!figure fig-module | docs/img/3d/module.jpg | Le Switch Track seul, table à gauche : la voie droite est en place et la carte est suspendue sous le châssis.
+!figure fig-module l104 | docs/img/3d/module.jpg | Le Switch Track seul, table à gauche : la voie droite est en place et la carte est suspendue sous le châssis.
 
 !html
 <div class="cles">
@@ -47,7 +47,7 @@ La table porte deux morceaux de voie, un droit et un courbe. Le vérin la pousse
 - **`LEFT`** : la voie directe est ouverte, le train va tout droit.
 - **`RIGHT`** : la table a glissé, le train part sur la voie déviée.
 
-!figure fig-mouvement rang | docs/img/3d/table-left.jpg docs/img/3d/table-right.jpg | La table glisse de 30 mm. À gauche, table sur `LEFT` : la voie droite est en place. À droite, table sur `RIGHT` : la voie courbe relie la branche déviée. Un train peut passer dans les deux sens. Le détecteur, petite plaque claire entre les rails, est du côté commun.
+!figure fig-mouvement rang l128 | docs/img/3d/table-left.jpg docs/img/3d/table-right.jpg | La table glisse de 30 mm. À gauche, table sur `LEFT` : la voie droite est en place. À droite, table sur `RIGHT` : la voie courbe relie la branche déviée. Un train peut passer dans les deux sens. Le détecteur, petite plaque claire entre les rails, est du côté commun.
 
 Le vérin a ses propres fins de course : arrivé au bout, il se coupe tout seul et garde sa place sans courant. Le module n'a donc pas de capteur de position.
 
@@ -93,11 +93,14 @@ Le firmware `carte-v1` n'a tourné que sur PC, contre une carte, un vérin et de
 
 **Pas d'accus sur une carte qui n'a pas été contrôlée.** Une soudure en court-circuit, sur une carte neuve, ne se voit pas toujours.
 
+**On ne pose les accus, on ne monte et on ne câble que carte éteinte** : USB débranché, interrupteur sur `OFF`.
+
 1. **Contrôler la carte nue**, posée sur une table, sans USB ni accus : la partie 1 de la fiche (section [[service]]). À l'ohmmètre, plus de 500 Ω entre `B+` et `MID`, entre `MID` et `B-`, et entre `B+` et `B-`. En dessous, ne jamais y mettre d'accus.
 2. **Suivre la fiche jusqu'au bout**, dans l'ordre, avec le programme de test. Les accus n'arrivent qu'à la partie 4, le vérin à la partie 8.
-3. **Retirer les accus et débrancher le vérin**, puis installer le firmware et commencer ses premiers essais (section [[firmware]]).
-4. **Monter la carte et câbler**, carte éteinte (sections [[monter]] et [[cabler]]).
-5. **Remettre les accus** (section [[accus]]), puis finir les premiers essais : le vérin, et une charge complète, sous surveillance.
+3. **Éteindre, retirer les accus et débrancher le vérin.** Installer le firmware et faire les parties 1 et 2 de ses premiers essais, sans accus ni vérin (section [[firmware]]).
+4. **Éteindre et remettre les accus**, puis rallumer pour la partie 3, l'étalonnage (section [[etalonner]]).
+5. **Éteindre et retirer les accus.** Visser la carte sur son support, remettre les accus, puis monter le support sous la voie et câbler (sections [[monter]] et [[cabler]]).
+6. **Rallumer, voie libre**, et finir les premiers essais : le vérin, puis une charge complète, sous surveillance.
 
 **Les accus**
 
@@ -133,7 +136,7 @@ Le firmware `carte-v1` n'a tourné que sur PC, contre une carte, un vérin et de
 | Petites vis à tôle ou à plastique | 6 | Pour les trois pattes du support. Les têtes font 3,4 et 2,6 mm dans la maquette. |
 | Accus 18650 | 2 | Même modèle, sans protection intégrée. |
 | Détecteur de passage | 1 ou 2 | Contact à lame (ILS) ou capteur à effet Hall fonctionnant dès 2,7 V, à sortie collecteur ouvert : DRV5013, DRV5023, DRV5032 par exemple. |
-| Aimant | 1 par train | Sous le train, à l'aplomb du détecteur. |
+| Aimant | 1 par train | Sous le train, à l'aplomb du détecteur. Il doit le faire basculer pendant au moins 20 ms à chaque passage : en dessous, le firmware l'ignore. |
 | Fil souple | quelques dizaines de cm | Rouge et noir pour le vérin ; jaune, rouge et noir pour chaque détecteur. |
 | Alimentation USB-C | 1 | 5 V, 2 A. |
 
@@ -215,7 +218,7 @@ L'image de placement du fabricant est le seul contrôle possible avant la pose. 
 
 Si une question arrive sur les vias, répondre : *plug where possible, tent the others, leave the thermal-pad vias as drawn*. Si une référence manque, ne pas accepter un remplacement sans lire sa notice : brochage, tensions maximales, boîtier.
 
-# Mettre la carte en service {#service}
+# Mettre la carte en service {#service suite}
 
 Une carte neuve se vérifie **dans l'ordre de la fiche de mise en service**, une fiche par carte. Elle existe en version imprimable, avec les cases à remplir : [Fiche_mise_en_service_SwitchTrack_v1.0.pdf](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf). Compter environ 45 minutes, d'après une estimation.
 
@@ -277,12 +280,12 @@ Chaque point est une pastille ronde, son nom gravé à côté. Valeurs et positi
 > [!CAUTION]
 > **Ne jamais relier `B-` et `MID`**, ni `MID` et `B+` : ni par un fil, ni par une pince, ni par l'ohmmètre. C'est le court-circuit direct d'un accu, sans fusible.
 
-# Installer le firmware {#firmware}
+# Installer le firmware {#firmware suite}
 
 Le firmware se met sur un **ESP32 nu**, pour essayer, ou sur la **carte v1.0** qui a réussi toute sa fiche. Sur un ESP32 nu, le changement de voie est simulé : il dure 1,2 s et réussit toujours.
 
 > [!CAUTION]
-> **Avant de téléverser `carte-v1` : retirer les accus et débrancher le vérin.** Ce firmware fait bouger la table sans qu'on le demande, au plus tôt 15 s après l'allumage, tant que le vérin n'a pas été réglé (section [[auto-reglage]]).
+> **Avant de téléverser `carte-v1` : éteindre la carte, retirer les accus et débrancher le vérin.** Ce firmware fait bouger la table sans qu'on le demande, au plus tôt 15 s après l'allumage, tant que le vérin n'a pas été réglé (section [[auto-reglage]]).
 
 1. Installer [Python](https://www.python.org/downloads/), puis PlatformIO :
 
@@ -320,7 +323,7 @@ Pour simuler un train, relier un instant IO14 à `GND` : le détecteur 1 le voit
 
 Avant de confier le vérin et les accus au firmware `carte-v1`, suivre [docs/essais-carte-v1.md](docs/essais-carte-v1.md), dans l'ordre : sans accus ni vérin, puis les gardes, l'étalonnage, le vérin et la charge.
 
-Les parties 1 à 3 se font sur une table. Monter et câbler ensuite la carte (sections [[monter]] et [[cabler]]), puis faire la partie 4, le vérin, et la partie 5, la charge. Il faut un module relié : lancer le serveur (section [[serveur]]), puis ajouter le module (section [[relier]]).
+Les parties 1 à 3 se font sur une table ; les accus reviennent à la partie 3, carte éteinte. Éteindre ensuite, monter et câbler la carte (sections [[monter]] et [[cabler]]), puis rallumer, voie libre, pour la partie 4, le vérin, et la partie 5, la charge. Il faut un module relié : lancer le serveur (section [[serveur]]), puis ajouter le module (section [[relier]]).
 
 Les ordres qui suivent n'ont pas de bouton dans les pages. Ils s'envoient depuis `tools/banc`, le serveur étant lancé par `npm run start:essais` (section [[serveur]]). `CODE` est le code du module. Sous Windows, les taper dans Git Bash : PowerShell enlève les guillemets.
 
@@ -350,14 +353,14 @@ Le vérin n'a pas de capteur de position : le firmware le suit par son courant. 
 | Recommencer, après un changement de vérin ou de montage | `{"cmd":"tune_actuator"}` |
 | Échanger gauche et droite, sans toucher aux fils | `{"cmd":"set_actuator","invert":true}` |
 
-# Monter la carte {#monter}
+# Monter la carte {#monter suite}
 
 !figure fig-montee | docs/img/3d/carte-montee.jpg | L'arrière du module : la carte et ses accus tiennent dans le support, sous le châssis, prises vers l'extérieur.
 
 La carte pend sous la voie, parallèle à elle. Les LED, l'interrupteur et le bouton `SWITCH` sont devant ; les prises sont derrière ; les accus sont dessous, dans le vide.
 
 > [!CAUTION]
-> **Ne monter qu'une carte qui a réussi toute sa fiche** (section [[service]]) et les parties 1 à 3 des premiers essais du firmware (section [[premiers-essais]]). Pendant le montage : USB débranché, interrupteur sur `OFF`. Rien de métallique ne doit toucher le dessous de la carte.
+> **Ne monter qu'une carte qui a réussi toute sa fiche** (section [[service]]) et les parties 1 à 3 des premiers essais du firmware (section [[premiers-essais]]). Pendant tout le montage : USB débranché, interrupteur sur `OFF`. Rien de métallique ne doit toucher le dessous de la carte.
 
 ## Le support {#support}
 
@@ -371,21 +374,26 @@ Ses cotes viennent de la maquette 3D (`tools/pupitre/maquette.js`). Le plateau d
 
 ## Les étapes {#etapes-montage}
 
-1. **Poser la carte** dans le cadre, composants vers le haut. L'antenne de l'ESP32 dépasse à gauche.
-2. **Visser** les quatre vis M3, sans forcer. Une rondelle de 7 mm passe dessus ; dessous, elle touche presque un support d'accu.
-3. **Mettre les accus** dans leurs logements, comme à la section [[accus]], interrupteur sur `OFF`. Il reste environ 24 mm sous les accus une fois le module monté : les poser avant est plus facile.
-4. **Présenter le support** sous le châssis, antenne vers le vérin, prises vers l'arrière. La partie étroite passe entre les deux pieds de la voie commune.
-5. **Visser les trois pattes** à plat sous les traverses : les deux larges à gauche, la fine devant, entre l'interrupteur et le bouton.
-6. **Vérifier** que la table coulisse à la main sans rien toucher, tige du vérin désaccouplée de la table. Même débranché, le vérin tient sa place : tant que sa tige est attachée, la table ne bouge pas. Raccoupler la tige ensuite.
+Les étapes 1 à 4 se font sur une table.
 
-!figure fig-commandes l128 | docs/img/3d/commandes.jpg | Le bord avant de la carte, vu de dessus : sept LED, l'interrupteur `OFF` / `ON` et le bouton `SWITCH`.
+1. **Éteindre et retirer les accus** : USB débranché, interrupteur sur `OFF`. Une vis qui tombe sur la carte ne peut alors rien mettre en court-circuit.
+2. **Poser la carte** dans le cadre, composants vers le haut. L'antenne de l'ESP32 dépasse à gauche.
+3. **Visser** les quatre vis M3, sans forcer. Une rondelle de 7 mm passe dessus ; dessous, elle touche presque un support d'accu.
+4. **Remettre les accus** dans leurs logements, comme à la section [[accus]], interrupteur toujours sur `OFF`. C'est le moment : une fois le module monté, il ne reste qu'environ 24 mm dessous.
+5. **Présenter le support** sous le châssis, antenne vers le vérin, prises vers l'arrière. La partie étroite passe entre les deux pieds de la voie commune.
+6. **Visser les trois pattes** à plat sous les traverses : les deux larges à gauche, la fine devant, entre l'interrupteur et le bouton.
+7. **Vérifier** que la table coulisse à la main sans rien toucher, tige du vérin désaccouplée de la table. Même débranché, le vérin tient sa place : tant que sa tige est attachée, la table ne bouge pas. Raccoupler la tige ensuite.
+
+!figure fig-commandes l98 | docs/img/3d/commandes.jpg | Le bord avant de la carte, vu de dessus : sept LED, l'interrupteur `OFF` / `ON` et le bouton `SWITCH`.
 
 > [!WARNING]
 > Garder les fils loin de l'antenne, à gauche de la carte. Le métal et les câbles proches réduisent la portée du Wi-Fi et du Bluetooth.
 
-# Câbler {#cabler}
+# Câbler {#cabler suite}
 
-**Carte éteinte, USB débranché, interrupteur sur `OFF`.** Toutes les prises sont sur le bord arrière.
+**Carte éteinte : USB débranché, interrupteur sur `OFF`.** Toutes les prises sont sur le bord arrière.
+
+Les accus sont déjà en place. Sur `OFF`, le vérin et les détecteurs ne reçoivent plus rien, mais `B+`, `MID` et `B-` restent reliés aux accus, sans fusible : ne pas en approcher un outil ni un fil dénudé.
 
 !figure fig-cablage l132 | docs/img/3d/cablage.jpg | Le câblage : le vérin sur `ACTUATOR` (rouge et noir), le détecteur sur `SENSOR 1` (jaune, rouge et noir).
 
@@ -402,7 +410,7 @@ Les deux fils sortent de l'arrière du vérin et font une boucle souple derrièr
 
 ## Le détecteur {#cabler-detecteur}
 
-!figure fig-detecteur l88 | docs/img/3d/detecteur.jpg | Le détecteur, entre les rails, au bout de la voie commune ; ses trois fils descendent jusqu'à `SENSOR 1`.
+!figure fig-detecteur l84 | docs/img/3d/detecteur.jpg | Le détecteur, entre les rails, au bout de la voie commune ; ses trois fils descendent jusqu'à `SENSOR 1`.
 
 | Fil | Borne de `SENSOR 1` |
 |---|---|
@@ -426,10 +434,9 @@ Le connecteur `BUTTONS` reçoit deux boutons : l'un entre `A` et `G`, l'autre en
 - Aucun brin de fil ne dépasse d'un bornier.
 - Tirer doucement sur chaque fil : aucun ne vient.
 - Rien ne gêne la course de la table, et la voie est libre : si le vérin n'a pas encore été réglé, elle bougera seule (section [[auto-reglage]]).
+- Rallumer sur l'USB d'abord : après la pose des accus, leur protection peut être restée ouverte (section [[accus]]).
 
-# Alimenter {#alimenter}
-
-!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, `IO17` et `IO2` (en tirets). Six des sept LED sont sur le 3,3 V ; `CHARGE` est alimentée par le chargeur. Les limites de courant sont des valeurs calculées.
+# Alimenter {#alimenter suite}
 
 La carte choisit seule sa source, sans coupure : l'USB quand il est branché, les accus sinon.
 
@@ -437,6 +444,8 @@ La carte choisit seule sa source, sans coupure : l'USB quand il est branché, le
 |---|---|
 | **USB-C** | 5 V, 2 A conseillés. Le vérin reçoit environ 4,8 V : il est plus lent. |
 | **Deux accus 18650** | 6,0 à 8,4 V. Le vérin peut recevoir ses 6 V. La carte ne démarre qu'au-dessus d'un total de 6,3 à 7,0 V, selon les cartes. |
+
+!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, `IO17` et `IO2` (en tirets). Six des sept LED sont sur le 3,3 V ; `CHARGE` est alimentée par le chargeur. Les limites de courant sont des valeurs calculées.
 
 L'interrupteur `OFF` / `ON` coupe l'ESP32 et la sortie des accus. Sur `OFF`, les accus fournissent encore 50 à 70 µA, soit environ 40 mAh par mois. Pour un rangement de plusieurs mois, les retirer.
 
@@ -446,6 +455,8 @@ L'interrupteur `OFF` / `ON` coupe l'ESP32 et la sortie des accus. Sur `OFF`, les
 
 > [!CAUTION]
 > **Pas d'accus sur une carte qui n'a pas été contrôlée.** Il faut plus de 500 Ω entre `B+` et `MID`, entre `MID` et `B-`, et entre `B+` et `B-` : partie 1 de la fiche (section [[service]]). Une fois les accus en place, plus d'ohmmètre.
+
+Les accus se posent carte éteinte et sur la table : pour la partie 4 de la fiche, pour l'étalonnage, puis une fois la carte vissée sur son support (section [[etapes-montage]]).
 
 1. Mesurer chaque accu : entre 3,6 et 3,9 V pour la première mise en place, et moins de 0,1 V d'écart entre les deux.
 2. Interrupteur sur `OFF`, USB débranché.
@@ -466,14 +477,14 @@ Le chargeur ne voit que la tension totale des deux accus. L'ESP32, lui, mesure c
 | 0 | 1 | bloquée, chargeur arrêté | éteinte |
 | 1 | 1 | permise | fixe pendant la charge |
 
-!figure fig-charge l150 | docs/img/schemas/charge.svg | Le déroulement d'une charge, accu par accu. À chaque branchement, le programme essaie chaque autorisation seule, puis charge si chaque accu est à 3,00 V ou plus. Pendant la charge, `IO2` retombe 1,2 s à chaque mesure au repos. La charge s'arrête à 4,20 V et reprend sous 4,15 V. Un point marque une mesure qui décide. Séquence calculée ; en haut, l'axe du temps n'est pas à l'échelle et le nombre de mesures est symbolique.
-
 Règles à suivre :
 
 - Utiliser une source de 2 A : la charge prend jusqu'à 0,93 A. Un port USB faible peut lâcher.
 - Compter 5 à 6 heures pour une charge complète, d'après le calcul.
 - Charger entre 2 et 45 °C. Le chargeur s'arrête seul hors de cette plage.
 - Le programme de test ne fait qu'un essai de 10 secondes. Il ne remplace pas un chargeur.
+
+!figure fig-charge l150 | docs/img/schemas/charge.svg | Le déroulement d'une charge, accu par accu. À chaque branchement, le programme essaie chaque autorisation seule, puis charge si chaque accu est à 3,00 V ou plus. Pendant la charge, `IO2` retombe 1,2 s à chaque mesure au repos. La charge s'arrête à 4,20 V et reprend sous 4,15 V. Un point marque une mesure qui décide. Séquence calculée ; en haut, l'axe du temps n'est pas à l'échelle et le nombre de mesures est symbolique.
 
 **Avec le firmware `carte-v1`**, la charge se fait seule, USB branché et interrupteur sur `ON`. Il faut d'abord étalonner la mesure des accus (section [[etalonner]]).
 
@@ -483,7 +494,7 @@ Règles à suivre :
 
 **Sur accus**, il prévient sous 7,2 V au total, ne bouge plus sous 7,0 V, puis se met en veille vers 6,6 V. Seul l'USB le réveille : le bouton n'y fait rien.
 
-# Boutons et LED {#commandes}
+# Boutons et LED {#commandes suite}
 
 !figure fig-reperes | docs/img/schemas/reperes.svg | Les fonctions de la carte, chacune avec le repère de son composant. Les organes nommés sont éclairés, le reste est assombri. L'antenne de l'ESP32 dépasse à gauche ; les deux accus sont dessous.
 
@@ -523,7 +534,7 @@ Le firmware `devkit` se sert du seul bouton et de la seule LED d'un ESP32 du com
 
 Deux LED facultatives, avec chacune sa résistance de 330 Ω vers la masse, montrent la voie : IO13 pour `LEFT`, IO33 pour `RIGHT`. Celle de la voie visée clignote pendant le mouvement. Les deux clignotent ensemble pendant un arrêt d'urgence.
 
-# Lancer le serveur {#serveur}
+# Lancer le serveur {#serveur suite}
 
 Un programme, sur un ordinateur de la maison, relie les modules aux pages de conduite, sans compte ni internet. Les pages ne s'ouvrent que sur cet ordinateur, et rien n'est chiffré : ce système est fait pour le réseau d'une maison. **Ne pas ouvrir ses ports sur internet.**
 
@@ -553,7 +564,7 @@ cd tools/banc
 npm run faux-module
 ```
 
-# Relier un module {#relier}
+# Relier un module {#relier suite}
 
 Sur l'ordinateur du serveur, avec **Chrome ou Edge** et le Bluetooth allumé. L'ESP32 est branché et sa LED bleue (`WIFI` sur la carte v1.0) clignote lentement. Sur la page du circuit, choisir **Ajouter un module**.
 
@@ -578,7 +589,7 @@ Un module qui ne connaît aucun Wi-Fi ouvre aussi son propre réseau, `MicroCoas
 - **Sur place** : maintenir le bouton de 5 à 10 s. Le Bluetooth se rallume pour 2 minutes ; recommencer « Ajouter un module ».
 - **Tout effacer** : maintenir le bouton 10 s. Le module redémarre comme neuf, avec le même code.
 
-# Conduire l'aiguillage {#conduire}
+# Conduire l'aiguillage {#conduire suite}
 
 !figure fig-boitier l150 | docs/img/interface/boitier.png | Le boîtier d'un module : l'aiguillage vu de dessus, les voies `LEFT` et `RIGHT`, le mode, `VOIE LIBRE` et l'arrêt d'urgence.
 
@@ -593,11 +604,11 @@ Le bouton du module change aussi de voie, même sans réseau. Dans tous les cas,
 
 ## L'arrêt d'urgence {#urgence}
 
-!figure fig-arret l128 | docs/img/interface/boitier-arret.png | Arrêt d'urgence enclenché : les commandes de voie sont éteintes jusqu'au réarmement, bouton maintenu une seconde.
-
 - Le mouvement est coupé où que soit la table. Sa position devient inconnue jusqu'au mouvement suivant.
 - L'arrêt est gardé en mémoire : couper le courant ne le lève pas.
 - Au réarmement, rien ne repart seul. En mode automatique, le premier passage est compté mais ne lance rien. Déclarer `VOIE LIBRE` rend la main tout de suite.
+
+!figure fig-arret l128 | docs/img/interface/boitier-arret.png | Arrêt d'urgence enclenché : les commandes de voie sont éteintes jusqu'au réarmement, bouton maintenu une seconde.
 
 ## Le mode automatique {#auto}
 
@@ -638,7 +649,7 @@ Le serveur propose à chaque module le programme de sa carte, compilé sur le m�
 
 !figure fig-boitier-module | docs/img/interface/boitier-module.png | Second volet ouvert, le module : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.
 
-# Dépannage {#depannage}
+# Dépannage {#depannage suite}
 
 ## La carte v1.0 {#depannage-carte}
 
@@ -656,7 +667,7 @@ Le serveur propose à chaque module le programme de sa carte, compilé sur le m�
 | « Defaut signale par le pilote du verin » | `BUS` trop bas pendant le mouvement | Mesurer `BUS`, changer de prise ou de câble USB. |
 | La table part du mauvais côté | Fils du vérin croisés | Les échanger sur `ACTUATOR`, ou envoyer l'ordre `invert`. |
 | « Courant presque nul » | Vérin débranché, ou déjà en butée | Essayer l'autre sens, puis vérifier le bornier. |
-| Un détecteur ne voit rien | Capteur prévu pour 5 V, aimant trop loin ou à l'envers | Prendre un capteur qui marche dès 2,7 V ; retourner ou rapprocher l'aimant. |
+| Un détecteur ne voit rien | Capteur prévu pour 5 V, aimant trop loin ou à l'envers, passage trop bref | Prendre un capteur qui marche dès 2,7 V ; retourner ou rapprocher l'aimant. Le firmware ignore un passage de moins de 20 ms : aimant plus long, ou train plus lent. |
 
 ## Le firmware et les pages {#depannage-pages}
 
@@ -672,7 +683,7 @@ Le serveur propose à chaque module le programme de sa carte, compilé sur le m�
 | « Mauvais départ » en `AUTO` | La table n'est pas sur la voie de `DÉPART` | Repasser en `MANU`, changer de voie, revenir en `AUTO`. |
 | Le serveur refuse un module dont la mémoire a été effacée | Il attend l'ancien code | Retirer ce module depuis sa page, puis le relier de nouveau. |
 
-# Données techniques {#donnees}
+# Données techniques {#donnees suite}
 
 Valeurs de conception à 25 °C, tirées du schéma et des notices des composants.
 
@@ -722,9 +733,13 @@ Pastilles rondes sur le dessus, nom gravé à côté. Les positions partent du c
 
 !tableau protections
 
-## Couches du circuit {#donnees-couches}
+## Composants par fonction {#donnees-composants}
 
-!figure fig-couches l140 | docs/img/schemas/couches.svg | La carte ouverte, dans l'ordre réel de ses étages : composants, vernis, quatre couches de cuivre tirées des Gerber, supports et accus. L'écart est agrandi, le circuit ne fait que 1,6 mm.
+La liste complète, avec les numéros LCSC, est dans [la BOM](hardware/fabrication/BOM_SwitchTrack_v1.0.csv).
+
+!tableau fonctions
+
+## Couches du circuit {#donnees-couches}
 
 | Couche | Ce qu'elle porte |
 |---|---|
@@ -733,13 +748,9 @@ Pastilles rondes sur le dessus, nom gravé à côté. Les positions partent du c
 | 3, interne | Signaux, et une partie du 3,3 V |
 | 4, dessous | Puissance des accus et de l'USB, signaux, supports d'accus |
 
-## Composants par fonction {#donnees-composants}
+!figure fig-couches l124 | docs/img/schemas/couches.svg | La carte ouverte, dans l'ordre réel de ses étages : composants, vernis, quatre couches de cuivre tirées des Gerber, supports et accus. L'écart est agrandi, le circuit ne fait que 1,6 mm.
 
-!tableau fonctions
-
-La liste complète, avec les numéros LCSC, est dans [la BOM](hardware/fabrication/BOM_SwitchTrack_v1.0.csv).
-
-# Écrire un programme pour la carte {#programme-carte}
+# Écrire un programme pour la carte {#programme-carte suite}
 
 Ce que le matériel impose à qui programme la carte v1.0. Le firmware `carte-v1` applique ces règles ; il sert d'exemple, dans `src`. Le programme de test n'en applique qu'une partie.
 
@@ -747,7 +758,8 @@ Ce que le matériel impose à qui programme la carte v1.0. Le firmware `carte-v1
 
 - Mettre IO17, IO2 et IO27 à 0, en sorties, avant toute autre chose. Activer le chien de garde.
 - Ne pas utiliser IO12, ni `LED_BUILTIN`, souvent placée sur IO2, ni le second port série et la mémoire PSRAM, qui prennent IO17.
-- Les entrées sont actives à 0 ; ignorer les impulsions de moins de 1 ms. Les LED s'allument à 0.
+- Les entrées sont actives à 0. Le circuit n'arrête que les parasites de moins de 1 ms : c'est le filtre matériel, 47 kΩ et 10 nF. Le programme doit filtrer plus longtemps : `carte-v1` n'accepte un détecteur qu'après 20 ms à 0.
+- Les LED s'allument à 0.
 
 ## Le vérin {#prog-verin}
 
@@ -828,7 +840,7 @@ La carte garde le nom **v1.0** jusqu'à sa première fabrication.
 | Édition | Date | Contenu |
 |---|---|---|
 | A | 27/12/2026 | Description de la carte. |
-| B | 29/12/2026 | Montage, câblage, programmes, pages de conduite, dépannage. Carte à jour. Firmware `carte-v1` : charge, étalonnage, auto-réglage. |
+| B | 30/12/2026 | Montage, câblage, programmes, pages de conduite, dépannage. Carte à jour. Firmware `carte-v1` : charge, étalonnage, auto-réglage. |
 
 ## Licences {#licences}
 

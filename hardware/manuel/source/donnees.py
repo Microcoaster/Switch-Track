@@ -64,8 +64,8 @@ POINTS = [
     ("VBAT", 34.15, 22.95, "BATT_BUS", ("Les accus, après les fusibles et l'anti-inversion.", "The cells, after the fuses and reverse protection."), ("Zone INPUT PROTECTION.", "INPUT PROTECTION zone."), ("6,0 à 8,4 V", "6.0 to 8.4 V")),
     ("SYS", 16.20, 45.40, "CHG_SYS", ("La sortie du chargeur. Ne sert pas à la mise en service.", "The charger output. Not used during commissioning."), ("Zone BATTERY CHARGER.", "BATTERY CHARGER zone."), ("", "")),
     ("EN", 28.01, 39.20, "EN", ("La remise à zéro de l'ESP32. Ne sert pas à la mise en service.", "The ESP32 reset line. Not used during commissioning."), ("Juste à droite de l'ESP32.", "Just right of the ESP32."), ("3,3 V en marche", "3.3 V when running")),
-    ("B+", 55.96, 20.01, "BATT_RAW", ("Le plus de l'accu du haut. **Sans fusible.**", "Positive end of the upper cell. **No fuse.**"), ("En bas du cadre POWER SELECT, à gauche du bouton BOOT.", "At the bottom of the POWER SELECT frame, left of the BOOT button."), ("total des accus", "total of both cells")),
-    ("MID", 98.20, 20.22, "BATT_MID", ("Le point milieu des deux accus. **Sans fusible.**", "The midpoint between the two cells. **No fuse.**"), ("Au bord droit de la carte, à droite du cadre BALANCER 1, juste au-dessus de la patte d'accu.", "At the right edge of the board, right of the BALANCER 1 frame, just above the cell pad."), ("un accu, environ la moitié du total", "one cell, about half the total")),
+    ("B+", 55.96, 20.01, "BATT_RAW", ("Le plus de l'accu du haut. **Sans fusible.**", "Positive end of the upper cell. **No fuse.**"), ("En bas du cadre POWER SELECT, à gauche du bouton BOOT.", "At the bottom of the POWER SELECT frame, left of the BOOT button."), ("6,0 à 8,4 V, le total des accus", "6.0 to 8.4 V, the total of both cells")),
+    ("MID", 98.20, 20.22, "BATT_MID", ("Le point milieu des deux accus. **Sans fusible.**", "The midpoint between the two cells. **No fuse.**"), ("Au bord droit de la carte, à droite du cadre BALANCER 1, juste au-dessus de la patte d'accu.", "At the right edge of the board, right of the BALANCER 1 frame, just above the cell pad."), ("3,0 à 4,2 V, l'accu du bas", "3.0 to 4.2 V, the lower cell")),
     ("B-", 26.19, 17.50, "CELL_NEG", ("Le moins de l'accu du bas. **Sans fusible.**", "Negative end of the lower cell. **No fuse.**"), ("À gauche, au coin du cadre CELL PROTECTION.", "On the left, at the corner of the CELL PROTECTION frame."), ("≈ 0 V, protection fermée", "≈ 0 V, protection closed")),
 ]
 
@@ -124,7 +124,7 @@ VALEURS = {
     ],
     "entrees": [
         (("Type d'entrée", "Input type"), ("contact à la masse", "contact to ground"), ("Rappel de 47 kΩ au 3,3 V, active à 0", "47 kΩ pull-up to 3.3 V, active at 0")),
-        (("Filtre des détecteurs", "Detector filter"), ("≈ 0,5 ms", "≈ 0.5 ms"), ("47 kΩ et 10 nF", "47 kΩ and 10 nF")),
+        (("Filtre des détecteurs", "Detector filter"), ("≈ 0,5 ms", "≈ 0.5 ms"), ("47 kΩ et 10 nF. `carte-v1` exige ensuite 20 ms.", "47 kΩ and 10 nF. `carte-v1` then requires 20 ms.")),
         (("Alimentation des détecteurs", "Detector supply"), ("≈ 2,9 V, 60 mA en tout", "≈ 2.9 V, 60 mA in total"), ("Diode `D6`, puis fusible réarmable `R143`", "Diode `D6`, then resettable fuse `R143`")),
         (("Erreur de câblage supportée", "Wiring mistake tolerated"), ("jusqu'à 8,4 V", "up to 8.4 V"), ("Sur un fil de signal seulement", "On a signal wire only")),
     ],
@@ -145,7 +145,7 @@ PROTECTIONS = [
     (("Accu monté à l'envers", "Cell inserted backwards"), "`Q3` `Q4` `Q5` `Q6`", ("Ne relie les accus à la carte que si chacun est dans le bon sens.", "Connects the cells to the board only if both are the right way round.")),
     (("Accus trop froids ou trop chauds", "Cells too cold or too hot"), "`RT101`, `U101`", ("Réduit, puis suspend la charge.", "Reduces, then suspends the charge.")),
     (("Programme absent, bloqué ou en cours de téléversement", "Program missing, stuck or being uploaded"), "`Q7`, `Q8`, `Q9`", ("Les deux blocages de charge tiennent.", "Both charge locks hold.")),
-    (("Trop de courant côté carte", "Too much current on the board side"), "`F2`, `F1`, `U7`, `U3`", ("Fusible 5 A, fusible réarmable, coupure électronique à 2 A, limite à 2,2 A.", "5 A fuse, resettable fuse, electronic cut-off at 2 A, limit at 2.2 A.")),
+    (("Trop de courant côté carte", "Too much current on the board side"), "`F2`, `F1`, `U7`, `U3`", ("Fusible 5 A, fusible réarmable, fusible électronique de 2 A, limite à 2,2 A.", "5 A fuse, resettable fuse, 2 A electronic fuse, limit at 2.2 A.")),
     (("Vérin bloqué ou en court-circuit", "Stalled or shorted actuator"), "`U10`", ("Limite le courant à 1,1 A, coupe et signale un défaut.", "Limits the current to 1.1 A, cuts off and reports a fault.")),
     (("Surtension et électricité statique", "Surge and static electricity"), "`D2` à `D5`, `D7`", ("Écrête sur l'alimentation, l'USB et les entrées.", "Clamps the supply, the USB and the inputs.")),
     (("Mauvais fil sur une entrée", "Wrong wire on an input"), "`R62` `R63` `R70` `R71`", ("4,7 kΩ en série : 8,4 V n'y font passer que 1 mA environ.", "4.7 kΩ in series: 8.4 V only drives about 1 mA through.")),
@@ -157,7 +157,7 @@ FONCTIONS = [
     (("Chargeur des accus", "Cell charger"), ("BQ25886 (`U101`), sonde 10 kΩ (`RT101`), blocages `Q7` à `Q9`, LED `CHARGE`", "BQ25886 (`U101`), 10 kΩ sensor (`RT101`), locks `Q7` to `Q9`, `CHARGE` LED"), "U101 L101 C101 C102 C103 C104 C105 C106 C107 C108 C109 C114 C130 R101 R102 R103 R104 R105 R106 R107 R108 RT101 LED9 D101 Q7 Q8 Q9 R146 R147 R148"),
     (("Accus et leur protection", "Cells and their protection"), ("Supports 18650 (`BT1`, `BT2`), HY2120-CB (`U20`)", "18650 holders (`BT1`, `BT2`), HY2120-CB (`U20`)"), "BT1 BT2 U20 Q20 Q21 R120 R121 R122 C120 C121 D20 D21"),
     (("Équilibrage", "Balancing"), ("Deux HY2213-BB3A (`U102`, `U103`)", "Two HY2213-BB3A (`U102`, `U103`)"), "U102 U103 Q110 Q112 R110 R111 R112 R113 C110 C112 D110 D111 D112 D113"),
-    (("Protection d'entrée", "Input protection"), ("Fusibles (`F1`, `F2`), anti-inversion (`Q3` à `Q6`), TPS259571 (`U7`), interrupteur (`SW3`)", "Fuses (`F1`, `F2`), reverse protection (`Q3` to `Q6`), TPS259571 (`U7`), switch (`SW3`)"), "F1 F2 Q3 Q4 Q5 Q6 R37 R38 R40 R140 R141 D2 U7 R19 R85 R17 C38 C39 C40 C131 R59 SW3"),
+    (("Protection d'entrée", "Input protection"), ("Fusibles (`F1`, `F2`), anti-inversion (`Q3` à `Q6`), fusible électronique TPS259571 (`U7`), interrupteur (`SW3`)", "Fuses (`F1`, `F2`), reverse protection (`Q3` to `Q6`), electronic fuse TPS259571 (`U7`), switch (`SW3`)"), "F1 F2 Q3 Q4 Q5 Q6 R37 R38 R40 R140 R141 D2 U7 R19 R85 R17 C38 C39 C40 C131 R59 SW3"),
     (("Choix de la source", "Power selection"), ("TPS2121 (`U3`)", "TPS2121 (`U3`)"), "U3 C11 C12 C13 C14 C15 C16 C50 C51 C52 C53 C62 C63 R36 R86 R87 R55 R56 R57 R58"),
     (("Alimentation 3,3 V", "3.3 V supply"), ("TPS62130 (`U4`)", "TPS62130 (`U4`)"), "U4 C18 C21 C22 C26 C27 L3 R12 R13 R14 R69"),
     (("Vérin", "Actuator"), ("DRV8876 (`U10`), réserve de 470 µF (`C88`), bornier `J1`", "DRV8876 (`U10`), 470 µF reserve (`C88`), terminal `J1`"), "U10 C88 C89 C90 C91 C92 R50 R51 R52 R61 R73 R76 R83 C60 J1"),
@@ -181,7 +181,7 @@ ORIENTATIONS = [
 REVISIONS = [
     (("26 décembre 2026", "26 December 2026"), ("Schéma et tracé complets : 189 composants, 113 liaisons. Double blocage de la charge.", "Complete schematic and layout: 189 parts, 113 nets. Double charge lock.")),
     (("27 décembre 2026", "27 December 2026"), ("Marquage de la carte en anglais. Fichiers de fabrication. Aucun changement électrique.", "Board markings in English. Manufacturing files. No electrical change.")),
-    (("29 décembre 2026", "29 December 2026"), ("Ouvertures du vernis resserrées sur `USB1`, `U4`, `U7`, `U9` et `U101` : la bande la plus fine passe à 0,149 mm et toutes les couleurs de vernis conviennent. Point de test `MID` déplacé au bord droit, loin de `B-`. Marquage et textes du schéma nettoyés. Cuivre, perçages, contour, composants et liaisons inchangés ailleurs.", "Solder-mask openings tightened on `USB1`, `U4`, `U7`, `U9` and `U101`: the thinnest bridge is now 0.149 mm and any mask colour can be used. `MID` test point moved to the right edge, away from `B-`. Board markings and schematic texts cleaned up. Copper elsewhere, drills, outline, parts and nets unchanged.")),
+    (("29 décembre 2026", "29 December 2026"), ("Ouvertures du vernis resserrées sur `USB1`, `U4`, `U7`, `U9` et `U101` : la bande la plus fine passe à 0,149 mm et toutes les couleurs de vernis conviennent. Point de test `MID` déplacé au bord droit, loin de `B-`. Marquage et textes du schéma nettoyés. Ailleurs, rien ne change : cuivre, perçages, contour, composants, liaisons.", "Solder-mask openings tightened on `USB1`, `U4`, `U7`, `U9` and `U101`: the thinnest bridge is now 0.149 mm and any mask colour can be used. `MID` test point moved to the right edge, away from `B-`. Board markings and schematic texts cleaned up. Elsewhere, nothing changes: copper, drills, outline, parts, nets.")),
 ]
 
 SUPPORT = [

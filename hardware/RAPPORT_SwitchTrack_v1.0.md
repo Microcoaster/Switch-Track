@@ -297,7 +297,7 @@ Vérin et entrées :
 - Vérin : IO27 à 1 seulement pendant un mouvement ; IO25 / IO26 en PWM limité à 6 V moyens ; fin de course = courant (IO36) sous 50 mA pendant 50 ms ; durée maximale par mouvement.
 - Ne pas lancer le vérin sur accus sous 7,0 V (mesure IO39), sinon coupure en plein mouvement.
 - IO34 ou IO16 à 0 = défaut : arrêt. IO35 : 1 = sur USB, 0 = sur accus. IO21 à 0 = charge en cours.
-- Entrées (boutons, détecteurs) actives à 0, à filtrer (ignorer moins de 1 ms). LED allumées à 0.
+- Entrées (boutons, détecteurs) actives à 0. Le filtre matériel (47 kΩ et 10 nF) n'arrête que les parasites de moins de 1 ms : le programme doit filtrer plus longtemps. `carte-v1` exige 20 ms sur un détecteur (`SENSOR_FILTER_MS`, `src/switch_track.cpp`). LED allumées à 0.
 
 Charge (**il faut IO17 à 1 ET IO2 à 1 pour charger** ; l'un des deux à 0 = pas de charge) :
 - Mettre IO17 à 0 dès le démarrage. Activer le « chien de garde » de l'ESP32 : s'il plante, il redémarre et la charge s'arrête. Ne jamais utiliser le deuxième port série (Serial2) ni la mémoire PSRAM : ils se servent de IO17.

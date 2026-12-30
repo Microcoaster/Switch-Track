@@ -6,7 +6,7 @@ D'où vient chaque chose :
                                         lus par donnees.pastilles() et donnees.marquage()
   trous, contour, antenne               Drill_NPTH_Through.DRL, cotes de la carte, sérigraphie
 
-Un point plein est relié aux accus sans fusible ; un point creux est protégé. Avant de dessiner, controle() vérifie que
+Un point plein est relié à un accu, à travers 1 kΩ ; un point creux est ailleurs sur la carte. Avant de dessiner, controle() vérifie que
 chaque point est bien une ouverture du vernis, sur la bonne liaison du programme de test, et qu'aucun rappel ne passe
 sur un mot imprimé.
 """
@@ -23,21 +23,21 @@ E = 5                                   # unités par mm
 XC, YC = 182, 48                        # le coin haut gauche de la carte
 X = lambda v: XC + v * E
 Y = lambda v: YC + (60 - v) * E
-SANS_FUSIBLE = {n for n, *_, quoi, _, _ in donnees.POINTS if "Sans fusible" in quoi[0]}
+ACCUS = {n for n, *_, quoi, _, _ in donnees.POINTS if "à travers 1 kΩ" in quoi[0]}
 VALEUR = {n: v for n, *_, v in donnees.POINTS}
 PREMIERE = lambda n: tuple(v.split(", ")[0] for v in VALEUR[n])        # la valeur seule, sans le mot qui la suit dans le tableau
-BUS = [next(l[1] for l in donnees.VALEURS["alimentation"] if l[0][0] == nom) for nom in ("`BUS` sur USB", "`BUS` sur accus")]
+BUS = [next(l[1] for l in donnees.VALEURS["alimentation"] if l[0][0] == nom) for nom in ("`BUS` sur USB, sans accus", "`BUS` avec des accus")]
 
 # point : (côté, chemin du rappel depuis le point en mm, valeurs à écrire, couleur)
 POINTS = {
     "SYS": ("h", [(16.2, 60)], [("sortie du chargeur", "charger output")], "puissance"),
-    "EN": ("h", [(24.9, 39.2), (24.9, 60)], [VALEUR["EN"]], "signal"),
+    "EN": ("h", [(26.3, 39.2), (26.3, 60)], [VALEUR["EN"]], "signal"),
     "USB": ("g", [(0, 54.35)], [VALEUR["USB"]], "puissance"),
-    "B-": ("g", [(0, 17.5)], [PREMIERE("B-")], "puissance"),
-    "3V3": ("g", [(0, 12.1)], [VALEUR["3V3"]], "puissance"),
+    "B-": ("g", [(0, 18.6)], [PREMIERE("B-")], "puissance"),
+    "3V3": ("g", [(15.85, 10.9), (0, 10.9)], [VALEUR["3V3"]], "puissance"),
     "GND": ("d", [(100, 48.46)], [VALEUR["GND"]], "masse"),
-    "BUS": ("d", [(100, 30.6)], [(f"{BUS[0][0]} sur USB", f"{BUS[0][1]} on USB"), (f"{BUS[1][0]} sur accus", f"{BUS[1][1]} on cells")], "puissance"),
-    "MID": ("d", [(100, 20.22)], [PREMIERE("MID")], "puissance"),
+    "BUS": ("d", [(100, 30.6)], [(f"{BUS[0][0]} sans accus", f"{BUS[0][1]}, no cells"), (f"{BUS[1][0]} avec accus", f"{BUS[1][1]}, cells")], "puissance"),
+    "MID": ("d", [(100, 21.2)], [PREMIERE("MID")], "puissance"),
     "VBAT": ("b", [(36.35, 22.95), (36.35, 0)], [VALEUR["VBAT"]], "puissance"),
     "B+": ("b", [(57, 20.01), (57, 0)], [PREMIERE("B+")], "puissance"),
 }
@@ -55,7 +55,7 @@ def controle(places):
     donnees.verifie()
     f = json.loads("".join(gerber("FlyingProbeTesting.json")))["pins"]
     c = {n: i for i, n in enumerate(f["fields"])}
-    if places.keys() != POINTS.keys() or SANS_FUSIBLE != {"B+", "MID", "B-"}:
+    if places.keys() != POINTS.keys() or ACCUS != {"B+", "MID", "B-"}:
         raise SchemaRefuse("points-de-test : la liste des points a changé dans donnees.py")
     fautes = []
     for nom, _, _, net, *_ in donnees.POINTS:
@@ -98,7 +98,7 @@ def dessin(s):
     controle(places)
     carte(s)
     for nom, (cote, _, valeurs, couleur) in POINTS.items():
-        plein, valeurs = nom in SANS_FUSIBLE, [t(*v) for v in valeurs]
+        plein, valeurs = nom in ACCUS, [t(*v) for v in valeurs]
         pts = [(X(a), Y(b)) for a, b in trajet(nom, places[nom])]
         bx, by = pts[-1]
         bout = {"g": (X(-6) - 14, by), "d": (X(100) + 20, by), "h": (bx, 27), "b": (bx, Y(0) + 18)}[cote]

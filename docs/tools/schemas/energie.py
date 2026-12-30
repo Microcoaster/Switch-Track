@@ -121,7 +121,7 @@ def dessin(s):
     regul = carte(ETAGE, MILIEU, t("Régulateur", "Regulator"), ["`TPS62130` · `U4`"])
     verin = carte(USAGE, HAUT, t("Vérin", "Actuator"), ["6 V"])
     capteurs = carte(USAGE, MILIEU, t("Capteurs", "Sensors"), [t("2,9 V, 60 mA max", "2.9 V, 60 mA max")])
-    led = carte(USAGE, BAS, t("LED", "LEDs"), [t("six voyants", "six indicators")])
+    led = carte(USAGE, BAS, t("LED", "LEDs"), [t("six sur sept", "six of seven")])
     esp = carte(ETAGE, BAS, "ESP32", ["`U1`"])
 
     # Les deux sources, jusqu'au sélecteur

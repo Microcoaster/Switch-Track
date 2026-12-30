@@ -148,7 +148,7 @@ function image(t) {
 }
 // si l'appareil peine, on allège : d'abord la finesse de l'image, puis les pièces, puis l'occlusion
 function allure(t) {
-  const m = etat.mesure; m.push(t); if (m.length < 50) return; const ips = 1000 * (m.length - 1) / (t - m[0]); m.length = 0; etat.ips = ips; if (options.has('mesure')) mesure(); if (ips > 42 || options.has('detail')) return;
+  const m = etat.mesure; m.push(t); if (m.length < 50) return; const ips = 1000 * (m.length - 1) / (t - m[0]); m.length = 0; etat.ips = ips; if (options.has('mesure')) mesure(); if (ips > 42 || ips < 6 || options.has('detail')) return;      // sous 6, c'est l'onglet qui dort, pas l'appareil qui peine
   if (etat.ratio > 1.25) { etat.ratio = Math.max(1, etat.ratio * .7); taille(); } else if (etat.detail !== 'leger') { etat.detail = 'leger'; if (!etat.seule) instances.niveau(k => geometrie('leger', k)); } else if (ao.enabled) ao.enabled = false; else if (etat.ratio > .8) { etat.ratio = .75; taille(); }
 }
 function mesure() { let e = $('mesure'); if (!e) { e = document.createElement('p'); e.id = 'mesure'; e.style.cssText = 'position:absolute;right:12px;top:72px;z-index:2;pointer-events:none;padding:6px 10px;border-radius:8px;background:#08090a;font-variant-numeric:tabular-nums'; canevas.parentElement.append(e); } e.textContent = `${etat.ips?.toFixed(0) ?? ''} images/s, ${R.info.render.calls} appels, ${R.info.render.triangles.toLocaleString('fr')} triangles, ${etat.detail}, × ${etat.ratio.toFixed(2)}`; }

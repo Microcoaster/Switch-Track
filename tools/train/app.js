@@ -132,7 +132,7 @@ function taille() {
 }
 function eclairage() {                                           // la lumière suit la caméra : la clé vient toujours du haut à gauche de l'image
   const C = etat.seule ? orbite.target : new T.Vector3(MILIEU, 0, 5), S = etat.seule ? etat.seule.userData.geo.boundingSphere.radius * 1.3 : 95 + 90 * etat.eclate, d = direction(), x = new T.Vector3().crossVectors(camera.up, d).normalize(), y = d.clone().setZ(0).normalize(), pose = (l, a, b, c) => l.position.copy(C).add(x.clone().multiplyScalar(a).addScaledVector(y, b).add(new T.Vector3(0, 0, c)).normalize().multiplyScalar(400));
-  pose(cle, -.55, .3, 1); pose(contre, .6, -.9, .55); cle.target.position.copy(C); contre.target.position.copy(C); const o = cle.shadow.camera; if (o.right !== S) { Object.assign(o, { left: -S, right: S, top: S, bottom: -S, near: 400 - S * 1.6, far: 400 + S * 1.6 + 60 }); o.updateProjectionMatrix(); cle.shadow.normalBias = S / 1500; cle.shadow.bias = -.0002; }
+  pose(cle, -.55, .3, 1); pose(contre, .6, -.9, .55); cle.target.position.copy(C); contre.target.position.copy(C); const o = cle.shadow.camera; if (o.right !== S) { Object.assign(o, { left: -S, right: S, top: S, bottom: -S, near: 400 - S * 1.6, far: 400 + S * 1.6 + 60 }); o.updateProjectionMatrix(); cle.shadow.normalBias = S / 550; cle.shadow.bias = -.0002; }
 }
 let avant = 0;
 function reveille() { etat.sale = true; if (!marche) { marche = true; avant = performance.now(); requestAnimationFrame(image); } }

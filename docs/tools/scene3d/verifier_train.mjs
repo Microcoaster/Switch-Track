@@ -94,14 +94,17 @@ function rapporte(titre, l, { traverse, touche, paires }) {
 
 console.log('1. les volumes');
 {
-  const c = cotes(), l = []; let tous = 0;
+  const c = cotes(), l = [], perces = {}; let tous = 0;
   for (const [id, f] of Object.entries(CATALOGUE)) {
-    const g = f.geo(c, DETAIL), p = g.attributes.position.array, ix = g.index.array, ids = new Map(), id2 = [], ar = new Map(); let vol = 0;
+    const g = f.geo(c, DETAIL), p = g.attributes.position.array, ix = g.index.array, sommets = new Set(), ids = new Map(), id2 = [], ar = new Map(); let vol = 0, faces = 0;
     for (let i = 0; i < p.length; i += 3) { const k = [p[i], p[i + 1], p[i + 2]].map(x => Math.round(x * 5e3)).join(); if (!ids.has(k)) ids.set(k, ids.size); id2.push(ids.get(k)); }
-    for (let i = 0; i < ix.length; i += 3) { const s = [0, 1, 2].map(k => id2[ix[i + k]]); if (new Set(s).size < 3) continue; for (let k = 0; k < 3; k++) { const a = s[k], b = s[(k + 1) % 3], q = a < b ? `${a},${b}` : `${b},${a}`; ar.set(q, (ar.get(q) || 0) + (a < b ? 1 : -1)); } const [a, b, d] = [0, 1, 2].map(k => new T.Vector3().fromArray(p, 3 * ix[i + k])); vol += a.dot(b.cross(d)) / 6; }
+    for (let i = 0; i < ix.length; i += 3) { const s = [0, 1, 2].map(k => id2[ix[i + k]]); if (new Set(s).size < 3) continue; faces++; s.forEach(k => sommets.add(k)); for (let k = 0; k < 3; k++) { const a = s[k], b = s[(k + 1) % 3], q = a < b ? `${a},${b}` : `${b},${a}`; ar.set(q, (ar.get(q) || 0) + (a < b ? 1 : -1)); } const [a, b, d] = [0, 1, 2].map(k => new T.Vector3().fromArray(p, 3 * ix[i + k])); vol += a.dot(b.cross(d)) / 6; }
+    perces[id] = 1 - (sommets.size - ar.size + faces) / 2;                                              // le nombre de trous qui traversent la pièce (formule d'Euler)
     const ouvertes = [...ar.values()].filter(v => v).length; tous += ix.length / 3; if (ouvertes || vol <= 0) l.push(`${id} (${ouvertes} arêtes ouvertes, ${vol.toFixed(2)} mm³)`);
   }
   dit(!l.length, l.length ? `volumes mal fermés : ${l.join(' ; ')}` : `${Object.keys(CATALOGUE).length} pièces, ${tous.toLocaleString('fr')} triangles, toutes fermées`);
+  const attendu = { nez: 2, caisse: 12, coque_siege: 0, garniture: 0, harnais_gauche: 1, harnais_droit: 1, roue_porteuse: 1, roue_laterale: 1, roue_dessous: 1, roulement_timon: 1, bague_porteuse: 1, bague_galet: 1, axe_porteuse: 0, axe_lateral: 0, axe_dessous: 0 }, faux = Object.keys(attendu).filter(k => perces[k] !== attendu[k]);
+  dit(!faux.length, faux.length ? `parois percées : ${faux.map(k => `${k} (${perces[k]} trous au lieu de ${attendu[k]})`).join(', ')}` : 'aucune paroi percée : chaque pièce a juste les trous prévus');
 }
 
 function roues(titre, t, c, centre) {                            // la distance de chaque roue au rail qu'elle suit

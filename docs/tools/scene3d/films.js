@@ -49,8 +49,8 @@ const CYCLE = (() => {
 })();
 
 // ── la table seule : LEFT, RIGHT, LEFT ──
-// Le vérin est caché : sous cet angle, on ne voit de lui que deux bouts blancs qui sortent de sous la table.
-const SANS_VERIN = ['tige', 'verin', 'fils_verin'];
+// Les deux vis de la table sont cachées : claires, elles ne se voient qu'à LEFT, au bout des glissières, et semblent sortir de nulle part.
+const SANS_VIS = ['vis_table'];
 const REPOS = .9, ALLER = REPOS / 2, RETOUR = ALLER + MOUVEMENT + REPOS;
 
 // ── la carte seule, un tour complet sur elle-même ──
@@ -66,11 +66,11 @@ export const FILMS = {
     if (t > duree - 1.2) train = { voie: 'deviee', x: depart + VITESSE * (t - duree) };
     else if (train.x > LOIN) { train = { voie: 'directe', x: autour(t - sommet) }; if (train.x > LOIN) train = null; }
     const table = t < sommet ? 1 - glisse(t, gauche) : glisse(t, droite), [debut, vers] = bouge(t, gauche) ? [gauche, 'LEFT'] : bouge(t, droite) ? [droite, 'RIGHT'] : [0, null];
-    return { train, table, cache: SANS_VERIN, voyants: voyants(t - debut, table, vers, train) };
+    return { train, table, cache: SANS_VIS, voyants: voyants(t - debut, table, vers, train) };
   } },
   bascule: { vue: 'module', duree: 2 * (REPOS + MOUVEMENT), camera: { orbite: [-72, 35, 392], cible: [207, 392, 54], focale: 45 }, etat(t) {
     const table = t < RETOUR ? glisse(t, ALLER) : 1 - glisse(t, RETOUR), [debut, vers] = bouge(t, ALLER) ? [ALLER, 'RIGHT'] : bouge(t, RETOUR) ? [RETOUR, 'LEFT'] : [0, null];
-    return { train: null, table, cache: SANS_VERIN, voyants: voyants(t - debut, table, vers, null) };
+    return { train: null, table, cache: SANS_VIS, voyants: voyants(t - debut, table, vers, null) };
   } },
   carte: { vue: 'module', duree: 6, camera: { orbite: [-90, 21, 246], cible: [230, 397, 58], focale: 50 }, etat(t) {
     const a = tour(t / FILMS.carte.duree);

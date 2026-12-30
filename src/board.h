@@ -34,8 +34,8 @@ static_assert(Board::BRIDGE_IN1 == 25 && Board::BRIDGE_IN2 == 26 && Board::BRIDG
               "Carte v1.0 : le pont est sur IO25, IO26 et IO27 (schema)");
 static_assert(Board::CHARGE_EN1 == 17 && Board::CHARGE_EN2 == 2, "Carte v1.0 : la charge est sur IO17 et IO2 (schema)");
 static_assert(v1InputPin(Board::BRIDGE_N_FAULT) && v1InputPin(Board::BUS_SENSE) && v1InputPin(Board::USB_SENSE) &&
-              v1InputPin(Board::CC_SENSE) && v1InputPin(Board::POS_LEFT) && v1InputPin(Board::POS_RIGHT) &&
-              v1InputPin(Board::CHARGE_STAT) && v1InputPin(Board::VBAT_SENSE) && v1InputPin(Board::CELL_SENSE) &&
+              v1InputPin(Board::CC_SENSE) && v1InputPin(Board::CHARGE_STAT) &&
+              v1InputPin(Board::VBAT_SENSE) && v1InputPin(Board::CELL_SENSE) &&
               v1InputPin(Board::BRIDGE_CURRENT),
               "Carte v1.0 : une mesure manque dans pin_rules.h");
 #endif

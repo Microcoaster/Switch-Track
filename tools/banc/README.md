@@ -154,7 +154,7 @@ Serveur en mode essais, sur cet ordinateur :
 CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"tune_actuator"}'
 ```
 
-`CODE` est le code d'appairage du module. C'est ainsi que se demandent les ordres de la carte v1.0 qui n'ont pas de bouton dans les pages : auto-réglage et réglage du vérin, capteurs de position, étalonnage, réveil des accus. Sous Windows, taper cette ligne dans **Git Bash** : PowerShell enlève les guillemets de l'ordre, et `ordre.js` ne le comprend plus.
+`CODE` est le code d'appairage du module. C'est ainsi que se demandent les ordres de la carte v1.0 qui n'ont pas de bouton dans les pages : auto-réglage et réglage du vérin, étalonnage, réveil des accus. Sous Windows, taper cette ligne dans **Git Bash** : PowerShell enlève les guillemets de l'ordre, et `ordre.js` ne le comprend plus.
 
 <a href="../../docs/protocole.md#les-ordres-de-la-carte-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/ordres-carte-dark.svg"><img src="../../docs/img/boutons/ordres-carte.svg" alt="Ordres de la carte v1.0" height="40"></picture></a>
 

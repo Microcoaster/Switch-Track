@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > Tout ce qui suit est **simulé** ou lu sur des fiches de vendeurs. Rien n'a été mesuré sur un vrai vérin, et la carte v1.0 n'a jamais été fabriquée.
 
-Le vérin du projet : 6 V, course de 30 mm, 30 mm/s, deux fils, fins de course internes. Ce modèle est vendu sous de nombreuses marques. Le programme de la carte le suit par son **courant** ; les deux capteurs de position sont facultatifs et ne font que confirmer l'arrivée. Il fallait donc savoir quels courants attendre, et avec quelle marge.
+Le vérin du projet : 6 V, course de 30 mm, 30 mm/s, deux fils, fins de course internes. Ce modèle est vendu sous de nombreuses marques. Le programme de la carte le suit par son **courant**. Il fallait donc savoir quels courants attendre, et avec quelle marge.
 
 ## Ce que disent les fiches
 
@@ -54,7 +54,6 @@ Le modèle (`test/pc/verin.h`) calcule le moteur toutes les 2,5 microsecondes. I
 Autour du vérin, `test/pc/simulation.h` calcule le reste de la carte :
 
 - **le BUS**, la tension qui alimente le vérin : 6,2 à 6,6 V sur USB sans accus, sinon celle des accus. Chaque prise a sa puissance ; les accus ajoutent ce qui manque, et sans eux le BUS s'effondre si le vérin en demande trop ;
-- **les capteurs de position** : fermés en butée, avec leurs rebonds, et les pannes qu'on leur donne (toujours ouvert, toujours fermé) ;
 - **la charge**, le surveillant des accus et l'arrêt à 8,0 V quand ils ont chaud.
 
 <a href="https://www.ti.com/lit/ds/symlink/drv8876.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/notice-pont-dark.svg"><img src="img/boutons/notice-pont.svg" alt="Notice du DRV8876" height="40"></picture></a>
@@ -154,18 +153,17 @@ Un vérin réglé à 4 ou 5 V garde ces seuils avec des accus. Refaire l'auto-r�
 
 ## Ce qui est prouvé, sur ce modèle
 
-`test/pc/test_tolerances`, `test_reglage`, `test_source` et `test_position`, tirages toujours identiques :
+`test/pc/test_tolerances`, `test_reglage` et `test_source`, tirages toujours identiques :
 
 - **250 vérins, avec accus** : arrivée reconnue, aucun faux blocage au départ, table coincée au départ ou au milieu, fin de course en panne, vérin débranché, fil coupé à 10 % et à 95 % de la course. Aucune erreur dans le domaine promis.
 - **76 vérins réglés**, puis essayés dans trois autres conditions (chaud, froid, USB, accus) : 678 mouvements, aucune erreur.
 - **Sans accus** : les 480 mouvements ci-dessus, dont 74 avec un vérin trop chargé, comptés à part.
-- **Les capteurs de position** : arrivée confirmée, contact qui manque, contacts échangés, les deux fermés, table poussée à la main, rebonds.
 
 ## Les limites
 
 - **Vérin trop chargé.** S'il lui faut plus de 70 % de sa force pour décoller, il peut être déclaré bloqué, souvent à raison : il ne part pas. Moins de 2 % des tirages avec accus sont dans ce cas, mais 22 % sur une prise de 1,5 A sans accus. Ils sont comptés à part, pas comme des réussites.
 - **Fil qui lâche après l'arrivée** : vu seulement au mouvement suivant.
-- **Fin de course qui coupe un peu trop tôt** (au-delà de la moitié de la course environ) : non vue par le courant. Des capteurs de position la voient.
+- **Fin de course qui coupe un peu trop tôt** (au-delà de la moitié de la course environ) : non vue par le courant.
 - **Un vérin sans diodes internes** ne pourrait pas repartir d'une butée. Il serait déclaré débranché. Toutes les fiches lues parlent de fins de course internes ; une seule parle des diodes.
 - **Un vérin à fins de course internes est supposé.** Un modèle sans elles forcerait en butée : le mouvement finirait en `stalled`.
 

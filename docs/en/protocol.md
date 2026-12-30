@@ -91,13 +91,11 @@ An absent module comes down to this:
 | `waitingFirstPass` | boolean | Present, as `true`, only in automatic mode after a re-arm: the next pass will not start a sequence (see **The emergency stop**). |
 | `sequence` | object | Present only during a sequence. |
 | `fault` | text | The last actuator fault. Absent when there is none, so always absent on a bare ESP32. |
-| `position_sensors` | text | v1.0 board only. `absent`: sensors not declared, the factory setting. Otherwise, what they see: `left`, `right`, `between`, `fault` (both closed at once), `unknown` (not read yet). |
-| `train_allowed` | boolean | Present only with declared sensors. True when the table is still, on a known track, and the sensor of that side confirms it. When `false`, **no train must pass**. |
 | `power`, `actuator` | objects | v1.0 board only: the power supply and the actuator, described below. |
 | `rssi` | integer, dBm | Wi-Fi strength. Closer to 0 is better. |
 | `uptime` | integer, seconds | Time since power-up. |
 
-The position is `unknown` at the very first start-up, after an emergency stop in the middle of a move, after a failed move, and if the power is cut during a move. With position sensors, it also becomes `unknown` when they contradict the module. It stays so until the next completed move.
+The position is `unknown` at the very first start-up, after an emergency stop in the middle of a move, after a failed move, and if the power is cut during a move. It stays so until the next completed move.
 
 #### `power`, the v1.0 board
 
@@ -139,7 +137,7 @@ The voltage is set before the start and never rises on the way. With 4 or 5 V, t
 | `measure_mismatch` | Two readings contradict each other (see above). |
 | `interlock` | One of the two charge locks does not work. **Unplug USB.** |
 | `timeout` | Longest time reached: twelve hours, or twenty-four when the port only gave 0.5 A. |
-| `suspended` | The charger is waiting: cells too hot or too cold, or temperature probe unplugged. |
+| `suspended` | The charger is waiting: cells too hot or too cold, or faulty temperature sensor on the board. |
 | `not_charging` | The charger does not start or stays silent. |
 | `replug` | The same, three times in a row: unplug the USB port, then plug it in again. |
 | `warm` | With `full`. Cells above 32 °C: the charge stops at 8.0 V instead of 8.4 V. **This is not a fault.** |
@@ -235,7 +233,7 @@ They all require the pairing code, in `code`. A bare ESP32 answers `unknown_comm
 | Command | Fields | Effect |
 |---|---|---|
 | `tune_actuator` | | Starts the self-tuning. **The table moves: the track must be clear.** |
-| `set_actuator` | `riseMa`, `endMa`, `stallPct`, `stallMs`, `minTravelMs`, `maxRunMs`, `invert`, `position_sensors` | Sets the actuator by hand. `invert` swaps left and right; changing it makes the position `unknown`. `position_sensors`: `true` if the two position contacts are fitted, `false` otherwise. |
+| `set_actuator` | `riseMa`, `endMa`, `stallPct`, `stallMs`, `minTravelMs`, `maxRunMs`, `invert` | Sets the actuator by hand. `invert` swaps left and right; changing it makes the position `unknown`. |
 | `calibrate` | `vbat`, `mid`, in volts | Calibrates the cell reading, with the two voltages read by multimeter on the `VBAT` and `MID` points. |
 | `wake_battery` | | Wakes the cell protection after a cut-off, with a 2 s charging pulse. Only once each time USB is plugged in. `done` says the pulse is starting; the result is read in `power`. |
 
@@ -249,16 +247,6 @@ They all require the pairing code, in `code`. A bare ESP32 answers `unknown_comm
 < {"id":"v3","status":"accepted","position":"left"}
 < {"id":"v3","status":"failed","reason":"actuator","detail":"stalled","position":"unknown"}
 ```
-
-### The position sensors
-
-They are optional. They are two contacts, one per side, closed when the table is in place. Without them, the module recognises the arrival from the actuator current. Once declared (`{"cmd":"set_actuator","position_sensors":true}`), they must **confirm** it:
-
-- after a move, the contact aimed for must close within half a second. Otherwise, the move has failed (`position_not_reached`);
-- both contacts closed at once: `position_sensor_fault`;
-- at rest, a contact that opens for half a second: the table moved without a command (`position_lost`).
-
-In all three cases, `position` becomes `unknown` and `train_allowed` becomes `false`. A successful move puts everything right.
 
 ### Self-tuning of the actuator
 
@@ -432,9 +420,6 @@ The actuator faults, on the v1.0 board. They are read in `detail`, then in `faul
 | `low_supply` | Cells too weak under load. |
 | `supply_low` | The actuator voltage was collapsing, or the USB port started to announce less. |
 | `supply_lost` | Seen at restart: the board switched off during a move without cells. |
-| `position_not_reached` | The actuator stopped, but the sensor aimed for did not close. |
-| `position_sensor_fault` | Both sensors closed at once: a sensor or its cable has failed. |
-| `position_lost` | The table left its place without a command. |
 | `current_sense` | The current reading does not work. |
 | `watchdog` | The program froze; the guard cut the actuator. |
 
@@ -471,7 +456,7 @@ On the v1.0 board only:
 | `event` | What happened | Extra fields |
 |---|---|---|
 | `move_report` | A move is over, successful or not. Used to follow the health of the actuator. | `ok`, `fault`, `runMs`, `startMa`, `peakMa`, `meanMa`, `checks` (checks on the way, 1 normally), `source`, `limit_mv`, `duty` (share of the time the actuator is powered, in thousandths), `bus_min_mv` (lowest voltage). Present, as `true`, only when it happened: `shed` (voltage dropping, actuator slowed down), `source_changed` (USB plugged in, unplugged or changed on the way) |
-| `actuator_fault` | The actuator has a fault, or a position sensor contradicts the module. | `fault` |
+| `actuator_fault` | The actuator has a fault. | `fault` |
 | `actuator_tuned` | Self-tuning succeeded. | |
 | `actuator_tune_failed` | Self-tuning failed. | `reason` |
 | `battery_low` | The cells dropped by one step. | `battery` |
@@ -698,9 +683,9 @@ A button already pressed at power-up does nothing until it is released. The v1.0
 | Wi-Fi, server address, pairing code | Pass counter |
 | Settings, emergency stop | Running sequence |
 | Position of the table | Train present on the switch |
-| v1.0 board: cell calibration, actuator thresholds, position sensors declared | Reason of the last failed self-tuning |
+| v1.0 board: cell calibration, actuator thresholds | Reason of the last failed self-tuning |
 
-The calibration, the actuator thresholds and the presence of the sensors belong to the hardware: they stay even after `forget` or a 10 s erase.
+The calibration and the actuator thresholds belong to the hardware: they stay even after `forget` or a 10 s erase.
 
 ## Updates
 

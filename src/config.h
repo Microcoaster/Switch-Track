@@ -117,7 +117,6 @@ struct Settings {
   ActuatorConfig actuator;
   TuneState tuned = TuneState::None;   // d'où viennent ces réglages
   TuneResult tuneResult;               // ce que l'auto-réglage a mesuré
-  bool positionSensors = false;        // contacts de position posés sur J6
   // Mouvement en cours sans accus pour le soutenir. En flash, car la mémoire RTC
   // s'efface quand le 3,3 V tombe. Retrouvée au démarrage, elle dit que la carte s'est
   // éteinte en route. Écrite seulement dans ce cas, pour ménager la flash.
@@ -145,7 +144,6 @@ struct Settings {
     r.runMs = p.getUShort("trun", 0);
     // Absente : réglage fait par un programme qui ne connaissait pas la tension du vérin. À refaire.
     r.limitMv = p.getUShort("tlim", 0);
-    positionSensors = p.getBool("psens", false);
     fragileMove = p.getBool("mfrag", false);
     p.end();
     if (t == (uint8_t)TuneState::Done && !r.limitMv) {
@@ -171,7 +169,6 @@ struct Settings {
     p.putBool("kdone", c.done);
     p.end();
   }
-  void savePositionSensors(bool present) { putBool("psens", positionSensors = present); }
   void saveFragileMove(bool on) {
     if (on != fragileMove) putBool("mfrag", fragileMove = on);
   }

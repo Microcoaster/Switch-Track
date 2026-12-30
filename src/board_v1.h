@@ -4,8 +4,8 @@
 // vienne de l'USB, des accus ou des deux. Le programme mesure donc cette tension
 // (le BUS) et le courant que la prise USB annonce, au lieu de les supposer.
 //
-// Plus aucune broche n'est libre. Ne jamais utiliser : IO6 à IO11 (mémoire), Serial2
-// et la PSRAM (elles prennent IO16 et IO17).
+// IO22 et IO23 ne sont reliées à rien : le programme ne les configure pas. Ne jamais
+// utiliser : IO6 à IO11 (mémoire), Serial2 et la PSRAM (elles prennent IO16 et IO17).
 #pragma once
 // Identifiant interne : il est publié dans « hw » et sépare ce programme de tout
 // programme écrit pour un autre brochage (image_tag.h). Pas de tiret : l'étiquette ne
@@ -34,10 +34,6 @@ constexpr int CHARGE_EN2 = 2;       // rappel à 0 sur la carte (R147)
 constexpr int CHARGE_STAT = 21;     // 0 = charge en cours
 constexpr int VBAT_SENSE = 39;      // les deux accus, par R53 = 1 M et R54 = 220 k
 constexpr int CELL_SENSE = 32;      // l'accu du bas, par R144 = R145 = 1 M
-
-// Position réelle de la table : deux contacts, facultatifs (connecteur J6).
-constexpr int POS_LEFT = 22;        // 0 = fermé
-constexpr int POS_RIGHT = 23;
 
 constexpr int BTN_SWITCH = 4;       // bouton de la carte
 constexpr int BTN_LEFT = 18;        // bouton déporté A

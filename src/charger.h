@@ -52,7 +52,7 @@ enum class ChargeReason : uint8_t {
   Mismatch,       // la tension des accus et celle du vérin ne concordent pas : une mesure est fausse
   Interlock,      // un blocage de charge ne bloque pas : carte en panne
   Timeout,        // durée maximale atteinte
-  Suspended,      // le chargeur clignote : température, ou sonde débranchée
+  Suspended,      // le chargeur clignote : température, ou sonde de la carte en défaut
   NotCharging,    // le chargeur reste à l'arrêt sans raison visible
   Replug,         // idem, plusieurs fois : débrancher et rebrancher la prise USB
   Warm,           // terminé à 8,0 V : accus trop chauds pour aller plus haut. Pas un défaut

@@ -86,7 +86,7 @@ class BoardIo : public PowerIo {
       digitalWrite(pin, LOW);
     }
     // La carte a ses propres rappels sur toutes ces entrées.
-    for (int pin : {Board::BRIDGE_N_FAULT, Board::CHARGE_STAT, Board::USB_SENSE, Board::POS_LEFT, Board::POS_RIGHT}) pinMode(pin, INPUT);
+    for (int pin : {Board::BRIDGE_N_FAULT, Board::CHARGE_STAT, Board::USB_SENSE}) pinMode(pin, INPUT);
     ledcSetup(CH_IN1, PWM_HZ, PWM_BITS);
     ledcSetup(CH_IN2, PWM_HZ, PWM_BITS);
     adc1_config_width(ADC_WIDTH_BIT_12);
@@ -110,8 +110,6 @@ class BoardIo : public PowerIo {
     r.busMv = esp_adc_cal_raw_to_voltage((adc1_get_raw(BUS) + adc1_get_raw(BUS)) / 2, &adc_);
     r.ccMv = esp_adc_cal_raw_to_voltage(adc1_get_raw(CC), &fine_);
     r.onUsb = digitalRead(Board::USB_SENSE) == HIGH;
-    r.posLeft = digitalRead(Board::POS_LEFT) == LOW;
-    r.posRight = digitalRead(Board::POS_RIGHT) == LOW;
     r.charging = digitalRead(Board::CHARGE_STAT) == LOW;
     return r;
   }
@@ -242,7 +240,7 @@ void guard(void *) {
 }  // namespace
 
 // ---------- Vu du reste du programme ----------
-void PowerV1::begin(const Calibration &cal, const ActuatorConfig &cfg, bool sensors) {
+void PowerV1::begin(const Calibration &cal, const ActuatorConfig &cfg) {
   io.begin();
   mutex = xSemaphoreCreateMutex();
   uint32_t already = 0;
@@ -253,7 +251,6 @@ void PowerV1::begin(const Calibration &cal, const ActuatorConfig &cfg, bool sens
   power.begin(io, already);
   power.setCalibration(cal);
   power.configure(cfg);
-  power.setSensors(sensors);
   esp_task_wdt_init(WATCHDOG_S, true);
   lastTick = millis();
   // Même cœur que la boucle principale, mais prioritaire sur elle.
@@ -306,12 +303,6 @@ void PowerV1::setStopped(bool stopped, uint32_t) {
   if (stopped) fault_ = ActuatorFault::Stopped;
 }
 
-const char *PowerV1::positionFault(bool left) {
-  Exclusive l;
-  ActuatorFault f = power.positionFault(left ? Side::Left : Side::Right);
-  return f == ActuatorFault::None ? nullptr : actuatorFaultName(f);
-}
-
 PowerStatus PowerV1::status() {
   Exclusive l;
   return power.status();
@@ -339,11 +330,6 @@ bool PowerV1::configure(const ActuatorConfig &c) {
 ActuatorConfig PowerV1::config() {
   Exclusive l;
   return power.config();
-}
-
-void PowerV1::setSensors(bool present) {
-  Exclusive l;
-  power.setSensors(present);
 }
 
 void PowerV1::sleepUntilUsb() {

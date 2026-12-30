@@ -175,7 +175,7 @@ void sendMoveReport(bool ok) {
 void watchPower() {
   PowerStatus p = mover.status();
   const PowerStatus &old = power_;
-  if (p.onUsb != old.onUsb || p.port != old.port || p.limitMv != old.limitMv || p.mismatch != old.mismatch || p.contact != old.contact) stateDirty = true;
+  if (p.onUsb != old.onUsb || p.port != old.port || p.limitMv != old.limitMv || p.mismatch != old.mismatch) stateDirty = true;
   if (p.level != old.level || p.health != old.health) {
     stateDirty = true;
     if (!p.onUsb && p.level > old.level && p.level >= BatteryLevel::Low) sendPowerEvent("battery_low", "battery", batteryName(p));
@@ -201,14 +201,6 @@ void watchPower() {
 }
 #endif
 
-#ifdef MC_BOARD_V1
-// Avec des capteurs de position seulement : sans eux, le module ne peut rien promettre de plus que « position ».
-bool trainAllowed() {
-  if (track.moving() || track.position() == Position::Unknown) return false;
-  return power_.contact == (track.position() == Position::Left ? Contact::Left : Contact::Right);
-}
-#endif
-
 void sendState(uint32_t now) {
   JsonDocument d;
   d["position"] = positionName(track.position());
@@ -231,9 +223,6 @@ void sendState(uint32_t now) {
   if (s.waitingFirstPass()) d["waitingFirstPass"] = true;
   if (lastFault.length()) d["fault"] = lastFault;
 #ifdef MC_BOARD_V1
-  d["position_sensors"] = power_.sensors ? contactName(power_.contact) : "absent";
-  // Un train peut passer : la table est à sa place, et les contacts le confirment.
-  if (power_.sensors) d["train_allowed"] = trainAllowed();
   JsonObject p = d["power"].to<JsonObject>();
   p["source"] = sourceName(power_);
   p["bus_mv"] = power_.busMv;
@@ -511,8 +500,7 @@ void onPowerCommand(const char *cmd, JsonDocument &d, const String &id) {
       if (!d[k].is<uint16_t>()) return void(sendAck(id, "rejected", "bad_config"));
       byHand = true;
     }
-    for (const char *k : {"invert", "position_sensors"})
-      if (!d[k].isNull() && !d[k].is<bool>()) return void(sendAck(id, "rejected", "bad_config"));
+    if (!d["invert"].isNull() && !d["invert"].is<bool>()) return void(sendAck(id, "rejected", "bad_config"));
     a.riseMa = d["riseMa"] | a.riseMa;
     a.endMa = d["endMa"] | a.endMa;
     a.stallPct = d["stallPct"] | a.stallPct;
@@ -525,10 +513,6 @@ void onPowerCommand(const char *cmd, JsonDocument &d, const String &id) {
     if (!mover.configure(a)) return void(sendAck(id, "rejected", "bad_config"));
     settings.saveActuator(a);
     if (byHand) settings.saveTuning(TuneState::Manual, TuneResult());   // l'auto-réglage n'y touchera pas de lui-même
-    if (d["position_sensors"].is<bool>()) {
-      settings.savePositionSensors(d["position_sensors"]);
-      mover.setSensors(settings.positionSensors);
-    }
     // Gauche et droite échangées : la position retenue ne veut plus rien dire.
     if (turned != a.invert) track.forgetPosition();
     sendAck(id, "done");
@@ -781,7 +765,7 @@ void showLights(uint32_t now) {
   i.target = track.target();
   i.fault = lastFault.length() > 0;
 #ifdef MC_BOARD_V1
-  i.fault = i.fault || power_.mismatch || power_.contact == Contact::Both || power_.charge == ChargeState::Fault || power_.health == CellHealth::Bad ||
+  i.fault = i.fault || power_.mismatch || power_.charge == ChargeState::Fault || power_.health == CellHealth::Bad ||
             power_.unbalanced || power_.chargeReason == ChargeReason::CellLow || power_.chargeReason == ChargeReason::Replug;
   i.batteryLow = !power_.onUsb && power_.level >= BatteryLevel::Low;
 #endif
@@ -793,7 +777,7 @@ void setup() {
 #ifdef MC_BOARD_V1
   // D'abord la puissance : pont au repos, charge bloquée, surveillance en marche.
   settings.loadPower();
-  mover.begin(settings.calibration, settings.actuator, settings.positionSensors);
+  mover.begin(settings.calibration, settings.actuator);
 #endif
   Serial.begin(115200);
   lightsBegin();
@@ -877,15 +861,6 @@ void loop() {
     if (!mover.status().usableBattery) settings.saveFragileMove(true);
 #endif
   }
-  if (const char *why = track.takePositionFault()) {
-    settings.savePosition(0);
-    lastFault = why;
-#ifdef MC_BOARD_V1
-    sendPowerEvent("actuator_fault", "fault", why);
-#endif
-    stateDirty = true;
-  }
-
   bool ok;
   if (track.takeMoveFinished(ok)) {
     settings.savePosition((uint8_t)track.position());

@@ -91,13 +91,11 @@ Un module absent se réduit à ceci :
 | `waitingFirstPass` | booléen | Présent, à `true`, seulement en mode automatique après un réarmement : le prochain passage ne lancera pas de séquence (voir **L'arrêt d'urgence**). |
 | `sequence` | objet | Présent seulement pendant une séquence. |
 | `fault` | texte | Le dernier défaut du vérin. Absent s'il n'y en a pas, donc toujours absent sur un ESP32 nu. |
-| `position_sensors` | texte | Carte v1.0 seulement. `absent` : capteurs non déclarés, réglage d'usine. Sinon, ce qu'ils voient : `left`, `right`, `between` (entre les deux), `fault` (les deux fermés à la fois), `unknown` (pas encore lus). |
-| `train_allowed` | booléen | Présent seulement avec des capteurs déclarés. Vrai si la table est à l'arrêt, sur une voie connue, et que le capteur de ce côté le confirme. À `false`, **aucun train ne doit passer**. |
 | `power`, `actuator` | objets | Carte v1.0 seulement : l'alimentation et le vérin, décrits plus bas. |
 | `rssi` | entier, dBm | La force du Wi-Fi. Plus proche de 0, c'est mieux. |
 | `uptime` | entier, secondes | Le temps écoulé depuis l'allumage. |
 
-La position est `unknown` au tout premier démarrage, après un arrêt d'urgence en plein mouvement, après un mouvement raté, et si le courant est coupé pendant un mouvement. Avec des capteurs de position, elle le devient aussi quand ils contredisent le module. Elle le reste jusqu'au prochain mouvement terminé.
+La position est `unknown` au tout premier démarrage, après un arrêt d'urgence en plein mouvement, après un mouvement raté, et si le courant est coupé pendant un mouvement. Elle le reste jusqu'au prochain mouvement terminé.
 
 #### `power`, la carte v1.0
 
@@ -139,7 +137,7 @@ La tension est fixée avant le départ et ne remonte jamais en route. Avec 4 ou 
 | `measure_mismatch` | Deux mesures se contredisent (voir plus haut). |
 | `interlock` | Un des deux blocages de charge ne marche pas. **Débrancher l'USB.** |
 | `timeout` | Durée maximale atteinte : douze heures, ou vingt-quatre si la prise n'a donné que 0,5 A. |
-| `suspended` | Le chargeur attend : accus trop chauds ou trop froids, ou sonde de température débranchée. |
+| `suspended` | Le chargeur attend : accus trop chauds ou trop froids, ou sonde de température de la carte en défaut. |
 | `not_charging` | Le chargeur ne démarre pas ou reste muet. |
 | `replug` | La même chose, trois fois de suite : débrancher puis rebrancher la prise USB. |
 | `warm` | Avec `full`. Accus au-dessus de 32 °C : la charge s'arrête à 8,0 V au lieu de 8,4 V. **Ce n'est pas un défaut.** |
@@ -235,7 +233,7 @@ Tous exigent le code d'appairage, dans `code`. Un ESP32 nu répond `unknown_comm
 | Ordre | Champs | Effet |
 |---|---|---|
 | `tune_actuator` | | Lance l'auto-réglage. **La table bouge : la voie doit être libre.** |
-| `set_actuator` | `riseMa`, `endMa`, `stallPct`, `stallMs`, `minTravelMs`, `maxRunMs`, `invert`, `position_sensors` | Règle le vérin à la main. `invert` échange gauche et droite ; en changer rend la position `unknown`. `position_sensors` : `true` si les deux contacts de position sont montés, `false` sinon. |
+| `set_actuator` | `riseMa`, `endMa`, `stallPct`, `stallMs`, `minTravelMs`, `maxRunMs`, `invert` | Règle le vérin à la main. `invert` échange gauche et droite ; en changer rend la position `unknown`. |
 | `calibrate` | `vbat`, `mid`, en volts | Étalonne la mesure des accus, avec les deux tensions lues au multimètre sur les points `VBAT` et `MID`. |
 | `wake_battery` | | Réveille la protection des accus après une coupure, par une impulsion de charge de 2 s. Une seule fois par branchement de l'USB. `done` dit que l'impulsion part ; le résultat se lit dans `power`. |
 
@@ -249,16 +247,6 @@ Tous exigent le code d'appairage, dans `code`. Un ESP32 nu répond `unknown_comm
 < {"id":"v3","status":"accepted","position":"left"}
 < {"id":"v3","status":"failed","reason":"actuator","detail":"stalled","position":"unknown"}
 ```
-
-### Les capteurs de position
-
-Ils sont facultatifs. Ce sont deux contacts, un par côté, fermés quand la table est en place. Sans eux, le module reconnaît l'arrivée au courant du vérin. Une fois déclarés (`{"cmd":"set_actuator","position_sensors":true}`), ils doivent la **confirmer** :
-
-- après un mouvement, le contact visé doit se fermer en une demi-seconde. Sinon, le mouvement est raté (`position_not_reached`) ;
-- les deux contacts fermés à la fois : `position_sensor_fault` ;
-- à l'arrêt, un contact qui se rouvre une demi-seconde : la table a bougé sans ordre (`position_lost`).
-
-Dans les trois cas, `position` devient `unknown` et `train_allowed` passe à `false`. Un mouvement réussi rétablit tout.
 
 ### L'auto-réglage du vérin
 
@@ -432,9 +420,6 @@ Les défauts du vérin, sur la carte v1.0. Ils se lisent dans `detail`, puis dan
 | `low_supply` | Accus trop faibles pendant l'effort. |
 | `supply_low` | La tension du vérin s'effondrait, ou la prise USB s'est mise à annoncer moins. |
 | `supply_lost` | Vu au redémarrage : la carte s'est éteinte pendant un mouvement sans accus. |
-| `position_not_reached` | Le vérin s'est arrêté, mais le capteur visé ne s'est pas fermé. |
-| `position_sensor_fault` | Les deux capteurs fermés à la fois : un capteur ou son câble est en panne. |
-| `position_lost` | La table a quitté sa place sans ordre. |
 | `current_sense` | La mesure du courant ne marche pas. |
 | `watchdog` | Le programme s'est figé ; la garde a coupé le vérin. |
 
@@ -471,7 +456,7 @@ Sur la carte v1.0 seulement :
 | `event` | Ce qui s'est passé | Champs en plus |
 |---|---|---|
 | `move_report` | Un mouvement est fini, réussi ou non. Sert à suivre la santé du vérin. | `ok`, `fault`, `runMs`, `startMa`, `peakMa`, `meanMa`, `checks` (vérifications en route, 1 en temps normal), `source`, `limit_mv`, `duty` (part du temps où le vérin est alimenté, en millièmes), `bus_min_mv` (tension la plus basse). Présents, à `true`, seulement si c'est arrivé : `shed` (tension en baisse, vérin ralenti), `source_changed` (USB branché, débranché ou changé en route) |
-| `actuator_fault` | Le vérin a un défaut, ou un capteur de position contredit le module. | `fault` |
+| `actuator_fault` | Le vérin a un défaut. | `fault` |
 | `actuator_tuned` | Auto-réglage réussi. | |
 | `actuator_tune_failed` | Auto-réglage raté. | `reason` |
 | `battery_low` | Les accus ont baissé d'un cran. | `battery` |
@@ -698,9 +683,9 @@ Un bouton déjà appuyé à l'allumage ne fait rien tant qu'il n'est pas relâch
 | Wi-Fi, adresse du serveur, code d'appairage | Compteur de passages |
 | Réglages, arrêt d'urgence | Séquence en cours |
 | Position de la table | Train présent sur l'aiguillage |
-| Carte v1.0 : étalonnage des accus, seuils du vérin, capteurs de position déclarés | Raison du dernier auto-réglage raté |
+| Carte v1.0 : étalonnage des accus, seuils du vérin | Raison du dernier auto-réglage raté |
 
-L'étalonnage, les seuils du vérin et la présence des capteurs tiennent au matériel : ils restent même après `forget` ou un effacement de 10 s.
+L'étalonnage et les seuils du vérin tiennent au matériel : ils restent même après `forget` ou un effacement de 10 s.
 
 ## Les mises à jour
 

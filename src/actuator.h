@@ -6,8 +6,7 @@
 // Le vérin (6 V, deux fils) porte ses propres fins de course : en butée il se
 // coupe tout seul dans ce sens, et une diode le laisse repartir dans l'autre. Ce
 // fichier ne voit le vérin que par son courant. Un courant nul ne suffit pas à dire
-// « arrivé », car un fil coupé donne la même chose. (Des capteurs de position peuvent
-// confirmer l'arrivée ensuite : voir position.h.)
+// « arrivé », car un fil coupé donne la même chose.
 //
 // D'où la VÉRIFICATION, faite au départ et à chaque arrivée : deux impulsions de
 // quelques millièmes de seconde, moteur arrêté, trop courtes pour déplacer la table.
@@ -45,10 +44,6 @@ enum class ActuatorFault : uint8_t {
   CurrentSense,  // du courant lu alors que le pont est au repos : mesure en panne
   Stopped,       // arrêt d'urgence
   Watchdog,      // le programme n'a pas suivi : sorties coupées par la surveillance
-  // Avec des capteurs de position (position.h) :
-  NotReached,    // le courant dit « arrivé », le contact visé ne s'est pas fermé
-  SensorFault,   // les deux contacts fermés à la fois
-  PositionLost,  // la table a quitté sa place sans ordre
 };
 const char *actuatorFaultName(ActuatorFault f);
 

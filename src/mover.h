@@ -15,9 +15,6 @@ class Mover {
   virtual bool start(bool left, bool fromOtherEnd, uint32_t now) = 0;
   // À appeler tant que le mouvement dure.
   virtual MoveState poll(uint32_t now) = 0;
-  // Table au repos, crue à gauche ou à droite : pourquoi ce n'est plus vrai, ou nullptr.
-  // Seuls des capteurs de position peuvent le dire.
-  virtual const char *positionFault(bool) { return nullptr; }
   // Arrêt d'urgence, puis réarmement. Au retour de setStopped(true), plus rien n'est alimenté.
   virtual void setStopped(bool stopped, uint32_t now) = 0;
   // Pourquoi le dernier mouvement a échoué ; "" s'il a réussi.

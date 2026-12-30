@@ -19,7 +19,7 @@
 class PowerV1 : public Mover {
  public:
   // À appeler en premier dans setup().
-  void begin(const Calibration &cal, const ActuatorConfig &cfg, bool sensors);
+  void begin(const Calibration &cal, const ActuatorConfig &cfg);
   // Surveille aussi la boucle principale, à partir de maintenant.
   void watchLoop();
   void feedLoop();
@@ -28,7 +28,6 @@ class PowerV1 : public Mover {
   bool start(bool left, bool fromOtherEnd, uint32_t now) override;
   MoveState poll(uint32_t now) override;
   void setStopped(bool stopped, uint32_t now) override;
-  const char *positionFault(bool left) override;
   const char *fault() const override { return actuatorFaultName(fault_); }
 
   ActuatorFault faultCode() const { return fault_; }
@@ -40,7 +39,6 @@ class PowerV1 : public Mover {
   const char *wakeBattery();
   bool configure(const ActuatorConfig &c);
   ActuatorConfig config();
-  void setSensors(bool present);
 
   // Accus trop bas : tout au repos, puis veille profonde. Le module se réveille
   // quand l'USB est branché. Ne rend pas la main.

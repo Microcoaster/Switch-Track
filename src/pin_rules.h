@@ -16,7 +16,6 @@ constexpr bool v1PowerPin(int pin) {
 // tenir à 1 ferait croire à une prise USB de 3 A, et tirer 2,45 A d'un port de 0,5 A.
 constexpr bool v1InputPin(int pin) {
   return pin == 16 || pin == 21                // défaut du pont, témoin du chargeur
-         || pin == 22 || pin == 23             // contacts de position
          || pin == 32 || pin == 33             // accu du bas, courant annoncé par l'USB
          || (pin >= 34 && pin <= 39);          // BUS, présence USB, courant, accus
 }

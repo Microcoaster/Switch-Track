@@ -29,7 +29,7 @@ Equipment: a multimeter for every part; a 3 A USB-C charger and a 0.5 A port (US
 | Action | Expected |
 |---|---|
 | `python -m platformio run -e carte-v1 -t upload` (never `-e devkit`) | The serial port shows `(v1.0)` and the pairing code: write it down |
-| Do the first setup, open `/flux` | `hw`: `v1.0r2`, `battery`: `absent`, charge `blocked`, `position_sensors`: `absent` |
+| Do the first setup, open `/flux` | `hw`: `v1.0r2`, `battery`: `absent`, charge `blocked` |
 | Compare `power.bus_mv` with the multimeter, on the **BUS** point | 6.2 to 6.6 V, less than 3% apart |
 | Plug in the 0.5 A port, then the 3 A charger, plug both ways round | `source`: `usb_weak` and `limit_mv`: 0, then `usb_strong` and 5000. Turning the plug over changes nothing |
 | On the 0.5 A port, ask for a change of track | `rejected`, `source_weak`. Nothing moves |
@@ -87,7 +87,6 @@ The module is now **mounted and wired**, board under the track, actuator attache
 3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the simulated figures. Check `startMa` (at 6 V) with an ammeter, fitted in series with the board off, table blocked for a short moment. Write these measurements down: the simulated figures have never been compared with a real actuator.
 4. Twenty strokes in each direction, on USB with cells, then on cells alone. To be done again after part 5, on full cells, then on almost empty ones. Expected: always `ok`, `checks` at 1, `limit_mv` at 6000, `runMs` within 5% in both cases, never `shed`.
 5. With the board off, remove the cells. Twenty strokes on the 3 A charger, then on a 1.5 A USB-C port if you have one. Expected: `limit_mv` at 5000, then 4000; a slower but complete stroke; no restart; `bus_min_mv` above 5800. If the actuator lacks force at 4 V (`stalled`), write down that this board needs cells or a 3 A port. Fit the cells again, with the board off.
-6. If the two position sensors are fitted: `{"cmd":"set_actuator","position_sensors":true}`. Expected: `position_sensors` follows the table (`left`, `between`, `right`) and `train_allowed` becomes `true` at each arrival.
 7. Cause each fault, once. Each time the actuator stops and the position becomes `unknown`:
 
 | Action | Expected |
@@ -98,8 +97,6 @@ The module is now **mounted and wired**, board under the track, actuator attache
 | Emergency stop in the middle of a stroke | Stops at once |
 | USB unplugged in the middle of a stroke, good cells | The table finishes its stroke, `source_changed` |
 | Without cells, USB unplugged in the middle of a stroke | The board switches off. When it comes back: `supply_lost`, `position`: `unknown`, nothing moves |
-| With sensors: one sensor unplugged, then a command to that side | `position_not_reached`, `train_allowed`: `false` |
-| With sensors: table pushed by hand, at rest | `position_lost` within about a second |
 | Self-tuning with a train on the detector | Refused, `train`, nothing moves |
 | Emergency stop during self-tuning | Stops at once, `failed`, `stopped`, previous settings kept |
 
@@ -111,7 +108,7 @@ Only after part 3. With a multimeter during the whole first cycle.
 |---|---|
 | Plug in USB, emergency stop released | `checking`, `testing` (test of the two locks), then `charging`, CHARGE LED steady |
 | Ask for a move during the charge | The charge is cut first, then resumes |
-| Unplug the temperature probe | CHARGE LED flashing, `waiting`, `suspended`. Once plugged back in, the charge resumes after about five minutes |
+| Gently warm, with a hair dryer held at a distance, the temperature sensor soldered under the board, above 45 °C | CHARGE LED flashing, `waiting`, `suspended`. Once cooled down, the charge resumes after about five minutes |
 | Unplug and plug USB back in | The charge stops, then starts again by itself |
 | Let it finish | `full`, no cell above 4.20 V on the multimeter (4.25 V: unplug everything). With `supervisor`, one cell was full before the other: normal |
 | Let a charge finish above 32 °C | `full`, `warm`, near 8.0 V in total. This is not a fault |

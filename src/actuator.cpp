@@ -14,9 +14,6 @@ const char *actuatorFaultName(ActuatorFault f) {
     case ActuatorFault::CurrentSense: return "current_sense";
     case ActuatorFault::Stopped: return "stopped";
     case ActuatorFault::Watchdog: return "watchdog";
-    case ActuatorFault::NotReached: return "position_not_reached";
-    case ActuatorFault::SensorFault: return "position_sensor_fault";
-    case ActuatorFault::PositionLost: return "position_lost";
     default: return "";
   }
 }

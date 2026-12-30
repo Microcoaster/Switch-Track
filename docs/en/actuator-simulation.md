@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > Everything below is **simulated** or read from seller data sheets. Nothing was measured on a real actuator, and the v1.0 board has never been built.
 
-The actuator of the project: 6 V, 30 mm stroke, 30 mm/s, two wires, internal limit switches. This model is sold under many brands. The board program follows it through its **current**; the two position sensors are optional and only confirm the arrival. So it was necessary to know what currents to expect, and with what margin.
+The actuator of the project: 6 V, 30 mm stroke, 30 mm/s, two wires, internal limit switches. This model is sold under many brands. The board program follows it through its **current**. So it was necessary to know what currents to expect, and with what margin.
 
 ## What the data sheets say
 
@@ -54,7 +54,6 @@ The model (`test/pc/verin.h`) computes the motor every 2.5 microseconds. It cont
 Around the actuator, `test/pc/simulation.h` computes the rest of the board:
 
 - **the BUS**, the voltage that feeds the actuator: 6.2 to 6.6 V on USB without cells, otherwise that of the cells. Each port has its own power; the cells add what is missing, and without them the BUS collapses if the actuator asks for too much;
-- **the position sensors**: closed at the end stop, with their bounces, and the failures given to them (always open, always closed);
 - **the charge**, the cell supervisor and the stop at 8.0 V when the cells are warm.
 
 <a href="https://www.ti.com/lit/ds/symlink/drv8876.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/notice-pont-dark.svg"><img src="img/boutons/notice-pont.svg" alt="DRV8876 data sheet" height="40"></picture></a>
@@ -154,18 +153,17 @@ An actuator tuned at 4 or 5 V keeps these thresholds with cells. Tuning it again
 
 ## What is proven, on this model
 
-`test/pc/test_tolerances`, `test_reglage`, `test_source` and `test_position`, always with the same draws:
+`test/pc/test_tolerances`, `test_reglage` and `test_source`, always with the same draws:
 
 - **250 actuators, with cells**: arrival recognised, no false stall at the start, table stuck at the start or in the middle, failed limit switch, actuator unplugged, wire cut at 10% and at 95% of the stroke. No error in the promised range.
 - **76 tuned actuators**, then tried in three other conditions (hot, cold, USB, cells): 678 moves, no error.
 - **Without cells**: the 480 moves above, 74 of them with an overloaded actuator, counted apart.
-- **The position sensors**: arrival confirmed, missing contact, swapped contacts, both closed, table pushed by hand, bounces.
 
 ## The limits
 
 - **Overloaded actuator.** If it needs more than 70% of its force to break away, it may be declared stalled, often rightly: it does not start. Less than 2% of the draws with cells are in this case, but 22% on a 1.5 A port without cells. They are counted apart, not as successes.
 - **Wire that comes off after the arrival**: seen only at the next move.
-- **Limit switch that cuts slightly too early** (beyond about half of the stroke): not seen from the current. Position sensors see it.
+- **Limit switch that cuts slightly too early** (beyond about half of the stroke): not seen from the current.
 - **An actuator without internal diodes** could not leave an end stop. It would be declared unplugged. All the data sheets read mention internal limit switches; only one mentions the diodes.
 - **An actuator with internal limit switches is assumed.** A model without them would strain at the end stop: the move would end in `stalled`.
 

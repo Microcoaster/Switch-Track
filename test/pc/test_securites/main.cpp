@@ -24,17 +24,17 @@ ESSAI("carte v1.0 : aucun voyant sur une broche du verin ou de la charge") {
 }
 ESSAI("aucun des deux programmes ne peut piloter une entree de la carte v1.0") {
   using namespace carte::Board;
-  for (int pin : {BRIDGE_N_FAULT, BRIDGE_CURRENT, BUS_SENSE, USB_SENSE, CC_SENSE, CHARGE_STAT, VBAT_SENSE, CELL_SENSE, POS_LEFT, POS_RIGHT}) {
+  for (int pin : {BRIDGE_N_FAULT, BRIDGE_CURRENT, BUS_SENSE, USB_SENSE, CC_SENSE, CHARGE_STAT, VBAT_SENSE, CELL_SENSE}) {
     CHECK(v1InputPin(pin));
     CHECK(!v1LedOk(pin) && !kitOutputOk(pin, false) && !kitOutputOk(pin, true));
   }
-  for (int pin : {16, 22, 23, 33, 34, 35, 36, 37, 38, 39}) CHECK(v1InputPin(pin));
+  for (int pin : {16, 33, 34, 35, 36, 37, 38, 39}) CHECK(v1InputPin(pin));
 }
 ESSAI("le brochage est celui du schema revise") {
   using namespace carte::Board;
   CHECK(BRIDGE_IN1 == 25 && BRIDGE_IN2 == 26 && BRIDGE_NSLEEP == 27 && BRIDGE_N_FAULT == 16 && BRIDGE_CURRENT == 36);
   CHECK(BUS_SENSE == 34 && USB_SENSE == 35 && CC_SENSE == 33 && VBAT_SENSE == 39 && CELL_SENSE == 32);
-  CHECK(CHARGE_EN1 == 17 && CHARGE_EN2 == 2 && CHARGE_STAT == 21 && POS_LEFT == 22 && POS_RIGHT == 23);
+  CHECK(CHARGE_EN1 == 17 && CHARGE_EN2 == 2 && CHARGE_STAT == 21);
   CHECK(LED_LINK == 12 && LED_DIR == 13 && LED_STAT == 15);
   CHECK(BTN_SWITCH == 4 && BTN_LEFT == 18 && BTN_RIGHT == 19 && SENSOR_1 == 14 && SENSOR_2 == 5);
   CHECK(!INPUT_PULLUPS);      // IO12 en particulier ne doit jamais avoir de rappel haut
@@ -59,7 +59,7 @@ ESSAI("carte v1.0 : chaque broche ne sert qu'une fois, et aucune n'est interdite
   using namespace carte::Board;
   std::set<int> used;
   for (int pin : {BRIDGE_IN1, BRIDGE_IN2, BRIDGE_NSLEEP, BRIDGE_N_FAULT, BRIDGE_CURRENT, CHARGE_EN1, CHARGE_EN2, CHARGE_STAT, VBAT_SENSE, CELL_SENSE,
-                  BUS_SENSE, USB_SENSE, CC_SENSE, POS_LEFT, POS_RIGHT, BTN_SWITCH, BTN_LEFT, BTN_RIGHT, SENSOR_1, SENSOR_2, LED_LINK, LED_DIR, LED_STAT}) {
+                  BUS_SENSE, USB_SENSE, CC_SENSE, BTN_SWITCH, BTN_LEFT, BTN_RIGHT, SENSOR_1, SENSOR_2, LED_LINK, LED_DIR, LED_STAT}) {
     CHECK(used.insert(pin).second);
     CHECK(!(pin >= 6 && pin <= 11));
     CHECK(pin != 12 || pin == LED_LINK);         // lue au demarrage : sortie LED seulement

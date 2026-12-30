@@ -29,7 +29,7 @@ Matériel : un multimètre pour toutes les parties ; un chargeur USB-C de 3 A et
 | Geste | Attendu |
 |---|---|
 | `python -m platformio run -e carte-v1 -t upload` (jamais `-e devkit`) | Le port série affiche `(v1.0)` et le code d'appairage : le noter |
-| Mettre en route, ouvrir `/flux` | `hw` : `v1.0r2`, `battery` : `absent`, charge `blocked`, `position_sensors` : `absent` |
+| Mettre en route, ouvrir `/flux` | `hw` : `v1.0r2`, `battery` : `absent`, charge `blocked` |
 | Comparer `power.bus_mv` au multimètre, sur le point **BUS** | 6,2 à 6,6 V, écart sous 3 % |
 | Brancher la prise de 0,5 A, puis le chargeur de 3 A, fiche dans les deux sens | `source` : `usb_weak` et `limit_mv` : 0, puis `usb_strong` et 5000. Le sens de la fiche ne change rien |
 | Sur la prise de 0,5 A, demander un changement de voie | `rejected`, `source_weak`. Rien ne bouge |
@@ -87,7 +87,6 @@ Le module est maintenant **monté et câblé**, carte sous la voie, vérin attac
 3. Comparer `startMa`, `peakMa`, `meanMa` et `runMs` aux chiffres simulés. Vérifier `startMa` (à 6 V) avec un ampèremètre, posé en série carte éteinte, table bloquée un court instant. Noter ces mesures : les chiffres simulés, eux, n'ont jamais été comparés à un vrai vérin.
 4. Vingt courses dans chaque sens, sur USB avec accus, puis sur accus seuls. À refaire après la partie 5, sur accus pleins, puis presque vides. Attendu : toujours `ok`, `checks` à 1, `limit_mv` à 6000, `runMs` à 5 % près dans les deux cas, jamais de `shed`.
 5. Carte éteinte, retirer les accus. Vingt courses sur le chargeur de 3 A, puis sur une prise USB-C de 1,5 A si vous en avez une. Attendu : `limit_mv` à 5000, puis 4000 ; une course plus lente mais complète ; aucun redémarrage ; `bus_min_mv` au-dessus de 5800. Si le vérin manque de force à 4 V (`stalled`), noter que cette carte demande des accus ou une prise de 3 A. Remettre les accus, carte éteinte.
-6. Si les deux capteurs de position sont montés : `{"cmd":"set_actuator","position_sensors":true}`. Attendu : `position_sensors` suit la table (`left`, `between`, `right`) et `train_allowed` passe à `true` à chaque arrivée.
 7. Provoquer chaque défaut, une fois. À chaque fois le vérin s'arrête et la position devient `unknown` :
 
 | Geste | Attendu |
@@ -98,8 +97,6 @@ Le module est maintenant **monté et câblé**, carte sous la voie, vérin attac
 | Arrêt d'urgence en pleine course | Arrêt immédiat |
 | USB débranché en pleine course, accus bons | La table finit sa course, `source_changed` |
 | Sans accus, USB débranché en pleine course | La carte s'éteint. Au retour : `supply_lost`, `position` : `unknown`, rien ne bouge |
-| Avec capteurs : un capteur débranché, puis un ordre vers ce côté | `position_not_reached`, `train_allowed` : `false` |
-| Avec capteurs : table poussée à la main, à l'arrêt | `position_lost` en une seconde environ |
 | Auto-réglage avec un train sur le détecteur | Refusé, `train`, rien ne bouge |
 | Arrêt d'urgence pendant l'auto-réglage | Arrêt immédiat, `failed`, `stopped`, réglages d'avant gardés |
 
@@ -111,7 +108,7 @@ Seulement après la partie 3. Au multimètre pendant tout le premier cycle.
 |---|---|
 | Brancher l'USB, arrêt d'urgence relâché | `checking`, `testing` (essai des deux blocages), puis `charging`, LED CHARGE fixe |
 | Demander un mouvement pendant la charge | La charge se coupe avant, puis reprend |
-| Débrancher la sonde de température | LED CHARGE clignotante, `waiting`, `suspended`. Rebranchée, la charge repart en cinq minutes environ |
+| Chauffer doucement, au sèche-cheveux tenu à distance, la sonde de température soudée sous la carte, au-delà de 45 °C | LED CHARGE clignotante, `waiting`, `suspended`. Refroidie, la charge repart en cinq minutes environ |
 | Débrancher et rebrancher l'USB | La charge s'arrête, puis repart d'elle-même |
 | Laisser finir | `full`, aucun accu au-dessus de 4,20 V au multimètre (4,25 V : débrancher tout). Avec `supervisor`, un accu était plein avant l'autre : normal |
 | Laisser finir une charge à plus de 32 °C | `full`, `warm`, vers 8,0 V au total. Ce n'est pas un défaut |

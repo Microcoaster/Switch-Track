@@ -30,7 +30,6 @@ Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mo
 - **`1.0.0-dev.14`** : le programme de la carte révisée, où le vérin, l'ESP32 et le pont vivent sur la sortie du chargeur (6,2 à 8,5 V). Il n'a tourné que sur PC, avec une carte simulée.
   - **6 V au vérin, même sur USB** : la tension est réglée avant chaque départ. Avec des accus bons, 6 V quelle que soit la prise. Sans accus, 5 V sur une prise de 3 A et 4 V sur une prise de 1,5 A. Sur 0,5 A, le mouvement est refusé (`source_weak`).
   - **USB branché ne veut plus dire « tout va bien »** : la tension est surveillée aussi sur USB. Elle baisse : le vérin ralentit, puis s'arrête (`supply_low`).
-  - **Capteurs de position**, facultatifs : ils confirment chaque arrivée et signalent une table déplacée à l'arrêt. Le module publie alors si un train peut passer.
   - **La charge** : 24 heures au plus sur une prise de 0,5 A, 12 sinon. L'arrêt à 8,0 V par temps chaud et la coupure du surveillant d'accus sont des fins normales.
   - **Les LED** `LEFT` et `RIGHT`, `ERR` et `TRAIN` partagent une broche par paire.
   - **Nouveau brochage, nouveau nom interne `v1.0r2`** : la carte refuse par le réseau le programme `1.0.0-dev.13`, et inversement. L'ancien brochage, jamais fabriqué, n'est plus pris en charge.

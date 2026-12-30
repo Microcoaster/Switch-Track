@@ -40,7 +40,6 @@ class CarteSimulee : public PowerIo {
   bool hot = false;             // le chargeur suspend : température
   bool warm = false;            // au-dessus de 32 °C : 8,0 V au lieu de 8,4, et jamais « fini »
   bool supervisorTripped = false;   // U21 : un accu a dépassé 4,25 V, relâché sous 4,05 V
-  int contact[2] = {-1, -1};    // contacts de position, gauche et droite : -1 = normal, 0 = toujours ouvert, 1 = toujours fermé
   bool en1Ignored = false, en2Ignored = false;   // blocage de charge en panne
   bool chargerDead = false;     // le chargeur ne démarre jamais
   bool neverFull = false;       // le chargeur ne s'arrête pas seul, et les accus ne montent pas
@@ -128,8 +127,6 @@ class CarteSimulee : public PowerIo {
     r.busMv = pin(bus() * 1000 * 220 / 1220 * gainBus + jitter / 10);
     r.ccMv = ccMv >= 0 ? ccMv : !usb ? 78 : port == UsbPort::Strong ? 840 : port == UsbPort::Medium ? 460 : 205;
     r.onUsb = usb;
-    r.posLeft = closed(0, verin.position < 0.015);
-    r.posRight = closed(1, verin.position > 0.985);
     r.charging = stat;
     return r;
   }
@@ -150,18 +147,10 @@ class CarteSimulee : public PowerIo {
  private:
   uint32_t noise = 1, wokeAt = 0, reviving = 0, cutAt = 0;
   double bus_ = 6.4;
-  bool wasClosed[2] = {false, false};
-  uint32_t touchedAt[2] = {0, 0};
   double meanVolts = 0;
   bool stat = false, done = false;
 
   static uint16_t pin(double mv) { return (uint16_t)(mv < 142 ? 142 : mv > 3100 ? 3100 : mv); }
-  // Un contact mécanique : il rebondit 8 ms.
-  bool closed(int i, bool at) {
-    if (contact[i] >= 0) return contact[i];
-    if (at != wasClosed[i]) { wasClosed[i] = at; touchedAt[i] = now; }
-    return now - touchedAt[i] < 8 && touchedAt[i] ? (now % 3 == 0) != at : at;
-  }
   double drive() const { return std::fabs(cmd.in1 - (double)cmd.in2) / 1000; }
 
   // BQ25886 : courant constant, puis tension constante, puis arrêt à un dixième.

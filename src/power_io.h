@@ -16,7 +16,6 @@ struct PowerReadings {
   bool driverFault = false;   // IO16 à 0
   bool onUsb = false;         // IO35 à 1
   bool charging = false;      // IO21 à 0
-  bool posLeft = false, posRight = false;   // IO22, IO23 à 0 : contact fermé
 };
 
 // Commande du pont. in1 et in2 : part du temps à 1, en millièmes. Les deux

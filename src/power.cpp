@@ -67,7 +67,6 @@ void Power::tick(uint32_t now) {
   meter_.sample(now, in_.onUsb, in_.ccMv);
   battery_.sample(now, in_.vbatMv, in_.cellMv, !(en1_ && en2_) && !busy(), in_.onUsb);
   compare(now, (uint16_t)bus_, battery_.livePackMv());
-  if (sensors_) contacts_.sample(now, in_.posLeft, in_.posRight);
 
   ChargeInput c;
   c.now = now;
@@ -94,48 +93,7 @@ void Power::tick(uint32_t now) {
   a.limitMv = limitMv();
   a.chargeOff = !en1_ && cut_ && !charger_.enable1();
   actuator_.tick(a);
-  collect(now);
   apply();
-}
-
-void Power::end(ActuatorFault why) {
-  confirming_ = false;
-  finished_ = true;
-  fault_ = why;
-}
-
-// Le vérin s'est arrêté. Sans capteurs, c'est fini. Avec, le contact du côté visé
-// doit le confirmer : le courant et le contact doivent dire la même chose.
-void Power::collect(uint32_t now) {
-  bool ok;
-  if (actuator_.takeFinished(ok)) {
-    if (!ok || !sensors_) return end(actuator_.fault());
-    confirming_ = true;
-    confirmSince_ = now;
-  }
-  if (!confirming_) return;
-  if (contacts_.faulty()) return end(ActuatorFault::SensorFault);
-  if (contacts_.state() == (target_ == Side::Left ? Contact::Left : Contact::Right)) return end(ActuatorFault::None);
-  if (now - confirmSince_ >= PositionCheck::ARRIVAL_MS) end(contacts_.state() == Contact::Both ? ActuatorFault::SensorFault : ActuatorFault::NotReached);
-}
-
-bool Power::takeFinished(bool &ok) {
-  if (!finished_) return false;
-  finished_ = false;
-  ok = fault_ == ActuatorFault::None;
-  return true;
-}
-
-void Power::setSensors(bool present) {
-  if (present != sensors_) contacts_.reset();
-  sensors_ = present;
-}
-
-ActuatorFault Power::positionFault(Side believed) const {
-  if (!sensors_ || busy() || contacts_.state() == Contact::Unknown) return ActuatorFault::None;
-  if (contacts_.faulty()) return ActuatorFault::SensorFault;
-  if (contacts_.state() == Contact::Both || contacts_.state() == (believed == Side::Left ? Contact::Left : Contact::Right)) return ActuatorFault::None;
-  return contacts_.heldMs() >= PositionCheck::LOST_MS ? ActuatorFault::PositionLost : ActuatorFault::None;
 }
 
 const char *Power::refusal() const {
@@ -158,10 +116,7 @@ const char *Power::refusal() const {
 }
 
 bool Power::startMove(Side target, bool fromOtherEnd, uint32_t now) {
-  if (refusal() || confirming_ || !actuator_.start(target, fromOtherEnd, now)) return false;
-  target_ = target;
-  finished_ = false;
-  fault_ = ActuatorFault::None;
+  if (refusal() || !actuator_.start(target, fromOtherEnd, now)) return false;
   now_ = now;
   // La charge est coupée tout de suite ; le pont ne se réveillera qu'après.
   if (en1_) applyCharge(false, en2_);
@@ -170,8 +125,6 @@ bool Power::startMove(Side target, bool fromOtherEnd, uint32_t now) {
 
 void Power::allOff(ActuatorFault why, uint32_t now) {
   actuator_.cancel(why, now);
-  if (confirming_) end(why);
-  collect(now);
   charger_.cut();
   bridge_ = BridgeCommand();
   if (en1_) {
@@ -221,8 +174,6 @@ PowerStatus Power::status() const {
   s.limitMv = limitMv();
   s.sourceWeak = in_.onUsb && meter_.settled() && !s.limitMv && battery_.health() != CellHealth::Unknown;
   s.mismatch = mismatch_;
-  s.sensors = sensors_;
-  s.contact = contacts_.faulty() || contacts_.state() != Contact::Both ? contacts_.state() : Contact::Between;
   s.moving = busy();
   s.health = battery_.health();
   s.level = battery_.level();

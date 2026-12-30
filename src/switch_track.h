@@ -64,13 +64,6 @@ class SwitchTrack {
 
   // Vrai une seule fois après la fin d'un mouvement ; ok dit s'il a réussi.
   bool takeMoveFinished(bool &ok);
-  // Rend une seule fois la raison pour laquelle la table au repos n'est plus à sa place
-  // (capteurs de position), ou nullptr.
-  const char *takePositionFault() {
-    const char *why = positionFault_;
-    positionFault_ = nullptr;
-    return why;
-  }
   // Vrai une seule fois quand quelque chose a changé : train présent, étape de la séquence.
   bool takeChanged();
   // Vrai une seule fois à chaque passage détecté.
@@ -84,7 +77,6 @@ class SwitchTrack {
   bool launch_ = false;         // mouvement accepté, vérin pas encore parti
   bool fromOtherEnd_ = false;
   const char *refusal_ = "";
-  const char *positionFault_ = nullptr;
   Mover *mover_ = nullptr;
   bool finished_ = false, finishedOk_ = false, started_ = false;
   void finish(bool ok);

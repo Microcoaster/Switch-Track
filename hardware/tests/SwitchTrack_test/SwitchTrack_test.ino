@@ -44,14 +44,12 @@ const int PIN_CHG_STAT   = 21;  // 0 = le chargeur charge
 const int PIN_BTN_TOGGLE = 4;   // bouton SWITCH, actif a 0
 const int PIN_BTN_A      = 18;  // bouton externe A, actif a 0
 const int PIN_BTN_B      = 19;  // bouton externe B, actif a 0
-const int PIN_POS_LEFT   = 22;  // contact de position gauche, 0 = ferme
-const int PIN_POS_RIGHT  = 23;  // contact de position droit, 0 = ferme
 // LED. IO12 est lue au demarrage de l'ESP32 et doit alors etre basse : sortie LED
 // seulement, jamais de rappel haut. Les autres vont par paires, une broche pour deux.
 const int PIN_LED_WIFI   = 12;  // LED WIFI (verte), allumee a 1
 const int PIN_LED_DIR    = 13;  // 0 = LEFT (verte), 1 = RIGHT (jaune), en l'air = eteintes
 const int PIN_LED_STAT   = 15;  // 0 = ERR (rouge), 1 = TRAIN (blanche), en l'air = eteintes
-// Plus aucune broche libre. IO0 : bouton BOOT.
+// IO22 et IO23 ne sont reliees a rien. IO0 : bouton BOOT.
 
 // ------------------------------------------------------------- constantes ---
 const float K_VBAT   = 5.545f;  // (1 M + 220 k) / 220 k
@@ -255,7 +253,7 @@ void observerStat(uint32_t ms, int &pctBas, int &changements, uint32_t &basMax) 
 
 void decrireStat(int pctBas, int changements, uint32_t basMax) {
   if (basMax > 1500)         Serial.println("  Temoin de charge : RESTE A 0 = CHARGE EN COURS");
-  else if (changements >= 2) Serial.printf("  Temoin de charge : CLIGNOTE (%d changements) = charge suspendue : temperature, ou sonde debranchee\n", changements);
+  else if (changements >= 2) Serial.printf("  Temoin de charge : CLIGNOTE (%d changements) = charge suspendue : temperature, ou sonde de la carte en defaut\n", changements);
   else if (pctBas < 10)      Serial.println("  Temoin de charge : fixe a 1 = pas de charge");
   else                       Serial.printf("  Temoin de charge : indetermine (%d %% du temps a 0)\n", pctBas);
 }
@@ -268,7 +266,7 @@ void aide() {
   Serial.println(" u : source en direct : USB, courant annonce, BUS (une touche pour sortir)");
   Serial.println(" l : chenillard des 5 LED de l'ESP32");
   Serial.println(" L : LED par paires, les deux a la fois, programme fige 1 s");
-  Serial.println(" b : boutons, detecteurs et contacts de position en direct (une touche pour sortir)");
+  Serial.println(" b : boutons et detecteurs en direct (une touche pour sortir)");
   Serial.println(" m : mesure des accus (pour comparer au multimetre)");
   Serial.println(" 1 : blocages de charge - essai A : IO17=0, IO2=0");
   Serial.println(" 2 : blocages de charge - essai B : IO17=1, IO2=0");
@@ -351,9 +349,9 @@ void ledParPaires() {
 }
 
 void entreesDirect() {
-  Serial.println("--- ENTREES : appuie sur chaque bouton, ferme chaque detecteur et chaque contact. Une touche pour sortir. ---");
-  const int pins[] = {PIN_BTN_TOGGLE, PIN_BTN_A, PIN_BTN_B, PIN_DET1, PIN_DET2, 0, PIN_POS_LEFT, PIN_POS_RIGHT};
-  const char *noms[] = {"SWITCH", "BOUTON A", "BOUTON B", "SENSOR 1", "SENSOR 2", "BOOT", "POS LEFT", "POS RIGHT"};
+  Serial.println("--- ENTREES : appuie sur chaque bouton, ferme chaque detecteur. Une touche pour sortir. ---");
+  const int pins[] = {PIN_BTN_TOGGLE, PIN_BTN_A, PIN_BTN_B, PIN_DET1, PIN_DET2, 0};
+  const char *noms[] = {"SWITCH", "BOUTON A", "BOUTON B", "SENSOR 1", "SENSOR 2", "BOOT"};
   const int N = sizeof(pins) / sizeof(pins[0]);
   int prec[N];
   for (int i = 0; i < N; i++) prec[i] = -1;
@@ -421,7 +419,7 @@ void vraieCharge() {
     observerStat(1000, pct, chg, bm);
     if (bm > 900)        Serial.println("  Temoin de charge : a 0 = CHARGE EN COURS");
     else if (pct < 10)   Serial.println("  Temoin de charge : a 1 = PAS de charge");
-    else                 Serial.printf("  Temoin de charge : CLIGNOTE (%d %% du temps a 0) = temperature, ou sonde debranchee\n", pct);
+    else                 Serial.printf("  Temoin de charge : CLIGNOTE (%d %% du temps a 0) = temperature, ou sonde de la carte en defaut\n", pct);
     if (Serial.available()) stop = true;
     if (!usbLa()) { Serial.println("  USB debranche : arret."); stop = true; }
   }
@@ -589,8 +587,6 @@ void setup() {
 
   pinMode(PIN_N_FAULT, INPUT);
   pinMode(PIN_USB_SENSE, INPUT);
-  pinMode(PIN_POS_LEFT, INPUT);
-  pinMode(PIN_POS_RIGHT, INPUT);
   pinMode(PIN_CHG_STAT, INPUT);
   pinMode(PIN_BTN_TOGGLE, INPUT);
   pinMode(PIN_BTN_A, INPUT);

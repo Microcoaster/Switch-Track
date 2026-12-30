@@ -9,7 +9,6 @@
 #include "actuator.h"
 #include "battery.h"
 #include "charger.h"
-#include "position.h"
 #include "power_io.h"
 #include "supply.h"
 
@@ -28,8 +27,6 @@ struct PowerStatus {
   uint16_t limitMv = 0;          // tension moyenne permise au vérin ; 0 = mouvement refusé
   bool sourceWeak = false;       // refusé parce que la prise est trop faible et que les accus n'aident pas
   bool mismatch = false;         // mesures des accus et du vérin en désaccord
-  bool sensors = false;          // capteurs de position déclarés présents
-  Contact contact = Contact::Unknown;
   bool moving = false;
   CellHealth health = CellHealth::Unknown;
   BatteryLevel level = BatteryLevel::Unknown;
@@ -54,19 +51,14 @@ class Power {
   void begin(PowerIo &io, uint32_t chargedS = 0);
   // Toutes les millisecondes pendant un mouvement, toutes les 10 ms sinon.
   void tick(uint32_t now);
-  bool busy() const { return actuator_.active() || confirming_; }
+  bool busy() const { return actuator_.active(); }
 
   // Pourquoi un mouvement serait refusé maintenant, ou nullptr.
   const char *refusal() const;
   bool startMove(Side target, bool fromOtherEnd, uint32_t now);
-  bool takeFinished(bool &ok);
-  ActuatorFault fault() const { return fault_; }
+  bool takeFinished(bool &ok) { return actuator_.takeFinished(ok); }
+  ActuatorFault fault() const { return actuator_.fault(); }
   const MoveReport &report() const { return actuator_.report(); }
-
-  // Capteurs de position : présents ou non.
-  void setSensors(bool present);
-  // Table au repos, crue de ce côté : ce que les capteurs en disent. None = rien à redire.
-  ActuatorFault positionFault(Side believed) const;
 
   // Arrêt d'urgence : coupe le pont et la charge avant de rendre la main.
   void setStopped(bool stopped, uint32_t now);
@@ -89,8 +81,6 @@ class Power {
   void apply();
   void applyCharge(bool en1, bool en2);
   uint16_t limitMv() const { return driveLimitMv(battery_.usable(), meter_.port()); }
-  void collect(uint32_t now);
-  void end(ActuatorFault why);
   void compare(uint32_t now, uint16_t busMv, uint16_t packMv);
   PowerIo *io_ = nullptr;
   Actuator actuator_;
@@ -106,10 +96,4 @@ class Power {
   float bus_ = 0;
   bool apart_ = false, mismatch_ = false;
   uint32_t apartSince_ = 0;
-  // Fin d'un mouvement : le courant d'abord, puis le contact s'il y en a un.
-  PositionContacts contacts_;
-  bool sensors_ = false, confirming_ = false, finished_ = false;
-  uint32_t confirmSince_ = 0;
-  Side target_ = Side::None;
-  ActuatorFault fault_ = ActuatorFault::None;
 };

@@ -106,7 +106,7 @@ The `carte-v1` firmware has only run on a PC, against a **simulated** board, act
 
 - Two 18650 cells **without a built-in protection circuit**, same model, same state of charge.
 - For the first fitting: each one between 3.6 and 3.9 V, less than 0.1 V apart. After that, never put back a cell that has dropped below 3.0 V: the firmware refuses to charge it.
-- Follow the + and − marks at the bottom of the holders. The two cells sit **head to tail**. A reversed cell does not damage the board, but it slowly drains.
+- Follow the + and − marks printed on the back of the board, at both ends of each holder. The two cells sit **head to tail**. A reversed cell does not damage the board, but it slowly drains.
 - If a cell heats up, swells or smells: unplug the USB, remove the cells with an insulated tool, and put them outside on a surface that cannot burn.
 
 **The board**

@@ -106,7 +106,7 @@ Le firmware `carte-v1` n'a tourné que sur PC, contre une carte, un vérin et de
 
 - Deux accus 18650 **sans circuit de protection intégré**, du même modèle, au même niveau de charge.
 - Pour la première mise en place : chacun entre 3,6 et 3,9 V, avec moins de 0,1 V d'écart. Ensuite, ne jamais remettre un accu descendu sous 3,0 V : le firmware refuse de le charger.
-- Suivre les repères + et − gravés au fond des logements. Les deux accus sont **tête-bêche**. Un accu à l'envers n'abîme pas la carte, mais il se vide lentement.
+- Suivre les repères + et − imprimés au dos de la carte, aux deux bouts de chaque logement. Les deux accus sont **tête-bêche**. Un accu à l'envers n'abîme pas la carte, mais il se vide lentement.
 - Un accu qui chauffe, gonfle ou sent : débrancher l'USB, retirer les accus avec un outil isolant, les poser dehors sur une surface qui ne brûle pas.
 
 **La carte**
@@ -472,7 +472,7 @@ Les accus se posent carte éteinte et sur la table : pour la partie 4 de la fich
 
 1. Mesurer chaque accu : entre 3,6 et 3,9 V pour la première mise en place, et moins de 0,1 V d'écart entre les deux.
 2. Interrupteur sur `OFF`, USB débranché.
-3. Poser les accus dans le sens des repères gravés. Prises en haut, vu de dessus : le + de `BT1` est du côté de l'antenne, celui de `BT2` à l'opposé.
+3. Poser les accus dans le sens des repères imprimés. Prises en haut, vu de dessus : le + de `BT1` est du côté de l'antenne, celui de `BT2` à l'opposé.
 
 **La carte peut rester éteinte sur accus juste après cette pose.** Sa protection attend un courant de charge pour se refermer. Brancher l'USB, interrupteur sur `ON`, et réveiller la protection avec la touche `W` du programme de test (section [[service]]), ou avec l'ordre `wake_battery` du firmware (section [[etalonner]]).
 

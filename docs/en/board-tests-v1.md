@@ -9,14 +9,14 @@ To be done **after** the [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v
 
 **What has no automatic test.** The rules (actuator, cells, charging, self-tuning) are tested on a PC. The file `src/power_v1.cpp` is not: it talks directly to the ESP32. It contains the cut-off of the outputs through the registers, the 500 ms guard, the watchdog, the current reading on two ranges and the sleep mode. As long as part 2 below has not been done, **nothing proves that these guards work**.
 
-Rules: always charge under supervision, on a surface that does not burn. Keep the power switch of the board within reach: a stop sent over the network can get lost. If a step fails: stop, write it down, do not go on to the next one.
+Rules: only fit cells, connect or wire with the board off, USB unplugged and switch on OFF. Always charge under supervision, on a surface that does not burn. Keep the power switch of the board within reach: a stop sent over the network can get lost. If a step fails: stop, write it down, do not go on to the next one.
 
 Commands are sent with `tools/banc/ordre.js` ([how to use it](../../tools/banc/README.md#envoyer-un-ordre-à-la-main), in French). On Windows, type them in Git Bash. The fields quoted (`power`, `actuator`, `fault`…) are not shown in the pages: read them on `http://localhost:8080/flux`, with the server running. Their meaning is in [the protocol](protocol.md).
 
 Equipment: a multimeter for every part; an oscilloscope and a 47 ohm resistor, 2 W or more, for part 2; an ammeter for at least 2 A for part 4 (the 10 A range of a multimeter will do). PlatformIO installs with `pip install platformio`.
 
 > [!CAUTION]
-> **Before the first upload: remove the cells and disconnect the actuator.** Put them back only when a part asks for it. Once the actuator is connected, and until it has been tuned, the table moves by itself, 15 seconds after power-up at the earliest: keep the track clear.
+> **Before the first upload: switch the board off (USB unplugged, switch on OFF), remove the cells and disconnect the actuator.** The cells come back in part 3, the actuator after it. Once the actuator is connected, and until it has been tuned, the table moves by itself, 15 seconds after power-up at the earliest: keep the track clear.
 
 ## 1. Without cells or actuator, on USB
 
@@ -30,7 +30,7 @@ Equipment: a multimeter for every part; an oscilloscope and a 47 ohm resistor, 2
 
 ## 2. The guards, actuator unplugged
 
-To be done **before** connecting the actuator. In its place, on the ACTUATOR terminal, a resistor of **47 ohms, 2 W or more**. It lets about 100 mA through: the program believes it sees a stalled motor, and powers the bridge for half a second. It can get hot. Oscilloscope on ACTUATOR, serial port open.
+To be done **before** connecting the actuator. In its place, on the ACTUATOR terminal, fit with the board off a resistor of **47 ohms, 2 W or more**. It lets about 100 mA through: the program believes it sees a stalled motor, and powers the bridge for half a second. It can get hot. Oscilloscope on ACTUATOR, serial port open.
 
 Two test programs cause a fault on purpose, 0.3 seconds after the start of a move. In PowerShell:
 
@@ -49,11 +49,11 @@ Remove-Item Env:MC_EXTRA_FLAGS;               python -m platformio run -e carte-
 
 With the test programs, self-tuning also starts 15 seconds after power-up: send the command before, or let self-tuning cause the fault itself.
 
-**Put the normal program back** (third line) before going on. If the voltage does not drop to 0 in any one of these cases, do not connect the actuator.
+**Put the normal program back** (third line) before going on, then switch the board off and remove the resistor. If the voltage does not drop to 0 in any one of these cases, do not connect the actuator.
 
 ## 3. Calibrate the cell reading
 
-Cells in place, between 3.6 and 3.9 V, USB plugged in, no move for 10 seconds. Measure **VBAT** and **MID** with a multimeter (black on GND), then, with these values:
+With the board off, fit the cells, each between 3.6 and 3.9 V. Switch on again: USB plugged in, switch on ON. If `power.battery` is `absent`, wake their protection with the `wake_battery` command. Wait 10 seconds with no move. Measure **VBAT** and **MID** with a multimeter (black on GND), then, with these values:
 
 ```
 CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3.81}'
@@ -61,20 +61,25 @@ CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3
 
 Expected: `done`, and `power.cells` equal to the multimeter within 0.02 V. Beyond 8% of difference, the program refuses: the fault is on the board. **Charging stays forbidden before this step.**
 
+**Before part 4**, switch the board off, mount it under the track, and wire the actuator and the detector: step 7 of [Build your own](../../README.en.md#build-your-own), sections 7 and 8 of the [manual](../../hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf).
+
 ## 4. The actuator
 
-Actuator connected, nothing in its travel, track clear.
+The module is now **mounted and wired**, board under the track, actuator attached to the table.
 
-1. A `left` command, a `right` command. If left and right are swapped: `{"cmd":"set_actuator","invert":true}`.
-2. Actuator mounted on the switch: `{"cmd":"tune_actuator"}`. Expected: five or six moves, then `done`. `state.actuator` gives the measurements and the thresholds.
-3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the [simulated figures](actuator-simulation.md#figures-over-1875-actuators-drawn-at-random). Check `startMa` with an ammeter, table blocked for a short moment. Write these measurements down: the simulated figures have never been compared with a real actuator.
-4. Twenty strokes in each direction, on USB, on full cells, then on almost empty cells. Expected: always `ok`, `checks` at 1.
+> [!WARNING]
+> **Self-tuning may start by itself**, 15 seconds after power-up at the earliest: the table makes five or six moves, in half a minute. Track clear and fingers away from the table **before** switching on.
+
+1. Switch on again: USB plugged in, then switch on ON. Let self-tuning run to the end. Expected: the `actuator_tuned` event, and `tune`: `done` in `state.actuator`, with the measurements and the thresholds. If it did not start or if it failed, start it: `{"cmd":"tune_actuator"}`.
+2. A `left` command, a `right` command. If left and right are swapped: `{"cmd":"set_actuator","invert":true}`.
+3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the [simulated figures](actuator-simulation.md#figures-over-1875-actuators-drawn-at-random). Check `startMa` with an ammeter, fitted in series with the board off, table blocked for a short moment. Write these measurements down: the simulated figures have never been compared with a real actuator.
+4. Twenty strokes in each direction, on USB, then on cells. To be done again after part 5, on full cells, then on almost empty ones. Expected: always `ok`, `checks` at 1.
 5. Cause each fault, once. Each time the actuator stops and the position becomes `unknown`:
 
 | Action | Expected |
 |---|---|
-| Actuator unplugged before the command | `no_current` |
-| A wire disconnected in the middle of a stroke | `wire_lost`, never `done` |
+| Actuator unplugged with the board off, then a command | `no_current` |
+| A wire cut in the middle of a stroke, by a small switch fitted in series with the board off | `wire_lost`, never `done` |
 | Table blocked by a wooden wedge | `stalled` in less than a second |
 | Emergency stop in the middle of a stroke | Stops at once |
 | Self-tuning with a train on the detector | Refused, `train`, nothing moves |

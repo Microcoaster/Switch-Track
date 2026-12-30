@@ -116,7 +116,7 @@ A single board does everything: it powers the actuator, charges and protects the
 | **Actuator** | 6 V, current limited to 1.1 A |
 | **Solder mask** | any colour the manufacturer offers; the green in the pictures is only an example |
 
-Each function has its own area, framed and named on the circuit:
+Each function has its own area, framed and named on the circuit. On a phone, tap a diagram to open it full size.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/reperes-dark.png">
@@ -136,7 +136,7 @@ Each function has its own area, framed and named on the circuit:
 | `U101` | BQ25886 | Charges the two cells from USB. |
 | `U3` | TPS2121 | Chooses between USB and the cells. |
 | `U4` | TPS62130 | Makes the 3.3 V. |
-| `U7` | TPS259571 | 2 A electronic fuse, on the cell side. |
+| `U7` | TPS259571 | Electronic fuse, 2 A, on the cell side. |
 | `U20` | HY2120 | Cuts the cells off on overcharge, deep discharge or short circuit. |
 | `U102`, `U103` | HY2213 | Balance the two cells. |
 | `U9` | CP2102N | Connects the USB port to the ESP32. |
@@ -196,7 +196,7 @@ Five protections surround the cells. None depends on the firmware:
 - **Balancing**: one HY2213 per cell diverts the current above 4.20 V.
 - **Reversed cell**: charging only opens if each cell is the right way round.
 - **Temperature**: a probe between the two cells reduces the charge, then suspends it.
-- **Overcurrent**: a 5 A fuse, a resettable fuse, then an electronic cut-off at 2 A.
+- **Overcurrent**: a 5 A fuse, a resettable fuse, then a 2 A electronic fuse.
 
 ## Charging
 
@@ -425,19 +425,31 @@ pip install platformio
 Then, from the root of the repository:
 
 ```sh
-python -m platformio run -e devkit -e carte-v1       # builds both programs
-python -m platformio run -e devkit -t upload         # flashes a bare ESP32
-python -m platformio run -e carte-v1 -t upload       # flashes the v1.0 board
-python -m platformio device monitor                  # reads the serial port: the module code is shown there at start-up
+# build both programs
+python -m platformio run -e devkit -e carte-v1
+
+# flash a bare ESP32
+python -m platformio run -e devkit -t upload
+
+# read the serial port: the module code is shown there at start-up
+python -m platformio device monitor
 ```
 
 > [!CAUTION]
-> **Before flashing `carte-v1` to the v1.0 board: remove the cells and disconnect the actuator.** Once an actuator is connected, the table will move by itself, 15 s after power-up at the earliest, for its self-tuning. The full order is in [Build your own](#build-your-own).
+> **Before flashing `carte-v1` to the v1.0 board: switch the board off, remove the cells and disconnect the actuator.** Once an actuator is connected, the table will move by itself, 15 s after power-up at the earliest, for its self-tuning. The full order is in [Build your own](#build-your-own).
+
+Once the cells are out and the actuator is disconnected:
+
+```sh
+# flash the v1.0 board
+python -m platformio run -e carte-v1 -t upload
+```
 
 The logic does not depend on the ESP32. It is tested on a PC, with nothing plugged in:
 
 ```sh
-python -m platformio test -e native                  # 134 tests of the simulated board, 355 checks of the circuit
+# 134 tests of the simulated board, 355 checks of the circuit
+python -m platformio test -e native
 ```
 
 A C++ compiler is needed. On Windows, without `g++`, `pip install ziglang` is enough: the tests use it by themselves. With it, the first build sometimes fails. That is not a failed test: run the same command again.
@@ -675,7 +687,7 @@ With the factory settings, the automatic sequence starts with the table on `RIGH
 The same server also provides the [test bench](tools/banc/README.md), which shows every message, and the [first console](tools/pupitre/README.md), in 3D. The tests of the pages and of the server run from the root of the repository:
 
 ```sh
-node tools/poste/regles.test.js     # 28 tests: what the page shows
+node tools/poste/regles.test.js     # 29 tests: what the page shows
 node tools/poste/gestes.test.js     # 12 tests: holding, stopping
 node tools/banc/securite.js         # 309 checks of the server
 ```
@@ -756,10 +768,10 @@ They are feasible on this board. They also burn fuses inside the ESP32, with no 
 
 3. **Check the placement before paying.** This is where the direction of every polarised part is checked. Compare the manufacturer's picture with the "Orientation of the parts" table of the [manual](hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf), section 4.2, then go through the [list in the report](hardware/RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb) (in French). The drawing `PCB_SwitchTrack_v1.0.pdf` shows neither pin 1 nor the polarities: it is no use for this check.
 4. **Check the bare board, then commission it**, lying on a table, with the [commissioning sheet](hardware/en/TEST_SHEET_SwitchTrack_v1.0.md), also [for printing](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf). It starts with the ohmmeter, with nothing plugged in. Then come USB, the cells, charging, and the actuator last. Its [test program](hardware/tests/SwitchTrack_test/SwitchTrack_test.ino) does nothing by itself: it serves to check the board, not to run it.
-5. **Load the real program**, `carte-v1`, once the whole sheet has passed: first remove the cells, disconnect the actuator, then [flash it](#build-test-flash).
-6. **Start the [first tests of the program](docs/en/board-tests-v1.md)**, still on the table, parts 1 to 3: the board without cells or actuator, then the guards, then the calibration of the cells. The [server](#starting-it) must be running and the [module added](#adding-a-module): the commands go through it.
-7. **Fit the board under the track** and wire the actuator and the detector, as in [The mechanism and its assembly](#the-mechanism-and-its-assembly). From then on, clear the track before every power-up: the table moves by itself, 15 s later at the earliest, until self-tuning has been done.
-8. **Finish the first tests**: the actuator, then a first full charge, under supervision.
+5. **Load the real program**, `carte-v1`, once the whole sheet has passed. First switch off, remove the cells and disconnect the actuator, then [flash it](#build-test-flash).
+6. **Start the [first tests of the program](docs/en/board-tests-v1.md)**, still on the table, parts 1 to 3: the board without cells or actuator, then the guards, then the calibration, with the cells put back while the board is off. The [server](#starting-it) must be running and the [module added](#adding-a-module): the commands go through it.
+7. **Switch off: USB unplugged, power switch on `OFF`.** Remove the cells, screw the board onto its support, put the cells back. Then mount the support under the track, and wire the actuator and the detector, as in [The mechanism and its assembly](#the-mechanism-and-its-assembly). All of this is done with the board off.
+8. **Switch on again, track clear, and finish the first tests**, parts 4 to 6: the actuator, then a first full charge, under supervision. Clear the track before every power-up: the table moves by itself, 15 s later at the earliest, until self-tuning has been done.
 
 To try the software without the board, a bare ESP32 with the `devkit` program is enough, or no hardware at all: see [The web app](#the-web-app).
 

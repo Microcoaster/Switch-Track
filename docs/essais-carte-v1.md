@@ -9,14 +9,14 @@
 
 **Ce qui n'a aucun essai automatique.** Les règles (vérin, accus, charge, auto-réglage) sont essayées sur PC. Le fichier `src/power_v1.cpp`, lui, ne l'est pas : il parle directement à l'ESP32. Il contient la coupure des sorties par les registres, la garde de 500 ms, le chien de garde, la mesure du courant sur deux plages et la veille. Tant que la partie 2 ci-dessous n'est pas faite, **rien ne prouve que ces gardes marchent**.
 
-Règles : charge toujours sous surveillance, sur une surface qui ne brûle pas. Interrupteur de la carte à portée de main : l'arrêt envoyé par le réseau peut se perdre. Une étape échoue : on s'arrête, on note, on ne passe pas à la suivante.
+Règles : on ne pose les accus, on ne branche et on ne câble que carte éteinte, USB débranché et interrupteur sur OFF. Charge toujours sous surveillance, sur une surface qui ne brûle pas. Interrupteur de la carte à portée de main : l'arrêt envoyé par le réseau peut se perdre. Une étape échoue : on s'arrête, on note, on ne passe pas à la suivante.
 
 Les ordres s'envoient avec `tools/banc/ordre.js` ([mode d'emploi](../tools/banc/README.md#envoyer-un-ordre-à-la-main)). Sous Windows, les taper dans Git Bash. Les champs cités (`power`, `actuator`, `fault`…) ne s'affichent pas dans les pages : les lire sur `http://localhost:8080/flux`, serveur lancé. Leur sens est dans [le protocole](protocole.md).
 
 Matériel : un multimètre pour toutes les parties ; un oscilloscope et une résistance de 47 ohms, 2 W ou plus, pour la partie 2 ; un ampèremètre d'au moins 2 A pour la partie 4 (le calibre 10 A d'un multimètre convient). PlatformIO s'installe avec `pip install platformio`.
 
 > [!CAUTION]
-> **Avant le premier téléversement : retirer les accus et débrancher le vérin.** Les remettre seulement quand une partie le demande. Dès que le vérin est branché, et tant qu'il n'a pas été réglé, la table bouge toute seule, au plus tôt 15 secondes après l'allumage : garder la voie libre.
+> **Avant le premier téléversement : éteindre la carte (USB débranché, interrupteur sur OFF), retirer les accus et débrancher le vérin.** Les accus reviennent à la partie 3, le vérin après elle. Dès que le vérin est branché, et tant qu'il n'a pas été réglé, la table bouge toute seule, au plus tôt 15 secondes après l'allumage : garder la voie libre.
 
 ## 1. Sans accus ni vérin, sur USB
 
@@ -30,7 +30,7 @@ Matériel : un multimètre pour toutes les parties ; un oscilloscope et une rés
 
 ## 2. Les gardes, vérin débranché
 
-À faire **avant** de brancher le vérin. À sa place, sur le bornier ACTUATOR, une résistance de **47 ohms, 2 W ou plus**. Elle laisse passer environ 100 mA : le programme croit voir un moteur bloqué, et alimente le pont pendant une demi-seconde. Elle peut chauffer. Oscilloscope sur ACTUATOR, port série ouvert.
+À faire **avant** de brancher le vérin. À sa place, sur le bornier ACTUATOR, poser carte éteinte une résistance de **47 ohms, 2 W ou plus**. Elle laisse passer environ 100 mA : le programme croit voir un moteur bloqué, et alimente le pont pendant une demi-seconde. Elle peut chauffer. Oscilloscope sur ACTUATOR, port série ouvert.
 
 Deux programmes d'essai se provoquent un défaut 0,3 seconde après le début d'un mouvement. Dans PowerShell :
 
@@ -49,11 +49,11 @@ Remove-Item Env:MC_EXTRA_FLAGS;               python -m platformio run -e carte-
 
 Avec les programmes d'essai, l'auto-réglage part aussi 15 secondes après l'allumage : envoyer l'ordre avant, ou le laisser provoquer le défaut lui-même.
 
-**Remettre le programme normal** (troisième ligne) avant la suite. Si la tension ne tombe pas à 0 dans un seul de ces cas, ne pas brancher le vérin.
+**Remettre le programme normal** (troisième ligne) avant la suite, puis éteindre la carte et retirer la résistance. Si la tension ne tombe pas à 0 dans un seul de ces cas, ne pas brancher le vérin.
 
 ## 3. Étalonner la mesure des accus
 
-Accus en place, entre 3,6 et 3,9 V, USB branché, aucun mouvement depuis 10 secondes. Mesurer **VBAT** et **MID** au multimètre (noir sur GND), puis, avec ces valeurs :
+Carte éteinte, poser les accus, chacun entre 3,6 et 3,9 V. Rallumer : USB branché, interrupteur sur ON. Si `power.battery` vaut `absent`, réveiller leur protection avec l'ordre `wake_battery`. Attendre 10 secondes sans mouvement. Mesurer **VBAT** et **MID** au multimètre (noir sur GND), puis, avec ces valeurs :
 
 ```
 CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3.81}'
@@ -61,20 +61,25 @@ CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3
 
 Attendu : `done`, et `power.cells` égal au multimètre à 0,02 V près. Au-delà de 8 % d'écart, le programme refuse : le défaut est sur la carte. **La charge reste interdite avant cette étape.**
 
+**Avant la partie 4**, éteindre la carte, la monter sous la voie et câbler le vérin et le détecteur : étape 7 de [Construire le sien](../README.md#construire-le-sien), sections 7 et 8 du [manuel](../hardware/manuel/Manuel_SwitchTrack_v1.0.pdf).
+
 ## 4. Le vérin
 
-Vérin branché, rien dans sa course, voie libre.
+Le module est maintenant **monté et câblé**, carte sous la voie, vérin attaché à la table.
 
-1. Un ordre `left`, un ordre `right`. Si gauche et droite sont inversées : `{"cmd":"set_actuator","invert":true}`.
-2. Vérin monté sur l'aiguillage : `{"cmd":"tune_actuator"}`. Attendu : cinq ou six mouvements, puis `done`. `state.actuator` donne les mesures et les seuils.
-3. Comparer `startMa`, `peakMa`, `meanMa` et `runMs` aux [chiffres simulés](verin-simulation.md#chiffres-sur-1-875-vérins-tirés-au-hasard). Vérifier `startMa` avec un ampèremètre, table bloquée un court instant. Noter ces mesures : les chiffres simulés, eux, n'ont jamais été comparés à un vrai vérin.
-4. Vingt courses dans chaque sens, sur USB, sur accus pleins, puis presque vides. Attendu : toujours `ok`, `checks` à 1.
+> [!WARNING]
+> **L'auto-réglage peut partir seul**, au plus tôt 15 secondes après l'allumage : la table fait cinq ou six mouvements, en une demi-minute. Voie libre et doigts loin de la table **avant** de rallumer.
+
+1. Rallumer : USB branché, puis interrupteur sur ON. Laisser l'auto-réglage aller au bout. Attendu : l'événement `actuator_tuned`, et `tune` : `done` dans `state.actuator`, avec les mesures et les seuils. S'il n'est pas parti ou s'il a échoué, le lancer : `{"cmd":"tune_actuator"}`.
+2. Un ordre `left`, un ordre `right`. Si gauche et droite sont inversées : `{"cmd":"set_actuator","invert":true}`.
+3. Comparer `startMa`, `peakMa`, `meanMa` et `runMs` aux [chiffres simulés](verin-simulation.md#chiffres-sur-1-875-vérins-tirés-au-hasard). Vérifier `startMa` avec un ampèremètre, posé en série carte éteinte, table bloquée un court instant. Noter ces mesures : les chiffres simulés, eux, n'ont jamais été comparés à un vrai vérin.
+4. Vingt courses dans chaque sens, sur USB, puis sur accus. À refaire après la partie 5, sur accus pleins, puis presque vides. Attendu : toujours `ok`, `checks` à 1.
 5. Provoquer chaque défaut, une fois. À chaque fois le vérin s'arrête et la position devient `unknown` :
 
 | Geste | Attendu |
 |---|---|
-| Vérin débranché avant l'ordre | `no_current` |
-| Un fil débranché en pleine course | `wire_lost`, jamais `done` |
+| Vérin débranché, carte éteinte, puis un ordre | `no_current` |
+| Un fil coupé en pleine course, par un petit interrupteur posé en série carte éteinte | `wire_lost`, jamais `done` |
 | Table bloquée par une cale en bois | `stalled` en moins d'une seconde |
 | Arrêt d'urgence en pleine course | Arrêt immédiat |
 | Auto-réglage avec un train sur le détecteur | Refusé, `train`, rien ne bouge |

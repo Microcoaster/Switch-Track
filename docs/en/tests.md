@@ -14,7 +14,7 @@ Each behaviour of the module, with the test that covers it.
 | **Circuit logic** | Sequences, detectors, emergency stop and sorting of commands, on a PC, with simulated time. | 355 checks, 0 failures. Run again at each pull request. | [test/](../../test/README.md) (in French) |
 | **Simulated v1.0 board** | The `carte-v1` program on a PC: actuator, self-tuning, cells, charging, pins, buttons, LEDs. | 134 tests passed, on `1.0.0-dev.13`. Run again at each pull request. | `python -m platformio test -e native` |
 | **Server** | Rights, wrong codes, damaged messages, rate limits. No hardware. | 309 checks, 0 failures. | `node tools/banc/securite.js` |
-| **Station rules** | What the page shows depending on the state of the modules. | 28 tests passed. | `node tools/poste/regles.test.js` |
+| **Station rules** | What the page shows depending on the state of the modules. | 29 tests passed. | `node tools/poste/regles.test.js` |
 | **Station gestures** | Hold, stop, by keyboard and by touch. | 12 tests passed. | `node tools/poste/gestes.test.js` |
 | **ESP32, main suite** | The real program on a bare ESP32, through the server. | 140 checks, 0 failures, on `1.0.0-dev.12`. | [tools/banc](../../tools/banc/README.md#essayer-un-esp32) (in French) |
 | **ESP32, maintenance** | Button, Bluetooth, Wi-Fi, forgetting a module. | 19 checks, 0 failures, on `1.0.0-dev.10`. | same |

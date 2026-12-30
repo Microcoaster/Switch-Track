@@ -504,6 +504,8 @@ During the sequence, `state` carries `"lock": "sequence"` and this object:
 | `homing` | The train clears. | Nothing is seen for `clearMs`. |
 | `returning` | The table comes back. | The move is finished: `sequence_done`. |
 
+Outside a sequence, the module waits for a train: this is the `idle` state of the diagram, and `state` then carries no `sequence`.
+
 With `before` at 1, the `counting` stage is skipped. With `after` at 0, the sequence ends at the change of track. With `returnHome` false, the table stays on the new track.
 
 Three safeguards:

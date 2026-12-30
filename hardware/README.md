@@ -52,7 +52,7 @@ Autre chemin, plus court : ouvrir le projet dans EasyEDA Pro et choisir « Comma
 
 Devis relevé le 27 décembre 2026 pour 5 circuits verts, dont 2 assemblés : 283,02 € hors port. Les prix et le stock changent.
 
-Les deux accus 18650 ne sont pas fournis. Il en faut deux du même modèle, **sans protection intégrée**.
+Prévoir deux accus 18650 du même modèle, **sans protection intégrée**.
 
 ## À savoir avant de s'en servir
 
@@ -60,7 +60,7 @@ Les deux accus 18650 ne sont pas fournis. Il en faut deux du même modèle, **sa
 - **La charge est bloquée par défaut.** La carte ne charge ses accus que si un programme l'autorise par deux commandes à la fois, IO17 et IO2.
 - **Deux programmes sont faits pour cette carte, l'un après l'autre.**
   1. Le [programme de test](tests/), pour la première mise sous tension. Il vérifie la carte partie par partie, ne fait rien tout seul, et ne surveille pas la charge dans la durée.
-  2. Le vrai programme, `carte-v1`, une fois toute la fiche réussie. Il pilote le vérin, surveille les accus et gère la charge. Il se compile à la racine du dépôt : `python -m platformio run -e carte-v1 -t upload`. **Avant, retirer les accus et débrancher le vérin** : ce programme fait bouger la table tout seul, au plus tôt 15 s après l'allumage, tant que le vérin n'a pas été réglé. Il n'a tourné que sur PC, contre une carte simulée : suivre ses [premiers essais](../docs/essais-carte-v1.md).
+  2. Le vrai programme, `carte-v1`, une fois toute la fiche réussie. Il pilote le vérin, surveille les accus et gère la charge. Il se compile à la racine du dépôt : `python -m platformio run -e carte-v1 -t upload`. **Avant, éteindre la carte, retirer les accus et débrancher le vérin** : ce programme fait bouger la table tout seul, au plus tôt 15 s après l'allumage, tant que le vérin n'a pas été réglé. Il n'a tourné que sur PC, contre une carte simulée : suivre ses [premiers essais](../docs/essais-carte-v1.md).
 
 > [!CAUTION]
 > **Ne jamais mettre sur cette carte le programme de l'ESP32 nu (`-e devkit`).** Il annoncerait des mouvements que le vérin ne fait pas, et ne surveillerait pas les accus. Par le réseau, `carte-v1` le refuse ; par le câble, rien ne l'arrête.

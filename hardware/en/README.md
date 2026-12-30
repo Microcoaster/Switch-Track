@@ -52,7 +52,7 @@ A shorter way: open the project in EasyEDA Pro and order the PCB and its assembl
 
 Quote of 27 December 2026 for 5 green circuits, 2 of them assembled: €283.02 without shipping. Prices and stock change.
 
-The two 18650 cells are not included. Use two of the same model, **without built-in protection**.
+Plan for two 18650 cells of the same model, **without built-in protection**.
 
 ## Before using it
 
@@ -60,7 +60,7 @@ The two 18650 cells are not included. Use two of the same model, **without built
 - **Charging is locked by default.** The board only charges its cells if a program allows it through two signals at once, IO17 and IO2.
 - **Two programs are made for this board, one after the other.**
   1. The [test program](../tests/), for the first power-up. It checks the board part by part, does nothing by itself, and does not supervise charging over time.
-  2. The real program, `carte-v1`, once the whole sheet has passed. It drives the actuator, watches the cells and manages charging. It is built at the root of the repository: `python -m platformio run -e carte-v1 -t upload`. **First remove the cells and disconnect the actuator**: this program moves the table by itself, 15 s after power-up at the earliest, until the actuator has been tuned. It has only run on a PC, against a simulated board: follow its [first tests](../../docs/en/board-tests-v1.md).
+  2. The real program, `carte-v1`, once the whole sheet has passed. It drives the actuator, watches the cells and manages charging. It is built at the root of the repository: `python -m platformio run -e carte-v1 -t upload`. **First switch the board off, remove the cells and disconnect the actuator**: this program moves the table by itself, 15 s after power-up at the earliest, until the actuator has been tuned. It has only run on a PC, against a simulated board: follow its [first tests](../../docs/en/board-tests-v1.md).
 
 > [!CAUTION]
 > **Never put the bare ESP32 program (`-e devkit`) on this board.** It would announce moves the actuator does not make, and would not watch the cells. Over the network, `carte-v1` refuses it; over the cable, nothing stops it.

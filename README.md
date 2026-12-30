@@ -116,7 +116,7 @@ Une seule carte fait tout : elle alimente le vérin, charge et protège les acc
 | **Vérin** | 6 V, courant limité à 1,1 A |
 | **Vernis** | n'importe quelle couleur du fabricant ; le vert des images n'est qu'un exemple |
 
-Chaque fonction a sa zone, encadrée et nommée sur le circuit :
+Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un téléphone, toucher un schéma l'ouvre en grand.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/reperes-dark.png">
@@ -196,7 +196,7 @@ Cinq protections entourent les accus. Aucune ne dépend du firmware :
 - **Équilibrage** : un HY2213 par accu dérive le courant au-dessus de 4,20 V.
 - **Accu à l'envers** : la charge ne s'ouvre que si chaque accu est dans le bon sens.
 - **Température** : une sonde entre les deux accus réduit la charge, puis la suspend.
-- **Surintensité** : un fusible de 5 A, un fusible réarmable, puis une coupure électronique à 2 A.
+- **Surintensité** : un fusible de 5 A, un fusible réarmable, puis un fusible électronique de 2 A.
 
 ## La charge
 
@@ -425,19 +425,31 @@ pip install platformio
 Puis, depuis la racine du dépôt :
 
 ```sh
-python -m platformio run -e devkit -e carte-v1       # compile les deux programmes
-python -m platformio run -e devkit -t upload         # téléverse dans un ESP32 nu
-python -m platformio run -e carte-v1 -t upload       # téléverse dans la carte v1.0
-python -m platformio device monitor                  # lit le port série : le code du module s'y affiche au démarrage
+# compiler les deux programmes
+python -m platformio run -e devkit -e carte-v1
+
+# téléverser dans un ESP32 nu
+python -m platformio run -e devkit -t upload
+
+# lire le port série : le code du module s'y affiche au démarrage
+python -m platformio device monitor
 ```
 
 > [!CAUTION]
-> **Avant de téléverser `carte-v1` dans la carte v1.0 : retirer les accus et débrancher le vérin.** Dès qu'un vérin sera branché, la table bougera seule, au plus tôt 15 s après l'allumage, pour son auto-réglage. L'ordre complet est dans [Construire le sien](#construire-le-sien).
+> **Avant de téléverser `carte-v1` dans la carte v1.0 : éteindre la carte, retirer les accus et débrancher le vérin.** Dès qu'un vérin sera branché, la table bougera seule, au plus tôt 15 s après l'allumage, pour son auto-réglage. L'ordre complet est dans [Construire le sien](#construire-le-sien).
+
+Une fois les accus retirés et le vérin débranché :
+
+```sh
+# téléverser dans la carte v1.0
+python -m platformio run -e carte-v1 -t upload
+```
 
 La logique ne dépend pas de l'ESP32. Elle s'essaie sur un PC, sans rien brancher :
 
 ```sh
-python -m platformio test -e native                  # 134 essais de la carte simulée, 355 vérifications du circuit
+# 134 essais de la carte simulée, 355 vérifications du circuit
+python -m platformio test -e native
 ```
 
 Il faut un compilateur C++. Sous Windows, sans `g++`, `pip install ziglang` suffit : les essais s'en servent tout seuls. Avec lui, la première compilation échoue parfois. Ce n'est pas un essai raté : relancer la même commande.
@@ -675,7 +687,7 @@ Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`.
 Le même serveur donne aussi le [banc d'essai](tools/banc/README.md), qui montre chaque message, et le [premier pupitre](tools/pupitre/README.md), en 3D. Les essais des pages et du serveur se lancent depuis la racine du dépôt :
 
 ```sh
-node tools/poste/regles.test.js     # 28 essais : ce que la page affiche
+node tools/poste/regles.test.js     # 29 essais : ce que la page affiche
 node tools/poste/gestes.test.js     # 12 essais : maintenir, arrêter
 node tools/banc/securite.js         # 309 vérifications du serveur
 ```
@@ -756,10 +768,10 @@ Ils sont réalisables sur cette carte. Ils grillent aussi des fusibles internes 
 
 3. **Contrôler le placement avant de payer.** C'est là que se vérifie le sens de chaque pièce polarisée. Comparer l'image du fabricant avec le tableau « Le sens des pièces » du [manuel](hardware/manuel/Manuel_SwitchTrack_v1.0.pdf), section 4.2, puis suivre la [liste du rapport](hardware/RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb). Le plan `PCB_SwitchTrack_v1.0.pdf` ne montre ni la broche 1 ni les polarités : il ne sert pas à ce contrôle.
 4. **Contrôler la carte nue, puis la mettre en service**, posée sur une table, avec la [fiche de mise en service](hardware/FICHE_TESTS_SwitchTrack_v1.0.md), aussi [à imprimer](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf). Elle commence à l'ohmmètre, sans rien brancher. Viennent ensuite l'USB, les accus, la charge, et le vérin en dernier. Son [programme de test](hardware/tests/SwitchTrack_test/SwitchTrack_test.ino) ne fait rien tout seul : il sert à vérifier la carte, pas à la faire marcher.
-5. **Charger le vrai programme**, `carte-v1`, une fois toute la fiche réussie : retirer d'abord les accus, débrancher le vérin, puis [téléverser](#compiler-essayer-téléverser).
-6. **Commencer les [premiers essais du programme](docs/essais-carte-v1.md)**, toujours sur la table, parties 1 à 3 : la carte sans accus ni vérin, puis les gardes, puis l'étalonnage des accus. Le [serveur](#démarrer) doit être lancé et le [module ajouté](#ajouter-un-module) : les ordres passent par lui.
-7. **Monter la carte sous la voie** et câbler le vérin et le détecteur, comme dans [Le mécanisme et le montage](#le-mécanisme-et-le-montage). À partir de là, dégager la voie avant chaque allumage : la table bouge seule, au plus tôt 15 s après, tant que l'auto-réglage n'est pas fait.
-8. **Finir les premiers essais** : le vérin, puis une première charge complète, sous surveillance.
+5. **Charger le vrai programme**, `carte-v1`, une fois toute la fiche réussie. D'abord éteindre, retirer les accus et débrancher le vérin, puis [téléverser](#compiler-essayer-téléverser).
+6. **Commencer les [premiers essais du programme](docs/essais-carte-v1.md)**, toujours sur la table, parties 1 à 3 : la carte sans accus ni vérin, puis les gardes, puis l'étalonnage, accus remis carte éteinte. Le [serveur](#démarrer) doit être lancé et le [module ajouté](#ajouter-un-module) : les ordres passent par lui.
+7. **Éteindre : USB débranché, interrupteur sur `OFF`.** Retirer les accus, visser la carte sur son support, remettre les accus. Monter alors le support sous la voie, puis câbler le vérin et le détecteur, comme dans [Le mécanisme et le montage](#le-mécanisme-et-le-montage). Tout se fait carte éteinte.
+8. **Rallumer, voie libre, et finir les premiers essais**, parties 4 à 6 : le vérin, puis une première charge complète, sous surveillance. Dégager la voie avant chaque allumage : la table bouge seule, au plus tôt 15 s après, tant que l'auto-réglage n'est pas fait.
 
 Pour essayer le logiciel sans la carte, un ESP32 nu avec le programme `devkit` suffit, ou aucun matériel : voir [L'application web](#lapplication-web).
 

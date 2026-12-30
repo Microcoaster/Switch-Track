@@ -504,6 +504,8 @@ Pendant la séquence, `state` porte `"lock": "sequence"` et cet objet :
 | `homing` | Le train dégage. | Rien n'est vu pendant `clearMs`. |
 | `returning` | La table revient. | Le mouvement est terminé : `sequence_done`. |
 
+Hors séquence, le module attend un train : c'est l'état `idle` du schéma, et `state` ne porte alors pas `sequence`.
+
 Avec `before` à 1, l'étape `counting` est sautée. Avec `after` à 0, la séquence s'arrête au changement de voie. Avec `returnHome` à faux, la table reste sur la nouvelle voie.
 
 Trois sécurités :

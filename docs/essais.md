@@ -14,7 +14,7 @@ Chaque comportement du module, avec l'essai qui le couvre.
 | **Logique de circuit** | Les séquences, les détecteurs, l'arrêt d'urgence et le tri des ordres, sur PC, avec un temps simulé. | 355 vérifications, 0 échec. Refaite à chaque pull request. | [test/](../test/README.md) |
 | **Carte v1.0 simulée** | Le programme `carte-v1` sur PC : vérin, auto-réglage, accus, charge, broches, boutons, LED. | 134 essais réussis, sur `1.0.0-dev.13`. Refaite à chaque pull request. | `python -m platformio test -e native` |
 | **Serveur** | Les droits, les codes faux, les messages abîmés, la cadence. Sans matériel. | 309 vérifications, 0 échec. | `node tools/banc/securite.js` |
-| **Règles du poste** | Ce que la page affiche selon l'état des modules. | 28 essais réussis. | `node tools/poste/regles.test.js` |
+| **Règles du poste** | Ce que la page affiche selon l'état des modules. | 29 essais réussis. | `node tools/poste/regles.test.js` |
 | **Gestes du poste** | Maintenir, arrêter, au clavier et au doigt. | 12 essais réussis. | `node tools/poste/gestes.test.js` |
 | **ESP32, série courante** | Le vrai programme sur un ESP32 nu, à travers le serveur. | 140 vérifications, 0 échec, sur `1.0.0-dev.12`. | [tools/banc](../tools/banc/README.md#essayer-un-esp32) |
 | **ESP32, entretien** | Le bouton, le Bluetooth, le Wi-Fi, l'oubli. | 19 vérifications, 0 échec, sur `1.0.0-dev.10`. | idem |

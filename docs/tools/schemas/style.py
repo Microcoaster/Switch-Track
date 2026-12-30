@@ -53,6 +53,8 @@ COULEURS = {
     "métal1":     ("#fbfcfd", "#38404a"),   # capot, dégradé du haut...
     "métal2":     ("#e4e8ec", "#2a3038"),   # ...vers le bas
     "arête":      ("#b4bcc5", "#5d6771"),   # l'arête d'un capot
+    "touche1":    ("#ffffff", "#2a3038"),   # un bouton des pages, dégradé du haut...
+    "touche2":    ("#f1f3f6", "#1f242b"),   # ...vers le bas
     "ombre":      ("#1b1f24", "#000000"),
     "ombre-f":    ("0.0085", "0.045"),      # force d'une passe d'ombre ; il y en a OMBRE_PASSES
 }
@@ -66,7 +68,7 @@ CONTRASTE = 4.5         # le minimum pour tout texte, quel que soit son fond
 POLICES = Path(__file__).resolve().parents[3] / "hardware" / "manuel" / "source" / "polices"
 SANS = POLICES / "instrument-sans-latin-wght-normal.woff2"      # les étiquettes
 MONO = POLICES / "JetBrainsMono-Variable.ttf"                   # broches, signaux, références
-TAILLES = {"titre": 16, "texte": 13, "petit": 11.5}
+TAILLES = {"titre": 16, "texte": 13, "petit": 11.5, "bouton": 14}     # bouton : ceux des pages, faits par ../boutons.py
 INTERLIGNE = 18         # entre deux lignes de « texte »
 GRAISSES = {(False, False): 460, (False, True): 640, (True, False): 500, (True, True): 720}   # (chasse fixe, gras)
 OPTIQUE = 0.95          # à taille égale, la chasse fixe paraît plus grande que l'autre

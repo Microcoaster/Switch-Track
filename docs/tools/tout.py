@@ -23,6 +23,8 @@ FAMILLES = {
               ['schemas/sources/refaire.py']),
     'schemas': ('les onze schémas, en français et en anglais, clairs et sombres', '2 min', 'docs/img/schemas, docs/en/img/schemas', ('lettres',),
                 ['schemas/tout.py']),
+    'boutons': ('les boutons des pages, en français et en anglais, clairs et sombres', '5 s', 'docs/img/boutons, docs/en/img/boutons', ('lettres',),
+                ['boutons.py']),
     'module': ('le module en 3D, dix images', '2 min', 'docs/img/3d', ('modules',),
                ['scene3d/images.py']),
     'carte': ('la carte seule en 3D, cinq images', '1 min', 'docs/img/3d', ('modules', 'pygerber'),

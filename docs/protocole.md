@@ -1,6 +1,6 @@
 # Le protocole MicroCoaster
 
-*Version anglaise : [protocol.md](en/protocol.md).*
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-actif-dark.svg"><img src="img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="en/protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-dark.svg"><img src="img/boutons/english.svg" alt="English" height="40"></picture></a>
 
 Comment un module parle au système : ses messages, ses ordres, sa mise en route, ses mises à jour. C'est la version 1 du protocole, celle du programme `1.0.0-dev.13` de ce dépôt.
 
@@ -13,7 +13,7 @@ Deux programmes le parlent : `devkit`, pour un ESP32 nu, et `carte-v1`, pour la 
 >
 > Seuls les messages propres à la carte v1.0 ne sont pas relevés : ils sont composés d'après le code, avec des valeurs d'exemple. Cette carte n'a jamais été fabriquée ; son programme n'a tourné que sur PC, contre une carte simulée.
 
-**Sommaire** : [Le principe](#le-principe) · [Les sujets](#les-sujets) · [Les ordres](#les-ordres) · [Les refus et les échecs](#les-refus-et-les-échecs) · [Les faits](#les-faits) · [L'arrêt d'urgence](#larrêt-durgence) · [Les passages de train](#les-passages-de-train) · [La mise en route](#la-mise-en-route) · [Changer de Wi-Fi, oublier un module](#changer-de-wi-fi-oublier-un-module) · [Les mises à jour](#les-mises-à-jour) · [Le serveur du dépôt](#le-serveur-du-dépôt) · [Les limites](#les-limites)
+<a href="#le-principe"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-principe-dark.svg"><img src="img/boutons/section-principe.svg" alt="Le principe" height="40"></picture></a>&nbsp; <a href="#les-sujets"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-sujets-dark.svg"><img src="img/boutons/section-sujets.svg" alt="Les sujets" height="40"></picture></a>&nbsp; <a href="#les-ordres"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-ordres-dark.svg"><img src="img/boutons/section-ordres.svg" alt="Les ordres" height="40"></picture></a>&nbsp; <a href="#les-refus-et-les-échecs"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-refus-dark.svg"><img src="img/boutons/section-refus.svg" alt="Les refus et les échecs" height="40"></picture></a>&nbsp; <a href="#les-faits"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-faits-dark.svg"><img src="img/boutons/section-faits.svg" alt="Les faits" height="40"></picture></a>&nbsp; <a href="#larrêt-durgence"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-arret-dark.svg"><img src="img/boutons/section-arret.svg" alt="L'arrêt d'urgence" height="40"></picture></a>&nbsp; <a href="#les-passages-de-train"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-passages-dark.svg"><img src="img/boutons/section-passages.svg" alt="Les passages de train" height="40"></picture></a>&nbsp; <a href="#la-mise-en-route"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-demarrage-dark.svg"><img src="img/boutons/section-demarrage.svg" alt="La mise en route" height="40"></picture></a>&nbsp; <a href="#changer-de-wi-fi-oublier-un-module"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-wifi-dark.svg"><img src="img/boutons/section-wifi.svg" alt="Changer de Wi-Fi, oublier un module" height="40"></picture></a>&nbsp; <a href="#les-mises-à-jour"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-maj-dark.svg"><img src="img/boutons/section-maj.svg" alt="Les mises à jour" height="40"></picture></a>&nbsp; <a href="#le-serveur-du-dépôt"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-serveur-dark.svg"><img src="img/boutons/section-serveur.svg" alt="Le serveur du dépôt" height="40"></picture></a>&nbsp; <a href="#les-limites"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-limites-dark.svg"><img src="img/boutons/section-limites.svg" alt="Les limites" height="40"></picture></a>
 
 ## Le principe
 
@@ -45,7 +45,7 @@ Tous les sujets d'un module commencent par `mc/v1/<identifiant>/`.
 
 Un message **retenu** est gardé par le serveur, qui le donne tout de suite à quiconque s'abonne. Une page affiche donc l'état d'un module dès son ouverture.
 
-Le module s'abonne à son `cmd` en QoS 1, et le serveur y publie en QoS 1. Un ordre peut donc arriver deux fois : le [numéro d'ordre](#les-ordres) évite de l'exécuter deux fois.
+Le module s'abonne à son `cmd` en QoS 1, et le serveur y publie en QoS 1. Un ordre peut donc arriver deux fois : le numéro d'ordre évite de l'exécuter deux fois.
 
 ### `status`
 
@@ -59,7 +59,7 @@ Le module s'abonne à son `cmd` en QoS 1, et le serveur y publie en QoS 1. Un or
 | `type` | texte | Le genre de module. Ici, `switch-track`. |
 | `name` | texte | Son nom d'origine. |
 | `fw` | texte | La version de son programme. |
-| `trial` | booléen | Présent, à `true`, seulement tant que le programme est à l'essai après une [mise à jour](#les-mises-à-jour). |
+| `trial` | booléen | Présent, à `true`, seulement tant que le programme est à l'essai après une mise à jour. |
 | `hw` | texte | La carte : `devkit` pour un ESP32 nu, `v1.0` pour la carte v1.0. |
 | `ip` | texte | Son adresse sur le réseau. |
 
@@ -88,10 +88,10 @@ Un module absent se réduit à ceci :
 | `trainCount` | entier | Les passages comptés depuis l'allumage. |
 | `stopped` | booléen | L'arrêt d'urgence est enclenché. |
 | `lock` | `none`, `train`, `sequence`, `stopped` | Ce qui empêche la table de bouger. |
-| `waitingFirstPass` | booléen | Présent, à `true`, seulement en mode automatique après un réarmement : le prochain passage ne lancera pas de séquence ([pourquoi](#larrêt-durgence)). |
-| `sequence` | objet | Présent seulement pendant une [séquence](#la-séquence-automatique). |
-| `fault` | texte | Le [dernier défaut du vérin](#les-refus-et-les-échecs). Absent s'il n'y en a pas, donc toujours absent sur un ESP32 nu. |
-| `power`, `actuator` | objets | Carte v1.0 seulement : [l'alimentation](#power-la-carte-v10) et [le vérin](#actuator-la-carte-v10). |
+| `waitingFirstPass` | booléen | Présent, à `true`, seulement en mode automatique après un réarmement : le prochain passage ne lancera pas de séquence (voir **L'arrêt d'urgence**). |
+| `sequence` | objet | Présent seulement pendant une séquence. |
+| `fault` | texte | Le dernier défaut du vérin. Absent s'il n'y en a pas, donc toujours absent sur un ESP32 nu. |
+| `power`, `actuator` | objets | Carte v1.0 seulement : l'alimentation et le vérin, décrits plus bas. |
 | `rssi` | entier, dBm | La force du Wi-Fi. Plus proche de 0, c'est mieux. |
 | `uptime` | entier, secondes | Le temps écoulé depuis l'allumage. |
 
@@ -110,7 +110,7 @@ La position est `unknown` au tout premier démarrage, après un arrêt d'urgence
 | `level` | entier, 0 à 100 | Le niveau, d'après l'accu le plus faible. C'est une estimation. Absent s'il n'est pas connu. |
 | `cells` | deux nombres, en volts | L'accu du bas, puis celui du haut. Présent seulement avec des accus mesurés. |
 | `unbalanced` | booléen | Présent, à `true`, seulement si les deux accus sont trop différents. |
-| `calibrated` | booléen | Présent, à `false`, seulement tant que la mesure n'est pas [étalonnée](#les-ordres-de-la-carte-v10). La charge reste alors interdite. |
+| `calibrated` | booléen | Présent, à `false`, seulement tant que la mesure n'est pas étalonnée. La charge reste alors interdite. |
 | `charge` | texte | `off` : pas d'USB ; `checking` : mesure avant la charge ; `testing` : essai des deux blocages ; `charging` ; `paused` : le temps d'un mouvement ; `full` ; `blocked` : interdite ; `waiting` : le chargeur ne charge pas, nouvel essai 5 min plus tard ; `fault` : arrêtée jusqu'au prochain branchement ; `waking` : réveil de la protection des accus. |
 | `chargeReason` | texte | Pourquoi elle ne charge pas (tableau suivant). Absent sinon. |
 
@@ -138,7 +138,7 @@ Les seuils du vérin, et d'où ils viennent.
 
 | Champ | Type | Sens |
 |---|---|---|
-| `tune` | texte | `none` : jamais réglé, valeurs sûres ; `running` : [auto-réglage](#lauto-réglage-du-vérin) en cours ; `done` : réglé d'après les mesures ; `refused` : mesures incohérentes, valeurs sûres ; `manual` : réglé par `set_actuator`. |
+| `tune` | texte | `none` : jamais réglé, valeurs sûres ; `running` : auto-réglage en cours ; `done` : réglé d'après les mesures ; `refused` : mesures incohérentes, valeurs sûres ; `manual` : réglé par `set_actuator`. |
 | `tuneReason` | texte | Pourquoi le dernier auto-réglage n'a pas abouti. Oublié au redémarrage. |
 | `runMs`, `startMa`, `peakMa`, `meanMa`, `source` | | Avec `done` seulement, ce qui a été mesuré : durée d'une course, courant moteur arrêté, pic, courant moyen, alimentation. `meanMa` à 0 : trop faible pour être mesuré. |
 | `riseMa` | entier, mA | Au-dessus, le courant passe : le vérin est là. |
@@ -152,7 +152,7 @@ Les seuils du vérin, et d'où ils viennent.
 {"mode": "manual", "entry": "right", "before": 1, "after": 1, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30, "sensor2": "off", "pairMs": 1000, "sensor2Branch": "any"}
 ```
 
-Ce sont les réglages d'usine. Chaque champ est décrit dans [Les réglages](#les-réglages).
+Ce sont les réglages d'usine. Chaque champ est décrit dans **Les réglages**.
 
 ## Les ordres
 
@@ -173,8 +173,8 @@ Un ordre qui prend du temps reçoit deux réponses : l'accord, puis le résultat
 |---|---|---|
 | `id` | texte | Le numéro de l'ordre. |
 | `status` | `accepted`, `done`, `rejected`, `failed` | Commencé, terminé, refusé, ou commencé puis raté. |
-| `reason` | texte | Présent seulement avec `rejected` et `failed` : [la raison](#les-refus-et-les-échecs). |
-| `detail` | texte | Carte v1.0, avec un mouvement raté : [ce qui est arrivé au vérin](#les-refus-et-les-échecs). |
+| `reason` | texte | Présent seulement avec `rejected` et `failed` : la raison. |
+| `detail` | texte | Carte v1.0, avec un mouvement raté : ce qui est arrivé au vérin. |
 | `position` | `left`, `right`, `unknown` | La voie au moment de la réponse. |
 
 Les règles du numéro :
@@ -191,14 +191,14 @@ Un message illisible est ignoré. Un paquet de plus de 1024 octets, sujet compri
 | Ordre | Champs | Effet |
 |---|---|---|
 | `set_position` | `position` : `left`, `right` ou `toggle` | Change de voie. |
-| `stop` | | [Arrêt d'urgence](#larrêt-durgence). |
+| `stop` | | Arrêt d'urgence. |
 | `release_stop` | | Réarme après un arrêt d'urgence, et rien d'autre. |
 | `reset_sequence` | | « La voie est libre » : abandonne la séquence, oublie le train et rend la main. |
-| `set_config` | Un ou plusieurs [réglages](#les-réglages) | Change ces réglages et les garde. |
+| `set_config` | Un ou plusieurs réglages | Change ces réglages et les garde. |
 | `get_state` | | Fait republier `state`. |
-| `set_wifi` | `ssid`, `pass`, `code` | [Change de Wi-Fi](#changer-de-wi-fi-oublier-un-module). |
-| `forget` | `code` | [Efface tout](#changer-de-wi-fi-oublier-un-module) et redémarre en mode réglage. |
-| `update` | `url`, `size`, `sha256` | [Installe un programme](#les-mises-à-jour). |
+| `set_wifi` | `ssid`, `pass`, `code` | Change de Wi-Fi. |
+| `forget` | `code` | Efface tout et redémarre en mode réglage. |
+| `update` | `url`, `size`, `sha256` | Installe un programme. |
 | `restart` | | Redémarre le module. |
 
 Trois ordres n'existent que sur un ESP32 nu (`hw` : `devkit`). Ils servent aux essais.
@@ -211,11 +211,13 @@ Trois ordres n'existent que sur un ESP32 nu (`hw` : `devkit`). Ils servent aux e
 
 ### Les ordres de la carte v1.0
 
-Tous exigent le code d'appairage, dans `code`. Un ESP32 nu répond `unknown_command`. Aucun n'est offert par les pages ; ils s'envoient [à la main](../tools/banc/README.md#envoyer-un-ordre-à-la-main).
+Tous exigent le code d'appairage, dans `code`. Un ESP32 nu répond `unknown_command`. Aucun n'est offert par les pages ; ils s'envoient à la main.
+
+<a href="../tools/banc/README.md#envoyer-un-ordre-à-la-main"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/ordre-main-dark.svg"><img src="img/boutons/ordre-main.svg" alt="Envoyer un ordre à la main" height="40"></picture></a>
 
 | Ordre | Champs | Effet |
 |---|---|---|
-| `tune_actuator` | | Lance [l'auto-réglage](#lauto-réglage-du-vérin). **La table bouge : la voie doit être libre.** |
+| `tune_actuator` | | Lance l'auto-réglage. **La table bouge : la voie doit être libre.** |
 | `set_actuator` | `riseMa`, `endMa`, `stallPct`, `stallMs`, `minTravelMs`, `maxRunMs`, `invert` | Règle le vérin à la main. `invert` échange gauche et droite ; en changer rend la position `unknown`. |
 | `calibrate` | `vbat`, `mid`, en volts | Étalonne la mesure des accus, avec les deux tensions lues au multimètre sur les points `VBAT` et `MID`. |
 | `wake_battery` | | Réveille la protection des accus après une coupure, par une impulsion de charge de 2 s. Une seule fois par branchement de l'USB. `done` dit que l'impulsion part ; le résultat se lit dans `power`. |
@@ -240,7 +242,9 @@ Le programme de la carte v1.0 mesure le vérin branché et en tire ses seuils. L
 - **Abandonné** si l'une de ces conditions apparaît en route. L'arrêt d'urgence coupe le vérin aussitôt. Un train laisse finir le mouvement commencé, puis plus rien ne bouge : une table laissée à mi-course serait pire. Les seuils d'avant sont gardés.
 - **Mesures incohérentes** : le module revient aux valeurs sûres, et ne recommence pas de lui-même.
 
-Pendant ce temps, tous les ordres sont refusés (`tuning`), sauf `stop` et `get_state`. Les valeurs sûres et les calculs viennent d'un [vérin simulé](verin-simulation.md).
+Pendant ce temps, tous les ordres sont refusés (`tuning`), sauf `stop` et `get_state`. Les valeurs sûres et les calculs viennent d'un vérin simulé.
+
+<a href="verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="Le vérin simulé" height="40"></picture></a>
 
 ### Un exemple pour chaque ordre
 
@@ -376,7 +380,7 @@ Un ordre **raté** (`failed`) avait commencé.
 | `stopped` | Un arrêt d'urgence a coupé le mouvement. | `set_position` |
 | `actuator` | La table n'est pas arrivée ; `detail` dit pourquoi. Carte v1.0 seulement : le mouvement simulé d'un ESP32 nu réussit toujours. | `set_position` |
 | `stopped`, `train`, `sequence`, `battery_low`, `battery_fault`, `busy` | Auto-réglage abandonné en route. Les seuils d'avant sont gardés. | `tune_actuator` |
-| `current_range`, `overload`, `duration_range`, `unsteady`, `source_changed`, ou un défaut du vérin | Mesures incohérentes : [les conditions exactes](verin-simulation.md#lauto-réglage). | `tune_actuator` |
+| `current_range`, `overload`, `duration_range`, `unsteady`, `source_changed`, ou un défaut du vérin | Mesures incohérentes : les conditions exactes sont dans **Le vérin simulé**. | `tune_actuator` |
 | `wifi` | Le nouveau Wi-Fi n'a pas mené au serveur ; le module est revenu à l'ancien. | `set_wifi` |
 | `bad_request` | Adresse, taille ou empreinte absente ou mal formée. | `update` |
 | `download` | Téléchargement refusé ou interrompu. | `update` |
@@ -693,7 +697,9 @@ Le téléchargement est abandonné s'il n'avance plus pendant 15 s, et dans tous
 
 ## Le serveur du dépôt
 
-Cette partie décrit `tools/banc/serveur.js`, le serveur de messages et de pages de ce dépôt. Pour le lancer : [tools/banc](../tools/banc/README.md).
+Cette partie décrit `tools/banc/serveur.js`, le serveur de messages et de pages de ce dépôt. Il a son propre guide.
+
+<a href="../tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/banc-dark.svg"><img src="img/boutons/banc.svg" alt="Serveur et banc d'essai" height="40"></picture></a>
 
 ### Reconnaître un module
 
@@ -745,7 +751,11 @@ Ce protocole est fait pour le réseau d'une maison.
 - **Le sens du train est mesuré, pas utilisé.** Une séquence ne refuse pas un passage dans le mauvais sens.
 - **Deux passages d'un même train** espacés de plus de `clearMs` comptent pour deux trains.
 - **Un ESP32 nu simule le mouvement** : 1,2 s, toujours réussi. Il ne dit rien d'un vrai vérin.
-- **Les seuils de la carte v1.0 viennent d'une simulation.** Courants, durées et tensions sont à vérifier sur la carte : [premiers essais du programme](essais-carte-v1.md).
+- **Les seuils de la carte v1.0 viennent d'une simulation.** Courants, durées et tensions sont à vérifier sur la carte, avec les premiers essais du programme.
 - **Les pages ne montrent pas ce qui est propre à la carte v1.0.** Le module publie ses accus, sa charge et ses seuils ; ni le poste ni le banc ne les affichent. Pour un refus comme `battery_low`, le poste donne un message général, et le banc le mot tel quel. Le reste se lit sur `http://localhost:8080/flux`, qui donne tous les messages tels quels.
 
-Ce qui a été essayé, et comment : [essais.md](essais.md).
+Ce qui a été essayé, et ce qui reste à essayer sur la carte :
+
+<a href="essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-dark.svg"><img src="img/boutons/essais.svg" alt="Ce qui est essayé" height="40"></picture></a>&nbsp; <a href="essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
+
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#le-protocole-microcoaster"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

@@ -6,6 +6,10 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 ## [Non publié]
 
+### Pages du dépôt
+
+- **30 décembre 2026, des boutons à la place des liens bleus.** Le choix de la langue, les sommaires, les documents et les téléchargements sont des images à cliquer, en clair et en sombre, en français et en anglais. Les renvois dans le texte sont écrits en toutes lettres. Les boutons sont décrits dans `docs/tools/boutons.py` et se refont avec les autres images.
+
 ### Carte v1.0
 
 - **30 décembre 2026, schéma rangé.** Les textes du schéma ne se chevauchent plus, les titres des blocs sont tous en anglais avec un cadre par fonction, et la deuxième feuille s'appelle « Battery & Charger ». Rien d'électrique ne change : mêmes 113 liaisons et 584 broches, mêmes composants, tracé et fichiers de fabrication inchangés.

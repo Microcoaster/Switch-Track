@@ -2,11 +2,11 @@
 
 # Mise en service de la carte Switch Track v1.0
 
-La vérification d'une carte neuve, sortie de l'assemblage. À suivre **dans l'ordre**, une fiche par carte. Compter environ 45 minutes, d'après une estimation.
-
 <!--github-->
-À imprimer, avec les cases à remplir : [Fiche_mise_en_service_SwitchTrack_v1.0.pdf](manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf). *In English: [commissioning sheet](en/TEST_SHEET_SwitchTrack_v1.0.md).*
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/francais-actif-dark.svg"><img src="../docs/img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="en/TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/english-dark.svg"><img src="../docs/img/boutons/english.svg" alt="English" height="40"></picture></a>&nbsp; <a href="manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/fiche-pdf-dark.svg"><img src="../docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="40"></picture></a>
 <!--fin-->
+
+La vérification d'une carte neuve, sortie de l'assemblage. À suivre **dans l'ordre**, une fiche par carte. Compter environ 45 minutes, d'après une estimation.
 
 > [!IMPORTANT]
 > La carte n'a jamais été fabriquée : aucune n'a suivi cette fiche. Les valeurs attendues sont des **valeurs de conception** : elles viennent du schéma et des notices, pas d'une mesure. Les colonnes « Relevé » sont là pour les vraies.
@@ -21,14 +21,18 @@ L'ordre va du moins risqué au plus risqué : la carte seule, puis l'USB, puis l
 
 | Partie | La carte est reliée à | Ce qui est vérifié |
 |---|---|---|
-| [1](#partie-1--carte-seule) | Rien | Soudures, courts-circuits |
-| [2](#partie-2--sur-usb-sans-accus-ni-vérin) | USB | Tensions, échauffement, port série |
-| [3](#partie-3--programme-de-test) | USB | LED, boutons, détecteurs |
-| [4](#partie-4--avec-les-accus) | USB et accus | Sens des accus, protection, mesures |
-| [5](#partie-5--les-deux-blocages-de-charge) | USB et accus | La carte refuse de charger sans autorisation |
-| [6](#partie-6--vraie-charge-10-secondes) | USB et accus | La carte charge quand elle y est autorisée |
-| [7](#partie-7--fonctionnement-sur-accus) | Accus | Passage de l'USB aux accus |
-| [8](#partie-8--le-vérin) | USB, accus et vérin | Les deux sens, la butée |
+| 1 | Rien | Soudures, courts-circuits |
+| 2 | USB | Tensions, échauffement, port série |
+| 3 | USB | LED, boutons, détecteurs |
+| 4 | USB et accus | Sens des accus, protection, mesures |
+| 5 | USB et accus | La carte refuse de charger sans autorisation |
+| 6 | USB et accus | La carte charge quand elle y est autorisée |
+| 7 | Accus | Passage de l'USB aux accus |
+| 8 | USB, accus et vérin | Les deux sens, la butée |
+
+<!--github-->
+<a href="#partie-1--carte-seule"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-1-dark.svg"><img src="../docs/img/boutons/numero-1.svg" alt="1" height="40"></picture></a>&nbsp; <a href="#partie-2--sur-usb-sans-accus-ni-vérin"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-2-dark.svg"><img src="../docs/img/boutons/numero-2.svg" alt="2" height="40"></picture></a>&nbsp; <a href="#partie-3--programme-de-test"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-3-dark.svg"><img src="../docs/img/boutons/numero-3.svg" alt="3" height="40"></picture></a>&nbsp; <a href="#partie-4--avec-les-accus"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-4-dark.svg"><img src="../docs/img/boutons/numero-4.svg" alt="4" height="40"></picture></a>&nbsp; <a href="#partie-5--les-deux-blocages-de-charge"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-5-dark.svg"><img src="../docs/img/boutons/numero-5.svg" alt="5" height="40"></picture></a>&nbsp; <a href="#partie-6--vraie-charge-10-secondes"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-6-dark.svg"><img src="../docs/img/boutons/numero-6.svg" alt="6" height="40"></picture></a>&nbsp; <a href="#partie-7--fonctionnement-sur-accus"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-7-dark.svg"><img src="../docs/img/boutons/numero-7.svg" alt="7" height="40"></picture></a>&nbsp; <a href="#partie-8--le-vérin"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-8-dark.svg"><img src="../docs/img/boutons/numero-8.svg" alt="8" height="40"></picture></a>
+<!--fin-->
 
 ## Sécurité
 
@@ -38,7 +42,11 @@ L'ordre va du moins risqué au plus risqué : la carte seule, puis l'USB, puis l
 - Touche `x` du moniteur série : arrête tout.
 
 > [!CAUTION]
-> Pendant toute la fiche, un seul programme : [SwitchTrack_test.ino](tests/SwitchTrack_test/SwitchTrack_test.ino). Le vrai programme de la carte, `carte-v1`, vient [après](#après-cette-fiche). Celui de l'ESP32 nu, `devkit`, ne va jamais sur la carte : il ne surveille ni le vérin ni les accus.
+> Pendant toute la fiche, un seul programme : `SwitchTrack_test.ino`. Le vrai programme de la carte, `carte-v1`, vient après, comme le dit la fin de la fiche. Celui de l'ESP32 nu, `devkit`, ne va jamais sur la carte : il ne surveille ni le vérin ni les accus.
+
+<!--github-->
+<a href="tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/programme-test-dark.svg"><img src="../docs/img/boutons/programme-test.svg" alt="Programme de test" height="40"></picture></a>
+<!--fin-->
 
 ## Matériel
 
@@ -80,7 +88,7 @@ Les points SYS et EN existent aussi ; ils ne servent pas ici.
 À faire une fois, avant de commencer. C'est **le** programme d'une carte neuve : il ne fait rien tout seul, la charge est bloquée et le vérin dort tant qu'une touche ne le demande pas.
 
 1. Télécharger le dépôt : bouton « Code », puis « Download ZIP », ou `git clone https://github.com/Microcoaster/Switch-Track.git`.
-2. Installer l'[IDE Arduino](https://www.arduino.cc/en/software) 2.
+2. Installer l'IDE Arduino 2 (`arduino.cc/en/software`).
 3. Dans son gestionnaire de cartes, installer « esp32 » d'Espressif Systems.
 4. Ouvrir `hardware/tests/SwitchTrack_test/SwitchTrack_test.ino`. Garder le fichier dans son dossier.
 5. Choisir la carte « ESP32 Dev Module ». Le port se choisit à l'étape 3.1, carte branchée.
@@ -224,7 +232,7 @@ Sur accus, la carte ne démarre qu'au-dessus d'un total de 6,3 à 7,0 V selon le
 
 Carte éteinte, USB débranché et interrupteur sur OFF, brancher le vérin sur le bornier ACTUATOR. Rien ne doit gêner sa course. Puis USB sur l'ordinateur, interrupteur sur ON.
 
-Avant de commencer, mesurer **BUS** : environ 4,8 V. Relevé : ____ V. En dessous, changer de câble ou de prise USB ([pourquoi](#partie-2--sur-usb-sans-accus-ni-vérin)).
+Avant de commencer, mesurer **BUS** : environ 4,8 V. Relevé : ____ V. En dessous, changer de câble ou de prise USB (la raison est dans la partie 2).
 
 | N° | Geste | Valeur attendue | Relevé | Fait |
 |---|---|---|---|---|
@@ -240,7 +248,7 @@ Avant de commencer, mesurer **BUS** : environ 4,8 V. Relevé : ____ V. En dessou
 
 ## Après cette fiche
 
-Toutes les parties sont bonnes : éteindre la carte (USB débranché, interrupteur sur OFF), retirer les accus et débrancher le vérin. Charger ensuite le vrai programme depuis la racine du dépôt, avec [Python](https://www.python.org/downloads/) et [PlatformIO](https://platformio.org) :
+Toutes les parties sont bonnes : éteindre la carte (USB débranché, interrupteur sur OFF), retirer les accus et débrancher le vérin. Charger ensuite le vrai programme depuis la racine du dépôt, avec Python (`python.org`) et PlatformIO (`platformio.org`) :
 
 ```sh
 pip install platformio
@@ -250,7 +258,11 @@ python -m platformio run -e carte-v1 -t upload
 > [!CAUTION]
 > **Avec ce programme, la table bouge toute seule**, au plus tôt 15 s après l'allumage, en mode manuel, tant que le vérin n'a pas été réglé. Une fois le vérin rebranché, garder la voie libre à chaque allumage.
 
-Suivre alors les [premiers essais du programme](../docs/essais-carte-v1.md). Sur la table, ils vérifient ses gardes, sans accus ni vérin, puis étalonnent la mesure des accus. La carte est ensuite montée et câblée, éteinte. Viennent enfin le réglage du vérin et une première charge complète, sous surveillance.
+Suivre alors les premiers essais du programme, dans `docs/essais-carte-v1.md`. Sur la table, ils vérifient ses gardes, sans accus ni vérin, puis étalonnent la mesure des accus. La carte est ensuite montée et câblée, éteinte. Viennent enfin le réglage du vérin et une première charge complète, sous surveillance.
+
+<!--github-->
+<a href="../docs/essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/essais-carte-dark.svg"><img src="../docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
+<!--fin-->
 
 ## Ce que cette fiche ne vérifie pas
 
@@ -260,3 +272,7 @@ Suivre alors les [premiers essais du programme](../docs/essais-carte-v1.md). Sur
 - Le Wi-Fi et sa portée.
 - L'autonomie et la consommation à l'arrêt.
 - Les protections contre les erreurs de branchement : elles ne se provoquent pas volontairement.
+
+<!--github-->
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#mise-en-service-de-la-carte-switch-track-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/haut-dark.svg"><img src="../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
+<!--fin-->

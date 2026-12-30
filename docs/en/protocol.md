@@ -1,6 +1,6 @@
 # The MicroCoaster protocol
 
-*French version: [protocole.md](../protocole.md).*
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="../protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="40"></picture></a>
 
 How a module talks to the system: its messages, its commands, its first setup, its updates. This is version 1 of the protocol, the one spoken by the `1.0.0-dev.13` program in this repository.
 
@@ -13,7 +13,7 @@ Two programs speak it: `devkit`, for a bare ESP32, and `carte-v1`, for the v1.0 
 >
 > Only the messages specific to the v1.0 board are not recorded: they are written from the code, with example values. That board has never been built; its program has only run on a PC, against a simulated board.
 
-**Contents**: [The principle](#the-principle) · [The topics](#the-topics) · [The commands](#the-commands) · [Refusals and failures](#refusals-and-failures) · [The events](#the-events) · [The emergency stop](#the-emergency-stop) · [Train passes](#train-passes) · [First setup](#first-setup) · [Changing Wi-Fi, forgetting a module](#changing-wi-fi-forgetting-a-module) · [Updates](#updates) · [The server in this repository](#the-server-in-this-repository) · [Limits](#limits)
+<a href="#the-principle"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-principe-dark.svg"><img src="img/boutons/section-principe.svg" alt="The principle" height="40"></picture></a>&nbsp; <a href="#the-topics"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-sujets-dark.svg"><img src="img/boutons/section-sujets.svg" alt="The topics" height="40"></picture></a>&nbsp; <a href="#the-commands"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-ordres-dark.svg"><img src="img/boutons/section-ordres.svg" alt="The commands" height="40"></picture></a>&nbsp; <a href="#refusals-and-failures"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-refus-dark.svg"><img src="img/boutons/section-refus.svg" alt="Refusals and failures" height="40"></picture></a>&nbsp; <a href="#the-events"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-faits-dark.svg"><img src="img/boutons/section-faits.svg" alt="The events" height="40"></picture></a>&nbsp; <a href="#the-emergency-stop"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-arret-dark.svg"><img src="img/boutons/section-arret.svg" alt="The emergency stop" height="40"></picture></a>&nbsp; <a href="#train-passes"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-passages-dark.svg"><img src="img/boutons/section-passages.svg" alt="Train passes" height="40"></picture></a>&nbsp; <a href="#first-setup"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-demarrage-dark.svg"><img src="img/boutons/section-demarrage.svg" alt="First setup" height="40"></picture></a>&nbsp; <a href="#changing-wi-fi-forgetting-a-module"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-wifi-dark.svg"><img src="img/boutons/section-wifi.svg" alt="Changing Wi-Fi, forgetting a module" height="40"></picture></a>&nbsp; <a href="#updates"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-maj-dark.svg"><img src="img/boutons/section-maj.svg" alt="Updates" height="40"></picture></a>&nbsp; <a href="#the-server-in-this-repository"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-serveur-dark.svg"><img src="img/boutons/section-serveur.svg" alt="The server in this repository" height="40"></picture></a>&nbsp; <a href="#limits"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/section-limites-dark.svg"><img src="img/boutons/section-limites.svg" alt="Limits" height="40"></picture></a>
 
 ## The principle
 
@@ -45,7 +45,7 @@ All the topics of a module start with `mc/v1/<identifier>/`.
 
 A **retained** message is kept by the server, which gives it at once to whoever subscribes. A page therefore shows the state of a module as soon as it opens.
 
-The module subscribes to its `cmd` at QoS 1, and the server publishes there at QoS 1. A command can therefore arrive twice: the [command number](#the-commands) keeps it from being executed twice.
+The module subscribes to its `cmd` at QoS 1, and the server publishes there at QoS 1. A command can therefore arrive twice: the command number keeps it from being executed twice.
 
 ### `status`
 
@@ -59,7 +59,7 @@ The module subscribes to its `cmd` at QoS 1, and the server publishes there at Q
 | `type` | text | The kind of module. Here, `switch-track`. |
 | `name` | text | Its original name. |
 | `fw` | text | The version of its program. |
-| `trial` | boolean | Present, as `true`, only while the program is on trial after an [update](#updates). |
+| `trial` | boolean | Present, as `true`, only while the program is on trial after an update. |
 | `hw` | text | The board: `devkit` for a bare ESP32, `v1.0` for the v1.0 board. |
 | `ip` | text | Its address on the network. |
 
@@ -88,10 +88,10 @@ An absent module comes down to this:
 | `trainCount` | integer | Passes counted since power-up. |
 | `stopped` | boolean | The emergency stop is engaged. |
 | `lock` | `none`, `train`, `sequence`, `stopped` | What keeps the table from moving. |
-| `waitingFirstPass` | boolean | Present, as `true`, only in automatic mode after a re-arm: the next pass will not start a sequence ([why](#the-emergency-stop)). |
-| `sequence` | object | Present only during a [sequence](#the-automatic-sequence). |
-| `fault` | text | The [last actuator fault](#refusals-and-failures). Absent when there is none, so always absent on a bare ESP32. |
-| `power`, `actuator` | objects | v1.0 board only: [the power supply](#power-the-v10-board) and [the actuator](#actuator-the-v10-board). |
+| `waitingFirstPass` | boolean | Present, as `true`, only in automatic mode after a re-arm: the next pass will not start a sequence (see **The emergency stop**). |
+| `sequence` | object | Present only during a sequence. |
+| `fault` | text | The last actuator fault. Absent when there is none, so always absent on a bare ESP32. |
+| `power`, `actuator` | objects | v1.0 board only: the power supply and the actuator, described below. |
 | `rssi` | integer, dBm | Wi-Fi strength. Closer to 0 is better. |
 | `uptime` | integer, seconds | Time since power-up. |
 
@@ -110,7 +110,7 @@ The position is `unknown` at the very first start-up, after an emergency stop in
 | `level` | integer, 0 to 100 | The level, from the weaker cell. It is an estimate. Absent when unknown. |
 | `cells` | two numbers, in volts | The lower cell, then the upper one. Present only with measured cells. |
 | `unbalanced` | boolean | Present, as `true`, only when the two cells differ too much. |
-| `calibrated` | boolean | Present, as `false`, only while the reading is not [calibrated](#the-commands-of-the-v10-board). Charging then stays forbidden. |
+| `calibrated` | boolean | Present, as `false`, only while the reading is not calibrated. Charging then stays forbidden. |
 | `charge` | text | `off`: no USB; `checking`: reading before the charge; `testing`: test of the two locks; `charging`; `paused`: for the time of a move; `full`; `blocked`: forbidden; `waiting`: the charger does not charge, new attempt 5 min later; `fault`: stopped until USB is plugged in again; `waking`: waking the cell protection. |
 | `chargeReason` | text | Why it is not charging (next table). Absent otherwise. |
 
@@ -138,7 +138,7 @@ The actuator thresholds, and where they come from.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `tune` | text | `none`: never tuned, safe values; `running`: [self-tuning](#self-tuning-of-the-actuator) in progress; `done`: set from the measurements; `refused`: inconsistent measurements, safe values; `manual`: set by `set_actuator`. |
+| `tune` | text | `none`: never tuned, safe values; `running`: self-tuning in progress; `done`: set from the measurements; `refused`: inconsistent measurements, safe values; `manual`: set by `set_actuator`. |
 | `tuneReason` | text | Why the last self-tuning did not succeed. Forgotten at restart. |
 | `runMs`, `startMa`, `peakMa`, `meanMa`, `source` | | With `done` only, what was measured: length of a stroke, current with the motor stopped, peak, average current, supply. `meanMa` at 0: too small to be measured. |
 | `riseMa` | integer, mA | Above it, current flows: the actuator is there. |
@@ -152,7 +152,7 @@ The actuator thresholds, and where they come from.
 {"mode": "manual", "entry": "right", "before": 1, "after": 1, "returnHome": true, "clearMs": 2000, "minGapMs": 400, "timeoutS": 30, "sensor2": "off", "pairMs": 1000, "sensor2Branch": "any"}
 ```
 
-These are the factory settings. Each field is described in [The settings](#the-settings).
+These are the factory settings. Each field is described in **The settings**.
 
 ## The commands
 
@@ -173,8 +173,8 @@ A command that takes time gets two answers: the agreement, then the result.
 |---|---|---|
 | `id` | text | The number of the command. |
 | `status` | `accepted`, `done`, `rejected`, `failed` | Started, finished, refused, or started then failed. |
-| `reason` | text | Present only with `rejected` and `failed`: [the reason](#refusals-and-failures). |
-| `detail` | text | v1.0 board, with a failed move: [what happened to the actuator](#refusals-and-failures). |
+| `reason` | text | Present only with `rejected` and `failed`: the reason. |
+| `detail` | text | v1.0 board, with a failed move: what happened to the actuator. |
 | `position` | `left`, `right`, `unknown` | The track at the time of the answer. |
 
 The rules of the number:
@@ -191,14 +191,14 @@ An unreadable message is ignored. A packet of more than 1024 bytes, topic includ
 | Command | Fields | Effect |
 |---|---|---|
 | `set_position` | `position`: `left`, `right` or `toggle` | Changes track. |
-| `stop` | | [Emergency stop](#the-emergency-stop). |
+| `stop` | | Emergency stop. |
 | `release_stop` | | Re-arms after an emergency stop, and nothing else. |
 | `reset_sequence` | | "The track is clear": abandons the sequence, forgets the train and hands control back. |
-| `set_config` | One or more [settings](#the-settings) | Changes these settings and keeps them. |
+| `set_config` | One or more settings | Changes these settings and keeps them. |
 | `get_state` | | Has `state` published again. |
-| `set_wifi` | `ssid`, `pass`, `code` | [Changes Wi-Fi](#changing-wi-fi-forgetting-a-module). |
-| `forget` | `code` | [Erases everything](#changing-wi-fi-forgetting-a-module) and restarts in setup mode. |
-| `update` | `url`, `size`, `sha256` | [Installs a program](#updates). |
+| `set_wifi` | `ssid`, `pass`, `code` | Changes Wi-Fi. |
+| `forget` | `code` | Erases everything and restarts in setup mode. |
+| `update` | `url`, `size`, `sha256` | Installs a program. |
 | `restart` | | Restarts the module. |
 
 Three commands exist only on a bare ESP32 (`hw`: `devkit`). They are for testing.
@@ -211,11 +211,13 @@ Three commands exist only on a bare ESP32 (`hw`: `devkit`). They are for testing
 
 ### The commands of the v1.0 board
 
-They all require the pairing code, in `code`. A bare ESP32 answers `unknown_command`. The pages offer none of them; they are sent [by hand](../../tools/banc/README.md#envoyer-un-ordre-à-la-main) (in French).
+They all require the pairing code, in `code`. A bare ESP32 answers `unknown_command`. The pages offer none of them; they are sent by hand (guide in French).
+
+<a href="../../tools/banc/README.md#envoyer-un-ordre-à-la-main"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/ordre-main-dark.svg"><img src="img/boutons/ordre-main.svg" alt="Sending a command by hand" height="40"></picture></a>
 
 | Command | Fields | Effect |
 |---|---|---|
-| `tune_actuator` | | Starts the [self-tuning](#self-tuning-of-the-actuator). **The table moves: the track must be clear.** |
+| `tune_actuator` | | Starts the self-tuning. **The table moves: the track must be clear.** |
 | `set_actuator` | `riseMa`, `endMa`, `stallPct`, `stallMs`, `minTravelMs`, `maxRunMs`, `invert` | Sets the actuator by hand. `invert` swaps left and right; changing it makes the position `unknown`. |
 | `calibrate` | `vbat`, `mid`, in volts | Calibrates the cell reading, with the two voltages read by multimeter on the `VBAT` and `MID` points. |
 | `wake_battery` | | Wakes the cell protection after a cut-off, with a 2 s charging pulse. Only once each time USB is plugged in. `done` says the pulse is starting; the result is read in `power`. |
@@ -240,7 +242,9 @@ The v1.0 board program measures the connected actuator and works out its thresho
 - **Abandoned** if one of these conditions appears on the way. The emergency stop cuts the actuator at once. A train lets the current move finish, then nothing moves any more: a table left halfway would be worse. The previous thresholds are kept.
 - **Inconsistent measurements**: the module goes back to the safe values, and does not start again by itself.
 
-Meanwhile, every command is refused (`tuning`), except `stop` and `get_state`. The safe values and the calculations come from a [simulated actuator](actuator-simulation.md).
+Meanwhile, every command is refused (`tuning`), except `stop` and `get_state`. The safe values and the calculations come from a simulated actuator.
+
+<a href="actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="The simulated actuator" height="40"></picture></a>
 
 ### One example per command
 
@@ -376,7 +380,7 @@ A **failed** command (`failed`) had started.
 | `stopped` | An emergency stop cut the move. | `set_position` |
 | `actuator` | The table did not arrive; `detail` says why. v1.0 board only: the simulated move of a bare ESP32 always succeeds. | `set_position` |
 | `stopped`, `train`, `sequence`, `battery_low`, `battery_fault`, `busy` | Self-tuning abandoned on the way. The previous thresholds are kept. | `tune_actuator` |
-| `current_range`, `overload`, `duration_range`, `unsteady`, `source_changed`, or an actuator fault | Inconsistent measurements: [the exact conditions](actuator-simulation.md#self-tuning). | `tune_actuator` |
+| `current_range`, `overload`, `duration_range`, `unsteady`, `source_changed`, or an actuator fault | Inconsistent measurements: the exact conditions are in **The simulated actuator**. | `tune_actuator` |
 | `wifi` | The new Wi-Fi did not lead to the server; the module went back to the old one. | `set_wifi` |
 | `bad_request` | Address, size or fingerprint missing or malformed. | `update` |
 | `download` | Download refused or interrupted. | `update` |
@@ -693,7 +697,9 @@ The download is abandoned if it makes no progress for 15 s, and in any case afte
 
 ## The server in this repository
 
-This part describes `tools/banc/serveur.js`, the message and page server of this repository. To start it: [tools/banc](../../tools/banc/README.md) (in French).
+This part describes `tools/banc/serveur.js`, the message and page server of this repository. It has its own guide, in French.
+
+<a href="../../tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/banc-dark.svg"><img src="img/boutons/banc.svg" alt="Server and test bench" height="40"></picture></a>
 
 ### Recognising a module
 
@@ -745,7 +751,11 @@ This protocol is made for a home network.
 - **The direction of the train is measured, not used.** A sequence does not refuse a pass in the wrong direction.
 - **Two passes of the same train** more than `clearMs` apart count as two trains.
 - **A bare ESP32 simulates the move**: 1.2 s, always successful. It says nothing about a real actuator.
-- **The thresholds of the v1.0 board come from a simulation.** Currents, durations and voltages are to be checked on the board: [first tests of the program](board-tests-v1.md).
+- **The thresholds of the v1.0 board come from a simulation.** Currents, durations and voltages are to be checked on the board, with the first tests of the program.
 - **The pages do not show what is specific to the v1.0 board.** The module publishes its cells, its charge and its thresholds; neither the station nor the bench page displays them. For a refusal such as `battery_low`, the station gives a general message, and the bench page the raw word. The rest is read on `http://localhost:8080/flux`, which gives every message as is.
 
-What was tested, and how: [tests.md](tests.md).
+What was tested, and what is still to be tested on the board:
+
+<a href="tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-dark.svg"><img src="img/boutons/essais.svg" alt="What is tested" height="40"></picture></a>&nbsp; <a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="First tests on the board" height="40"></picture></a>
+
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="#the-microcoaster-protocol"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Back to top" height="40"></picture></a>

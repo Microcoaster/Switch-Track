@@ -1,6 +1,6 @@
 # Ce qui est essayé, et ce qui ne l'est pas
 
-*Version anglaise : [tests.md](en/tests.md).*
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-actif-dark.svg"><img src="img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-dark.svg"><img src="img/boutons/english.svg" alt="English" height="40"></picture></a>
 
 Chaque comportement du module, avec l'essai qui le couvre.
 
@@ -11,14 +11,16 @@ Chaque comportement du module, avec l'essai qui le couvre.
 
 | Série | Ce qu'elle essaie | Résultat | Pour la relancer |
 |---|---|---|---|
-| **Logique de circuit** | Les séquences, les détecteurs, l'arrêt d'urgence et le tri des ordres, sur PC, avec un temps simulé. | 355 vérifications, 0 échec. Refaite à chaque pull request. | [test/](../test/README.md) |
+| **Logique de circuit** | Les séquences, les détecteurs, l'arrêt d'urgence et le tri des ordres, sur PC, avec un temps simulé. | 355 vérifications, 0 échec. Refaite à chaque pull request. | `test/`, voir **Essais sur PC** |
 | **Carte v1.0 simulée** | Le programme `carte-v1` sur PC : vérin, auto-réglage, accus, charge, broches, boutons, LED. | 134 essais réussis, sur `1.0.0-dev.13`. Refaite à chaque pull request. | `python -m platformio test -e native` |
 | **Serveur** | Les droits, les codes faux, les messages abîmés, la cadence. Sans matériel. | 309 vérifications, 0 échec. | `node tools/banc/securite.js` |
 | **Règles du poste** | Ce que la page affiche selon l'état des modules. | 29 essais réussis. | `node tools/poste/regles.test.js` |
 | **Gestes du poste** | Maintenir, arrêter, au clavier et au doigt. | 12 essais réussis. | `node tools/poste/gestes.test.js` |
-| **ESP32, série courante** | Le vrai programme sur un ESP32 nu, à travers le serveur. | 140 vérifications, 0 échec, sur `1.0.0-dev.12`. | [tools/banc](../tools/banc/README.md#essayer-un-esp32) |
+| **ESP32, série courante** | Le vrai programme sur un ESP32 nu, à travers le serveur. | 140 vérifications, 0 échec, sur `1.0.0-dev.12`. | `tools/banc/`, voir **Essayer un ESP32** |
 | **ESP32, entretien** | Le bouton, le Bluetooth, le Wi-Fi, l'oubli. | 19 vérifications, 0 échec, sur `1.0.0-dev.10`. | idem |
 | **ESP32, mise à jour** | Une mise à jour par le réseau. | 7 vérifications, 0 échec, sur `1.0.0-dev.10`. | idem |
+
+<a href="../test/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-pc-dark.svg"><img src="img/boutons/essais-pc.svg" alt="Essais sur PC" height="40"></picture></a>&nbsp; <a href="../tools/banc/README.md#essayer-un-esp32"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-esp32-dark.svg"><img src="img/boutons/essais-esp32.svg" alt="Essayer un ESP32" height="40"></picture></a>
 
 Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32** les trois dernières séries. Une case vide veut dire : pas couvert par cette série. Les séries ESP32 n'ont pas été refaites avec `1.0.0-dev.13`.
 
@@ -136,7 +138,9 @@ Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32*
 
 ## La carte v1.0, simulée
 
-Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesuré : les courants et les durées viennent des fiches de vendeurs, avec de larges marges ([le modèle et ses chiffres](verin-simulation.md)).
+Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesuré : les courants et les durées viennent des fiches de vendeurs, avec de larges marges.
+
+<a href="verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="Le vérin simulé" height="40"></picture></a>
 
 | Comportement | Essai |
 |---|---|
@@ -156,13 +160,15 @@ Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesur
 | Programme de l'ESP32 nu mis par erreur sur la carte : aucune sortie sur le vérin, charge bloquée | simulé |
 | Mise à jour : jamais le programme d'une autre carte | simulé |
 
-`src/power_v1.cpp` n'a **aucun essai automatique** : il parle directement à l'ESP32. Il contient la coupure des sorties, la garde de 500 ms, le chien de garde et la veille. Il se vérifie sur la carte, avec les [premiers essais du programme](essais-carte-v1.md).
+`src/power_v1.cpp` n'a **aucun essai automatique** : il parle directement à l'ESP32. Il contient la coupure des sorties, la garde de 500 ms, le chien de garde et la veille. Il se vérifie sur la carte, avec les premiers essais du programme.
+
+<a href="essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
 
 ## Jamais essayé
 
 | Quoi | Pourquoi |
 |---|---|
-| **La carte v1.0** : alimentation, charge, vérin, LED, entrées | Elle n'a jamais été fabriquée. Son schéma et son tracé sont contrôlés par logiciel et relus. La [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md) décrit sa mise en service, puis les [premiers essais du programme](essais-carte-v1.md) prennent la suite. |
+| **La carte v1.0** : alimentation, charge, vérin, LED, entrées | Elle n'a jamais été fabriquée. Son schéma et son tracé sont contrôlés par logiciel et relus. La fiche de mise en service décrit ses premiers pas, puis les premiers essais du programme prennent la suite. |
 | **Le programme `carte-v1` sur un ESP32** | Il compile, et sa logique est essayée sur PC. Il n'a tourné sur aucune carte. |
 | **Le programme de test de la carte** | Il compile. Il n'a tourné sur aucune carte. |
 | **Un vrai vérin** : courants, durées, limite à 1,1 A, arrêt sur défaut | Tout est simulé. Les seuils de départ sont à comparer au vrai vérin. |
@@ -176,3 +182,5 @@ Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesur
 | Téléchargement qui traîne, courant coupé pendant l'écriture | Pas d'essai écrit. |
 | Module allumé plus de 25 jours, puis serveur relancé | Trop long ; corrigé à la lecture du code. |
 | Appui sur le bouton pendant que le programme est occupé | L'appui est ignoré : essayé sur PC seulement. |
+
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#ce-qui-est-essayé-et-ce-qui-ne-lest-pas"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

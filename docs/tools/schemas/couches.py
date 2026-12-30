@@ -20,9 +20,9 @@ BOUT = X0 + PILE + 40                       # les rappels finissent tous là
 
 
 def controle():
-    """« sur le dessus » : tous les composants, sauf les deux supports d'accus et leurs deux voisins."""
+    """« sur le dessus » : presque tous les composants. Au dos, les supports d'accus et 25 petites pièces."""
     dessous = sorted(r for r, p in placement().items() if p[2].startswith("B"))
-    if dessous != ["BT1", "BT2", "C109", "RT101"]:
+    if len(dessous) != 27 or not {"BT1", "BT2", "RT101"} <= set(dessous):
         raise SchemaRefuse(f"couches : les composants du dessous ont changé : {dessous}")
 
 

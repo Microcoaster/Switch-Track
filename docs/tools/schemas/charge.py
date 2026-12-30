@@ -11,7 +11,7 @@ D'où vient chaque chose : le programme de la carte, src/charger.h, src/charger.
      toutes les 20 s dès 4,10 V               MEASURE_NEAR_MS, NEAR_FULL_MV
   arrêt à 4,20 V au repos                     CELL_STOP_MV ; la dernière mesure précède l'arrêt : IO2 tombe avant IO17
   reprise sous 4,15 V, 10 min après au moins  CELL_RESUME_MV, RECHARGE_GAP_MS
-  12 h au plus                                TOTAL_MAX_S
+  12 h au plus, 24 h sur une prise de 0,5 A   TOTAL_MAX_S
 Et hardware/RAPPORT_SwitchTrack_v1.0.md, « Ce qui reste, et pourquoi » : 5 à 6 h, une estimation.
 
 controle() relit ces constantes et les deux lignes de go() à chaque rendu.
@@ -30,8 +30,8 @@ ATTENDU = {
     "battery.h": {"REST_MS": "1200"},
 }
 # Ce que chaque autorisation vaut dans chaque état : la fonction go() de charger.cpp.
-IO17 = {"Charging", "Measuring", "Paused", "Waking", "Testing 0"}
-IO2 = {"Charging", "Waking", "Testing 1"}
+IO17 = {"Charging", "Measuring", "Waking", "Testing 0"}
+IO2 = {"Charging", "Paused", "Waking", "Testing 1"}
 
 
 def controle():

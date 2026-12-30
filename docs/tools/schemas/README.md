@@ -35,6 +35,7 @@ Il faut Python 3.10 ou plus, `pip install pillow fonttools brotli`, et Edge ou C
 | `couches` | la carte ouverte : composants, vernis, quatre couches de cuivre, accus | `sources/couches.png` et `couches.json` |
 | `brochage` | les 39 pastilles de l'ESP32 | netlist, `src/board_v1.h`, programme de test, positions des pastilles |
 | `energie` | le chemin de l'énergie | netlist |
+| `sources-energie` | ce que permet chaque source | netlist, `src/supply.h` |
 | `charge` | le déroulement d'une charge | `src/charger.h`, `src/charger.cpp`, `src/battery.h` |
 | `points-de-test` | les dix points de test et la valeur attendue | pastilles et sérigraphie, liste des points du manuel |
 | `support` | le support imprimé et ses cotes | `tools/pupitre/maquette.js` |
@@ -80,7 +81,7 @@ def dessin(s):
     usb = s.boite(14, 14, 200, 64, "USB-C", ["5 V"])
     chargeur = s.boite(400, 14, 200, 64, t("Chargeur", "Charger"), ["`BQ25886` · `U101`"])
     s.lien([usb.d(), chargeur.g()], "puissance")
-    s.texte(307, 37, t("0,93 A max", "0.93 A max"), ancre="m")
+    s.texte(307, 37, t("2,45 A max", "2.45 A max"), ancre="m")
 
 SCHEMA = Schema("exemple", hauteur=96, dessin=dessin)
 ```

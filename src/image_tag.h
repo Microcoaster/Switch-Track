@@ -1,8 +1,9 @@
 // À quelle carte est destiné un programme ?
 //
-// Chaque programme porte son étiquette, « MC-BOARD=v1.0; » par exemple. Pendant une
-// mise à jour à distance, on la cherche au passage : un banc plus ancien ne connaît
-// qu'un seul programme, celui du kit, et le proposerait aussi à une carte v1.0.
+// Chaque programme porte son étiquette, « MC-BOARD=v1.0r2; » par exemple. Pendant une
+// mise à jour à distance, on la cherche au passage. Un programme écrit pour un autre
+// brochage est refusé : sur la carte v1.0, il donnerait 8,4 V au vérin et tirerait
+// trop de courant d'une prise USB faible.
 // Sans Arduino : se teste sur un PC.
 #pragma once
 #include <stddef.h>
@@ -10,6 +11,14 @@
 #include <string.h>
 
 #define MC_IMAGE_TAG(board) "MC-BOARD=" board ";"
+
+// Les seuls caractères que la lecture ci-dessous reconnaît dans un nom de carte. Un nom
+// avec un tiret passerait pour un programme sans étiquette, que le kit accepte. board.h
+// refuse de compiler avec un nom illisible.
+constexpr bool tagChar(char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.'; }
+constexpr bool tagNameOk(const char *name, int n = 0) {
+  return name[n] ? n < 15 && tagChar(name[n]) && tagNameOk(name, n + 1) : n > 0;
+}
 
 // Lit le programme morceau par morceau, coupures comprises.
 class ImageTag {
@@ -22,8 +31,7 @@ class ImageTag {
         matched_ = c == MARK[matched_] ? matched_ + 1 : c == MARK[0] ? 1 : 0;
         continue;
       }
-      bool plain = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.';
-      if (plain && length_ < sizeof(board_) - 1) {
+      if (tagChar(c) && length_ < sizeof(board_) - 1) {
         board_[length_++] = c;
         continue;
       }

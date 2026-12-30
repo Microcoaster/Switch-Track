@@ -42,7 +42,7 @@ ORGANES = {
     "u4": (["U4"], (15.2, 5.9, 19.4, 10.1)),
     "u10": (["U10"], (82.0, 39.7, 87.2, 47.5)),
     "c88": (["C88"], (74.8, 27.8, 85.8, 36.3)),
-    "u3": (["U3"], (49.4, 25.1, 52.6, 27.8)),
+    "u21": (["U21"], (52.2, 30.0, 56.0, 33.4)),
     "u102": (["U102"], (76.5, 22.5, 80.6, 25.9)),
     "u103": (["U103"], (76.5, 12.3, 80.6, 15.7)),
     "led": ([f"LED{i}" for i in range(3, 10)], (24.2, 0.5, 53.2, 7.1)),
@@ -68,7 +68,7 @@ def reperes():
     """Côté, points désignés, chemin sur la carte en mm, place du nom (mm sur le côté, ou unités), nom, référence."""
     return [
         # les cinq prises et la liaison USB, en haut, chacune au-dessus de sa place
-        ("h", ["u9"], [C("U9"), (24.9, 43.9), (24.9, 60)], X(24.9) + 5, t("Liaison USB", "USB link"), puce("U9", "CP2102N")),
+        ("h", ["u9"], [C("U9"), (26.15, 43.9), (26.15, 60)], X(26.15) - 1, t("Liaison USB", "USB link"), puce("U9", "CP2102N")),
         ("h", ["usb"], [(31.5, 57.6), (31.5, 60.7)], X(31.5), "USB-C", "`USB1`"),
         ("h", ["j2"], [(45.2, 58.3), (45.2, 60)], X(45.2), "`BUTTONS`", "`J2`"),
         ("h", ["j3"], [(57.6, 58.7), (57.6, 60)], X(57.6), "`SENSOR 1`", "`J3`"),
@@ -77,14 +77,14 @@ def reperes():
         # à gauche
         ("g", ["u101"], [(14.2, 52.9), (0, 52.9)], 52.9, t("Chargeur", "Charger"), puce("U101", "BQ25886")),
         ("g", ["u1"], [(-6, 33.6)], 33.6, "ESP32", puce("U1", "WROOM-32E")),
-        ("g", ["u7"], [C("U7"), (40.6, 19.2), (0, 19.2)], 19.2, t("Fusible électronique", "Electronic fuse"), puce("U7", "TPS259571")),
-        ("g", ["u20"], [(37.6, 15.2), (0, 15.2)], 12, t("Protection des accus", "Cell protection"), puce("U20", "HY2120")),
+        ("g", ["u7"], [(39.8, 26.2), (39.8, 19.2), (0, 19.2)], 19.2, t("Fusible électronique", "Electronic fuse"), puce("U7", "TPS259571")),
+        ("g", ["u20"], [(37.6, 15.2), (0, 15.2)], 12, t("Protection des accus", "Cell protection"), puce("U20", "HY2120-CB")),
         ("g", ["u4"], [(17.3, 6.8), (0, 6.8)], 4.8, t("Alimentation 3,3 V", "3.3 V supply"), puce("U4", "TPS62130")),
         # à droite
         ("d", ["u10"], [(84.6, 44.8), (100, 44.8)], 44.8, t("Pont en H", "H-bridge"), puce("U10", "DRV8876")),
         ("d", ["c88"], [(80.3, 34.8), (100, 34.8)], 34.8, t("Réserve du vérin", "Actuator reserve"), "`C88` · 470 µF"),
-        ("d", ["u3"], [(51, 27.45), (100, 27.45)], 27.45, t("Choix de la source", "Source selection"), puce("U3", "TPS2121")),
-        ("d", ["u102", "u103"], [(78.5, 24.2), (78.5, 14.2), (100, 14.2)], 14.2, t("Équilibreurs", "Balancers"), "`U102`  `U103` · `HY2213`"),
+        ("d", ["u21"], [(54.1, 32.45), (71.4, 32.45), (71.4, 27.3), (100, 27.3)], 27.3, t("Surveillant de charge", "Charge supervisor"), puce("U21", "HY2120-LB")),
+        ("d", ["u102", "u103"], [(78.5, 24.2), (78.5, 14.2), (78.5, 18.82), (100, 18.82)], 18.82, t("Équilibreurs", "Balancers"), "`U102`  `U103` · `HY2213`"),
         # en bas
         ("b", ["led"], [(41.5, 0.5), (41.5, 0)], 0, t("Sept LED", "Seven LEDs"), t("`LED3` à `LED9`", "`LED3` to `LED9`")),
         ("b", ["sw3"], [(56.6, 2.6), (56.6, 0)], 0, "`OFF / ON`", "`SW3`"),
@@ -119,6 +119,9 @@ def fond():
     d = ImageDraw.Draw(masque)
     for _, (x0, y0, x1, y1) in ORGANES.values():
         d.rounded_rectangle([round((x0 - CADRE[0]) * k), round((CADRE[3] - y1) * k), round((x1 - CADRE[0]) * k), round((CADRE[3] - y0) * k)], radius=round(0.5 * k), fill=255)
+        for a, b, c, e in mots_imprimes():          # un mot voisin, à cheval sur le bord, reste dans l'ombre
+            if a < x1 and c > x0 and b < y1 and e > y0 and not (x0 <= a and c <= x1 and y0 <= b and e <= y1):
+                d.rectangle([round((a - 0.15 - CADRE[0]) * k), round((CADRE[3] - e - 0.15) * k), round((c + 0.15 - CADRE[0]) * k), round((CADRE[3] - b + 0.15) * k)], fill=0)
     masque = masque.filter(ImageFilter.GaussianBlur(0.05 * k))
     rvb = im.convert("RGB")
     sombre = Image.blend(rvb.convert("L").convert("RGB"), rvb, GRIS).point(lambda v: round(v * OMBRE))

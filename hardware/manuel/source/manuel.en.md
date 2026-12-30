@@ -8,7 +8,7 @@ pied: MicroCoaster Switch Track v1.0, manual
 <img class="logo" src="{{logo-blanc}}" alt="MicroCoaster">
 <h1>Switch Track</h1>
 <p class="sous">Manual: build, wire, program and operate the motorised track switch</p>
-<dl><div><dt>Board</dt><dd>v1.0</dd></div><div><dt>Program</dt><dd>1.0.0-dev.13</dd></div><div><dt>Edition</dt><dd>B, 30 December 2026</dd></div><div><dt>Hardware licence</dt><dd>CERN-OHL-S v2</dd></div></dl>
+<dl><div><dt>Board</dt><dd>v1.0</dd></div><div><dt>Program</dt><dd>1.0.0-dev.14</dd></div><div><dt>Edition</dt><dd>C, 30 December 2026</dd></div><div><dt>Hardware licence</dt><dd>CERN-OHL-S v2</dd></div></dl>
 </div>
 </section>
 !fin
@@ -76,7 +76,7 @@ The repository contains three programs. The rest of the manual always says which
 | Program | For | What it does | In this manual |
 |---|---|---|---|
 | **Test program** `SwitchTrack_test` | A new v1.0 board | Checks the board part by part: voltages, LEDs, buttons, charging, actuator. Does nothing by itself. | Section [[service]] |
-| **Firmware** `carte-v1` | The v1.0 board, once checked | The whole module: actuator, cells, charging, trains, Bluetooth, Wi-Fi, cells, charging, trains, Bluetooth, Wi-Fi, operating pages. | Sections [[firmware]], then [[serveur]] to [[conduire]] |
+| **Firmware** `carte-v1` | The v1.0 board, once checked | The whole module: actuator, cells, charging, trains, Bluetooth, Wi-Fi, operating pages. | Sections [[firmware]], then [[serveur]] to [[conduire]] |
 | **Firmware** `devkit` | A bare ESP32, a small off-the-shelf board, "ESP32 Dev Module" | The same without the board's electronics: the table movement is simulated. | Sections [[firmware]], [[commandes-esp32]], then [[serveur]] to [[conduire]] |
 
 The `carte-v1` firmware has only run on a PC, against a **simulated** board, actuator and cells.
@@ -87,7 +87,7 @@ The `carte-v1` firmware has only run on a PC, against a **simulated** board, act
 # Safety {#securite}
 
 > [!CAUTION]
-> **The board carries two lithium cells.** A shorted cell delivers several amperes and can catch fire. The board's `B+`, `MID` and `B-` points are wired to the cells **with no fuse at all**. Never connect them together.
+> **The board carries two lithium cells.** A shorted cell delivers several amperes and can catch fire. The legs of the cell holders have **no fuse at all**: never connect them together, nor to ground. To measure, use the `B+`, `MID` and `B-` points, each protected by 1 kΩ.
 
 **The order to follow**
 
@@ -95,7 +95,7 @@ The `carte-v1` firmware has only run on a PC, against a **simulated** board, act
 
 **Only fit cells, mount or wire with the board off**: USB unplugged, power switch on `OFF`.
 
-1. **Check the bare board**, lying on a table, without USB or cells: part 1 of the sheet (section [[service]]). With the ohmmeter, more than 500 Ω between `B+` and `MID`, between `MID` and `B-`, and between `B+` and `B-`. Below that, never put cells in it.
+1. **Check the bare board**, lying on a table, without USB or cells: part 1 of the sheet (section [[service]]). With the ohmmeter, more than 2.5 kΩ between `B+` and `MID`, between `MID` and `B-`, and between `B+` and `B-`. Below that, never put cells in it.
 2. **Follow the sheet to the end**, in order, with the test program. The cells only come in part 4, the actuator in part 8.
 3. **Switch off, remove the cells and disconnect the actuator.** Install the firmware and do parts 1 and 2 of its first tests, without cells or actuator (section [[firmware]]).
 4. **Switch off and put the cells back**, then switch on again for part 3, the calibration (section [[etalonner]]).
@@ -106,15 +106,16 @@ The `carte-v1` firmware has only run on a PC, against a **simulated** board, act
 
 - Two 18650 cells **without a built-in protection circuit**, same model, same state of charge.
 - For the first fitting: each one between 3.6 and 3.9 V, less than 0.1 V apart. After that, never put back a cell that has dropped below 3.0 V: the firmware refuses to charge it.
-- Follow the + and − marks at the bottom of the holders. The two cells sit **head to tail**. A reversed cell does not damage the board, but it slowly drains.
+- Follow the + and − marks printed on the back of the board, at both ends of each holder. The two cells sit **head to tail**. A reversed cell does not damage the board, but it slowly drains.
 - If a cell heats up, swells or smells: unplug the USB, remove the cells with an insulated tool, and put them outside on a surface that cannot burn.
 
 **The board**
 
 - Nothing metallic under the board: the cell holders are underneath.
-- Cells in place: no more ohmmeter, and never one probe tip on two test points at once.
+- Cells in place: no more ohmmeter, and never one probe tip on two legs of the holders at once.
 - Do not leave the board charging unattended. The test program does not supervise charging over time; the firmware does, but has only been tested in simulation.
-- The `ACTUATOR` terminal outputs up to 8.4 V and 1.1 A. Connect only the actuator to it, and never connect the actuator to `SENSOR`.
+- **`JP1` stays open.** It is a pair of bare pads in the middle of the board. Joining them puts the charger output straight onto the cells: they would fill up with no control. It is a fallback for debugging, only to be used once `R191` and `R192` have been removed.
+- The `ACTUATOR` terminal outputs up to 8.5 V and 1.1 A. Connect only the actuator to it, and never connect the actuator to `SENSOR`.
 
 **The module**
 
@@ -138,7 +139,7 @@ The `carte-v1` firmware has only run on a PC, against a **simulated** board, act
 | Train detector | 1 or 2 | Reed switch, or Hall effect sensor that works from 2.7 V, with an open-collector output: DRV5013, DRV5023 or DRV5032, for example. |
 | Magnet | 1 per train | Under the train, in line with the detector. It must trigger it for at least 20 ms at every pass: below that, the firmware ignores it. |
 | Flexible wire | a few tens of cm | Red and black for the actuator; yellow, red and black for each detector. |
-| USB-C power supply | 1 | 5 V, 2 A. |
+| USB-C power supply | 1 | 5 V, 3 A, with a **USB-C socket**: essential to run without cells. |
 
 > [!WARNING]
 > Hall effect sensors made for 5 V, such as the "3144" or the KY-003 module, **do not work** here: the board powers its detectors at about 2.9 V.
@@ -149,10 +150,11 @@ External buttons, optional: two simple contact buttons and a 4-way JST XH connec
 
 | What | For |
 |---|---|
-| Multimeter | Commissioning the board (section [[service]]) and calibrating the cell reading (section [[etalonner]]). |
+| Digital multimeter, 10 MΩ input | Commissioning the board (section [[service]]) and calibrating the cell reading (section [[etalonner]]). No low-impedance mode ("LoZ"): it spoils the reading. |
 | USB-C cable **that carries data** | Programming. A charge-only cable will not do. |
 | Bench power supply, if possible | The first power-up, set to 5.0 V and limited to 0.5 A (sheet, part 2). |
 | USB-C cable with bare wires, or USB-C adapter with screw terminals | Connecting this supply to the USB-C socket: + to `VBUS`, − to ground. Check the polarity with the multimeter before plugging in the board: the wire colours are no guarantee. |
+| USB-C tester and 6.8 Ω, 10 W resistor | Checking that the board really takes the current of a 3 A port (sheet, step 2.9). |
 | Oscilloscope | Checking that the firmware really cuts the actuator when something fails ([first tests](docs/en/board-tests-v1.md), part 2). A multimeter is too slow for this part. |
 | 47 Ω resistor, 2 W or more | The same part: it takes the place of the actuator on `ACTUATOR`. It can get hot. |
 | Ammeter, 2 A at least | Comparing the actuator current with the firmware's reading (first tests, part 4). The 10 A range of a multimeter will do. |
@@ -177,7 +179,7 @@ The files are in [hardware/fabrication](hardware/fabrication), ready for JLCPCB,
 | File | What it contains |
 |---|---|
 | `Gerber_SwitchTrack_v1.0.zip` | The printed circuit: four copper layers, solder mask, markings, drills. |
-| `BOM_SwitchTrack_v1.0.csv` | The list of the 189 parts: 87 part numbers, with their LCSC codes. |
+| `BOM_SwitchTrack_v1.0.csv` | The list of the 232 parts: 86 part numbers, with their LCSC codes. |
 | `CPL_SwitchTrack_v1.0.csv` | The position and orientation of each part. |
 | `PCB_SwitchTrack_v1.0.pdf` | The placement and drill drawings, and the parts list. It shows neither pin 1 nor the polarities: for the orientation of the parts, section [[sens]]. |
 | `Netlist_SwitchTrack_v1.0.net` | The list of connections, for checking. |
@@ -220,10 +222,10 @@ If a question comes up about the vias, answer: *plug where possible, tent the ot
 
 # Commissioning the board {#service suite}
 
-A new board is checked **in the order of the commissioning sheet**, one sheet per board. A printable version, with boxes to fill in, is available: [Commissioning_sheet_SwitchTrack_v1.0_EN.pdf](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf). Allow about 45 minutes, as an estimate.
+A new board is checked **in the order of the commissioning sheet**, one sheet per board. A printable version, with boxes to fill in, is available: [Commissioning_sheet_SwitchTrack_v1.0_EN.pdf](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf). Allow about an hour, as an estimate.
 
 > [!CAUTION]
-> **No cells before part 4.** The sheet starts with the board alone, with the ohmmeter, without USB or cells. If the reading is below 500 Ω between `B+` and `MID`, between `MID` and `B-`, or between `B+` and `B-`, never put cells in this board: these points have no fuse at all.
+> **No cells before part 4.** The sheet starts with the board alone, with the ohmmeter, without USB or cells. If the reading is below 2.5 kΩ between `B+` and `MID`, between `MID` and `B-`, or between `B+` and `B-`, never put cells in this board: no fuse protects this place.
 
 Leave the board on a table: do not mount it under the track before the whole sheet has passed. Once it is under the chassis, its test points are hard to reach.
 
@@ -246,28 +248,32 @@ The program does nothing by itself: charging is locked, the actuator sleeps. Eac
 
 | Key | Test |
 |---|---|
-| `e` | General status: source, faults, cells, charging |
-| `l` | The five ESP32 LEDs, one by one |
+| `e` | General status: source, `BUS`, faults, cells, charging |
+| `u` | Live: USB, current advertised by the port, `BUS` |
+| `l` `L` | The five ESP32 LEDs, one by one, then in pairs |
 | `b` | Buttons and detectors, live |
 | `m` | Cell voltages, to compare with the multimeter |
 | `1` `2` `3` | The charge locks, one after the other |
 | `W` | Wakes the cell protection, 2 s |
 | `C` | Real charge, 10 s |
 | `a` `z` | A 0.3 s actuator pulse, one way then the other |
+| `A` `Z` | A full stroke, 6 s at most |
+| `B` `S` `i` `v` | Part 9 only: blocked actuator, second supervisor, two settings |
 | `x` | Stop everything |
 
-## The eight parts of the sheet {#parties}
+## The nine parts of the sheet {#parties}
 
 | Part | The board is connected to | What is checked |
 |---|---|---|
-| **1. Board alone** | nothing | Solder joints; no short on `3V3`, `BUS`, `USB`, `VBAT`, nor between `B+`, `MID` and `B-`. |
-| **2. On USB** | USB | 5 V, `BUS`, 3.3 V; nothing gets hot; the serial port appears. |
+| **1. Board alone** | nothing | Solder joints; no short on `3V3`, `BUS`, `USB`, `VBAT`, `SYS`, nor between `B+`, `MID` and `B-`. |
+| **2. On USB** | USB | 5 V, `BUS`, 3.3 V; nothing gets hot; the serial port appears; the current taken from a 3 A port. |
 | **3. Test program** | USB | Upload, LEDs, buttons, detectors. |
 | **4. With the cells** | USB and cells | Polarity and voltage of each cell; waking the protection; calibration readings. |
 | **5. The charge locks** | USB and cells | No charging without both permissions. |
 | **6. Real charge** | USB and cells | The board charges for 10 s, then stops. |
 | **7. On cells** | cells | Switching from USB to the cells. |
 | **8. The actuator** | USB, cells, actuator | Both directions, the current, the stop at the end of travel. |
+| **9. First board** | depends on the test | The limits and the second charge supervisor. One board per production run, with laboratory equipment. |
 
 A single failure in part 5, or a `CHARGE` LED that stays steady without permission: unplug the USB, remove the cells and stop using the board.
 
@@ -275,10 +281,10 @@ A single failure in part 5, or a `CHARGE` LED that stays steady without permissi
 
 Each point is a round pad with its name printed next to it. Exact values and positions: section [[donnees-points]].
 
-!figure fig-points | docs/img/schemas/points-de-test.svg | The ten test points, where they are on the board seen from above, with the expected reading. In solid red, the three points wired to the cells with no fuse.
+!figure fig-points | docs/img/schemas/points-de-test.svg | The ten test points, where they are on the board seen from above, with the expected reading. In solid red, the three cell points, through 1 kΩ.
 
 > [!CAUTION]
-> **Never connect `B-` to `MID`**, nor `MID` to `B+`: not with a wire, not with a clip, not with the ohmmeter. It is a direct short across a cell, with no fuse.
+> **Never measure on the legs of the cell holders**: a probe tip that bridges two of them is a direct short across a cell, with no fuse. The `B+`, `MID` and `B-` points are there for that: if they touch, about 4 mA, no more.
 
 # Installing the firmware {#firmware suite}
 
@@ -307,7 +313,7 @@ python -m platformio device monitor
 ```
 
 ```
-MicroCoaster Switch Track 1.0.0-dev.13 (v1.0)
+MicroCoaster Switch Track 1.0.0-dev.14 (v1.0)
   pairing code : 1234 5678
   technical id  : MC-ST-A1B2C3
 ```
@@ -393,7 +399,7 @@ Steps 1 to 4 are done on a table.
 
 **Board off: USB unplugged, power switch on `OFF`.** All the connectors are on the back edge.
 
-The cells are already in place. On `OFF`, the actuator and the detectors get nothing, but `B+`, `MID` and `B-` stay connected to the cells, with no fuse: keep tools and bare wires away from them.
+The cells are already in place. On `OFF`, the actuator and the detectors get nothing, but the legs of the holders stay connected to the cells, with no fuse: keep tools and bare wires away from them.
 
 !figure fig-cablage l132 | docs/img/3d/cablage.jpg | The wiring: the actuator on `ACTUATOR` (red and black), the detector on `SENSOR 1` (yellow, red and black).
 
@@ -438,23 +444,29 @@ The `BUTTONS` connector takes two buttons: one between `A` and `G`, the other be
 
 # Powering {#alimenter suite}
 
-The board chooses its source by itself, without interruption: USB when it is plugged in, the cells otherwise.
+The charger powers the whole board. USB feeds it when plugged in, and the cells take over otherwise, without interruption. If an effort exceeds what USB gives, the cells add what is missing.
 
 | Source | What changes |
 |---|---|
-| **USB-C** | 5 V, 2 A recommended. The actuator gets about 4.8 V: it is slower. |
-| **Two 18650 cells** | 6.0 to 8.4 V. The actuator can get its full 6 V. The board only starts above a total of 6.3 to 7.0 V, depending on the board. |
+| **Two 18650 cells**, with or without USB | The actuator gets its full 6 V, as long as the cells total at least 7.0 V, with 3.4 V each. Without USB, the board only starts above a total of 6.2 to 7.1 V, depending on the board. |
+| **3 A USB-C**, no cells | The actuator gets 5 V: it is a little slower. |
+| **1.5 A USB-C**, no cells | The actuator gets 4 V. The margin is thin: to be tested. |
+| **0.5 A port**, no cells | The board runs, but refuses to move. Any charger with a USB-A socket counts as 0.5 A. |
 
-!figure fig-energie | docs/img/schemas/energie.svg | The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, `IO17` and `IO2` (dashed). Six of the seven LEDs run on the 3.3 V; `CHARGE` is powered by the charger. Current limits are calculated values.
+!figure fig-sources | docs/img/schemas/sources-energie.svg | What each source allows. An empty outline shows what the port advertises, or the actuator's 6 V; the filled part, what the board takes or gives. Typical calculated values.
 
-The `OFF` / `ON` switch cuts the ESP32 and the output of the cells. On `OFF`, the cells still supply 50 to 70 µA, about 40 mAh a month. Remove them before storing the module for several months.
+The board reads by itself what the port advertises, and sets its current accordingly: about 0.5 A, 1.3 A or 2.45 A.
+
+!figure fig-energie | docs/img/schemas/energie.svg | The power path. USB feeds the charger; the cells fill up from it, or take over. Dashed in green, the two charging permissions given by the ESP32, `IO17` and `IO2`. Six of the seven LEDs run on the 3.3 V; `CHARGE` is powered by the charger. Voltages and currents are calculated values.
+
+The `OFF` / `ON` switch cuts the `BUS` and the 3.3 V: no ESP32, no actuator, even with USB plugged in. On `OFF`, the cells still supply 56 to 76 µA, about 50 mAh a month. Remove them before storing the module for long.
 
 ## Fitting the cells {#accus}
 
 !figure fig-dessous l88 | docs/img/3d/carte-dessous.jpg | The underside of the board carries the two holders and their 18650 cells, fitted head to tail.
 
 > [!CAUTION]
-> **No cells in a board that has not been checked.** There must be more than 500 Ω between `B+` and `MID`, between `MID` and `B-`, and between `B+` and `B-`: part 1 of the sheet (section [[service]]). Once the cells are in place, no more ohmmeter.
+> **No cells in a board that has not been checked.** There must be more than 2.5 kΩ between `B+` and `MID`, between `MID` and `B-`, and between `B+` and `B-`: part 1 of the sheet (section [[service]]). Once the cells are in place, no more ohmmeter.
 
 The cells are fitted with the board off and on the table: for part 4 of the sheet, for the calibration, then once the board is screwed onto its support (section [[etapes-montage]]).
 
@@ -479,9 +491,9 @@ The charger only sees the total voltage of the two cells. The ESP32 measures eac
 
 Rules to follow:
 
-- Use a 2 A source: charging draws up to 0.93 A. A weak USB port may give up.
+- Prefer a 1.5 or 3 A USB-C port. Charging also works on 0.5 A, but slowly.
 - Allow 5 to 6 hours for a full charge, by calculation.
-- Charge between 2 and 45 °C. The charger stops by itself outside this range.
+- Charge between 2 and 45 °C. The charger stops by itself outside this range. Above about 33 °C, it finishes at 8.0 V instead of 8.4 V: this is intended, a warm cell wears less that way.
 - The test program only runs a 10-second trial. It does not replace a charger.
 
 !figure fig-charge l150 | docs/img/schemas/charge.svg | How a charge runs, cell by cell. Each time USB is plugged in, the program tries each permission alone, then charges if each cell is at 3.00 V or more. While charging, `IO2` drops for 1.2 s at each reading at rest. Charging stops at 4.20 V and resumes below 4.15 V. A dot marks a reading that decides. Calculated sequence; in the upper part, the time axis is not to scale and the number of readings is symbolic.
@@ -489,8 +501,9 @@ Rules to follow:
 **With the `carte-v1` firmware**, charging runs by itself, with USB plugged in and the switch on `ON`. The cell reading must first be calibrated (section [[etalonner]]).
 
 - It tests both permissions at every plug-in, then charges if each cell is at 3.00 V or more.
-- It stops when a cell reaches 4.20 V at rest, and after 12 hours in any case.
+- It stops when a cell reaches 4.20 V at rest, and after 12 hours in any case, or 24 on a 0.5 A port.
 - It cuts the charge during a move, an emergency stop or an update.
+- A second supervisor, the `U21` circuit, cuts the charge if a cell reaches about 4.25 V, even if the program is wrong.
 
 **On cells**, it gives a warning below 7.2 V in total, no longer moves below 7.0 V, then goes to sleep near 6.6 V. Only USB wakes it: the button does nothing.
 
@@ -532,7 +545,7 @@ The `devkit` firmware uses the only button and the only LED of an off-the-shelf 
 | Blinks fast | The Wi-Fi or the server is missing. |
 | Steady | It is connected to the server. |
 
-Two optional LEDs, each with its 330 Ω resistor to ground, show the track: IO13 for `LEFT`, IO33 for `RIGHT`. The one for the target track blinks during the move. Both blink together during an emergency stop.
+Two optional LEDs, each with its 330 Ω resistor to ground, show the track: IO13 for `LEFT`, IO15 for `RIGHT`. The one for the target track blinks during the move. Both blink together during an emergency stop.
 
 # Starting the server {#serveur suite}
 
@@ -657,14 +670,16 @@ The server offers each module the program of its board, built on the same comput
 |---|---|---|
 | The computer sees no serial port | Power switch on `OFF`, cable without data, missing driver | Switch to `ON`, change the cable, install the "CP210x" driver from Silicon Labs. |
 | The upload does not start | Automatic programming mode failed | Hold `BOOT` during "Connecting…". |
-| Nothing lights up on cells | Protection open after fitting the cells, or cells too low | USB plugged in, `W` key of the test program or `wake_battery` command. Cells at 3.5 V each at least. |
+| Nothing lights up on cells | Protection open after fitting the cells, or cells too low | USB plugged in, `W` key of the test program or `wake_battery` command. Cells at 3.6 V each at least. |
 | `CHARGE` blinks, USB plugged in | Charging not allowed | Normal with the test program. With the firmware: calibrate the cell reading, then check the emergency stop and the voltage of each cell. |
 | The module goes off on cells and the button does nothing | Cells almost empty: it has gone to sleep | Plug in USB. |
 | `ERR` steady | Actuator, cell or charging fault | With the server running, open `http://localhost:8080/flux`: `fault`, `power` and `actuator` give the cause there. Their meaning is in the [protocol](docs/en/protocol.md). |
 | A move fails, position unknown | Actuator unplugged, wire cut or table blocked | Check the terminal and the travel, then ask for a track again. |
 | `CHARGE` stays **steady** without permission | A charge lock has failed | Unplug the USB, remove the cells, stop using the board. |
-| The board restarts while charging | USB port too weak | Use a 2 A source. |
-| "Defaut signale par le pilote du verin" (actuator driver fault) | `BUS` too low during the move | Measure `BUS`, change the USB port or cable. |
+| The module refuses to move, reason `source_weak` | No cells, or cells too low, on a 0.5 A port | Fit charged cells, or use a 3 A USB-C adapter. |
+| The actuator slows down then stops, reason `supply_low` | The port or the cells cannot keep up | Change the USB port and cable, recharge the cells. |
+| "Defaut signale par le pilote du verin" (actuator driver fault) | Short circuit or overheating at the actuator | Check the terminal and the wires, let it cool down, try again. |
+| Charging ends at 8.0 V instead of 8.4 V | Board above about 33 °C | Nothing: this is intended. Charge in a cooler room to fill up completely. |
 | The table moves the wrong way | Actuator wires crossed | Swap them on `ACTUATOR`, or send the `invert` command. |
 | "Courant presque nul" (almost no current) | Actuator unplugged, or already at the end of its travel | Try the other direction, then check the terminal. |
 | A detector sees nothing | Sensor made for 5 V, magnet too far or upside down, pass too short | Use a sensor that works from 2.7 V; flip the magnet or bring it closer. The firmware ignores a pass shorter than 20 ms: longer magnet, or slower train. |
@@ -757,18 +772,22 @@ What the hardware requires from anyone programming the v1.0 board. The `carte-v1
 ## At start-up {#prog-demarrage}
 
 - Set IO17, IO2 and IO27 to 0, as outputs, before anything else. Enable the watchdog.
-- Do not use IO12, nor `LED_BUILTIN`, often mapped to IO2, nor the second serial port and the PSRAM, which take IO17.
+- IO12 drives the `WIFI` LED: leave it at 0 at start-up, and never pull it up to 3.3 V. Do not use `LED_BUILTIN`, often mapped to IO2, nor the second serial port and the PSRAM, which take IO17.
 - Inputs are active at 0. The circuit only stops glitches shorter than 1 ms: that is the hardware filter, 47 kΩ and 10 nF. The program must filter for longer: `carte-v1` only accepts a detector after 20 ms at 0.
-- LEDs light at 0.
+- `WIFI` lights at 1. IO13 at 0 lights `LEFT`, at 1 `RIGHT`; IO15 at 0 lights `ERR`, at 1 `TRAIN`; as an input, neither. For both at once, alternate at 200 Hz at least.
+- **IO33 must never become an output**: it would upset the current limit of the charger.
 
 ## The actuator {#prog-verin}
 
-- IO27 at 1 only during a move. Use PWM on IO25 or IO26 to stay at 6 V on average.
+- IO27 at 1 only during a move.
+- Choose the voltage before starting, and never raise it on the way: 6 V with good cells; otherwise 5 V on a 3 A port, 4 V on 1.5 A, refusal on 0.5 A. "USB plugged in" is not enough.
+- USB port: average of IO33. Below 0.36 V, 0.5 A; up to 0.65 V, 1.5 A; above, 3 A.
+- Use PWM on IO25 or IO26. Duty cycle = chosen voltage ÷ `BUS`, which is 5.545 × the voltage read on IO34. Without cells, slow down if the `BUS` loses 0.25 V, stop if it loses 0.45 V.
 - During the PWM off-time, brake (both inputs at 1) rather than coast: the bridge does not measure the current while coasting.
 - End of travel: the current rises, then falls. **A zero current does not prove the arrival**: a cut wire gives the same thing. `carte-v1` checks with two 8 ms pulses, motor stopped: once arrived, the actuator only lets current through the other way.
 - An actuator of this kind may draw only 40 to 80 mA with no load, according to the data sheets. The wide measuring range of the ESP32 sees nothing below 65 mA; a finer range goes down to 35 mA. `carte-v1` starts from 80 mA for "current flows" and 50 mA for "may have arrived", two thresholds **taken from a simulation**, then tunes them on the real actuator (section [[auto-reglage]]).
-- Always set a maximum time. On cells, do not start a move below 7.0 V in total.
-- IO34 or IO16 at 0: stop at once.
+- Always set a maximum time. The cells only count at 7.0 V or more in total and 3.4 V each.
+- IO16 at 0: stop at once.
 
 ## Charging {#prog-charge}
 
@@ -776,8 +795,9 @@ What the hardware requires from anyone programming the v1.0 board. The `carte-v1
 - Lower cell = 2 × voltage read on IO32. Total = 5.545 × voltage read on IO39. Upper cell = total − lower cell. Measure with charging stopped for 1 s and the actuator still.
 - Calibrate once per board, with a multimeter, on `VBAT` and `MID`: without it, the error can reach 0.3 V on the upper cell.
 - Charge only if each cell is at 3.0 V or more. Below 2.5 V, or with an inconsistent reading: no charging, `ERR` LED.
-- Stop when a cell reaches 4.20 V at rest, resume below 4.15 V, and never exceed 12 h: each pause through IO17 resets the charger's timers.
-- On USB, suspend charging during a move, through IO2 rather than IO17.
+- Stop when a cell reaches 4.20 V at rest, resume below 4.15 V, and never exceed 12 h, or 24 h if the port only gave 0.5 A: each pause through IO17 resets the charger's timers.
+- During a move, cut the charge through IO17 alone, leave IO2 at 1 and wait 20 ms before waking the bridge. For a reading at rest, cut through IO2.
+- Do not take for faults the voltage staying at 8.0 V in warm weather, nor the cut by `U21` when one cell is full before the other.
 - At every plug-in, test both locks: with IO17 alone, the IO21 signal blinks; with IO2 alone, it stays at 1.
 
 > [!WARNING]
@@ -793,22 +813,24 @@ The ESP32 can refuse a program that is not signed (secure boot), encrypt its mem
 
 | Check | Result |
 |---|---|
-| Schematic (ERC) | 0 errors, 7 harmless warnings: 6 nets with several names, and 26 pins left free on purpose. The netlist has 42 unconnected pins: the 16 others are the unused pins of the USB chip, `U9`. |
+| Schematic (ERC) | 0 errors, 0 warnings. |
 | Circuit (DRC) | 0 errors, no missing connection. |
-| Gerber copper | Each of the 113 nets is in one piece, with no contact between them. |
+| Gerber copper | Each of the 130 nets is in one piece, with no contact between them. |
 | Holes and pads | Nothing within 0.25 mm of a non-plated hole, nothing under the heads of the M3 screws. |
-| Manufacturing files | The same 189 parts in the BOM, the placement and the netlist. |
+| Manufacturing files | The same 232 parts in the BOM, the placement and the netlist. |
 | Test program | Builds without errors for the ESP32. It has not run on any board. |
 | `devkit` firmware | Tested on a PC and on a bare ESP32: [docs/en/tests.md](docs/en/tests.md). |
-| `carte-v1` firmware | 134 tests passed on a PC, against a simulated board, actuator and cells. It has not run on any board. |
+| `carte-v1` firmware | 166 tests passed on a PC, against a simulated board, actuator and cells. It has not run on any board. |
 
 ## Known limits {#limites-connues}
 
 | Limit | Consequence |
 |---|---|
 | The ESP32 antenna points towards the actuator | The Wi-Fi range inside the assembled module has to be measured. |
-| The temperature sensor sits between the cells, without touching them | It measures the air. A dab of thermal paste improves the reading. |
-| On USB, the actuator only gets about 4.8 V | It is slower, and the H-bridge, which needs 4.5 V, has only 0.3 V of margin. |
+| The temperature sensor is soldered on the board, between the cells, without touching them | It measures the board, not the cells. A cell that heats up is seen late. |
+| Without cells, no move on a 0.5 A port, and little margin on 1.5 A | Fit cells, or use a 3 A USB-C adapter. |
+| The current taken from a 3 A port without cells is not certain | The charger datasheet does not say. To be tested first: step 2.9 of the sheet. |
+| No sensor confirms the position of the table | It is deduced from the actuator current. |
 | The actuator thresholds come from a simulation | They are to be checked on a real actuator, like the currents and the durations. |
 | A detector sees a magnet pass, not a train standing | A train stopped between two detectors is invisible. |
 | The network is neither encrypted nor protected by an account | Keep it on the home network. |
@@ -820,7 +842,7 @@ The ESP32 can refuse a program that is not signed (secure boot), encrypt its mem
 | Document | Contents |
 |---|---|
 | [Completed schematic](hardware/schema/Schematic_SwitchTrack_v1.0_EN.pdf) | The electrical schematic, with the pinout, connectors, values and parts list, in A3. |
-| [Commissioning sheet](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf) | The eight parts, to print and fill in. |
+| [Commissioning sheet](hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf) | The nine parts, to print and fill in. |
 | [Design report](hardware/RAPPORT_SwitchTrack_v1.0.md), in French | Every choice, every fault found and how it was fixed. |
 | [3D view of the board](hardware/vue3d/SwitchTrack_3D.html) | To download and open in a browser. |
 | [Protocol](docs/en/protocol.md) | Every message between a module and the server. |
@@ -841,6 +863,7 @@ The board keeps the name **v1.0** until it is first manufactured.
 |---|---|---|
 | A | 27&nbsp;Dec&nbsp;2026 | Description of the board. |
 | B | 30&nbsp;Dec&nbsp;2026 | Mounting, wiring, programs, operating pages, troubleshooting. Board up to date. `carte-v1` firmware: charging, calibration, self-tuning. |
+| C | 30&nbsp;Dec&nbsp;2026 | Board power supply redone: 6 V for the actuator on USB, current set by the port, second charge supervisor, new pinout. |
 
 ## Licences {#licences}
 
@@ -860,6 +883,13 @@ The board keeps the name **v1.0** until it is first manufactured.
 !fin
 
 # Schematic, page 2: cells, charger, detectors {#schema-2 annexe}
+
+!html
+</section>
+<section class="a3">
+!fin
+
+# Schematic, page 3: USB limit, charge supervisor {#schema-3 annexe}
 
 !html
 </section>

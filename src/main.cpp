@@ -37,7 +37,7 @@
 namespace {
 const uint32_t STATE_EVERY_MS = 30000;
 #ifdef MC_BOARD_V1
-#define BOARD_LABEL " (" MC_BOARD_NAME ")"
+#define BOARD_LABEL " (" MC_BOARD_PUBLIC ")"
 const uint32_t FIRST_TUNE_MS = 15000;   // premier auto-réglage : après l'allumage, jamais aussitôt
 #else
 #define BOARD_LABEL ""
@@ -53,6 +53,7 @@ Tuner tuner;              // auto-réglage du vérin
 bool tuneTried = false;   // déjà tenté tout seul depuis l'allumage
 String tuneId;            // ordre qui l'a demandé
 String tuneReason;        // pourquoi le dernier a échoué
+bool supplyLost = false;  // la carte s'est éteinte pendant un mouvement : à annoncer une fois relié
 #else
 SimulatedMover mover;
 #endif
@@ -156,7 +157,12 @@ void sendMoveReport(bool ok) {
   d["peakMa"] = r.peakMa;
   d["meanMa"] = r.meanMa;
   d["checks"] = r.checks;
-  d["source"] = r.onUsb ? "usb" : "battery";
+  d["source"] = sourceName(r);
+  d["limit_mv"] = r.limitMv;
+  d["duty"] = r.duty;
+  d["bus_min_mv"] = r.busMinMv;
+  if (r.shed) d["shed"] = true;
+  if (r.sourceChanged) d["source_changed"] = true;
   d["trainCount"] = track.trainCount();
   d["uptime"] = millis() / 1000;
   String out;
@@ -169,7 +175,7 @@ void sendMoveReport(bool ok) {
 void watchPower() {
   PowerStatus p = mover.status();
   const PowerStatus &old = power_;
-  if (p.onUsb != old.onUsb) stateDirty = true;
+  if (p.onUsb != old.onUsb || p.port != old.port || p.limitMv != old.limitMv || p.mismatch != old.mismatch) stateDirty = true;
   if (p.level != old.level || p.health != old.health) {
     stateDirty = true;
     if (!p.onUsb && p.level > old.level && p.level >= BatteryLevel::Low) sendPowerEvent("battery_low", "battery", batteryName(p));
@@ -181,7 +187,8 @@ void watchPower() {
     if (p.charge == ChargeState::Fault) sendPowerEvent("charge_fault", "reason", chargeReasonName(p.chargeReason));
     else if (p.charge == ChargeState::Full) sendPowerEvent("charge_done");
   }
-  if (p.efuseFault && !old.efuseFault) sendPowerEvent("efuse_fault");
+  if (p.sourceWeak && !old.sourceWeak) sendPowerEvent("source_weak");
+  if (p.mismatch && !old.mismatch) sendPowerEvent("measure_mismatch");
   power_ = p;
   if (p.sleepNow && !track.moving()) {
     // Accus presque vides : mieux vaut s'éteindre proprement qu'être coupé. La
@@ -217,7 +224,10 @@ void sendState(uint32_t now) {
   if (lastFault.length()) d["fault"] = lastFault;
 #ifdef MC_BOARD_V1
   JsonObject p = d["power"].to<JsonObject>();
-  p["source"] = power_.onUsb ? "usb" : "battery";
+  p["source"] = sourceName(power_);
+  p["bus_mv"] = power_.busMv;
+  p["limit_mv"] = power_.limitMv;
+  if (power_.mismatch) p["measure_mismatch"] = true;
   p["battery"] = batteryName(power_);
   if (power_.percent >= 0) p["level"] = power_.percent;
   if (power_.health == CellHealth::Ok || power_.health == CellHealth::Bad) {
@@ -240,7 +250,7 @@ void sendState(uint32_t now) {
     a["startMa"] = r.startMa;
     a["peakMa"] = r.peakMa;
     a["meanMa"] = r.meanMa;
-    a["source"] = r.onUsb ? "usb" : "battery";
+    a["limit_mv"] = r.limitMv;
   }
   a["riseMa"] = ac.riseMa;
   a["endMa"] = ac.endMa;
@@ -755,8 +765,8 @@ void showLights(uint32_t now) {
   i.target = track.target();
   i.fault = lastFault.length() > 0;
 #ifdef MC_BOARD_V1
-  i.fault = i.fault || power_.efuseFault || power_.charge == ChargeState::Fault || power_.health == CellHealth::Bad ||
-            power_.unbalanced || power_.chargeReason == ChargeReason::CellLow;
+  i.fault = i.fault || power_.mismatch || power_.charge == ChargeState::Fault || power_.health == CellHealth::Bad ||
+            power_.unbalanced || power_.chargeReason == ChargeReason::CellLow || power_.chargeReason == ChargeReason::Replug;
   i.batteryLow = !power_.onUsb && power_.level >= BatteryLevel::Low;
 #endif
   lightsShow(lightsFor(i));
@@ -781,6 +791,14 @@ void setup() {
   link_.begin(settings, onCommand);
   pairing.begin(settings, link_);
 #ifdef MC_BOARD_V1
+  if (settings.fragileMove) {
+    // Le dernier mouvement, sans accus, a éteint la carte. La position est déjà « inconnue ».
+    // L'auto-réglage ne repart pas tout seul : il recommencerait la même chose sans fin.
+    Serial.println("[power] supply lost during the last move");
+    settings.saveFragileMove(false);
+    lastFault = actuatorFaultName(ActuatorFault::SupplyLost);
+    supplyLost = tuneTried = true;
+  }
   mover.watchLoop();
 #endif
 }
@@ -837,8 +855,12 @@ void loop() {
   // Au départ d'un mouvement, la position retenue devient « inconnue » : si le
   // courant est coupé en route, le module ne croira pas être resté en place. Le
   // vérin n'est lancé qu'au tour suivant, une fois cela écrit.
-  if (track.takeMoveStarted()) settings.savePosition(0);
-
+  if (track.takeMoveStarted()) {
+    settings.savePosition(0);
+#ifdef MC_BOARD_V1
+    if (!mover.status().usableBattery) settings.saveFragileMove(true);
+#endif
+  }
   bool ok;
   if (track.takeMoveFinished(ok)) {
     settings.savePosition((uint8_t)track.position());
@@ -847,6 +869,7 @@ void loop() {
     sendAck(pendingId, ok ? "done" : "failed", ok ? nullptr : stopAbort ? "stopped" : "actuator", fault);
     if (!stopAbort) lastFault = fault;
 #ifdef MC_BOARD_V1
+    settings.saveFragileMove(false);
     sendMoveReport(ok);
     tuner.moved(ok, mover.faultCode(), mover.report(), now);
     if (*fault) sendPowerEvent("actuator_fault", "fault", fault);
@@ -874,6 +897,12 @@ void loop() {
     stateDirty = true;
     configDirty = true;
   }
+#ifdef MC_BOARD_V1
+  if (supplyLost && link_.online()) {
+    sendPowerEvent("supply_lost");
+    supplyLost = false;
+  }
+#endif
   if (pendingOutcome && link_.online()) {
     sendStatus();  // la version annoncée n'est plus « à l'essai »
     sendEvent(pendingOutcome);

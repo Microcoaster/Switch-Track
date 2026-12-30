@@ -1,6 +1,7 @@
 // Brochage du KIT DE DÉVELOPPEMENT : un ESP32 nu, sans vérin ni accus.
 // Le mouvement y est simulé. Ce programme n'a rien à faire sur une carte v1.0 ; mis
-// là par erreur, il ne touche à aucune broche du vérin (vérifié dans board.h).
+// là par erreur, il ne touche ni au vérin, ni à la charge, ni aux mesures (vérifié
+// dans board.h).
 #pragma once
 #define MC_BOARD_NAME "devkit"
 
@@ -14,10 +15,8 @@ constexpr int SENSOR_1 = 14;     // relié à la masse = le détecteur voit un t
 constexpr int SENSOR_2 = 5;
 constexpr bool INPUT_PULLUPS = true;   // rien sur le kit : l'ESP32 tire lui-même ses entrées à 1
 
+// Sur le kit, une LED par broche, allumée à 1.
 constexpr int LED_LINK = 2;      // LED bleue du kit
-constexpr int LED_TRAIN = -1;
-constexpr int LED_ERR = -1;
-constexpr int LED_LEFT = 13;     // facultatifs ; les mêmes broches que sur la carte v1.0
-constexpr int LED_RIGHT = 33;
-constexpr bool LED_ON_LEVEL = true;    // allumées à 1
+constexpr int LED_LEFT = 13;     // facultatives ; sur la carte v1.0, ces broches portent aussi des LED
+constexpr int LED_RIGHT = 15;
 }  // namespace Board

@@ -117,6 +117,10 @@ struct Settings {
   ActuatorConfig actuator;
   TuneState tuned = TuneState::None;   // d'où viennent ces réglages
   TuneResult tuneResult;               // ce que l'auto-réglage a mesuré
+  // Mouvement en cours sans accus pour le soutenir. En flash, car la mémoire RTC
+  // s'efface quand le 3,3 V tombe. Retrouvée au démarrage, elle dit que la carte s'est
+  // éteinte en route. Écrite seulement dans ce cas, pour ménager la flash.
+  bool fragileMove = false;
   void loadPower() {
     Preferences p;
     p.begin("mc", true);
@@ -138,8 +142,17 @@ struct Settings {
     r.peakMa = p.getUShort("tpeak", 0);
     r.meanMa = p.getUShort("tmean", 0);
     r.runMs = p.getUShort("trun", 0);
-    r.onUsb = p.getBool("tusb", false);
+    // Absente : réglage fait par un programme qui ne connaissait pas la tension du vérin. À refaire.
+    r.limitMv = p.getUShort("tlim", 0);
+    fragileMove = p.getBool("mfrag", false);
     p.end();
+    if (t == (uint8_t)TuneState::Done && !r.limitMv) {
+      ActuatorConfig safe;
+      safe.invert = a.invert;
+      a = safe;
+      t = (uint8_t)TuneState::None;
+      r = TuneResult();
+    }
     if (c.valid()) calibration = c;   // abîmé : pas étalonné, donc pas de charge
     if (a.valid() && t <= (uint8_t)TuneState::Manual) {   // abîmés : valeurs sûres, et l'auto-réglage se refera
       actuator = a;
@@ -155,6 +168,9 @@ struct Settings {
     p.putUShort("kcell", c.cell);
     p.putBool("kdone", c.done);
     p.end();
+  }
+  void saveFragileMove(bool on) {
+    if (on != fragileMove) putBool("mfrag", fragileMove = on);
   }
   void saveActuator(const ActuatorConfig &a) {
     actuator = a;
@@ -179,7 +195,14 @@ struct Settings {
     p.putUShort("tpeak", r.peakMa);
     p.putUShort("tmean", r.meanMa);
     p.putUShort("trun", r.runMs);
-    p.putBool("tusb", r.onUsb);
+    p.putUShort("tlim", r.limitMv);
+    p.end();
+  }
+
+  void putBool(const char *key, bool v) {
+    Preferences p;
+    p.begin("mc", false);
+    p.putBool(key, v);
     p.end();
   }
 

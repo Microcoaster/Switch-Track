@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "projectId": "33da28b4a3bc9e63ae3873edc342e6d2a41cb94dc4039ec07f1afd23e5cc2918",
+  "projectId": "f573d7ea072308a8c2624c9becee42b5c46f3e325cdabeb5e4b44659dba44840",
   "components": {
     "gge24": {
       "props": {
@@ -103,7 +103,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "VBUS_BATT",
+          "net": "MAIN_BUS",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -157,61 +157,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "VBUS_BATT",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge30": {
-      "props": {
-        "Footprint": "5d2f5b0030074ff1b19ed504cf679557",
-        "Designator": "C16",
-        "LCSC Part Name": "100nF ±10% 50V",
-        "Supplier Part": "C14663",
-        "Manufacturer": "YAGEO(国巨)",
-        "Manufacturer Part": "CC0603KRX7R9BB104",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "624118aa3cc7497086c383c2d72e0852",
-        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
-        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
-        "Value": "100nF",
-        "Tolerance": "±10%",
-        "Voltage Rating": "50V",
-        "Temperature Coefficient": "X7R",
-        "Name": "100nF",
-        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
-        "Unique ID": "gge30",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1e8165",
-        "DeviceName": "CC0603KRX7R9BB104",
-        "FootprintName": "C0603",
-        "Device": "802ee4d696dd4d59be2b7f51621c350a",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
           "net": "MAIN_BUS",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -725,126 +671,6 @@
       },
       "altLibs": {}
     },
-    "gge23": {
-      "props": {
-        "Footprint": "71e8335c2e6d401daaa089c3fc99aae7",
-        "Designator": "U3",
-        "LCSC Part Name": "TPS2121RUXR",
-        "Supplier Part": "C485916",
-        "Manufacturer": "TI(德州仪器)",
-        "Manufacturer Part": "TPS2121RUXR",
-        "Supplier Footprint": "VQFN-HR-12(2x2.5)",
-        "JLCPCB Part Class": "Extended Part",
-        "Datasheet": "https://www.ti.com/cn/lit/gpn/tps2121",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "04037ff374214760b461edad83f206ce",
-        "3D Model Title": "VQFN-HR-12_L2.5-W2.0-H1.0-P0.50-BL",
-        "3D Model Transform": "78.74,98.425,0,90,0,0,-0.004,0.002,0",
-        "Name": "TPS2121RUXR",
-        "Description": "",
-        "Unique ID": "gge23",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1e6298",
-        "DeviceName": "TPS2121RUXR",
-        "FootprintName": "VQFN-HR-12_L2.5-W2.0-P0.50-BL",
-        "Device": "6d6345a5d49f41e5b57b9e880a81e19a",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "MAIN_BUS",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "VBUS_BATT",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "3": {
-          "name": "",
-          "number": "3",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "4": {
-          "name": "",
-          "number": "4",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "5": {
-          "name": "",
-          "number": "5",
-          "net": "MUX_OV1",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "6": {
-          "name": "",
-          "number": "6",
-          "net": "MUX_PR1",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "7": {
-          "name": "",
-          "number": "7",
-          "net": "VBUS_C",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "8": {
-          "name": "",
-          "number": "8",
-          "net": "MAIN_BUS",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "9": {
-          "name": "",
-          "number": "9",
-          "net": "MUX_ST",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "10": {
-          "name": "",
-          "number": "10",
-          "net": "$1N7787",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "11": {
-          "name": "",
-          "number": "11",
-          "net": "$1N7886",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "12": {
-          "name": "",
-          "number": "12",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
     "gge71": {
       "props": {
         "Footprint": "e09cae0a196247fd981b1f8f4844cd4d",
@@ -1239,60 +1065,6 @@
           "name": "",
           "number": "1",
           "net": "VBUS_C",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge131": {
-      "props": {
-        "Footprint": "fadde168335e1bf5",
-        "Designator": "C15",
-        "LCSC Part Name": "100nF ±10% 50V",
-        "Supplier Part": "C14663",
-        "Manufacturer": "YAGEO(国巨)",
-        "Manufacturer Part": "CC0603KRX7R9BB104",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "624118aa3cc7497086c383c2d72e0852|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
-        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
-        "Value": "100nF",
-        "Tolerance": "±10%",
-        "Voltage Rating": "50V",
-        "Temperature Coefficient": "X7R",
-        "Name": "100nF",
-        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
-        "Unique ID": "gge131",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64534",
-        "DeviceName": "CC0603KRX7R9BB104",
-        "FootprintName": "C0603",
-        "Device": "12cb5bfcccd56997",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "$1N7886",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -3843,70 +3615,6 @@
       },
       "altLibs": {}
     },
-    "gge127": {
-      "props": {
-        "Footprint": "29cb360d72359f5f",
-        "Designator": "LED6",
-        "LCSC Part Name": "0603 红灯 高亮",
-        "Supplier Part": "C2286",
-        "Manufacturer": "KENTO",
-        "Manufacturer Part": "KT-0603R",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/KT-0603R/2659.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "19cc79473bbc420a8203ad67d1a57d42|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "LED0603_L1.6-W0.8-H0.6",
-        "3D Model Transform": "63.7794,31.496,0,0,0,0,0,0,0",
-        "Lamp Holder Type": "1.6mm x 0.8mm square LED",
-        "Illumination Color": "Red",
-        "Voltage - Forward(Vf)": "1.8V~2.4V",
-        "Power(Watts)": "40mW",
-        "Forward Current": "20mA",
-        "Wavelength - Dominant": "615nm~630nm",
-        "Peak Wavelength": "645nm",
-        "Diode Configuration": "Discrete Diode",
-        "Lens Color": "Water Clear",
-        "Color Temperature": "-",
-        "Luminous Intensity": "300mcd",
-        "Viewing Angle": "120°",
-        "Mounting Style": "-",
-        "Operating Temperature": "-40℃~+85℃",
-        "Name": "KT-0603R",
-        "Description": "Lamp Holder Type:1.6mm x 0.8mm square LED Illumination Color:Red Voltage - Forward(Vf):1.8V~2.4V Voltage - Forward(Vf):1.8V~2.4V Power(Watts):40mW Forward Current:20mA Wavelength - Dominant:615nm~630nm Wavelength - Dominant:615nm~630nm Peak Wavelength:645",
-        "Unique ID": "gge127",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64530",
-        "DeviceName": "KT-0603R",
-        "FootprintName": "LED-SMD_L1.6-W0.8-R-RD",
-        "Device": "f6a426d88c5e0caa",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "$1N64220",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "IO15",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
     "gge184": {
       "props": {
         "Footprint": "eb7687b3359f4832",
@@ -3964,7 +3672,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "LED_A",
+          "net": "LED_DIR",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -4028,71 +3736,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "LED_B",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge233": {
-      "props": {
-        "Footprint": "29cb360d72359f5f",
-        "Designator": "LED9",
-        "LCSC Part Name": "0603 红灯 高亮",
-        "Supplier Part": "C2286",
-        "Manufacturer": "KENTO",
-        "Manufacturer Part": "KT-0603R",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/KT-0603R/2659.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "19cc79473bbc420a8203ad67d1a57d42|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "LED0603_L1.6-W0.8-H0.6",
-        "3D Model Transform": "63.7794,31.496,0,0,0,0,0,0,0",
-        "Lamp Holder Type": "1.6mm x 0.8mm square LED",
-        "Illumination Color": "Red",
-        "Voltage - Forward(Vf)": "1.8V~2.4V",
-        "Power(Watts)": "40mW",
-        "Forward Current": "20mA",
-        "Wavelength - Dominant": "615nm~630nm",
-        "Peak Wavelength": "645nm",
-        "Diode Configuration": "Discrete Diode",
-        "Lens Color": "Water Clear",
-        "Color Temperature": "-",
-        "Luminous Intensity": "300mcd",
-        "Viewing Angle": "120°",
-        "Mounting Style": "-",
-        "Operating Temperature": "-40℃~+85℃",
-        "Name": "KT-0603R",
-        "Description": "Lamp Holder Type:1.6mm x 0.8mm square LED Illumination Color:Red Voltage - Forward(Vf):1.8V~2.4V Voltage - Forward(Vf):1.8V~2.4V Power(Watts):40mW Forward Current:20mA Wavelength - Dominant:615nm~630nm Wavelength - Dominant:615nm~630nm Peak Wavelength:645",
-        "Unique ID": "gge233",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$3I33",
-        "DeviceName": "KT-0603R",
-        "FootprintName": "LED-SMD_L1.6-W0.8-R-RD",
-        "Device": "f6a426d88c5e0caa",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "CHG_LED",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "CHG_STAT",
+          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -4668,7 +4312,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "GND",
+          "net": "EN_LO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -4790,63 +4434,6 @@
           "name": "",
           "number": "2",
           "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge130": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "R36",
-        "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
-        "Supplier Part": "C25804",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0603WAF1002T5E",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "10kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "100mW",
-        "Voltage-Supply(Max)": "75V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "10kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:10kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge130",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64533",
-        "DeviceName": "0603WAF1002T5E",
-        "FootprintName": "R0603",
-        "Device": "23c254fd83d3a254",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "MUX_PR1",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -5075,291 +4662,6 @@
           "name": "",
           "number": "2",
           "net": "I_SENSE",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge163": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "R55",
-        "LCSC Part Name": "厚膜电阻 47kΩ ±1%",
-        "Supplier Part": "C25819",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0603WAF4702T5E",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF4702T5E/26562.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "47kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "100mW",
-        "Voltage-Supply(Max)": "75V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "47kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:47kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge163",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64567",
-        "DeviceName": "0603WAF4702T5E",
-        "FootprintName": "R0603",
-        "Device": "4dc047dee73d870a",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "VBUS_C",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "MUX_OV1",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge164": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "R56",
-        "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
-        "Supplier Part": "C25804",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0603WAF1002T5E",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "10kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "100mW",
-        "Voltage-Supply(Max)": "75V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "10kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:10kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge164",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64568",
-        "DeviceName": "0603WAF1002T5E",
-        "FootprintName": "R0603",
-        "Device": "23c254fd83d3a254",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "MUX_OV1",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge165": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "R57",
-        "LCSC Part Name": "厚膜电阻 470kΩ ±1%",
-        "Supplier Part": "C23178",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0603WAF4703T5E",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF4703T5E/23905.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "470kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "100mW",
-        "Voltage-Supply(Max)": "75V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "470kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:470kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge165",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64569",
-        "DeviceName": "0603WAF4703T5E",
-        "FootprintName": "R0603",
-        "Device": "5b59bde74e967913",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "MUX_PR1",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "MUX_ST",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge166": {
-      "props": {
-        "Footprint": "7bc31051f46d8afd",
-        "Designator": "R58",
-        "LCSC Part Name": "厚膜电阻 10kΩ ±1%",
-        "Supplier Part": "C25744",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0402WGF1002TCE",
-        "Supplier Footprint": "0402",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF1002TCE/26487.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
-        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "10kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "62.5mW",
-        "Voltage-Supply(Max)": "50V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "10kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:10kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge166",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64570",
-        "DeviceName": "0402WGF1002TCE",
-        "FootprintName": "R0402",
-        "Device": "9d35e09cbfa5ddcf",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "MUX_ST",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "3.3V",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge167": {
-      "props": {
-        "Footprint": "7bc31051f46d8afd",
-        "Designator": "R59",
-        "LCSC Part Name": "厚膜电阻 10kΩ ±1%",
-        "Supplier Part": "C25744",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0402WGF1002TCE",
-        "Supplier Footprint": "0402",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF1002TCE/26487.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
-        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "10kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "62.5mW",
-        "Voltage-Supply(Max)": "50V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "10kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:10kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge167",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64571",
-        "DeviceName": "0402WGF1002TCE",
-        "FootprintName": "R0402",
-        "Device": "9d35e09cbfa5ddcf",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "EFUSE_FLT",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "3.3V",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -5707,28 +5009,28 @@
         "3": {
           "name": "",
           "number": "3",
-          "net": "BATT_BUS",
+          "net": "EFUSE_IN",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "4": {
           "name": "",
           "number": "4",
-          "net": "BATT_BUS",
+          "net": "EFUSE_IN",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "5": {
           "name": "",
           "number": "5",
-          "net": "VBUS_BATT",
+          "net": "MAIN_BUS",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "6": {
           "name": "",
           "number": "6",
-          "net": "EFUSE_FLT",
+          "net": "",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -5813,60 +5115,6 @@
       },
       "altLibs": {}
     },
-    "gge115": {
-      "props": {
-        "Footprint": "fadde168335e1bf5",
-        "Designator": "C40",
-        "LCSC Part Name": "10nF ±10% 50V",
-        "Supplier Part": "C57112",
-        "Manufacturer": "FH(风华)",
-        "Manufacturer Part": "0603B103K500NT",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603B103K500NT/58143.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "624118aa3cc7497086c383c2d72e0852|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
-        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
-        "Value": "10nF",
-        "Tolerance": "±10%",
-        "Voltage Rating": "50V",
-        "Temperature Coefficient": "X7R",
-        "Name": "10nF",
-        "Description": "Capacitance:10nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
-        "Unique ID": "gge115",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64513",
-        "DeviceName": "0603B103K500NT",
-        "FootprintName": "C0603",
-        "Device": "1a6eaf12f5f6c840",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "$1N15879",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
     "gge116": {
       "props": {
         "Footprint": "fadde168335e1bf5",
@@ -5907,7 +5155,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "BATT_BUS",
+          "net": "EFUSE_IN",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -6021,7 +5269,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "BATT_BUS",
+          "net": "EFUSE_IN",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -6086,63 +5334,6 @@
           "name": "",
           "number": "2",
           "net": "3.3V",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge210": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "R86",
-        "LCSC Part Name": "厚膜电阻 27kΩ ±1%",
-        "Supplier Part": "C22967",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0603WAF2702T5E",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF2702T5E/23694.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "27kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "100mW",
-        "Voltage-Supply(Max)": "75V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "27kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:27kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge210",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64605",
-        "DeviceName": "0603WAF2702T5E",
-        "FootprintName": "R0603",
-        "Device": "d65cf96df4a8c612",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "MUX_PR1",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "VBUS_C",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -6311,63 +5502,6 @@
           "name": "",
           "number": "2",
           "net": "$1N62910",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge224": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "R101",
-        "LCSC Part Name": "1.2kΩ ±1% 100mW 厚膜电阻",
-        "Supplier Part": "C22765",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0603WAF1201T5E",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1201T5E/23492.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "1.2kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "100mW",
-        "Voltage-Supply(Max)": "75V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "1.2kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:1.2kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge224",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$3I24",
-        "DeviceName": "0603WAF1201T5E",
-        "FootprintName": "R0603",
-        "Device": "2229cc17bf4a8a4f",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "CHG_ILIM",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -6944,71 +6078,6 @@
       },
       "altLibs": {}
     },
-    "gge228": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "RT101",
-        "LCSC Part Name": "10kΩ 3435K 片式NTC热敏电阻器",
-        "Supplier Part": "C525660",
-        "Manufacturer": "Sunlord(顺络)",
-        "Manufacturer Part": "SDNT1608X103F3435FTF",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Extended Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/SDNT1608X103F3435FTF/543787.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Resistance @ 25℃": "10kΩ",
-        "B Constant (25℃/50℃)": "3435K",
-        "Resistance Tolerance": "±1%",
-        "B Constant (25℃/75℃)": "-",
-        "B Constant (25℃/85℃)": "-",
-        "B Constant (25℃/100℃)": "-",
-        "Power(Watts)": "100mW",
-        "B Constant Tolerance": "±1%",
-        "Steady State Current (Max)": "310uA",
-        "Operating Temperature": "-55℃~+125℃",
-        "Dissipation Factor": "1mW/℃",
-        "Thermal Time Constant": "5s",
-        "Length": "1.6mm",
-        "Width": "0.8mm",
-        "Height": "0.8mm",
-        "Name": "SDNT1608X103F3435FTF",
-        "Description": "Resistance @ 25℃:10kΩ B Constant (25℃/50℃):3435K Resistance Tolerance:±1% Resistance Tolerance:±1% B Constant (25℃/75℃):- B Constant (25℃/85℃):- B Constant (25℃/100℃):- Power(Watts):100mW B Constant Tolerance:±1% Steady State Current (Max):310uA Operating",
-        "Unique ID": "gge228",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$3I28",
-        "DeviceName": "SDNT1608X103F3435FTF",
-        "FootprintName": "R0603",
-        "Device": "9b330a58f2e4b422",
-        "PCB Layer": "BottomLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "CHG_TS",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
     "gge133": {
       "props": {
         "Footprint": "49f4105b843459ea",
@@ -7418,14 +6487,14 @@
         "6": {
           "name": "",
           "number": "6",
-          "net": "N_FAULT",
+          "net": "BUS_SENSE",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "7": {
           "name": "",
           "number": "7",
-          "net": "MUX_ST",
+          "net": "USB_SENSE",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7439,7 +6508,7 @@
         "9": {
           "name": "",
           "number": "9",
-          "net": "LED_B",
+          "net": "CC_SENSE",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7474,7 +6543,7 @@
         "14": {
           "name": "",
           "number": "14",
-          "net": "",
+          "net": "LED_WIFI",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7488,7 +6557,7 @@
         "16": {
           "name": "",
           "number": "16",
-          "net": "LED_A",
+          "net": "LED_DIR",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7537,7 +6606,7 @@
         "23": {
           "name": "",
           "number": "23",
-          "net": "IO15",
+          "net": "LED_STAT",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7565,7 +6634,7 @@
         "27": {
           "name": "",
           "number": "27",
-          "net": "EFUSE_FLT",
+          "net": "N_FAULT",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7628,14 +6697,14 @@
         "36": {
           "name": "",
           "number": "36",
-          "net": "IO22",
+          "net": "",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "37": {
           "name": "",
           "number": "37",
-          "net": "IO23",
+          "net": "",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -8076,7 +7145,7 @@
         "7": {
           "name": "",
           "number": "7",
-          "net": "CHG_TS",
+          "net": "CHG_TS_PIN",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -9074,7 +8143,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "VBUS_BATT",
+          "net": "MAIN_BUS",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -9399,60 +8468,6 @@
           "name": "",
           "number": "2",
           "net": "MAIN_BUS",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge278": {
-      "props": {
-        "Name": "1uF",
-        "Designator": "C130",
-        "Footprint": "8e909767e93c36ac",
-        "LCSC Part Name": "1uF ±10% 25V",
-        "Supplier Part": "C52923",
-        "Manufacturer": "SAMSUNG(三星)",
-        "Manufacturer Part": "CL05A105KA5NQNC",
-        "Supplier Footprint": "0402",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/CL05A105KA5NQNC/53938.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
-        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
-        "Value": "1uF",
-        "Tolerance": "±10%",
-        "Voltage Rating": "25V",
-        "Temperature Coefficient": "X5R",
-        "Description": "Capacitance:1uF Tolerance:±10% Tolerance:±10% Voltage Rating:25V Temperature Coefficient:X5R",
-        "Unique ID": "gge278",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$3I72",
-        "DeviceName": "CL05A105KA5NQNC",
-        "FootprintName": "C0402",
-        "Device": "3de6e96373e74d8c",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Name",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "VBUS_C",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -10239,63 +9254,6 @@
       },
       "altLibs": {}
     },
-    "gge294": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "R87",
-        "LCSC Part Name": "厚膜电阻 51kΩ ±1%",
-        "Supplier Part": "C23196",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0603WAF5102T5E",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF5102T5E/23923.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "51kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "100mW",
-        "Voltage-Supply(Max)": "75V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "51kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:51kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge294",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64627",
-        "DeviceName": "0603WAF5102T5E",
-        "FootprintName": "R0603",
-        "Device": "fab5d31fbd9a3e5a",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "$1N7787",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
     "gge307": {
       "props": {
         "Footprint": "eb7687b3359f4832",
@@ -10353,7 +9311,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "IO23",
+          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -10467,7 +9425,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "3.3V",
+          "net": "LED_DIR",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -10969,7 +9927,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "3.3V",
+          "net": "LED_WIFI",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -11026,7 +9984,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "3.3V",
+          "net": "LED_STAT",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -11084,60 +10042,6 @@
           "name": "",
           "number": "2",
           "net": "LEDA_A",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge326": {
-      "props": {
-        "Name": "10nF",
-        "Designator": "C131",
-        "Footprint": "8e909767e93c36ac",
-        "LCSC Part Name": "10nF ±10% 50V",
-        "Supplier Part": "C15195",
-        "Manufacturer": "SAMSUNG(三星)",
-        "Manufacturer Part": "CL05B103KB5NNNC",
-        "Supplier Footprint": "0402",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B103KB5NNNC/15869.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
-        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
-        "Value": "10nF",
-        "Tolerance": "±10%",
-        "Voltage Rating": "50V",
-        "Temperature Coefficient": "X7R",
-        "Description": "Capacitance:10nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
-        "Unique ID": "gge326",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$1I64648",
-        "DeviceName": "CL05B103KB5NNNC",
-        "FootprintName": "C0402",
-        "Device": "30819f6005f250a5",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Name",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "EFUSE_EN",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -11435,120 +10339,6 @@
       },
       "altLibs": {}
     },
-    "gge332": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "R103",
-        "LCSC Part Name": "厚膜电阻 9.1kΩ ±1%",
-        "Supplier Part": "C23260",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0603WAF9101T5E",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF9101T5E/23987.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "9.1kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "100mW",
-        "Voltage-Supply(Max)": "75V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "9.1kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:9.1kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge332",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$3I103",
-        "DeviceName": "0603WAF9101T5E",
-        "FootprintName": "R0603",
-        "Device": "31702c7913125869",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "CHG_REGN",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "CHG_TS",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
-    "gge333": {
-      "props": {
-        "Footprint": "3a6bbfad5930f144",
-        "Designator": "R104",
-        "LCSC Part Name": "厚膜电阻 470kΩ ±1%",
-        "Supplier Part": "C23178",
-        "Manufacturer": "UNI-ROYAL(厚声)",
-        "Manufacturer Part": "0603WAF4703T5E",
-        "Supplier Footprint": "0603",
-        "JLCPCB Part Class": "Basic Part",
-        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF4703T5E/23905.html",
-        "Supplier": "LCSC",
-        "Add into BOM": "yes",
-        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
-        "3D Model Title": "R0603",
-        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
-        "Type": "Thick Film Resistor",
-        "Value": "470kΩ",
-        "Tolerance": "±1%",
-        "Power(Watts)": "100mW",
-        "Voltage-Supply(Max)": "75V",
-        "Temperature Coefficient": "±100ppm/℃",
-        "Operating Temperature": "-55℃~+155℃",
-        "Name": "470kΩ",
-        "Description": "Type:Thick Film Resistor Resistance:470kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
-        "Unique ID": "gge333",
-        "Reuse Block": "",
-        "Group ID": "",
-        "Channel ID": "$3I104",
-        "DeviceName": "0603WAF4703T5E",
-        "FootprintName": "R0603",
-        "Device": "5b59bde74e967913",
-        "PCB Layer": "TopLayer",
-        "Convert to PCB": "yes"
-      },
-      "footprintAttrKeys": [
-        "Footprint",
-        "Designator"
-      ],
-      "pinInfoMap": {
-        "1": {
-          "name": "",
-          "number": "1",
-          "net": "CHG_TS",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        },
-        "2": {
-          "name": "",
-          "number": "2",
-          "net": "GND",
-          "pinClass": "",
-          "pinDifferentialPairClass": ""
-        }
-      },
-      "altLibs": {}
-    },
     "gge334": {
       "props": {
         "Footprint": "7989be402a14499b",
@@ -11668,7 +10458,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "IO22",
+          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -11779,7 +10569,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "CHG_EN",
+          "net": "CHG_EN_G",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -12071,7 +10861,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "CHG_EN",
+          "net": "CHG_EN_G",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -12340,6 +11130,3733 @@
         }
       },
       "altLibs": {}
+    },
+    "gge115": {
+      "props": {
+        "Footprint": "fadde168335e1bf5",
+        "Designator": "C40",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C14663",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "624118aa3cc7497086c383c2d72e0852|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge115",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64666",
+        "DeviceName": "CC0603KRX7R9BB104",
+        "FootprintName": "C0603",
+        "Device": "12cb5bfcccd56997",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "$1N15879",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge326": {
+      "props": {
+        "Name": "1uF",
+        "Designator": "C131",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "1uF ±10% 25V",
+        "Supplier Part": "C52923",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05A105KA5NQNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05A105KA5NQNC/53938.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "1uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "25V",
+        "Temperature Coefficient": "X5R",
+        "Description": "Capacitance:1uF Tolerance:±10% Tolerance:±10% Voltage Rating:25V Temperature Coefficient:X5R",
+        "Unique ID": "gge326",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64667",
+        "DeviceName": "CL05A105KA5NQNC",
+        "FootprintName": "C0402",
+        "Device": "3de6e96373e74d8c",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EFUSE_EN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge366": {
+      "props": {
+        "Name": "100nF",
+        "Designator": "C150",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C307331",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05B104KB54PNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B104KB54PNC/291005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge366",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I4",
+        "DeviceName": "CL05B104KB54PNC",
+        "FootprintName": "C0402",
+        "Device": "c958ce4b2bdd4523",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CC_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge378": {
+      "props": {
+        "Name": "100nF",
+        "Designator": "C151",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C307331",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05B104KB54PNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B104KB54PNC/291005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge378",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I17",
+        "DeviceName": "CL05B104KB54PNC",
+        "FootprintName": "C0402",
+        "Device": "c958ce4b2bdd4523",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3.3V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge393": {
+      "props": {
+        "Footprint": "fadde168335e1bf5",
+        "Designator": "C152",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C14663",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "624118aa3cc7497086c383c2d72e0852|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge393",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I32",
+        "DeviceName": "CC0603KRX7R9BB104",
+        "FootprintName": "C0603",
+        "Device": "12cb5bfcccd56997",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SUP_VDD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CELL_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge395": {
+      "props": {
+        "Footprint": "fadde168335e1bf5",
+        "Designator": "C153",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C14663",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "624118aa3cc7497086c383c2d72e0852|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge395",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I34",
+        "DeviceName": "CC0603KRX7R9BB104",
+        "FootprintName": "C0603",
+        "Device": "12cb5bfcccd56997",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SUP_VC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CELL_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge349": {
+      "props": {
+        "Name": "100nF",
+        "Designator": "C156",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C307331",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05B104KB54PNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B104KB54PNC/291005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge349",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64670",
+        "DeviceName": "CL05B104KB54PNC",
+        "FootprintName": "C0402",
+        "Device": "c958ce4b2bdd4523",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "USB_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge352": {
+      "props": {
+        "Name": "10nF",
+        "Designator": "C157",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "10nF ±10% 50V",
+        "Supplier Part": "C15195",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05B103KB5NNNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B103KB5NNNC/15869.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "10nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Description": "Capacitance:10nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge352",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64673",
+        "DeviceName": "CL05B103KB5NNNC",
+        "FootprintName": "C0402",
+        "Device": "30819f6005f250a5",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "BUS_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge403": {
+      "props": {
+        "Name": "10nF",
+        "Designator": "C158",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "10nF ±10% 50V",
+        "Supplier Part": "C15195",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05B103KB5NNNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B103KB5NNNC/15869.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "10nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Description": "Capacitance:10nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge403",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I42",
+        "DeviceName": "CL05B103KB5NNNC",
+        "FootprintName": "C0402",
+        "Device": "30819f6005f250a5",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SUP_CUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge373": {
+      "props": {
+        "Name": "100nF",
+        "Designator": "C159",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C307331",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05B104KB54PNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B104KB54PNC/291005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge373",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I11",
+        "DeviceName": "CL05B104KB54PNC",
+        "FootprintName": "C0402",
+        "Device": "c958ce4b2bdd4523",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_15",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge376": {
+      "props": {
+        "Name": "100nF",
+        "Designator": "C160",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C307331",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05B104KB54PNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B104KB54PNC/291005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge376",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I15",
+        "DeviceName": "CL05B104KB54PNC",
+        "FootprintName": "C0402",
+        "Device": "c958ce4b2bdd4523",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_30",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge411": {
+      "props": {
+        "Name": "10nF",
+        "Designator": "C161",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "10nF ±10% 50V",
+        "Supplier Part": "C15195",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05B103KB5NNNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B103KB5NNNC/15869.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "10nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Description": "Capacitance:10nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge411",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I150",
+        "DeviceName": "CL05B103KB5NNNC",
+        "FootprintName": "C0402",
+        "Device": "30819f6005f250a5",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_TS_PIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge361": {
+      "props": {
+        "Name": "100nF",
+        "Designator": "C162",
+        "Footprint": "8e909767e93c36ac",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C307331",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL05B104KB54PNC",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL05B104KB54PNC/291005.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "b7d13df3e9464d7a99d0651d1a5b4d57|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Description": "Capacitance:100nF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X7R",
+        "Unique ID": "gge361",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I123",
+        "DeviceName": "CL05B104KB54PNC",
+        "FootprintName": "C0402",
+        "Device": "c958ce4b2bdd4523",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_SYS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge362": {
+      "props": {
+        "Footprint": "fadde168335e1bf5",
+        "Designator": "C163",
+        "LCSC Part Name": "1uF ±10% 50V",
+        "Supplier Part": "C15849",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL10A105KB8NNNC",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL10A105KB8NNNC/16531.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "624118aa3cc7497086c383c2d72e0852|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "1uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X5R",
+        "Name": "1uF",
+        "Description": "Capacitance:1uF Tolerance:±10% Tolerance:±10% Voltage Rating:50V Temperature Coefficient:X5R",
+        "Unique ID": "gge362",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I124",
+        "DeviceName": "CL10A105KB8NNNC",
+        "FootprintName": "C0603",
+        "Device": "7fa1aac78d6acc03",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_SYS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge406": {
+      "props": {
+        "Name": "BAT54",
+        "Designator": "D8",
+        "Footprint": "e44bd71ae975d10b",
+        "LCSC Part Name": "丝印KL1 电压:30V 电流:200mA",
+        "Supplier Part": "C8590",
+        "Manufacturer": "CJ(江苏长电/长晶)",
+        "Manufacturer Part": "BAT54",
+        "Supplier Footprint": "SOT-23",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/BAT54/9085.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "4eed685bb9f4439b846746bc2193f3c0|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95",
+        "3D Model Transform": "114.173,110.236,0,90,0,0,0,0,0",
+        "Diode Configuration": "1 Independent",
+        "Voltage - Forward(Vf@If)": "1V@100mA",
+        "Voltage - DC Reverse(Vr)": "30V",
+        "Current - Rectified": "200mA",
+        "Reverse Leakage Current (Ir)": "2uA@25V",
+        "Operating Junction Temperature Range": "-",
+        "Non-Repetitive Peak Forward Surge Current": "600mA",
+        "Power Dissipation": "200mW",
+        "Description": "Diode Configuration:1 Independent Voltage - Forward(Vf@If):1V@100mA Voltage - DC Reverse(Vr):30V Current - Rectified:200mA Reverse Leakage Current (Ir):2uA@25V Operating Junction Temperature Range:- Operating Junction Temperature Range:- Non-Repetitive Pe",
+        "Unique ID": "gge406",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I45",
+        "DeviceName": "BAT54_C8590",
+        "FootprintName": "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR",
+        "Device": "73fad94c5ae6c190",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CELL_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "SUP_VDD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge405": {
+      "props": {
+        "Footprint": "970f1915c49cd3ac",
+        "Designator": "D9",
+        "LCSC Part Name": "电压:30V 电流:200mA",
+        "Supplier Part": "C47546",
+        "Manufacturer": "Nexperia(安世)",
+        "Manufacturer Part": "BAT54S,215",
+        "Supplier Footprint": "SOT-23",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/BAT54S%252C215/48551.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "4eed685bb9f4439b846746bc2193f3c0|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95",
+        "3D Model Transform": "114.173,110.236,0,90,0,0,0,0,0",
+        "Diode Configuration": "1 Pair Series Connection",
+        "Voltage - Forward(Vf@If)": "800mV@100mA",
+        "Voltage - DC Reverse(Vr)": "30V",
+        "Current - Rectified": "200mA",
+        "Reverse Leakage Current (Ir)": "2uA@25V",
+        "Non-Repetitive Peak Forward Surge Current": "600mA",
+        "Name": "BAT54S,215",
+        "Description": "Diode Configuration:1 Pair Series Connection Voltage - Forward(Vf@If):800mV@100mA Voltage - DC Reverse(Vr):30V Current - Rectified:200mA Reverse Leakage Current (Ir):2uA@25V Non-Repetitive Peak Forward Surge Current:600mA",
+        "Unique ID": "gge405",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I44",
+        "DeviceName": "BAT54S,215",
+        "FootprintName": "SOT-23-3_L3.0-W1.7-P0.95-LS2.9-BR",
+        "Device": "5f2b9aa1c19085ca",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CELL_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SUP_VDD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "SUP_VC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge404": {
+      "props": {
+        "Footprint": "21f3b2cacb3c16a7",
+        "Designator": "Q10",
+        "LCSC Part Name": "1个N沟道 耐压:60V 电流:115mA",
+        "Supplier Part": "C8545",
+        "Manufacturer": "CJ(江苏长电/长晶)",
+        "Manufacturer Part": "2N7002",
+        "Supplier Footprint": "SOT-23",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/2N7002/9040.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "62a57c6760504a01965db6419a6d07df|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+        "3D Model Transform": "98.425,114.173,0,180,0,0,0.0005,-0.0005,0",
+        "Number": "1 N-channel",
+        "Drain to Source Voltage": "60V",
+        "Current - Continuous Drain(Id)": "115mA",
+        "RDS(on)": "5Ω@10V",
+        "Pd - Power Dissipation": "225mW",
+        "Gate Threshold Voltage (Vgs(th))": "2.5V",
+        "Gate Charge(Qg)": "-",
+        "Input Capacitance(Ciss)": "50pF",
+        "Reverse Transfer Capacitance (Crss@Vds)": "5pF",
+        "Operating Temperature": "-",
+        "Configuration": "-",
+        "Type": "N-Channel",
+        "Output Capacitance(Coss)": "25pF",
+        "Vgs": "±20V",
+        "Name": "2N7002",
+        "Description": "Number:1 N-channel Drain to Source Voltage:60V Current - Continuous Drain(Id):115mA RDS(on):5Ω@10V Pd - Power Dissipation:225mW Gate Threshold Voltage (Vgs(th)):2.5V Gate Charge(Qg):- Input Capacitance(Ciss):50pF Reverse Transfer Capacitance (Crss@Vds):5p",
+        "Unique ID": "gge404",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I43",
+        "DeviceName": "2N7002_C8545",
+        "FootprintName": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+        "Device": "10128e1d64650b2f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SUP_CUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "CHG_EN_G",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge381": {
+      "props": {
+        "Footprint": "21f3b2cacb3c16a7",
+        "Designator": "Q11",
+        "LCSC Part Name": "N沟道 耐压:30V",
+        "Supplier Part": "C20917",
+        "Manufacturer": "AOS",
+        "Manufacturer Part": "AO3400A",
+        "Supplier Footprint": "SOT-23",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/AO3400A/21629.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "62a57c6760504a01965db6419a6d07df|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+        "3D Model Transform": "98.425,114.173,0,180,0,0,0.0005,-0.0005,0",
+        "Number": "1 N-channel",
+        "Drain to Source Voltage": "30V",
+        "Current - Continuous Drain(Id)": "5.7A",
+        "RDS(on)": "48mΩ@2.5V",
+        "Pd - Power Dissipation": "1.4W",
+        "Gate Threshold Voltage (Vgs(th))": "1.45V",
+        "Gate Charge(Qg)": "7nC@10V",
+        "Input Capacitance(Ciss)": "630pF",
+        "Reverse Transfer Capacitance (Crss@Vds)": "50pF",
+        "Operating Temperature": "-55℃~+150℃",
+        "Configuration": "-",
+        "Type": "N-Channel",
+        "Output Capacitance(Coss)": "75pF",
+        "Vgs": "±12V",
+        "Name": "AO3400A",
+        "Description": "Number:1 N-channel Drain to Source Voltage:30V Current - Continuous Drain(Id):5.7A RDS(on):48mΩ@2.5V Pd - Power Dissipation:1.4W Gate Threshold Voltage (Vgs(th)):1.45V Gate Charge(Qg):7nC@10V Input Capacitance(Ciss):630pF Reverse Transfer Capacitance (Crs",
+        "Unique ID": "gge381",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I20",
+        "DeviceName": "AO3400A_C20917",
+        "FootprintName": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+        "Device": "9cb899625efe96fb",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_15",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "ILIM_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge383": {
+      "props": {
+        "Footprint": "21f3b2cacb3c16a7",
+        "Designator": "Q12",
+        "LCSC Part Name": "N沟道 耐压:30V",
+        "Supplier Part": "C20917",
+        "Manufacturer": "AOS",
+        "Manufacturer Part": "AO3400A",
+        "Supplier Footprint": "SOT-23",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/AO3400A/21629.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "62a57c6760504a01965db6419a6d07df|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+        "3D Model Transform": "98.425,114.173,0,180,0,0,0.0005,-0.0005,0",
+        "Number": "1 N-channel",
+        "Drain to Source Voltage": "30V",
+        "Current - Continuous Drain(Id)": "5.7A",
+        "RDS(on)": "48mΩ@2.5V",
+        "Pd - Power Dissipation": "1.4W",
+        "Gate Threshold Voltage (Vgs(th))": "1.45V",
+        "Gate Charge(Qg)": "7nC@10V",
+        "Input Capacitance(Ciss)": "630pF",
+        "Reverse Transfer Capacitance (Crss@Vds)": "50pF",
+        "Operating Temperature": "-55℃~+150℃",
+        "Configuration": "-",
+        "Type": "N-Channel",
+        "Output Capacitance(Coss)": "75pF",
+        "Vgs": "±12V",
+        "Name": "AO3400A",
+        "Description": "Number:1 N-channel Drain to Source Voltage:30V Current - Continuous Drain(Id):5.7A RDS(on):48mΩ@2.5V Pd - Power Dissipation:1.4W Gate Threshold Voltage (Vgs(th)):1.45V Gate Charge(Qg):7nC@10V Input Capacitance(Ciss):630pF Reverse Transfer Capacitance (Crs",
+        "Unique ID": "gge383",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I22",
+        "DeviceName": "AO3400A_C20917",
+        "FootprintName": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+        "Device": "9cb899625efe96fb",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_30",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "ILIM_B",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge400": {
+      "props": {
+        "Footprint": "21f3b2cacb3c16a7",
+        "Designator": "Q13",
+        "LCSC Part Name": "PNP 电流:200mA 电压:40V",
+        "Supplier Part": "C53444",
+        "Manufacturer": "onsemi(安森美)",
+        "Manufacturer Part": "MMBT3906LT1G",
+        "Supplier Footprint": "SOT-23",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/MMBT3906LT1G/54460.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "62a57c6760504a01965db6419a6d07df|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+        "3D Model Transform": "98.425,114.173,0,180,0,0,0.0005,-0.0005,0",
+        "type": "PNP",
+        "Current - Collector(Ic)": "200mA",
+        "Collector - Emitter Voltage VCEO": "40V",
+        "Pd - Power Dissipation": "225mW",
+        "DC Current Gain": "60",
+        "Transition frequency(fT)": "250MHz",
+        "Current - Collector Cutoff": "50nA",
+        "Vce Saturation(VCE(sat))": "250mV",
+        "Operating Temperature": "-55℃~+150℃",
+        "Emitter-Base Voltage(Vebo)": "5V",
+        "Number": "1 PNP",
+        "Configuration": "Standalone",
+        "Name": "MMBT3906LT1G",
+        "Description": "type:PNP Current - Collector(Ic):200mA Collector - Emitter Voltage VCEO:40V Pd - Power Dissipation:225mW DC Current Gain:60 DC Current Gain:60 Transition frequency(fT):250MHz Current - Collector Cutoff:50nA Vce Saturation(VCE(sat)):250mV Operating Tempera",
+        "Unique ID": "gge400",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I39",
+        "DeviceName": "MMBT3906LT1G",
+        "FootprintName": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+        "Device": "fda2cc1c67e60f50",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SUP_B",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "BATT_RAW",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "SUP_CUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge224": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R101",
+        "LCSC Part Name": "厚膜电阻 2.2kΩ ±1%",
+        "Supplier Part": "C4190",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF2201T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF2201T5E/4597.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "2.2kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "2.2kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:2.2kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge224",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I119",
+        "DeviceName": "0603WAF2201T5E_C4190",
+        "FootprintName": "R0603",
+        "Device": "dec3d8d149ddfe82",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_ILIM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge364": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R150",
+        "LCSC Part Name": "厚膜电阻 100kΩ ±1%",
+        "Supplier Part": "C25741",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF1003TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF1003TCE/26484.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "100kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "100kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:100kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge364",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I2",
+        "DeviceName": "0402WGF1003TCE",
+        "FootprintName": "R0402",
+        "Device": "14e5fa9633170e40",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CC1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CC_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge365": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R151",
+        "LCSC Part Name": "厚膜电阻 100kΩ ±1%",
+        "Supplier Part": "C25741",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF1003TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF1003TCE/26484.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "100kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "100kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:100kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge365",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I3",
+        "DeviceName": "0402WGF1003TCE",
+        "FootprintName": "R0402",
+        "Device": "14e5fa9633170e40",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CC2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CC_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge367": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R152",
+        "LCSC Part Name": "厚膜电阻 27kΩ ±1%",
+        "Supplier Part": "C22967",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF2702T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF2702T5E/23694.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "27kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "27kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:27kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge367",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I5",
+        "DeviceName": "0603WAF2702T5E",
+        "FootprintName": "R0603",
+        "Device": "d65cf96df4a8c612",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3.3V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CC_REF_T",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge368": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R153",
+        "LCSC Part Name": "厚膜电阻 10kΩ ±1%",
+        "Supplier Part": "C25744",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF1002TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF1002TCE/26487.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:10kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge368",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I6",
+        "DeviceName": "0402WGF1002TCE",
+        "FootprintName": "R0402",
+        "Device": "9d35e09cbfa5ddcf",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CC_REF_T",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CC_REF_HI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge369": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R154",
+        "LCSC Part Name": "3.9kΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C23018",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF3901T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF3901T5E/23745.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "3.9kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "3.9kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:3.9kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge369",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I7",
+        "DeviceName": "0603WAF3901T5E",
+        "FootprintName": "R0603",
+        "Device": "4a888bf39361b3bb",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CC_REF_HI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CC_REF_LO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge370": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R155",
+        "LCSC Part Name": "厚膜电阻 4.7kΩ ±1%",
+        "Supplier Part": "C23162",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF4701T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF4701T5E/23889.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "4.7kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "4.7kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:4.7kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge370",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I8",
+        "DeviceName": "0603WAF4701T5E",
+        "FootprintName": "R0603",
+        "Device": "ebbec86d36b2e4ca",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CC_REF_LO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge374": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R157",
+        "LCSC Part Name": "厚膜电阻 10MΩ ±1%",
+        "Supplier Part": "C7250",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1005T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1005T5E/7726.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "10MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:10MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge374",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I12",
+        "DeviceName": "0603WAF1005T5E",
+        "FootprintName": "R0603",
+        "Device": "4045363bd91f02d4",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_15",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CC_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge377": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R158",
+        "LCSC Part Name": "厚膜电阻 10MΩ ±1%",
+        "Supplier Part": "C7250",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1005T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1005T5E/7726.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "10MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:10MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge377",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I16",
+        "DeviceName": "0603WAF1005T5E",
+        "FootprintName": "R0603",
+        "Device": "4045363bd91f02d4",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_30",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CC_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge372": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R159",
+        "LCSC Part Name": "厚膜电阻 47kΩ ±1%",
+        "Supplier Part": "C25792",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF4702TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF4702TCE/26535.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "47kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "47kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:47kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge372",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I10",
+        "DeviceName": "0402WGF4702TCE",
+        "FootprintName": "R0402",
+        "Device": "949f8fd2d471dbc5",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_15",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3.3V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge375": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R160",
+        "LCSC Part Name": "厚膜电阻 47kΩ ±1%",
+        "Supplier Part": "C25792",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF4702TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF4702TCE/26535.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "47kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "47kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:47kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge375",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I14",
+        "DeviceName": "0402WGF4702TCE",
+        "FootprintName": "R0402",
+        "Device": "949f8fd2d471dbc5",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_30",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3.3V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge379": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R161",
+        "LCSC Part Name": "厚膜电阻 1kΩ ±1%",
+        "Supplier Part": "C11702",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF1001TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF1001TCE/12256.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge379",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I18",
+        "DeviceName": "0402WGF1001TCE",
+        "FootprintName": "R0402",
+        "Device": "309686392a0002a9",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_ILIM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "ILIM_AX",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge380": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R162",
+        "LCSC Part Name": "330Ω ±1% 62.5mW 厚膜电阻",
+        "Supplier Part": "C25104",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF3300TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF3300TCE/25847.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistors",
+        "Value": "330Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "1/16W",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "330Ω",
+        "Description": "Type:Thick Film Resistors Resistance:330Ω Tolerance:±1% Tolerance:±1% Power(Watts):1/16W Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge380",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I19",
+        "DeviceName": "0402WGF3300TCE",
+        "FootprintName": "R0402",
+        "Device": "3930d1a9b94a4d39",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_AX",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "ILIM_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge382": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R163",
+        "LCSC Part Name": "厚膜电阻 1kΩ ±1%",
+        "Supplier Part": "C11702",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF1001TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF1001TCE/12256.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge382",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I21",
+        "DeviceName": "0402WGF1001TCE",
+        "FootprintName": "R0402",
+        "Device": "309686392a0002a9",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_ILIM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "ILIM_B",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge392": {
+      "props": {
+        "Footprint": "d5db0a047600e27e",
+        "Designator": "R164",
+        "LCSC Part Name": "厚膜电阻 470Ω ±1%",
+        "Supplier Part": "C4502",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "1206W4F4700T5E",
+        "Supplier Footprint": "1206",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/1206W4F4700T5E/4909.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "04f48aacb8114155959811d2338bbb06|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R1206_L3.2-W1.6-H0.6",
+        "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "470Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "250mW",
+        "Voltage-Supply(Max)": "200V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "470Ω",
+        "Description": "Type:Thick Film Resistor Resistance:470Ω Tolerance:±1% Tolerance:±1% Power(Watts):250mW Voltage-Supply(Max):200V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge392",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I31",
+        "DeviceName": "1206W4F4700T5E",
+        "FootprintName": "R1206",
+        "Device": "d3191d1bc5cc200f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "BATT_RAW",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SUP_VDD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge394": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R165",
+        "LCSC Part Name": "厚膜电阻 470Ω ±1%",
+        "Supplier Part": "C23179",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF4700T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF4700T5E/23906.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "470Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "470Ω",
+        "Description": "Type:Thick Film Resistor Resistance:470Ω Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge394",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I33",
+        "DeviceName": "0603WAF4700T5E",
+        "FootprintName": "R0603",
+        "Device": "f98926af878b8360",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "BATT_MID",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SUP_VC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge398": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R166",
+        "LCSC Part Name": "厚膜电阻 10MΩ ±1%",
+        "Supplier Part": "C7250",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1005T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1005T5E/7726.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "10MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:10MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge398",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I37",
+        "DeviceName": "0603WAF1005T5E",
+        "FootprintName": "R0603",
+        "Device": "4045363bd91f02d4",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_SUP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CELL_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge397": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R167",
+        "LCSC Part Name": "厚膜电阻 2kΩ ±1%",
+        "Supplier Part": "C22975",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF2001T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF2001T5E/23702.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "2kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "2kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:2kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge397",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I36",
+        "DeviceName": "0603WAF2001T5E",
+        "FootprintName": "R0603",
+        "Device": "5234ffbc23b7f653",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SUP_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CELL_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge412": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R172",
+        "LCSC Part Name": "1kΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C21190",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1001T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1001T5E/21904.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge412",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I51",
+        "DeviceName": "0603WAF1001T5E",
+        "FootprintName": "R0603",
+        "Device": "e7a9f99792348e50",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "BATT_RAW",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "TP_B+",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge413": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R173",
+        "LCSC Part Name": "1kΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C21190",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1001T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1001T5E/21904.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge413",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I52",
+        "DeviceName": "0603WAF1001T5E",
+        "FootprintName": "R0603",
+        "Device": "e7a9f99792348e50",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "BATT_MID",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "TP_MID",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge414": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R174",
+        "LCSC Part Name": "1kΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C21190",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1001T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1001T5E/21904.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge414",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I53",
+        "DeviceName": "0603WAF1001T5E",
+        "FootprintName": "R0603",
+        "Device": "e7a9f99792348e50",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CELL_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "TP_B-",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge353": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R175",
+        "LCSC Part Name": "厚膜电阻 22kΩ ±1%",
+        "Supplier Part": "C25768",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF2202TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF2202TCE/26511.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "22kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "22kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:22kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge353",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64674",
+        "DeviceName": "0402WGF2202TCE",
+        "FootprintName": "R0402",
+        "Device": "7efa8ba9db0e5b4d",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EN_LO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge354": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R176",
+        "LCSC Part Name": "1MΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C22935",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1004T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1004T5E/23662.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge354",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64675",
+        "DeviceName": "0603WAF1004T5E",
+        "FootprintName": "R0603",
+        "Device": "f09f8c8fcb35ef00",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "VBUS_C",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "EN_A1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge355": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R177",
+        "LCSC Part Name": "1MΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C22935",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1004T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1004T5E/23662.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge355",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64676",
+        "DeviceName": "0603WAF1004T5E",
+        "FootprintName": "R0603",
+        "Device": "f09f8c8fcb35ef00",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EN_A1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "EN_A2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge356": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R178",
+        "LCSC Part Name": "1MΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C22935",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1004T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1004T5E/23662.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge356",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64677",
+        "DeviceName": "0603WAF1004T5E",
+        "FootprintName": "R0603",
+        "Device": "f09f8c8fcb35ef00",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EN_A2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "EFUSE_EN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge347": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R179",
+        "LCSC Part Name": "厚膜电阻 100kΩ ±1%",
+        "Supplier Part": "C25741",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF1003TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF1003TCE/26484.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "100kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "100kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:100kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge347",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64668",
+        "DeviceName": "0402WGF1003TCE",
+        "FootprintName": "R0402",
+        "Device": "14e5fa9633170e40",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "VBUS_C",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "USB_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge348": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R180",
+        "LCSC Part Name": "150kΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C22807",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1503T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1503T5E/23534.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistors",
+        "Value": "150kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "0.1W",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "150kΩ",
+        "Description": "Type:Thick Film Resistors Resistance:150kΩ Tolerance:±1% Tolerance:±1% Power(Watts):0.1W Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge348",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64669",
+        "DeviceName": "0603WAF1503T5E",
+        "FootprintName": "R0603",
+        "Device": "61c911b348992399",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "USB_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge350": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R181",
+        "LCSC Part Name": "1MΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C22935",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1004T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1004T5E/23662.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge350",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64671",
+        "DeviceName": "0603WAF1004T5E",
+        "FootprintName": "R0603",
+        "Device": "f09f8c8fcb35ef00",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "MAIN_BUS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "BUS_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge351": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R182",
+        "LCSC Part Name": "220kΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C22961",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF2203T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF2203T5E/23688.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "220kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "220kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:220kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge351",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64672",
+        "DeviceName": "0603WAF2203T5E",
+        "FootprintName": "R0603",
+        "Device": "8c7d754be6b3f2bf",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "BUS_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge410": {
+      "props": {
+        "Footprint": "7bc31051f46d8afd",
+        "Designator": "R185",
+        "LCSC Part Name": "厚膜电阻 10kΩ ±1%",
+        "Supplier Part": "C25744",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0402WGF1002TCE",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402WGF1002TCE/26487.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "efdecb7dae4442949d28eecaf748420f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0402_L1.0-W0.5-H0.4",
+        "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "62.5mW",
+        "Voltage-Supply(Max)": "50V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:10kΩ Tolerance:±1% Tolerance:±1% Power(Watts):62.5mW Voltage-Supply(Max):50V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge410",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I149",
+        "DeviceName": "0402WGF1002TCE",
+        "FootprintName": "R0402",
+        "Device": "9d35e09cbfa5ddcf",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_TS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CHG_TS_PIN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge399": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R187",
+        "LCSC Part Name": "1MΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C22935",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1004T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1004T5E/23662.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge399",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I38",
+        "DeviceName": "0603WAF1004T5E",
+        "FootprintName": "R0603",
+        "Device": "f09f8c8fcb35ef00",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_SUP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SUP_B",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge401": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R188",
+        "LCSC Part Name": "1MΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C22935",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1004T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1004T5E/23662.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge401",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I40",
+        "DeviceName": "0603WAF1004T5E",
+        "FootprintName": "R0603",
+        "Device": "f09f8c8fcb35ef00",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SUP_B",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "BATT_RAW",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge402": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R189",
+        "LCSC Part Name": "1MΩ ±1% 100mW 厚膜电阻",
+        "Supplier Part": "C22935",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1004T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1004T5E/23662.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "1MΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "1MΩ",
+        "Description": "Type:Thick Film Resistor Resistance:1MΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge402",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I41",
+        "DeviceName": "0603WAF1004T5E",
+        "FootprintName": "R0603",
+        "Device": "f09f8c8fcb35ef00",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SUP_CUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge363": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R190",
+        "LCSC Part Name": "厚膜电阻 4.7kΩ ±1%",
+        "Supplier Part": "C23162",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF4701T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF4701T5E/23889.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "4.7kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "4.7kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:4.7kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge363",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I125",
+        "DeviceName": "0603WAF4701T5E",
+        "FootprintName": "R0603",
+        "Device": "ebbec86d36b2e4ca",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_EN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CHG_EN_G",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge357": {
+      "props": {
+        "Footprint": "d5db0a047600e27e",
+        "Designator": "R191",
+        "LCSC Part Name": "厚膜电阻 0Ω ±1%",
+        "Supplier Part": "C17888",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "1206W4F0000T5E",
+        "Supplier Footprint": "1206",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/1206W4F0000T5E/18576.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "04f48aacb8114155959811d2338bbb06|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R1206_L3.2-W1.6-H0.6",
+        "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "0Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "250mW",
+        "Voltage-Supply(Max)": "200V",
+        "Temperature Coefficient": "±800ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "0Ω",
+        "Description": "Type:Thick Film Resistor Resistance:0Ω Tolerance:±1% Tolerance:±1% Power(Watts):250mW Voltage-Supply(Max):200V Temperature Coefficient:±800ppm/℃ Temperature Coefficient:±800ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge357",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64678",
+        "DeviceName": "1206W4F0000T5E",
+        "FootprintName": "R1206",
+        "Device": "ea7d40ac83be9755",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_SYS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "EFUSE_IN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge358": {
+      "props": {
+        "Footprint": "d5db0a047600e27e",
+        "Designator": "R192",
+        "LCSC Part Name": "厚膜电阻 0Ω ±1%",
+        "Supplier Part": "C17888",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "1206W4F0000T5E",
+        "Supplier Footprint": "1206",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/1206W4F0000T5E/18576.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "04f48aacb8114155959811d2338bbb06|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R1206_L3.2-W1.6-H0.6",
+        "3D Model Transform": "125.984,62.992,0,0,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "0Ω",
+        "Tolerance": "±1%",
+        "Power(Watts)": "250mW",
+        "Voltage-Supply(Max)": "200V",
+        "Temperature Coefficient": "±800ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "0Ω",
+        "Description": "Type:Thick Film Resistor Resistance:0Ω Tolerance:±1% Tolerance:±1% Power(Watts):250mW Voltage-Supply(Max):200V Temperature Coefficient:±800ppm/℃ Temperature Coefficient:±800ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge358",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64679",
+        "DeviceName": "1206W4F0000T5E",
+        "FootprintName": "R1206",
+        "Device": "ea7d40ac83be9755",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_SYS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "EFUSE_IN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge396": {
+      "props": {
+        "Footprint": "66e7e975af3ada64",
+        "Designator": "U21",
+        "LCSC Part Name": "2节锂离子/锂聚合物电池组保护IC",
+        "Supplier Part": "C168778",
+        "Manufacturer": "HYCON(宏康)",
+        "Manufacturer Part": "HY2120-LB",
+        "Supplier Footprint": "SOT-23-6",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/HY2120-LB/180162.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "1370be37a17e44418ae52e2b4cc1f5e5|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95",
+        "3D Model Transform": "110.73671,114.173,0,180,0,0,0.001,-0.003,0",
+        "The Chip Type": "Protection IC",
+        "Voltage - Supply": "1.5V~10V",
+        "Charge Current - Max": "-",
+        "Charging Saturation Voltage": "4.25V",
+        "End-Off Voltage": "2.8V",
+        "Type of Battery": "Lithium Battery",
+        "Number of Cells": "2",
+        "Operating Temperature": "-40℃~+85℃",
+        "Battery Temperature Detection": "Not supported",
+        "0V Battery Charge": "Support",
+        "Supply Current (Iq)": "100nA",
+        "Balance Current": "-",
+        "Interface": "-",
+        "Features": "Overcharge protection；Overcurrent Protection；Over-discharge protection；Short-Circuit  Protection",
+        "Name": "HY2120-LB",
+        "Description": "The Chip Type:Protection IC Voltage - Supply:1.5V~10V Voltage - Supply:1.5V~10V Charge Current - Max:- Charging Saturation Voltage:4.25V End-Off Voltage:2.8V Type of Battery:Lithium Battery Number of Cells:2 Number of Cells:2 Operating Temperature:-40℃~+8",
+        "Unique ID": "gge396",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I35",
+        "DeviceName": "HY2120-LB",
+        "FootprintName": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+        "Device": "f18586ae44b65190",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CHG_SUP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "SUP_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "SUP_VC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "SUP_VDD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "CELL_NEG",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge371": {
+      "props": {
+        "Name": "LM393BIDR",
+        "Designator": "U22",
+        "Footprint": "18c06235a62eaca6",
+        "LCSC Part Name": "双路比较器",
+        "Supplier Part": "C2865059",
+        "Manufacturer": "TI(德州仪器)",
+        "Manufacturer Part": "LM393BIDR",
+        "Supplier Footprint": "SOIC-8",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://www.ti.com/cn/lit/ds/symlink/lm393a.pdf",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "2ec1ac1bf9bf4d09a988fcee15e6a02d|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "SOIC-8_L4.9-W3.9-H1.7-LS6.0-P1.27",
+        "3D Model Transform": "192.913,236.22,0,0,0,0,0,0,0",
+        "Number of Channels": "2",
+        "Vos - Input Offset Voltage": "370uV",
+        "Ib - Input Bias Current": "3.5nA",
+        "Propagation Delay Time": "1us",
+        "Input Hysteresis Voltage (Vhys)": "-",
+        "Common Mode Rejection Ratio(CMRR)": "-",
+        "Output Type": "Open-drain",
+        "Output Mode": "TTL；CMOS",
+        "Rail to Rail": "-",
+        "Quiescent Current": "400uA",
+        "Operating Temperature": "-40℃~+85℃",
+        "Maximum Power Supply Range (Vdd-Vss)": "36V",
+        "Single Supply": "2V~36V",
+        "Input Offset Current(Ios)": "0.5nA",
+        "Response Time (tr)": "1us",
+        "Features": "ESD protection",
+        "Description": "Number of Channels:2 Vos - Input Offset Voltage:370uV Ib - Input Bias Current:3.5nA Propagation Delay Time:1us Input Hysteresis Voltage (Vhys):- Common Mode Rejection Ratio(CMRR):- Output Type:Open-drain Output Mode:TTL；CMOS Rail to Rail:- Quiescent Curre",
+        "Unique ID": "gge371",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$4I9",
+        "Relevance": "[]",
+        "Multi-Part Group": "",
+        "DeviceName": "LM393BIDR",
+        "FootprintName": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "Device": "9e9cf0a8a75a8100",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM_15",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CC_REF_LO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "CC_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "CC_SENSE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "CC_REF_HI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "ILIM_30",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "3.3V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge127": {
+      "props": {
+        "Name": "KT-0603R",
+        "Designator": "LED6",
+        "Footprint": "c892b0b6dc51ee58",
+        "LCSC Part Name": "0603 红灯 高亮",
+        "Supplier Part": "C2286",
+        "Manufacturer": "KENTO",
+        "Manufacturer Part": "KT-0603R",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KT-0603R/2659.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "Lamp Holder Type": "1.6mm x 0.8mm square LED",
+        "Illumination Color": "Red",
+        "Voltage - Forward(Vf)": "1.8V~2.4V",
+        "Power(Watts)": "40mW",
+        "Forward Current": "20mA",
+        "Wavelength - Dominant": "615nm~630nm",
+        "Peak Wavelength": "645nm",
+        "Diode Configuration": "Discrete Diode",
+        "Lens Color": "Water Clear",
+        "Color Temperature": "-",
+        "Luminous Intensity": "300mcd",
+        "Viewing Angle": "120°",
+        "Mounting Style": "-",
+        "Operating Temperature": "-40℃~+85℃",
+        "3D Model": "19cc79473bbc420a8203ad67d1a57d42|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "LED0603_L1.6-W0.8-H0.6",
+        "3D Model Transform": "63.7794,31.496,0,0,0,0,0,0,0",
+        "Description": "Lamp Holder Type:1.6mm x 0.8mm square LED Illumination Color:Red Voltage - Forward(Vf):1.8V~2.4V Voltage - Forward(Vf):1.8V~2.4V Power(Watts):40mW Forward Current:20mA Wavelength - Dominant:615nm~630nm Wavelength - Dominant:615nm~630nm Peak Wavelength:645",
+        "Unique ID": "gge127",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I64687",
+        "DeviceName": "KT-0603R",
+        "FootprintName": "LED-SMD_L1.6-W0.8-R-RD_KT-0603R",
+        "Device": "79c6a481bef3ad6d",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "$1N64220",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "LED_STAT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge233": {
+      "props": {
+        "Name": "KT-0603R",
+        "Designator": "LED9",
+        "Footprint": "c892b0b6dc51ee58",
+        "LCSC Part Name": "0603 红灯 高亮",
+        "Supplier Part": "C2286",
+        "Manufacturer": "KENTO",
+        "Manufacturer Part": "KT-0603R",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/KT-0603R/2659.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "Lamp Holder Type": "1.6mm x 0.8mm square LED",
+        "Illumination Color": "Red",
+        "Voltage - Forward(Vf)": "1.8V~2.4V",
+        "Power(Watts)": "40mW",
+        "Forward Current": "20mA",
+        "Wavelength - Dominant": "615nm~630nm",
+        "Peak Wavelength": "645nm",
+        "Diode Configuration": "Discrete Diode",
+        "Lens Color": "Water Clear",
+        "Color Temperature": "-",
+        "Luminous Intensity": "300mcd",
+        "Viewing Angle": "120°",
+        "Mounting Style": "-",
+        "Operating Temperature": "-40℃~+85℃",
+        "3D Model": "19cc79473bbc420a8203ad67d1a57d42|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "LED0603_L1.6-W0.8-H0.6",
+        "3D Model Transform": "63.7794,31.496,0,0,0,0,0,0,0",
+        "Description": "Lamp Holder Type:1.6mm x 0.8mm square LED Illumination Color:Red Voltage - Forward(Vf):1.8V~2.4V Voltage - Forward(Vf):1.8V~2.4V Power(Watts):40mW Forward Current:20mA Wavelength - Dominant:615nm~630nm Wavelength - Dominant:615nm~630nm Peak Wavelength:645",
+        "Unique ID": "gge233",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I151",
+        "DeviceName": "KT-0603R",
+        "FootprintName": "LED-SMD_L1.6-W0.8-R-RD_KT-0603R",
+        "Device": "79c6a481bef3ad6d",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_LED",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CHG_STAT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge332": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R103",
+        "LCSC Part Name": "厚膜电阻 9.1kΩ ±1%",
+        "Supplier Part": "C23260",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF9101T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF9101T5E/23987.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "9.1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "9.1kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:9.1kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge332",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I146",
+        "DeviceName": "0603WAF9101T5E",
+        "FootprintName": "R0603",
+        "Device": "31702c7913125869",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_REGN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CHG_TS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge333": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "R104",
+        "LCSC Part Name": "厚膜电阻 470kΩ ±1%",
+        "Supplier Part": "C23178",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF4703T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF4703T5E/23905.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "Thick Film Resistor",
+        "Value": "470kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "470kΩ",
+        "Description": "Type:Thick Film Resistor Resistance:470kΩ Tolerance:±1% Tolerance:±1% Power(Watts):100mW Voltage-Supply(Max):75V Temperature Coefficient:±100ppm/℃ Temperature Coefficient:±100ppm/℃ Operating Temperature:-55℃~+155℃ Operating Temperature:-55℃~+155℃",
+        "Unique ID": "gge333",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I147",
+        "DeviceName": "0603WAF4703T5E",
+        "FootprintName": "R0603",
+        "Device": "5b59bde74e967913",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_TS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge415": {
+      "props": {
+        "Footprint": "3a6bbfad5930f144",
+        "Designator": "RT101",
+        "LCSC Part Name": "10kΩ 3435K 片式NTC热敏电阻器",
+        "Supplier Part": "C525660",
+        "Manufacturer": "Sunlord(顺络)",
+        "Manufacturer Part": "SDNT1608X103F3435FTF",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/SDNT1608X103F3435FTF/543787.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Resistance @ 25℃": "10kΩ",
+        "B Constant (25℃/50℃)": "3435K",
+        "Resistance Tolerance": "±1%",
+        "B Constant (25℃/75℃)": "-",
+        "B Constant (25℃/85℃)": "-",
+        "B Constant (25℃/100℃)": "-",
+        "Power(Watts)": "100mW",
+        "B Constant Tolerance": "±1%",
+        "Steady State Current (Max)": "310uA",
+        "Operating Temperature": "-55℃~+125℃",
+        "Dissipation Factor": "1mW/℃",
+        "Thermal Time Constant": "5s",
+        "Length": "1.6mm",
+        "Width": "0.8mm",
+        "Height": "0.8mm",
+        "Name": "SDNT1608X103F3435FTF",
+        "Description": "Resistance @ 25℃:10kΩ B Constant (25℃/50℃):3435K Resistance Tolerance:±1% Resistance Tolerance:±1% B Constant (25℃/75℃):- B Constant (25℃/85℃):- B Constant (25℃/100℃):- Power(Watts):100mW B Constant Tolerance:±1% Steady State Current (Max):310uA Operating",
+        "Unique ID": "gge415",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$3I148",
+        "DeviceName": "SDNT1608X103F3435FTF",
+        "FootprintName": "R0603",
+        "Device": "9b330a58f2e4b422",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CHG_TS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
     }
   },
   "designRule": {
@@ -12394,18 +14911,6 @@
           "TrackPhysics": ""
         }
       },
-      "VBUS_BATT": {
-        "net": "VBUS_BATT",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "$1N7886": {
-        "net": "$1N7886",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
       "MAIN_BUS": {
         "net": "MAIN_BUS",
         "ruleMap": {
@@ -12430,12 +14935,6 @@
           "TrackPhysics": ""
         }
       },
-      "IO22": {
-        "net": "IO22",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
       "$1N4362": {
         "net": "$1N4362",
         "ruleMap": {
@@ -12444,12 +14943,6 @@
       },
       "$1N4377": {
         "net": "$1N4377",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "IO23": {
-        "net": "IO23",
         "ruleMap": {
           "TrackPhysics": ""
         }
@@ -12550,12 +15043,6 @@
           "TrackPhysics": ""
         }
       },
-      "$1N7787": {
-        "net": "$1N7787",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
       "IO25_IN1": {
         "net": "IO25_IN1",
         "ruleMap": {
@@ -12606,24 +15093,6 @@
       },
       "IPROPI": {
         "net": "IPROPI",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "MUX_OV1": {
-        "net": "MUX_OV1",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "MUX_PR1": {
-        "net": "MUX_PR1",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "MUX_ST": {
-        "net": "MUX_ST",
         "ruleMap": {
           "TrackPhysics": ""
         }
@@ -12826,20 +15295,8 @@
           "TrackPhysics": ""
         }
       },
-      "LED_A": {
-        "net": "LED_A",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
       "LEDA_A": {
         "net": "LEDA_A",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "LED_B": {
-        "net": "LED_B",
         "ruleMap": {
           "TrackPhysics": ""
         }
@@ -12906,12 +15363,6 @@
       },
       "BUCK_PG": {
         "net": "BUCK_PG",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
-      "EFUSE_FLT": {
-        "net": "EFUSE_FLT",
         "ruleMap": {
           "TrackPhysics": ""
         }
@@ -13018,12 +15469,6 @@
           "TrackPhysics": ""
         }
       },
-      "IO15": {
-        "net": "IO15",
-        "ruleMap": {
-          "TrackPhysics": ""
-        }
-      },
       "CELL_SENSE": {
         "net": "CELL_SENSE",
         "ruleMap": {
@@ -13044,6 +15489,180 @@
       },
       "CHG_EN2": {
         "net": "CHG_EN2",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "EFUSE_IN": {
+        "net": "EFUSE_IN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LED_STAT": {
+        "net": "LED_STAT",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LED_DIR": {
+        "net": "LED_DIR",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CHG_EN_G": {
+        "net": "CHG_EN_G",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "EN_LO": {
+        "net": "EN_LO",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LED_WIFI": {
+        "net": "LED_WIFI",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "BUS_SENSE": {
+        "net": "BUS_SENSE",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "USB_SENSE": {
+        "net": "USB_SENSE",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CC_SENSE": {
+        "net": "CC_SENSE",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CHG_TS_PIN": {
+        "net": "CHG_TS_PIN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SUP_VDD": {
+        "net": "SUP_VDD",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SUP_VC": {
+        "net": "SUP_VC",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SUP_CUT": {
+        "net": "SUP_CUT",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ILIM_15": {
+        "net": "ILIM_15",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ILIM_30": {
+        "net": "ILIM_30",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ILIM_A": {
+        "net": "ILIM_A",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ILIM_B": {
+        "net": "ILIM_B",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SUP_B": {
+        "net": "SUP_B",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CC_REF_T": {
+        "net": "CC_REF_T",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CC_REF_HI": {
+        "net": "CC_REF_HI",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CC_REF_LO": {
+        "net": "CC_REF_LO",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ILIM_AX": {
+        "net": "ILIM_AX",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CHG_SUP": {
+        "net": "CHG_SUP",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SUP_CS": {
+        "net": "SUP_CS",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TP_B+": {
+        "net": "TP_B+",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TP_MID": {
+        "net": "TP_MID",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TP_B-": {
+        "net": "TP_B-",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "EN_A1": {
+        "net": "EN_A1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "EN_A2": {
+        "net": "EN_A2",
         "ruleMap": {
           "TrackPhysics": ""
         }

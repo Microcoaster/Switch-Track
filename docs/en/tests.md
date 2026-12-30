@@ -12,15 +12,15 @@ Each behaviour of the module, with the test that covers it.
 | Suite | What it tests | Result | To run it again |
 |---|---|---|---|
 | **Circuit logic** | Sequences, detectors, emergency stop and sorting of commands, on a PC, with simulated time. | 355 checks, 0 failures. Run again at each pull request. | `test/`, see **Tests on a PC** |
-| **Simulated v1.0 board** | The `carte-v1` program on a PC: actuator, self-tuning, cells, charging, pins, buttons, LEDs. | 134 tests passed, on `1.0.0-dev.13`. Run again at each pull request. | `python -m platformio test -e native` |
-| **Server** | Rights, wrong codes, damaged messages, rate limits. No hardware. | 309 checks, 0 failures. | `node tools/banc/securite.js` |
+| **Simulated v1.0 board** | The `carte-v1` program on a PC: actuator, supply, self-tuning, cells, charging, pins, buttons, LEDs. | 166 tests passed, on `1.0.0-dev.14`. Run again at each pull request. | `python -m platformio test -e native` |
+| **Server** | Rights, wrong codes, damaged messages, rate limits. No hardware. | 311 checks, 0 failures. | `node tools/banc/securite.js` |
 | **Station rules** | What the page shows depending on the state of the modules. | 29 tests passed. | `node tools/poste/regles.test.js` |
 | **Station gestures** | Hold, stop, by keyboard and by touch. | 12 tests passed. | `node tools/poste/gestes.test.js` |
 | **ESP32, main suite** | The real program on a bare ESP32, through the server. | 140 checks, 0 failures, on `1.0.0-dev.12`. | `tools/banc/`, see **Testing an ESP32** |
 | **ESP32, maintenance** | Button, Bluetooth, Wi-Fi, forgetting a module. | 19 checks, 0 failures, on `1.0.0-dev.10`. | same |
 | **ESP32, update** | An update over the network. | 7 checks, 0 failures, on `1.0.0-dev.10`. | same |
 
-In the tables below, **PC** means the circuit logic and **ESP32** the last three suites. An empty cell means: not covered by that suite. The ESP32 suites have not been run again with `1.0.0-dev.13`.
+In the tables below, **PC** means the circuit logic and **ESP32** the last three suites. An empty cell means: not covered by that suite. The ESP32 suites have not been run again with `1.0.0-dev.14`.
 
 ## Commands and messages
 
@@ -143,16 +143,21 @@ The real driver code runs on a PC against a computed actuator. Nothing is measur
 | Behaviour | Test |
 |---|---|
 | Arrival recognised in both directions, on USB and on cells; a hundred round trips in a row | simulated |
-| 250 different actuators, cold, hot, from 4.55 V to 8.4 V: arrival, stall, cut wire, actuator unplugged | simulated |
+| 250 different actuators, cold, hot, cells from 7.0 to 8.4 V: arrival, stall, cut wire, actuator unplugged | simulated |
 | Wire cut in the middle of a stroke: never announced as an arrival | simulated |
-| Table stuck at the start: cut off in 0.58 to 0.63 s | simulated |
+| Table stuck at the start: cut off in 0.59 to 0.66 s | simulated |
 | Never more than 6 V on average on the actuator, even on full cells | simulated |
-| Bridge fault, electronic fuse, failed current reading: stop | simulated |
+| Bridge fault, failed current reading: stop | simulated |
+| Without cells: 5 V on a 3 A port, 4 V on 1.5 A, move refused on 0.5 A | simulated |
+| Without cells, actuator free or stalled, 480 moves: the board never switches off | simulated |
+| Voltage dropping on the way: the actuator slows down, then stops | simulated |
+| USB plugged in or unplugged in the middle of a move, good cells: the table finishes its stroke | simulated |
 | Emergency stop in the middle of a move: bridge at rest before the next program cycle | simulated |
-| Self-tuning on 72 actuators, then 615 moves in other conditions | simulated |
+| Self-tuning on 76 actuators, then 678 moves in other conditions | simulated |
 | Self-tuning with a train, a stop or a sequence: nothing moves | simulated |
 | Full charge: no cell above 4.20 V at rest, then stop | simulated |
 | Bridge and charge never active together, over 200 random scenarios | simulated |
+| Charge ending at 8.0 V in warm weather, or cut off by the cell supervisor: normal end, not a fault | simulated |
 | Failed charge lock: seen before the first charge, or later through the indicator | simulated |
 | Weak cells: warning, move refused, then sleep | simulated |
 | Bare ESP32 program put on the board by mistake: no output on the actuator, charging locked | simulated |

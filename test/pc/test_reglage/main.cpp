@@ -174,15 +174,37 @@ ESSAI("verin qui change d'allure entre deux allers : mesures refusees") {
   CHECK_TEXTE(r.run(), "unsteady");
   CHECK(surs(r.b.power.config()));
 }
-ESSAI("USB branche pendant l'auto-reglage : mesures refusees") {
+ESSAI("tension du verin qui change pendant l'auto-reglage : mesures refusees") {
   Reglage r;
-  r.avant = [&](int n) { if (n == 4) r.b.carte.usb = true; };
+  r.b.carte.usb = true;
+  r.b.carte.packPresent = false;
+  r.b.run(3000);
+  r.avant = [&](int n) { if (n == 4) { r.b.carte.port = UsbPort::Medium; r.b.run(2000); } };
   r.start();
   CHECK_TEXTE(r.run(), "source_changed");
 }
+ESSAI("USB branche pendant l'auto-reglage, accus bons : meme tension, mesures valables") {
+  Reglage r;
+  r.avant = [&](int n) { if (n == 4) r.b.carte.usb = true; };
+  r.start();
+  CHECK_TEXTE(r.run(), "ok");
+  CHECK(r.t.result().limitMv == 6000);
+}
+ESSAI("reglage fait sous 4 V : la course minimale est reduite d'autant") {
+  MoveReport m[4];
+  for (auto &x : m) { x.runMs = 1200; x.startMa = 700; x.peakMa = 300; x.meanMa = 120; }
+  for (uint16_t v : {6000, 5000, 4000}) {
+    for (auto &x : m) x.limitMv = v;
+    ActuatorConfig c;
+    TuneResult out;
+    CHECK(tuneDecide(m, 4, c, out) == nullptr);
+    CHECK(c.minTravelMs == 600u * v / 6000);
+    CHECK(out.limitMv == v);
+  }
+}
 ESSAI("mesures impossibles : chacune est refusee avec sa raison") {
   MoveReport good;
-  good.runMs = 1200; good.startMa = 700; good.peakMa = 300; good.meanMa = 120;
+  good.runMs = 1200; good.startMa = 700; good.peakMa = 300; good.meanMa = 120; good.limitMv = 6000;
   auto juge = [&](std::function<void(MoveReport *)> f) {
     MoveReport m[4] = {good, good, good, good};
     f(m);
@@ -200,7 +222,8 @@ ESSAI("mesures impossibles : chacune est refusee avec sa raison") {
   CHECK_TEXTE(juge([](MoveReport *m) { m[0].runMs = 7000; }), "duration_range");
   CHECK_TEXTE(juge([](MoveReport *m) { m[2].runMs = 1700; }), "unsteady");
   CHECK_TEXTE(juge([](MoveReport *m) { m[1].runMs = m[3].runMs = 2400; }), "unsteady");
-  CHECK_TEXTE(juge([](MoveReport *m) { m[3].sourceChanged = true; }), "source_changed");
+  CHECK_TEXTE(juge([](MoveReport *m) { m[3].limitMv = 5000; }), "source_changed");
+  CHECK_TEXTE(juge([](MoveReport *m) { m[1].shed = true; }), "source_changed");
 }
 ESSAI("quelles que soient les mesures, les seuils rendus sont toujours valables") {
   Hasard h(7);

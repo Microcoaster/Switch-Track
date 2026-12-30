@@ -148,6 +148,15 @@ ESSAI("mode automatique avec le vrai pilote : passage, changement de voie, retou
   CHECK(m.failed == 0);
   CHECK(m.m.banc.carte.sain());
 }
+ESSAI("prise USB trop faible et accus vides : ordre refuse avec sa raison") {
+  Module m(Position::Left);
+  m.m.banc.carte.usb = true;
+  m.m.banc.carte.port = UsbPort::Weak;
+  m.m.banc.carte.cells(3.3, 3.3);
+  m.run(3000);
+  CHECK(m.t.request(Position::Right, m.now) == MoveAnswer::NotReady);
+  CHECK_TEXTE(m.t.refusal(), "source_weak");
+}
 ESSAI("mouvement simule du kit : 1,2 s, comme avant") {
   fronts.clear(); broche[0] = broche[1] = false;
   SimulatedMover sim;

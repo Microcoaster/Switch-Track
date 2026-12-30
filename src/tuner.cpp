@@ -30,9 +30,9 @@ const char *tuneDecide(const MoveReport *m, uint8_t n, ActuatorConfig &cfg, Tune
   uint32_t mean = 0;
   uint8_t faint = 0;
   r.startMa = 0xFFFF;
-  r.onUsb = m[0].onUsb;
+  r.limitMv = m[0].limitMv;
   for (uint8_t i = 0; i < n; i++) {
-    if (m[i].sourceChanged || m[i].onUsb != r.onUsb) return "source_changed";
+    if (m[i].limitMv != r.limitMv || m[i].shed) return "source_changed";
     if (m[i].startMa < r.startMa) r.startMa = m[i].startMa;
     if (m[i].startMa > startMax) startMax = m[i].startMa;
     if (m[i].peakMa > r.peakMa) r.peakMa = m[i].peakMa;
@@ -62,9 +62,9 @@ const char *tuneDecide(const MoveReport *m, uint8_t n, ActuatorConfig &cfg, Tune
   if (c.riseMa < c.endMa + 30) c.riseMa = (uint16_t)(c.endMa + 30);
   // Bloqué : à mi-chemin entre « avance » et « arrêté », avec un plancher.
   c.stallPct = between(50 + mean * 50 / r.startMa, 70, 85);
-  // Une course entière : jamais moins de la moitié de la plus courte. Sur USB le vérin est plus
-  // lent : mesuré là, il ira jusqu'à deux fois plus vite une fois sur accus.
-  c.minTravelMs = (uint16_t)((uint32_t)shortest * (r.onUsb ? 30 : 50) / 100);
+  // Une course entière : jamais moins de la moitié de la plus courte, à 6 V. Mesuré sous une
+  // tension plus faible, le vérin ira plus vite une fois à 6 V : la part baisse d'autant.
+  c.minTravelMs = (uint16_t)((uint32_t)shortest * 50 / 100 * r.limitMv / Supply::LIMIT_BATTERY_MV);
   c.maxRunMs = between((uint32_t)r.runMs * 3 + 500, 3000, 8000);
   if (!c.valid()) return "bad_config";
   cfg = c;

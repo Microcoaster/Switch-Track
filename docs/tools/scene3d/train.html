@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>train</title>
+<style>html,body{margin:0;background:#e9eaec}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head>
+<body><canvas id="scene"></canvas>
+<script type="module">
+// La page que train.py ouvre sans fenêtre : le train seul, ou une de ses pièces, dans le studio des autres images 3D.
+//
+// Une vue est une ligne de vues_train.json. Elle a les réglages de vues.json, plus :
+//   sujet     ce que l'on montre : voir sujets.js
+//   retourne  vrai : posé sur le dos, comme sur une table, pour voir le dessous
+//   leve      la hauteur du sujet au-dessus du sol, en mm (par défaut, il y est posé)
+//   photo     { R, t, f, c } : la caméra exacte d'une photo de 1600 × 1600, au lieu d'une orbite
+import * as T from 'three';
+import { Studio } from './studio.js';
+import { sujet } from './sujets.js';
+const poste = (chemin, corps) => fetch(chemin, { method: 'POST', body: corps }), dit = t => poste('/dit', String(t));
+const panne = e => dit('ERREUR ' + (e && (e.stack || e.message) || e));
+addEventListener('error', e => panne(e.error || e.message)); addEventListener('unhandledrejection', e => panne(e.reason));
+
+// Le même studio, sans la maquette du module.
+class Etabli extends Studio {
+  constructor(canevas) { const vide = () => new T.Group(); super(canevas, { groupe: vide(), pieces: { carte: vide() } }, { decor: vide(), train: vide() }); this.porte = vide(); this.scene.add(this.porte); }
+  interrupteur() {}
+  matieres() { this.metaux = []; }
+  async etat(vue) {}
+  camera(vue, w, h) {
+    if (!vue.photo) return super.camera(vue, w, h);
+    const { R, t, f, c } = vue.photo, cam = new T.PerspectiveCamera(2 * Math.atan(800 / f) * 180 / Math.PI, w / h, 15, 12000);
+    const M = new T.Matrix4().set(R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, 0, 0, 0, 1);      // la transposée : de la photo à la scène
+    const O = new T.Vector3(...t).negate().applyMatrix4(M); O.z += vue.leve || 0;
+    cam.position.copy(O); cam.quaternion.setFromRotationMatrix(M.multiply(new T.Matrix4().makeScale(1, -1, -1))); cam.updateMatrixWorld();
+    cam.userData.decentre = [(800 - c[0]) / 1600, (800 - c[1]) / 1600]; return cam;
+  }
+  montre(vue, objet) {
+    this.porte.clear(); const g = new T.Group(); g.add(objet); if (vue.retourne) g.rotation.x = Math.PI; this.porte.add(g);
+    if (vue.leve === undefined) g.position.z -= new T.Box3().setFromObject(this.porte, true).min.z; else g.position.z += vue.leve;
+    objet.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  }
+}
+
+try {
+  const { vues, commandes } = await fetch('/commande').then(r => r.json()), etabli = new Etabli(document.getElementById('scene'));
+  for (const c of commandes) {
+    const vue = { cible: [0, 0, 0], focale: 50, format: '3:2', ombre: 130, ...vues[c.vue] }; if (!vues[c.vue]) throw new Error(`vue inconnue : ${c.vue}`);
+    const [a, b] = (c.format || vue.format).split(':').map(Number), h = Math.round(c.largeur * b / a / 2) * 2;
+    etabli.montre(vue, await sujet(vue.sujet || 'train', vue));
+    await poste(`/image?c=${c.n}&i=0`, await etabli.image(vue, c.largeur, h, { passes: c.passes || vue.passes || 400 }));
+  }
+  await poste('/fin', '');
+} catch (e) { panne(e); }
+</script></body></html>

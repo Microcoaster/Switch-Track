@@ -1,0 +1,8 @@
+{
+  "ensemble": {"sujet": "train", "orbite": [52, 20, 320], "cible": [-52, 0, 22], "leve": 16, "format": "16:9"},
+  "avant-trois-quarts": {"sujet": "train", "orbite": [38, 24, 235], "cible": [-14, 0, 24], "leve": 16},
+  "arriere-trois-quarts": {"sujet": "train", "orbite": [-142, 22, 235], "cible": [-96, 0, 24], "leve": 16},
+  "dessous": {"sujet": "train", "voie": false, "retourne": true, "orbite": [-42, 42, 270], "cible": [-52, 0, 14], "format": "16:9"},
+  "gros-plan-roues": {"sujet": "train", "orbite": [62, 12, 105], "cible": [0, 12, 17], "leve": 16, "ombre": 60},
+  "gros-plan-chassis": {"sujet": "train", "voie": false, "retourne": true, "orbite": [-118, 48, 150], "cible": [-34, 0, 16], "ombre": 80}
+}

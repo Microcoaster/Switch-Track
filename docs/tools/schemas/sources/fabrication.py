@@ -1,7 +1,7 @@
 """Lit les fichiers de fabrication de la carte v1.0 : les schémas y prennent leurs cotes.
 
 Tout est en millimètres, dans le repère de ces fichiers : origine au coin bas gauche de la
-carte vue de dessus, prises en haut (y = 60), voyants en bas (y = 0).
+carte vue de dessus, prises en haut (y = 60), LED en bas (y = 0).
 """
 import csv
 import io

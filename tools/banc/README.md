@@ -52,8 +52,8 @@ Un module `MC-ST-FA0001` apparaît, code `12345678`. Un train y passe toutes les
 
 ## Avec un ESP32 nu
 
-1. Téléverser le programme du dépôt, depuis sa racine : `pio run -e devkit -t upload`.
-2. Lire le code à huit chiffres du module sur le port série, au démarrage : `pio device monitor`.
+1. Téléverser le programme du dépôt, depuis sa racine : `python -m platformio run -e devkit -t upload`.
+2. Lire le code à huit chiffres du module sur le port série, au démarrage : `python -m platformio device monitor`.
 3. Ouvrir la page dans Chrome ou Edge, sur un ordinateur qui a le Bluetooth, et choisir **Ajouter un module**.
 4. Choisir « Switch Track XXXX » (la fin de son identifiant), puis taper le code, choisir le Wi-Fi et donner son mot de passe.
 
@@ -68,16 +68,16 @@ Sur l'ESP32 :
 | LED bleue (IO2) | Clignote lentement : attend sa mise en route. Clignote vite : Wi-Fi ou serveur absent. Fixe : relié. |
 | IO14 reliée à `GND` | Le détecteur 1 voit le train. |
 | IO5 reliée à `GND` | Le détecteur 2 voit le train. |
-| IO13 et IO33 | Voyants `LEFT` et `RIGHT`, si l'on y branche deux LED. Jusqu'à `1.0.0-dev.12`, c'étaient IO26 et IO27. |
+| IO13 et IO33 | LED `LEFT` et `RIGHT`, facultatives. Jusqu'à `1.0.0-dev.12`, c'étaient IO26 et IO27. |
 
 ## Mettre à jour un module
 
-Le serveur propose à chaque module le programme compilé sur cet ordinateur pour sa carte : `pio run -e devkit` pour un ESP32 nu, `pio run -e carte-v1` pour la carte v1.0. Une carte ne reçoit jamais le programme d'une autre.
+Le serveur propose à chaque module le programme compilé sur cet ordinateur pour sa carte : `python -m platformio run -e devkit` pour un ESP32 nu, `python -m platformio run -e carte-v1` pour la carte v1.0. Une carte ne reçoit jamais le programme d'une autre.
 
 Quand sa version diffère de celle d'un module, les pages offrent de l'installer. Le module télécharge, vérifie, redémarre, puis confirme ; s'il n'y arrive pas, il revient seul à l'ancien. Le détail est dans [le protocole](../../docs/protocole.md#les-mises-à-jour).
 
 > [!NOTE]
-> Les pages lisent la version proposée dans le programme `devkit`. Il doit donc être compilé aussi, même si l'on n'a que des cartes v1.0 : `pio run -e devkit -e carte-v1`.
+> Les pages lisent la version proposée dans le programme `devkit`. Il doit donc être compilé aussi, même si l'on n'a que des cartes v1.0 : `python -m platformio run -e devkit -e carte-v1`.
 
 ## Les modules retenus
 

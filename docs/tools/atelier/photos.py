@@ -24,7 +24,7 @@ DEPOT = studio.DEPOT
 IMAGES = os.path.join(DEPOT, 'docs', 'img', '3d')
 PORTS = range(8420, 8430)
 
-# Le format est celui de scene3d/vues.json. Repère de la carte, en mm : x de 0 à 100, y de 0 (voyants)
+# Le format est celui de scene3d/vues.json. Repère de la carte, en mm : x de 0 à 100, y de 0 (LED)
 # à 60 (prises), le dessus du circuit à z = 21,75 ; retournée, son dessous est à z = 11,75.
 # Sans `voyants`, la carte est hors tension : rien n'est allumé, l'interrupteur est sur OFF.
 PHOTOS = {

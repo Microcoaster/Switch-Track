@@ -88,7 +88,7 @@ export function corrige(carte) {
   ajoute(sw, r.P, r.N); ajoute(sw, [56.75, 3.75, 3.25, 58.25, 3.75, 3.25, 58.25, 5.25, 3.25, 56.75, 3.75, 3.25, 58.25, 5.25, 3.25, 56.75, 5.25, 3.25], Array.from({ length: 18 }, (_, i) => +(i % 3 === 2)));
 }
 
-// Les voyants : la lentille de chaque LED du modèle devient la lampe que le studio allume.
+// Les LED : la lentille de chaque LED du modèle devient la lampe que le studio allume.
 export function voyants(carte) {
   const M = n => carte.getObjectByName(n), verres = carte.children.filter(o => o.name === 'voyant');
   verres.forEach((verre, i) => {

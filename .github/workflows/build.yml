@@ -1,7 +1,7 @@
 name: Build
 
 # À chaque pull request : essaie la logique sur PC, puis compile les deux programmes,
-# celui du kit et celui de la carte v1.0. Aucun secret n'y est écrit : le Wi-Fi et le
+# celui de l'ESP32 nu et celui de la carte v1.0. Aucun secret n'y est écrit : le Wi-Fi et le
 # serveur se règlent sur le module lui-même. Rien n'est essayé ici sur un vrai module ;
 # ce qui l'a été est dans docs/essais.md.
 on:
@@ -32,6 +32,6 @@ jobs:
       - name: Essayer la logique de la carte v1.0
         run: pio test -e native
 
-      # Les deux programmes : celui du kit et celui de la carte v1.0.
+      # Les deux programmes : celui de l'ESP32 nu et celui de la carte v1.0.
       - name: Compiler le firmware
         run: pio run -e devkit -e carte-v1

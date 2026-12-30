@@ -2,9 +2,9 @@
 // Aucune horloge : la même valeur de t donne toujours la même image. Tous les films bouclent.
 // monter.py en fait les animations de docs/anim.
 //
-// Les durées de la table sont celles du programme : 1,2 s pour un changement de voie (MOVE_MS, une durée
-// simulée : aucun vérin n'a encore été piloté), 2 s laissées au train pour dégager (clearMs), un voyant
-// qui s'allume et s'éteint toutes les 150 ms.
+// Les durées de la table sont celles du programme : 1,2 s pour un changement de voie (MOVE_MS, la durée
+// simulée de l'ESP32 nu), 2 s laissées au train pour dégager (clearMs), une LED qui s'allume et s'éteint
+// toutes les 150 ms.
 import * as T from 'three';
 import { DETECTEUR } from '../../../tools/pupitre/maquette.js';
 import { PAS_WAGON, WAGONS, spike } from './circuit.js';
@@ -14,7 +14,7 @@ const COUP = .15, DEGAGE = 2, MOUVEMENT = 1.2, JUSTE = 1e-6;
 const borne = u => Math.max(0, Math.min(1, u)), doux = u => { u = borne(u); return u * u * u * (u * (6 * u - 15) + 10); };       // vitesse et accélération nulles aux deux bouts
 const glisse = (t, debut) => doux((t - debut) / MOUVEMENT), bouge = (t, debut) => t >= debut && t < debut + MOUVEMENT;
 
-// les voyants de la carte, comme le programme les allume : LEFT ou RIGHT clignote tant que la table bouge
+// les LED de la carte, comme le programme les allume : LEFT ou RIGHT clignote tant que la table bouge
 function voyants(debut, table, vers, train) {
   const l = ['POWER', 'WIFI'];
   if (vers) { if (Math.floor(debut / COUP + JUSTE) % 2 === 0) l.push(vers); } else l.push(table < .5 ? 'LEFT' : 'RIGHT');

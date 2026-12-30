@@ -38,7 +38,7 @@ Une ligne de `vues.json`. Les longueurs sont en millimètres, les angles en degr
 | `train` | `{"voie": "directe" ou "deviee", "x": …}`, ou rien. Sur la voie directe, le train monte dans le spike quand x descend sous -113. |
 | `cache` | Les pièces à cacher. Les boulons d'un pied, les vis du support et celles de la passerelle suivent leur pièce. |
 | `ecarte` | Les pièces à éloigner : `{"carte": [0, 0, -60]}`. |
-| `voyants`, `brille` | Les voyants allumés, et leur éclat `[force, halo, taille]`. Sans `voyants`, la carte est hors tension : tout est éteint et l'interrupteur est sur OFF. |
+| `voyants`, `brille` | Les LED allumées, et leur éclat `[force, halo, taille]`. Sans `voyants`, la carte est hors tension : tout est éteint et l'interrupteur est sur OFF. |
 | `lumiere`, `reflets`, `cle` | `[lampe, ciel]`, reflets de 0 à 1, direction de la lampe. |
 | `ombre`, `ombre_centre`, `mat`, `decentre`, `passes` | Réglages fins, voir `studio.js`. |
 
@@ -63,7 +63,7 @@ Chaque image est rendue en 3840 × 2560, moyenne de 400 passes. Un film donne tr
 | --- | --- | --- |
 | `<film>.avif` | 1680 × 1120, 60 images par seconde, 10 bits, couleurs 4:4:4 | le README |
 | `<film>.webp` | 1680 × 1120, 30 images par seconde | les navigateurs sans AVIF |
-| `<film>-4k.mp4` | 3840 × 2560, 60 images par seconde, H.265 10 bits | à télécharger, ouvert depuis l'image du README |
+| `<film>-4k.mp4` | 3840 × 2560, 60 images par seconde, H.265 10 bits | à télécharger, d'un clic sur l'image du README |
 
 Images réellement affichées par seconde, dans Edge, image large de 880 : 58 pour `carte`, où tout bouge sans arrêt ; 56 avec quatre cœurs, 55 sur un écran à double densité. Dans `cycle` et `bascule`, 97 % et 91 % des images rendues ont été affichées.
 
@@ -88,7 +88,7 @@ Le film dure 14,7 s à 60 images par seconde. Chaque image est rendue en 3072 ×
 | --- | --- | --- |
 | `couches.avif` | 1080 × 1350, 60 images par seconde, 10 bits, couleurs 4:4:4 | le README, affiché à 540 de large |
 | `couches.webp` | 1080 × 1350, 30 images par seconde | les navigateurs sans AVIF, par `<picture>` |
-| `couches-4k.mp4` | 3072 × 3840, 60 images par seconde, H.265 10 bits | à télécharger, ouvert depuis l'image du README |
+| `couches-4k.mp4` | 3072 × 3840, 60 images par seconde, H.265 10 bits | à télécharger, d'un clic sur l'image du README |
 
 Pourquoi le README ne montre pas la 4K : GitHub n'affiche pas de vidéo du dépôt, et un navigateur décode une image animée sans l'aide de la carte graphique. Images réellement affichées par seconde pendant le mouvement, dans Edge, image large de 540 (une animation de contrôle, sans décodage, donne 59,6) :
 

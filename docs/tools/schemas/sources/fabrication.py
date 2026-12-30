@@ -13,7 +13,6 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 FAB = ICI.parents[3] / "hardware" / "fabrication"
-MARGE = 0.254           # le cadre des couches déborde le contour d'une largeur de trait
 
 
 @cache
@@ -57,16 +56,6 @@ def percages(plus_de=0.0):
                 x, y = float(m[1]), float(m[2])
                 trous.add((x, y, float(m[3] or x), float(m[4] or y), d))
     return sorted(t for t in trous if t[4] > plus_de)
-
-
-def perce(dessin, trous, k, jeu=0.0):
-    """Vide ces trous dans une image en gris dont le coin haut gauche est (-MARGE, 60 + MARGE)."""
-    for x1, y1, x2, y2, d in trous:
-        a, b, r = ((x1 + MARGE) * k, (60 + MARGE - y1) * k), ((x2 + MARGE) * k, (60 + MARGE - y2) * k), (d / 2 + jeu) * k
-        if a != b:
-            dessin.line((*a, *b), fill=0, width=round(2 * r))
-        for x, y in (a, b):
-            dessin.ellipse((x - r, y - r, x + r, y + r), fill=0)
 
 
 @cache

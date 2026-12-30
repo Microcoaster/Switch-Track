@@ -49,6 +49,9 @@ MOTS = {
 }
 
 
+DPI = 450  # la définition des photos et des captures à l'impression
+
+
 def navigateur():
     for c in (shutil.which("msedge"), shutil.which("chrome"), shutil.which("google-chrome"), shutil.which("chromium"),
               r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -92,7 +95,8 @@ class Document:
         self.reperes, self.plan, self.manquants = {}, [], set()
         self.html_brut, self.options = [], {}
 
-    # -- images : réduites à la définition d'impression, transparence posée sur du blanc
+    # -- images : les schémas restent en vectoriel ; les photos et les captures sont réduites à la définition
+    #    d'impression, transparence posée sur du blanc
     def image(self, chemin, largeur_mm):
         p = (RACINE / chemin.lstrip("/")).resolve()
         if self.l == "en":
@@ -100,10 +104,8 @@ class Document:
             p = en if en.exists() else p
         if p.suffix == ".svg":
             return p.as_uri()
-        photo = p.suffix.lower() in (".jpg", ".jpeg") or "interface" in p.parts
-        dpi = 230 if photo else 400
-        cle = hashlib.sha1(f"{p}{p.stat().st_mtime_ns}{largeur_mm}{dpi}".encode()).hexdigest()[:12]
-        out = self.atelier / f"{p.stem}-{cle}{'.jpg' if photo else '.png'}"
+        cle = hashlib.sha1(f"{p}{p.stat().st_mtime_ns}{largeur_mm}{DPI}".encode()).hexdigest()[:12]
+        out = self.atelier / f"{p.stem}-{cle}.jpg"
         if not out.exists():
             im = Image.open(p)
             if im.mode != "RGB":
@@ -111,10 +113,10 @@ class Document:
                 fond = Image.new("RGBA", im.size, "white")
                 fond.alpha_composite(im)
                 im = fond.convert("RGB")
-            large = round(largeur_mm / 25.4 * dpi)
+            large = round(largeur_mm / 25.4 * DPI)
             if im.width > large:
                 im = im.resize((large, round(im.height * large / im.width)), Image.LANCZOS)
-            im.save(out, **({"quality": 88} if photo else {"optimize": True}))
+            im.save(out, quality=95, subsampling=0)
         return out.as_uri()
 
     # -- le texte d'une ligne
@@ -327,10 +329,7 @@ class Document:
         chaque = largeur / len(images) if "rang" in cl else largeur
         corps = ""
         for im in images:
-            if im.startswith("@"):
-                corps += donnees.dessin(im[1:], self)
-            else:
-                corps += f'<img src="{self.image(im, chaque)}" alt="">'
+            corps += f'<img src="{self.image(im, chaque)}" alt="">'
         num = self.reperes[nom]
         cadre = ' data-photo=""' if any(x.endswith(".jpg") or "/interface/" in x for x in images) else ""
         return (f'<figure id="{nom}" class="{" ".join(c for c in cl if not re.match(r"l[0-9]+$", c))}"{cadre} style="--l:{largeur}mm"><div class="images">{corps}</div>'
@@ -399,13 +398,6 @@ def pose_schemas(d, doc):
     completer.pose(d, doc)
 
 
-def dessins(atelier):
-    """Les points de test, en fichier : la même figure que dans les PDF, pour la fiche lue sur GitHub."""
-    svg = donnees.dessin("points", Document("fr", ICI, atelier, "")).replace(' style="width:var(--l)"', "")
-    svg = svg.replace("JetBrains Mono", "Consolas, Menlo, monospace").replace('font-size="3">', 'font-size="3"><rect x="-19" y="-8.5" width="135" height="73" rx="2" fill="#fff"/>', 1)
-    (MANUEL / "points-de-test.svg").write_text(svg + "\n", encoding="utf-8", newline="\n")
-
-
 def main(demandes):
     sys.path.insert(0, str(RACINE / "hardware/schema"))
     noms = demandes or ["schema", "fiche", "manuel"]
@@ -417,8 +409,6 @@ def main(demandes):
                 completer.main([], atelier)
                 continue
             for langue, source, pdf, titre in DOCUMENTS[nom]:
-                if nom == "fiche" and langue == "fr":
-                    dessins(atelier)
                 fabrique(langue, source, pdf, titre, atelier, pose_schemas if nom == "manuel" else None)
 
 

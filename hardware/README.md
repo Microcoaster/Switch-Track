@@ -30,7 +30,7 @@ Les fichiers sont prêts pour JLCPCB.
 | `Gerber_SwitchTrack_v1.0.zip` | Le circuit imprimé : couches et perçages. |
 | `BOM_SwitchTrack_v1.0.csv` | La liste des 189 composants, 87 références, avec leurs numéros LCSC. |
 | `CPL_SwitchTrack_v1.0.csv` | La position et le sens de chaque composant. |
-| `PCB_SwitchTrack_v1.0.pdf` | Les plans de placement et de perçage, et la nomenclature. |
+| `PCB_SwitchTrack_v1.0.pdf` | Les plans de placement et de perçage, et la nomenclature. Ni broche 1, ni polarités. |
 | `Netlist_SwitchTrack_v1.0.net` | La liste des liaisons, pour contrôle. |
 
 1. Déposer le Gerber et choisir : **4 couches**, 1,6 mm, finition **ENIG**. **Couleur du vernis au choix.**
@@ -44,7 +44,7 @@ Les fichiers sont prêts pour JLCPCB.
    ESP32 antenna overhangs the board edge on purpose.
    ```
 
-6. Avant de payer, contrôler le sens des pièces sur l'image de placement, avec la [liste du rapport](RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb).
+6. Avant de payer, contrôler le sens des pièces sur l'image de placement, avec le tableau de la section 4.2 du [manuel](manuel/Manuel_SwitchTrack_v1.0.pdf) et la [liste du rapport](RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb).
 
 La bande de vernis la plus fine de la carte fait 0,149 mm. JLCPCB en demande au moins 0,13 mm en noir et en blanc, 0,10 mm dans les autres couleurs : la première remarque demande de les garder. La seconde évite que l'antenne, qui dépasse de 6 mm, soit prise pour une erreur.
 
@@ -60,7 +60,7 @@ Les deux accus 18650 ne sont pas fournis. Il en faut deux du même modèle, **sa
 - **La charge est bloquée par défaut.** La carte ne charge ses accus que si un programme l'autorise par deux commandes à la fois, IO17 et IO2.
 - **Deux programmes sont faits pour cette carte, l'un après l'autre.**
   1. Le [programme de test](tests/), pour la première mise sous tension. Il vérifie la carte partie par partie, ne fait rien tout seul, et ne surveille pas la charge dans la durée.
-  2. Le vrai programme, `carte-v1`, une fois toute la fiche réussie. Il pilote le vérin, surveille les accus et gère la charge. Il se compile à la racine du dépôt : `pio run -e carte-v1 -t upload`. Il n'a tourné que sur PC, contre une carte simulée : suivre ses [premiers essais](../docs/essais-carte-v1.md).
+  2. Le vrai programme, `carte-v1`, une fois toute la fiche réussie. Il pilote le vérin, surveille les accus et gère la charge. Il se compile à la racine du dépôt : `python -m platformio run -e carte-v1 -t upload`. **Avant, retirer les accus et débrancher le vérin** : ce programme fait bouger la table tout seul, au plus tôt 15 s après l'allumage, tant que le vérin n'a pas été réglé. Il n'a tourné que sur PC, contre une carte simulée : suivre ses [premiers essais](../docs/essais-carte-v1.md).
 
 > [!CAUTION]
 > **Ne jamais mettre sur cette carte le programme de l'ESP32 nu (`-e devkit`).** Il annoncerait des mouvements que le vérin ne fait pas, et ne surveillerait pas les accus. Par le réseau, `carte-v1` le refuse ; par le câble, rien ne l'arrête.

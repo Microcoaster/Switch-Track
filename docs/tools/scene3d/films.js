@@ -11,7 +11,7 @@ import { PAS_WAGON, WAGONS, spike } from './circuit.js';
 import { Studio } from './studio.js';
 
 const COUP = .15, DEGAGE = 2, MOUVEMENT = 1.2, JUSTE = 1e-6;
-const borne = u => Math.max(0, Math.min(1, u)), doux = u => { u = borne(u); return u * u * (3 - 2 * u); };
+const borne = u => Math.max(0, Math.min(1, u)), doux = u => { u = borne(u); return u * u * u * (u * (6 * u - 15) + 10); };       // vitesse et accélération nulles aux deux bouts
 const glisse = (t, debut) => doux((t - debut) / MOUVEMENT), bouge = (t, debut) => t >= debut && t < debut + MOUVEMENT;
 
 // les voyants de la carte, comme le programme les allume : LEFT ou RIGHT clignote tant que la table bouge

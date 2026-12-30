@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """Photographie les écrans du logiciel : docs/img/interface/.
 
-    python docs/tools/captures.py                      # toutes les captures, une minute environ
+    python docs/tools/captures.py                      # toutes les captures, deux minutes environ
     python docs/tools/captures.py boitier circuit      # seulement celles-là
     python docs/tools/captures.py --liste
     python docs/tools/captures.py --sortie essais/     # ailleurs que dans docs/img/interface
 
 Rien à lancer avant. Le script démarre le serveur du dépôt (tools/banc/serveur.js) et des modules
 simulés (faux-module.js) sur des ports à part, ouvre les vraies pages dans Edge ou Chrome, les
-photographie deux fois plus denses que l'écran, puis arrête tout ce qu'il a démarré. Un banc déjà
+photographie à LARGEUR pixels de large ou plus, puis arrête tout ce qu'il a démarré. Un banc déjà
 ouvert sur 8080 et 1883 n'est pas dérangé, et ses données ne sont ni lues ni écrites.
 
 Ce qui est simulé : les modules, et le Bluetooth de l'appairage (BLUETOOTH, plus bas), qui suit
@@ -18,7 +18,7 @@ seulement le morceau à garder et fige les clignotements au moment où la lampe 
 Il faut Node.js, « npm ci --ignore-scripts » dans tools/banc, Python avec Pillow, et Edge ou Chrome
 (variable CHROME pour un autre chemin). PORTS donne le premier des quatre ports, 8430 par défaut.
 """
-import argparse, base64, io, json, os, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.request
+import argparse, base64, io, json, math, os, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.request
 from PIL import Image
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +27,7 @@ BANC = os.path.join(DEPOT, 'tools', 'banc')
 SORTIE = os.path.join(DEPOT, 'docs', 'img', 'interface')
 PORT = int(os.environ.get('PORTS', 8430))
 WEB, FIRMWARE, MQTT, CDP = range(PORT, PORT + 4)
+LARGEUR = 3840                  # au moins : chaque pixel de la page devient un nombre entier de pixels de l'image
 SITE = 'http://127.0.0.1:%d' % WEB
 
 # ───────────── les modules simulés ─────────────
@@ -67,8 +68,8 @@ Object.defineProperty(Navigator.prototype, 'bluetooth', { configurable: true, ge
 # seul    avec le premier module seulement ; ces prises sont faites en premier
 # pret    ce qui doit être vrai avant de déclencher
 # cadre   ce qu'on garde, avec marge pixels autour ; sans cadre, toute la page, à la hauteur de son contenu
-#         gauche ajoute des pixels de ce côté (la porte ouverte dépasse de son ombre), hauteur impose la hauteur
-BUREAU, TELEPHONE, OUVERT = (1280, 800), (390, 844), (1680, 640)   # ouvert, le boîtier prend deux fois plus de large
+#         hauteur impose la hauteur
+BUREAU, TELEPHONE, OUVERT = (1280, 800), (390, 844), (1800, 640)   # ouvert, le boîtier prend deux fois plus de large
 
 
 def clic(quoi):
@@ -85,7 +86,7 @@ def ecrit(ou, texte):
 
 def boitier(nom, rubrique='', **plus):
     lit = '#t-dit' if rubrique else '#dit'
-    return {'page': '/poste/boitier.html#/' + ID[nom] + rubrique, 'taille': OUVERT if rubrique else BUREAU, 'cadre': '.caisse, .ombre-page' if rubrique else '.boitier', 'marge': 32 if rubrique else 28, 'gauche': 15 if rubrique else 0,
+    return {'page': '/poste/boitier.html#/' + ID[nom] + rubrique, 'taille': OUVERT if rubrique else BUREAU, 'cadre': '.caisse, .ombre-page' if rubrique else '.boitier', 'marge': 32 if rubrique else 28,
             'pret': 'document.querySelector("%s").textContent.includes(%s)' % (lit, json.dumps(plus.pop('dit'))), **plus}
 
 
@@ -295,8 +296,8 @@ def photographie(nav, nom, d, sortie):
     s = nav.demande('Target.attachToTarget', targetId=cible, flatten=True)['sessionId']
     (l, h), nav.erreurs = d['taille'], []
 
-    def taille(h):
-        nav.demande('Emulation.setDeviceMetricsOverride', s, width=l, height=h, deviceScaleFactor=2, mobile=d['taille'] == TELEPHONE)
+    def taille(h, densite=2):
+        nav.demande('Emulation.setDeviceMetricsOverride', s, width=l, height=h, deviceScaleFactor=densite, mobile=d['taille'] == TELEPHONE)
 
     def js(corps):
         r = nav.demande('Runtime.evaluate', s, expression='(async () => { %s })()' % corps, awaitPromise=True, returnByValue=True)
@@ -329,15 +330,22 @@ def photographie(nav, nom, d, sortie):
         h = js('return Math.ceil(document.documentElement.scrollHeight)')
         taille(h)
         js('scrollTo(0, 0)')
-        x, y, L, H = 0, 0, l, h
-    js(CALME)
-    if 'cadre' in d:
+
+    def cadre():
+        if 'cadre' not in d:
+            return 0, 0, l, h
         x, y, L, H = js('''const r = [...document.querySelectorAll(%s)].map(e => e.getBoundingClientRect()), m = %d;
             const x = Math.floor(Math.min(...r.map(e => e.left))) - m, y = Math.floor(Math.min(...r.map(e => e.top)) + scrollY) - m;
             return [x, y, Math.ceil(Math.max(...r.map(e => e.right))) + m - x, Math.ceil(Math.max(...r.map(e => e.bottom)) + scrollY) + m - y]''' % (json.dumps(d['cadre']), d['marge']))
-        x, L, H = x - d.get('gauche', 0), L + d.get('gauche', 0), d.get('hauteur', H)
-        if x < 0 or y < 0 or x + L > l or y + H > h:
-            raise RuntimeError('%s : le cadre %s sort de la fenêtre.' % (nom, (x, y, L, H)))
+        return x, y, L, d.get('hauteur', H)
+
+    # la page se redessine à la densité voulue : textes, tracés et images sont nets, rien n'est agrandi après coup
+    taille(h, math.ceil(LARGEUR / cadre()[2]))
+    time.sleep(1 if d.get('pause', .8) else .3)
+    js(CALME)
+    x, y, L, H = cadre()
+    if x < 0 or y < 0 or x + L > l or y + H > h:
+        raise RuntimeError('%s : le cadre %s sort de la fenêtre.' % (nom, (x, y, L, H)))
     png = base64.b64decode(nav.demande('Page.captureScreenshot', s, format='png', clip={'x': x, 'y': y, 'width': L, 'height': H, 'scale': 1})['data'])
     nav.demande('Target.closeTarget', targetId=cible)
     nav.demande('Target.disposeBrowserContext', browserContextId=contexte)

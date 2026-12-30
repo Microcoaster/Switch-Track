@@ -39,8 +39,6 @@ PLATS = {
     'dessus': {'taille': [2444, 1526], 'plat': [X0, X1, -8, 68.3], 'position': [0, 0, 500], 'cible': [0, 0, 0], 'haut': [0, 1, 0]},
     'dessous': {'taille': [2444, 1526], 'retournee': True, 'plat': [X0, X1, -8.3, 68], 'position': [0, 0, 500], 'cible': [0, 0, 0], 'haut': [0, 1, 0]},
     'chant': {'taille': [2444, 970], 'plat': [X0, X1, -8.25, 40.25], 'position': [0, -500, 0], 'cible': [0, 0, 0], 'haut': [0, 0, 1]},
-    'eclatee': {'taille': [2400, 2400], 'couches': 25, 'plat': [-95, 95, -95, 95], 'position': [350, -400, 268], 'cible': [47, 30, -38], 'haut': [0, 0, 1],
-                'reperes': {'dessus': [100, 0, 20.75], 'cuivre 1': [100, 0, -5.05], 'cuivre 2': [100, 0, -30.05], 'cuivre 3': [100, 0, -55.05], 'cuivre 4': [100, 0, -80.05], 'accus': [94, 17.5, -110]}},
 }
 for v in PHOTOS.values():
     v.update({'ombre': 120, 'lumiere': [1.7, 1.5], 'reflets': .45, 'brille': [.9, .5, 4.5], **v})
@@ -62,7 +60,7 @@ class Tirage(studio.Rendu):
         c = self.commandes[c]; f = c['sortie']; im = Image.open(io.BytesIO(octets))
         os.makedirs(os.path.dirname(os.path.abspath(f)), exist_ok=True)
         if f.lower().endswith('.jpg'):
-            im.convert('RGB').save(f, quality=90, subsampling=0, optimize=True, progressive=True)
+            im.convert('RGB').save(f, quality=97, subsampling=0, optimize=True, progressive=True)
         else:
             im.convert('RGBA' if c['plat'] else 'RGB').save(f, optimize=True)
         print('  %s  %dx%d  %d Ko' % (f, *im.size, os.path.getsize(f) // 1024), flush=True)
@@ -73,7 +71,7 @@ def main():
     p.add_argument('noms', nargs='*', help=', '.join(PHOTOS) + ' ; avec --plat : ' + ', '.join(PLATS))
     p.add_argument('--plat', action='store_true', help='les vues à plat, fond transparent')
     p.add_argument('--sortie', help='un dossier, ou un fichier pour une seule image')
-    p.add_argument('--largeur', type=int, default=2560)
+    p.add_argument('--largeur', type=int, default=3840)
     p.add_argument('--passes', type=int, help='1500 par défaut ; 60 suffit pour un essai')
     p.add_argument('--avec', help='réglages ajoutés à la vue, en JSON, pour un essai')
     a = p.parse_args()

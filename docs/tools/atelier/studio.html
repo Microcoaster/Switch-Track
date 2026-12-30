@@ -10,7 +10,7 @@
 import * as T from 'three';
 import { charge, construit, VOYANTS } from '/tools/pupitre/maquette.js';
 import { Studio } from '/docs/tools/scene3d/studio.js';
-import { corrige, condensateur, voyants, vernis, accus } from './matieres.js';
+import { corrige, condensateur, voyants, vernis } from './matieres.js';
 const poste = (chemin, corps) => fetch(chemin, { method: 'POST', body: corps }), dit = t => poste('/dit', String(t));
 const panne = e => dit('ERREUR ' + (e && (e.stack || e.message) || e));
 addEventListener('error', e => panne(e.error || e.message)); addEventListener('unhandledrejection', e => panne(e.reason));
@@ -38,22 +38,6 @@ class Atelier extends Studio {
   }
 }
 
-// La carte ouverte : le dessus et ses composants, puis les quatre couches de cuivre, puis les accus.
-const COUCHES = ['top', 'in1', 'in2', 'bottom'], TEINTES = ['#e2504e', '#cdb468', '#4fb67c', '#5a8ce8'];
-async function couches(dossier, finesse, pas) {
-  const g = new T.Group(), s = new T.Shape(), r = 2, q = Math.PI / 2;
-  s.moveTo(r, 0); s.absarc(100 - r, r, r, -q, 0); s.absarc(100 - r, 60 - r, r, 0, q); s.absarc(r, 60 - r, r, q, 2 * q); s.absarc(r, r, r, 2 * q, 3 * q);
-  for (const [i, n] of COUCHES.entries()) {
-    const im = await new Promise((ok, non) => { const x = new Image(); x.onload = () => ok(x); x.onerror = () => non(new Error(n)); x.src = `${dossier}/${n}.png`; });
-    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = TEINTES[i]; x.fillRect(0, 0, c.width, c.height);
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = finesse; const z = -1.8 - (i + 1) * pas;
-    const dalle = new T.Mesh(new T.ExtrudeGeometry(s, { depth: .45, bevelEnabled: false, curveSegments: 12 }), new T.MeshStandardMaterial({ color: '#20262e', roughness: .6, envMapIntensity: .4 })); dalle.position.z = z - .5;
-    const cuivre = new T.Mesh(new T.PlaneGeometry(100.508, 60.508), new T.MeshStandardMaterial({ map: t, transparent: true, alphaTest: .3, roughness: .5, metalness: .1, envMapIntensity: .5 })); cuivre.position.set(50, 30, z);
-    for (const o of [dalle, cuivre]) { o.castShadow = o.receiveShadow = true; g.add(o); }
-  }
-  const a = accus(); a.position.z = -5 * pas + 6; a.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.add(a); return g;
-}
-
 try {
   const { vues, commandes } = await fetch('/commande').then(r => r.json()), CUIVRE = '/docs/tools/html/cu';
   const m = await construit(await charge(new URL('/docs/tools/scene3d/modeles/', location.href))), carte = m.pieces.carte;
@@ -62,23 +46,13 @@ try {
   const canevas = document.getElementById('scene'); canevas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   const studio = new Atelier(canevas, { groupe: seule, pieces: { carte }, lampes: m.lampes, table() {}, allume: m.allume }, { decor: new T.Group(), train: new T.Group(), place() {} });
   const finesse = studio.R.capabilities.getMaxAnisotropy(); await vernis(carte, CUIVRE, finesse); studio.metaux.push(...condensateur(carte));
-  let ouverte = null;
   for (const c of commandes) {
     const vue = { ...vues[c.vue], decor: 'module' }, [w, h] = vue.taille || [c.largeur, Math.round(c.largeur * vue.format.split(':')[1] / vue.format.split(':')[0] / 2) * 2];
     // posée sur ses logements d'accus, ou retournée sur ses prises : dans les deux cas, elle touche le sol
     carte.rotation.x = vue.retournee ? Math.PI : 0; studio.origines.carte.set(0, vue.retournee ? 60 : 0, vue.retournee ? 10.1 : 21.75);
     const allumes = vue.voyants || [];
     for (const [n, couleur] of VOYANTS) m.lampes[n].matiere.color.set(allumes.includes(n) ? couleur : '#cfcdc2');      // de près, une lentille allumée prend sa couleur
-    if (ouverte) ouverte.visible = false;
-    const coupe = vue.couches ? [new T.Plane(new T.Vector3(0, 0, 1), 1.85 - 21.75)] : [];
-    studio.R.localClippingEnabled = !!vue.couches; carte.traverse(o => { for (const x of [].concat(o.material || [])) x.clippingPlanes = coupe; });
-    if (vue.couches) { if (!ouverte) { ouverte = await couches(CUIVRE, finesse, vue.couches); ouverte.position.z = 21.75; seule.add(ouverte); } ouverte.visible = true; }
-    await poste(`/image?c=${c.n}&i=0`, await studio.image({ ...vue, cache: vue.couches ? ['accus'] : [] }, w, h, { passes: c.passes || 1500 }));
-    if (vue.reperes) {                                                    // où tombent ces points dans l'image, pour y poser des traits
-      const cam = studio.camera(vue, w, h), o = {};
-      for (const [n, p] of Object.entries(vue.reperes)) { const v = new T.Vector3(...p).project(cam); o[n] = [Math.round((v.x + 1) / 2 * w), Math.round((1 - v.y) / 2 * h)]; }
-      await dit(`${c.vue}, points : ${JSON.stringify(o)}`);
-    }
+    await poste(`/image?c=${c.n}&i=0`, await studio.image({ ...vue, cache: [] }, w, h, { passes: c.passes || 1500 }));
   }
   await poste('/fin', '');
 } catch (e) { panne(e); }

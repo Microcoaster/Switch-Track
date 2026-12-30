@@ -69,7 +69,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-energie | docs/img/schemas/energie.png | Le chemin de l'énergie, de l'USB et des deux accus jusqu'au vérin, aux capteurs, aux LED et à l'ESP32. L'USB passe en priorité. En tirets, les deux autorisations de charge données par l'ESP32.
+!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, `IO17` et `IO2` (en tirets). Les limites de courant sont des valeurs calculées.
 
 !html
 <div class="colonnes c2"><div>
@@ -108,7 +108,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <div class="colonnes c2"><div>
 !fin
 
-!figure fig-brochage | docs/img/schemas/brochage.png | Les 38 pastilles de l'ESP32-WROOM-32E (`U1`), vu de dessus, antenne en haut. La flèche donne le sens du signal ; un losange marque les broches lues au démarrage, un rond celles qui ne sont que des entrées.
+!figure fig-brochage | docs/img/schemas/brochage.svg | Les 39 pastilles de l'ESP32 (`U1`), vu de dessus, antenne en haut. La flèche donne le sens du signal ; un losange marque les broches lues au démarrage, un rond celles qui ne peuvent être que des entrées. `NC` : non reliée. La pastille 39, en pointillé, est sous le module.
 
 - ◆ : broche lue par l'ESP32 à la mise sous tension.
 - IO34, IO35, IO36 et IO39 n'ont pas de résistance interne : tout est sur la carte.
@@ -134,7 +134,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <div class="colonnes c2"><div>
 !fin
 
-!figure fig-ports | docs/img/schemas/ports.png | Les cinq prises du bord arrière, broche par broche, dans l'ordre où elles sont sur la carte.
+!figure fig-ports | docs/img/schemas/ports.svg | Les cinq prises, broche par broche, dans l'ordre où elles sont sur la carte ; les tensions et les courants sont ceux du calcul, et `OUT1` et `OUT2` ne sont pas imprimés sur le circuit. Les fils de `BUTTONS` sont gris parce que leur couleur est libre.
 
 !tableau connecteurs
 
@@ -165,7 +165,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <div class="colonnes c2"><div>
 !fin
 
-!figure fig-charge | docs/img/schemas/charge.png | Le déroulement d'une charge, accu par accu. Tant que `IO17` et `IO2` ne sont pas toutes deux à 1, rien ne charge, même câble branché ; la charge s'arrête à 4,20 V au repos et reprend sous 4,15 V. Séquence calculée, axe du temps sans échelle.
+!figure fig-charge | docs/img/schemas/charge.svg | Le déroulement d'une charge, accu par accu. À chaque branchement, le programme essaie chaque autorisation seule, puis charge si chaque accu est à 3,00 V ou plus. Pendant la charge, `IO2` retombe 1,2 s à chaque mesure au repos. La charge s'arrête à 4,20 V et reprend sous 4,15 V. Un point marque une mesure qui décide. Séquence calculée ; en haut, l'axe du temps n'est pas à l'échelle et le nombre de mesures est symbolique.
 
 ## Les deux autorisations
 
@@ -201,7 +201,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-points | @points | Les dix points de test, à leur place sur la carte vue de dessus. En noir, les trois points reliés aux accus sans fusible.
+!figure fig-points | docs/img/schemas/points-de-test.svg | Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points reliés aux accus sans fusible.
 
 !html
 </div><div>
@@ -227,7 +227,7 @@ Positions en millimètres, depuis le coin bas gauche de la carte vue de dessus. 
 <div class="colonnes c23"><div>
 !fin
 
-!figure fig-couches | docs/img/schemas/couches.png | La carte ouverte, dans l'ordre réel de ses étages : composants, vernis, quatre couches de cuivre tirées des Gerber, supports et accus. L'écart est agrandi, le circuit ne fait que 1,6 mm.
+!figure fig-couches | docs/img/schemas/couches.svg | La carte ouverte, dans l'ordre réel de ses étages : composants, vernis, quatre couches de cuivre tirées des Gerber, supports et accus. L'écart est agrandi, le circuit ne fait que 1,6 mm.
 
 !html
 </div><div>

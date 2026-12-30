@@ -11,7 +11,7 @@ The actuator of the project: 6 V, 30 mm stroke, 30 mm/s, two wires, internal lim
 
 | Actuator | Speed | Force | No-load current | Stall current | Source |
 |---|---|---|---|---|---|
-| CaryMart 30 mm, 6 V, the closest to ours | 30 ± 5 mm/s | 32 N | 0.04 to 0.08 A | not given (0.4 to 0.6 A at full load) | [carymart.com](https://www.carymart.com/30mm-6v-12v-24v-micro-electric-linear-actuator-max-thrust-42-lbs-188n-19kgs-p-2492.html) |
+| CaryMart 30 mm, 6 V, the closest to the intended actuator | 30 ± 5 mm/s | 32 N | 0.04 to 0.08 A | not given (0.4 to 0.6 A at full load) | [carymart.com](https://www.carymart.com/30mm-6v-12v-24v-micro-electric-linear-actuator-max-thrust-42-lbs-188n-19kgs-p-2492.html) |
 | Maiqi LA-M (12 V table) | 30 mm/s | 30 N, stalled beyond 40 N | not given | not given | [made-in-china.com](https://maiqiactuator.en.made-in-china.com/product/OXLJMoeyLhYg/China-6V-DC-Micro-Linear-Actuator-Motor.html) |
 | Actuonix L12, 6 V, 50:1 | 25 mm/s | 22 N | not given | 0.46 A | [PDF data sheet](https://s3.amazonaws.com/actuonix/Actuonix+L12+Datasheet.pdf) |
 | Hitec HLS12, 6 V, 100:1 | 13 mm/s | | 0.10 A | 0.50 A | [hitecrcd.com](https://hitecrcd.com/products/servos/linear-series/hls12-30100-6v-1001-gear-ratio-30mm-stroke-5mm-lead-linear-servo-6v/product) |
@@ -20,7 +20,7 @@ The actuator of the project: 6 V, 30 mm stroke, 30 mm/s, two wires, internal lim
 
 The same CaryMart actuator exists from 5 mm/s (188 N) to 150 mm/s (6 N): only the gearbox changes. The Actuonix data sheet confirms the internal diodes, which let the actuator leave again when a limit switch is open. Several sellers limit the duty cycle to 10 or 25% of the time.
 
-What the data sheets do **not** give for our exact model: the stall current, the inertia, the friction at start. They are therefore taken wide.
+What the data sheets do **not** give for this precise model: the stall current, the inertia, the friction at start. They are therefore taken wide.
 
 ## The values kept
 
@@ -137,6 +137,6 @@ Its main benefit: a limit switch that cuts at 30% of the travel goes unnoticed w
 - **An actuator without internal diodes** could not leave an end stop. It would be declared unplugged. All the data sheets read mention internal limit switches; only one mentions the diodes.
 - **An actuator with internal limit switches is assumed.** A model without them would strain at the end stop: the move would end in `stalled`.
 
-## What to do with the real actuator
+## Comparing with your actuator
 
-Note `startMa`, `peakMa`, `meanMa` and `runMs` in the `move_report` events, and compare them with the table of figures. If they fall outside the range tried, correct `VerinType` and `tirage()` in `test/pc/verin.h`, then run the tests again. See [board-tests-v1.md](board-tests-v1.md).
+Note `startMa`, `peakMa`, `meanMa` and `runMs` in the `move_report` events, and compare them with the table of figures. If they fall outside the range tried, the simulation does not describe your actuator: the results on this page no longer apply to it. The values of the model are in `VerinType` and `tirage()`, file `test/pc/verin.h`. See [board-tests-v1.md](board-tests-v1.md).

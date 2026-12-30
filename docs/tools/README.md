@@ -17,8 +17,9 @@ Regarder les images avant de les publier : un script qui se termine bien peut do
 
 ## Ce qu'il faut
 
-- **Python 3.10** ou plus, avec `pip install pillow numpy pygerber pymupdf`. `numpy` sert aux animations et aux fonds des schémas, `pygerber` à lire les fichiers Gerber, `pymupdf` aux documents PDF.
+- **Python 3.10** ou plus, avec `pip install pillow numpy pygerber pymupdf fonttools brotli`. `numpy` sert aux animations et aux fonds des schémas, `pygerber` à lire les fichiers Gerber, `pymupdf` aux documents PDF et aux noms de l'animation des couches, `fonttools` et `brotli` aux lettres des schémas.
 - **Node.js 22.19** ou plus, et les modules du serveur : `npm ci --ignore-scripts` dans `tools/banc`.
+- **ffmpeg**, avec `libaom`, `libwebp` et `libx265`, pour les animations.
 - **Edge ou Chrome**. Les images 3D demandent une carte graphique ; sans elle, elles prennent bien plus longtemps. `CHROME` donne le chemin du programme s'il n'est pas à sa place habituelle.
 
 Rien n'est envoyé ni téléchargé. Les scripts ouvrent des serveurs locaux sur les ports 8420 à 8499 et les referment. Un banc ouvert sur 8080 et 1883 n'est pas dérangé.
@@ -29,14 +30,14 @@ Les durées sont celles d'un PC avec carte graphique.
 
 | Famille | Script | Ce qu'il écrit | Durée |
 |---|---|---|---|
-| `fonds` | [`schemas/sources/refaire.py`](schemas/README.md#les-fonds-tirés-de-la-carte), `scene3d/couches.py fixe` | Le cuivre et la carte à plat, dans `schemas/sources/`. Ils servent aux schémas. | 1 à 2 min |
-| `schemas` | [`schemas/tout.py`](schemas/README.md) | Les sept schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 1 min |
-| `module` | [`scene3d/images.py`](scene3d/README.md) | Onze vues du module, dans `docs/img/3d/`. | 2 min |
+| `fonds` | [`schemas/sources/refaire.py`](schemas/README.md#les-fonds-tirés-de-la-carte) | La carte ouverte et la carte à plat, dans `schemas/sources/`. Elles servent aux schémas. | 1 min |
+| `schemas` | [`schemas/tout.py`](schemas/README.md) | Les onze schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 2 min |
+| `module` | [`scene3d/images.py`](scene3d/README.md) | Dix vues du module, dans `docs/img/3d/`. | 2 min |
 | `carte` | `atelier/photos.py` | Les cinq images de la carte seule, `carte-*` et `commandes`, dans `docs/img/3d/`. | 1 min |
-| `ecrans` | `captures.py` | Les écrans de l'application, dans `docs/img/interface/`. | 1 min |
+| `ecrans` | `captures.py` | Les écrans de l'application, dans `docs/img/interface/`. | 2 min |
 | `pupitre` | `scene3d/images.py pupitre` | Les images fixes de `tools/pupitre/images/`. | 1 min |
 | `vue3d` | `atelier/vue3d.py` | `hardware/vue3d/SwitchTrack_3D.html`, un seul fichier. | 1 min |
-| `animations` | [`scene3d/monter.py`](scene3d/README.md), `scene3d/couches.py film` | Les quatre animations de `docs/anim/`. | 20 min |
+| `animations` | [`scene3d/monter.py`](scene3d/README.md), `scene3d/couches.py film` | Les quatre animations, dans `docs/anim/` et `docs/en/anim/`. | 1 h |
 | `documents` | [`hardware/manuel/source/construire.py`](../../hardware/manuel/source/construire.py) | Le manuel, la fiche de mise en service et le schéma complété, en PDF. Ils reprennent les images de `docs/`. | 1 à 2 min |
 
 Chaque script accepte des noms, pour ne refaire qu'une image, et `--sortie`, pour l'écrire ailleurs. Son mode d'emploi est en tête du fichier.
@@ -70,4 +71,6 @@ python docs/tools/scene3d/monter.py bascule --brouillon --sortie essais/
 
 ## La règle des images
 
-Pas de texte explicatif dans une image : il va dans la légende, sous elle. Un schéma ne porte que des noms et des valeurs courtes. Le fond est neutre pour les vues 3D, transparent pour les schémas, avec une version claire et une version sombre.
+Pas de texte explicatif dans une image : il va dans la légende, sous elle. Un schéma ne porte que des noms et des valeurs courtes, dans le style commun de `schemas/style.py`. Le fond est neutre pour les vues 3D, transparent pour les schémas, avec une version claire et une version sombre.
+
+Un schéma est livré en vectoriel, et en image de 4400 pixels de large. Une vue 3D ou une capture fait au moins 3840 pixels de large, en JPEG de qualité 97 ou en PNG. Une animation est rendue en 4K, à 60 images par seconde.

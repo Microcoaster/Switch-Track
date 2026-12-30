@@ -2,10 +2,10 @@
 """Refait les images fixes du dépôt.
 
     python docs/tools/scene3d/images.py              les images de docs/img/3d
-    python docs/tools/scene3d/images.py module train    seulement celles-là
+    python docs/tools/scene3d/images.py module circuit seulement celles-là
     python docs/tools/scene3d/images.py pupitre      les quatre images de tools/pupitre/images
 
-Une image de docs/img/3d est une vue de vues.json, du même nom, en 2560 px de large et en JPEG 90 ;
+Une image de docs/img/3d est une vue de vues.json, du même nom, en 3840 px de large et en JPEG 97, couleurs entières ;
 celles de la carte seule viennent de ../atelier/photos.py.
 Les images du pupitre sortent de sa propre vue (tools/pupitre/scene.js), sur fond transparent : ce sont
 celles qu'il montre avant que la 3D soit chargée. Il faut ce que demande rendre.py.
@@ -16,8 +16,8 @@ from PIL import Image
 import rendre
 from rendre import DEPOT, ICI, TYPES
 
-IMAGES = ['module', 'module-large', 'table-left', 'table-right', 'verin', 'verin-right', 'carte-montee', 'cablage', 'detecteur', 'train', 'circuit']
-LARGEUR, PASSES, QUALITE = 2560, 2000, 90
+IMAGES = ['module', 'module-large', 'table-left', 'table-right', 'verin', 'verin-right', 'carte-montee', 'cablage', 'detecteur', 'circuit']
+LARGEUR, PASSES, QUALITE = 3840, 2000, 97
 SORTIE = os.path.join(DEPOT, 'docs', 'img', '3d')
 PUPITRE = os.path.join(DEPOT, 'tools', 'pupitre', 'images')
 

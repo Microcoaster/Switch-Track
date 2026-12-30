@@ -69,7 +69,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-energie | docs/img/schemas/energie.png | The power path, from USB and the two cells to the actuator, the sensors, the LEDs and the ESP32. USB takes priority. Dashed, the two charge permissions given by the ESP32.
+!figure fig-energie | docs/img/schemas/energie.svg | The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, `IO17` and `IO2` (dashed). Current limits are calculated values.
 
 !html
 <div class="colonnes c2"><div>
@@ -108,7 +108,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 <div class="colonnes c2"><div>
 !fin
 
-!figure fig-brochage | docs/img/schemas/brochage.png | The 38 pads of the ESP32-WROOM-32E (`U1`), seen from above, antenna at the top. The arrow gives the signal direction; a diamond marks the pins read at start-up, a circle the input-only ones.
+!figure fig-brochage | docs/img/schemas/brochage.svg | The 39 pads of the ESP32 (`U1`), seen from above, antenna at the top. The arrow gives the signal direction; a diamond marks the pins read at start-up, a circle the input-only ones. `NC`: not connected. Pad 39, dotted, is under the module.
 
 - ◆: pin read by the ESP32 at power-up.
 - IO34, IO35, IO36 and IO39 have no internal resistor: everything is on the board.
@@ -134,7 +134,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 <div class="colonnes c2"><div>
 !fin
 
-!figure fig-ports | docs/img/schemas/ports.png | The five connectors of the back edge, pin by pin, in the order they sit on the board.
+!figure fig-ports | docs/img/schemas/ports.svg | The five connectors, pin by pin, in the order they sit on the board; voltages and currents are calculated, and `OUT1` and `OUT2` are not printed on the circuit. The `BUTTONS` wires are grey because their colour is up to you.
 
 !tableau connecteurs
 
@@ -165,7 +165,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 <div class="colonnes c2"><div>
 !fin
 
-!figure fig-charge | docs/img/schemas/charge.png | How a charge runs, cell by cell. Until `IO17` and `IO2` are both at 1, nothing charges, even with the cable plugged in; charging stops at 4.20 V at rest and resumes below 4.15 V. Calculated sequence, time axis not to scale.
+!figure fig-charge | docs/img/schemas/charge.svg | How a charge runs, cell by cell. Each time USB is plugged in, the program tries each permission alone, then charges if each cell is at 3.00 V or more. While charging, `IO2` drops for 1.2 s at each reading at rest. Charging stops at 4.20 V and resumes below 4.15 V. A dot marks a reading that decides. Calculated sequence; in the upper part, the time axis is not to scale and the number of readings is symbolic.
 
 ## The two permissions
 
@@ -201,7 +201,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-points | @points | The ten test points, where they are on the board seen from above. In black, the three points wired to the cells with no fuse.
+!figure fig-points | docs/img/schemas/points-de-test.svg | The ten test points, where they are on the board seen from above, with the expected reading. In solid red, the three points wired to the cells with no fuse.
 
 !html
 </div><div>
@@ -227,7 +227,7 @@ Positions in millimetres, from the bottom left corner of the board seen from abo
 <div class="colonnes c23"><div>
 !fin
 
-!figure fig-couches | docs/img/schemas/couches.png | The board opened up, with its levels in their real order: components, solder mask, four copper layers drawn from the Gerber files, holders and cells. The gaps are enlarged; the circuit board is only 1.6 mm thick.
+!figure fig-couches | docs/img/schemas/couches.svg | The board opened up, with its levels in their real order: components, solder mask, four copper layers drawn from the Gerber files, holders and cells. The gaps are enlarged; the circuit board is only 1.6 mm thick.
 
 !html
 </div><div>

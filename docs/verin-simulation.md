@@ -11,7 +11,7 @@ Le vérin du projet : 6 V, course de 30 mm, 30 mm/s, deux fils, fins de course i
 
 | Vérin | Vitesse | Force | Courant à vide | Courant bloqué | Source |
 |---|---|---|---|---|---|
-| CaryMart 30 mm, 6 V, le plus proche du nôtre | 30 ± 5 mm/s | 32 N | 0,04 à 0,08 A | non donné (0,4 à 0,6 A à pleine charge) | [carymart.com](https://www.carymart.com/30mm-6v-12v-24v-micro-electric-linear-actuator-max-thrust-42-lbs-188n-19kgs-p-2492.html) |
+| CaryMart 30 mm, 6 V, le plus proche du vérin visé | 30 ± 5 mm/s | 32 N | 0,04 à 0,08 A | non donné (0,4 à 0,6 A à pleine charge) | [carymart.com](https://www.carymart.com/30mm-6v-12v-24v-micro-electric-linear-actuator-max-thrust-42-lbs-188n-19kgs-p-2492.html) |
 | Maiqi LA-M (tableau en 12 V) | 30 mm/s | 30 N, bloqué au-delà de 40 N | non donné | non donné | [made-in-china.com](https://maiqiactuator.en.made-in-china.com/product/OXLJMoeyLhYg/China-6V-DC-Micro-Linear-Actuator-Motor.html) |
 | Actuonix L12, 6 V, 50:1 | 25 mm/s | 22 N | non donné | 0,46 A | [fiche PDF](https://s3.amazonaws.com/actuonix/Actuonix+L12+Datasheet.pdf) |
 | Hitec HLS12, 6 V, 100:1 | 13 mm/s | | 0,10 A | 0,50 A | [hitecrcd.com](https://hitecrcd.com/products/servos/linear-series/hls12-30100-6v-1001-gear-ratio-30mm-stroke-5mm-lead-linear-servo-6v/product) |
@@ -20,7 +20,7 @@ Le vérin du projet : 6 V, course de 30 mm, 30 mm/s, deux fils, fins de course i
 
 Le même vérin CaryMart existe de 5 mm/s (188 N) à 150 mm/s (6 N) : seul le réducteur change. La fiche Actuonix confirme les diodes internes, qui laissent repartir le vérin quand une fin de course est ouverte. Plusieurs vendeurs limitent le service à 10 ou 25 % du temps.
 
-Ce que les fiches ne donnent **pas** pour notre modèle exact : le courant bloqué, l'inertie, le frottement au décollage. Ils sont donc pris larges.
+Ce que les fiches ne donnent **pas** pour ce modèle précis : le courant bloqué, l'inertie, le frottement au décollage. Ils sont donc pris larges.
 
 ## Les valeurs retenues
 
@@ -137,6 +137,6 @@ Son principal apport : une fin de course qui coupe à 30 % du trajet passe inape
 - **Un vérin sans diodes internes** ne pourrait pas repartir d'une butée. Il serait déclaré débranché. Toutes les fiches lues parlent de fins de course internes ; une seule parle des diodes.
 - **Un vérin à fins de course internes est supposé.** Un modèle sans elles forcerait en butée : le mouvement finirait en `stalled`.
 
-## À faire avec le vrai vérin
+## Comparer avec votre vérin
 
-Relever `startMa`, `peakMa`, `meanMa` et `runMs` dans les `move_report`, et les comparer au tableau des chiffres. S'ils sortent de la plage essayée, corriger `VerinType` et `tirage()` dans `test/pc/verin.h`, puis relancer les essais. Voir [`essais-carte-v1.md`](essais-carte-v1.md).
+Relever `startMa`, `peakMa`, `meanMa` et `runMs` dans les `move_report`, et les comparer au tableau des chiffres. S'ils sortent de la plage essayée, la simulation ne décrit pas votre vérin : les résultats de cette page ne s'y appliquent plus. Les valeurs du modèle sont dans `VerinType` et `tirage()`, fichier `test/pc/verin.h`. Voir [`essais-carte-v1.md`](essais-carte-v1.md).

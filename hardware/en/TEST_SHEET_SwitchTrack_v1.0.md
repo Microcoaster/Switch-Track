@@ -45,6 +45,7 @@ The order goes from the least to the most risky: the board alone, then USB, then
 - A multimeter: DC voltage and ohmmeter.
 - A USB-C cable **that carries data**, not a charge-only cable.
 - A 5 V supply for the first power-up (steps 2.1 to 2.7). Ideally, a bench supply set to **5.0 V and limited to 0.5 A**, connected to the USB-C socket: the limit reduces the damage in case of a short. Failing that, a 5 V / 2 A USB charger.
+- To connect the bench supply to the USB-C socket: a USB-C cable **with bare wires**, or a USB-C adapter with screw terminals. The + goes to `VBUS`, the − to ground (`GND`). The wire colours are no guarantee: check the polarity with the multimeter **before** plugging in the board.
 - A computer with the Arduino IDE, prepared as described below. From step 2.8 on, the board plugs directly into it, without a USB hub, into a USB 3 (blue) or USB-C port.
 - Two 18650 cells **without built-in protection**, same model, each between **3.6 and 3.9 V**.
 - A wire or a paper clip, to simulate a button or a detector.
@@ -67,9 +68,9 @@ Unless stated otherwise, **black** multimeter lead on **GND**, red lead on the p
 
 The SYS and EN points also exist; they are not used here.
 
-<!--!figure points l150 | @points | The ten test points, where they are on the board seen from above. In black, the three points wired to the cells with no fuse.-->
-<p align="center"><img src="../manuel/points-de-test.svg" width="760" alt="Board seen from above. GND and BUS are on the right, MID at the right edge, B+ in the centre, B- and 3V3 on the left, VBAT and EN left of centre, USB and SYS at the top left."></p>
-<p align="center"><em>The ten test points, where they are on the board seen from above. In black, the three points wired to the cells with no fuse.</em></p>
+<!--!figure points | docs/img/schemas/points-de-test.svg | The ten test points, where they are on the board seen from above, with the expected reading. In solid red, the three points wired to the cells with no fuse.-->
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/schemas/points-de-test-dark.svg"><img src="../../docs/en/img/schemas/points-de-test.svg" alt="Board seen from above. GND and BUS are on the right, MID at the right edge, B+ in the centre, B- and 3V3 on the left, VBAT and EN left of centre, USB and SYS at the top left." width="100%"></picture></p>
+<p align="center"><em>The ten test points, where they are on the board seen from above, with the expected reading. In solid red, the three points wired to the cells with no fuse.</em></p>
 
 > [!CAUTION]
 > **B+, MID and B- are wired to the cells with no fuse at all.** With the cells in place, never connect them together, not with a wire, not with a probe tip, not with the ohmmeter. Connecting **B-** to **MID** is a direct short across a cell.
@@ -121,7 +122,7 @@ A value that stays close to 0 Ω is a short: do not power the board.
 |---|---|---|---|---|
 | 2.1 | Switch on **OFF**. Connect the 5 V supply. | POWER LED off. The CHARGE LED may blink: charging not allowed, which is normal. A bench supply does not stay in current limit. | | ☐ |
 | 2.2 | Measure **USB**. | 4.75 to 5.25 V. | ____ V | ☐ |
-| 2.3 | Measure **3V3**. | Less than 0.5 V: the board is off. BUS stays near 5 V as long as USB is plugged in. | ____ V | ☐ |
+| 2.3 | Measure **3V3**. | Less than 0.5 V: the board is off. BUS stays at about 4.8 V as long as USB is plugged in. | ____ V | ☐ |
 | 2.4 | Switch on **ON**. | POWER LED on, white. | | ☐ |
 | 2.5 | Measure **BUS**. | About **4.8 V**. 4.5 to 5.25 V is accepted to go on; see the note on the actuator. | ____ V | ☐ |
 | 2.6 | Measure **3V3**. | **3.2 to 3.45 V**. Otherwise, unplug at once. | ____ V | ☐ |
@@ -239,11 +240,15 @@ Before starting, measure **BUS**: about 4.8 V. Reading: ____ V. Below that, chan
 
 ## After this sheet
 
-Every part is good: remove the cells, disconnect the actuator, then load the real program from the root of the repository, with [PlatformIO](https://platformio.org):
+Every part is good: remove the cells, disconnect the actuator, then load the real program from the root of the repository, with [Python](https://www.python.org/downloads/) and [PlatformIO](https://platformio.org):
 
 ```sh
-pio run -e carte-v1 -t upload
+pip install platformio
+python -m platformio run -e carte-v1 -t upload
 ```
+
+> [!CAUTION]
+> **With this program, the table moves by itself**, 15 s after power-up at the earliest, in manual mode, until the actuator has been tuned. Once the actuator is connected again, keep the track clear at every power-up.
 
 Then follow the [first tests of the program](../../docs/en/board-tests-v1.md). They check its guards before the actuator is connected again, calibrate the cell reading, tune the actuator, then supervise a first full charge.
 

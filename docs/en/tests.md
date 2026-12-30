@@ -12,7 +12,7 @@ Each behaviour of the module, with the test that covers it.
 | Suite | What it tests | Result | To run it again |
 |---|---|---|---|
 | **Circuit logic** | Sequences, detectors, emergency stop and sorting of commands, on a PC, with simulated time. | 355 checks, 0 failures. Run again at each pull request. | [test/](../../test/README.md) (in French) |
-| **Simulated v1.0 board** | The `carte-v1` program on a PC: actuator, self-tuning, cells, charging, pins, buttons, lights. | 134 tests passed, on `1.0.0-dev.13`. Run again at each pull request. | `pio test -e native` |
+| **Simulated v1.0 board** | The `carte-v1` program on a PC: actuator, self-tuning, cells, charging, pins, buttons, LEDs. | 134 tests passed, on `1.0.0-dev.13`. Run again at each pull request. | `python -m platformio test -e native` |
 | **Server** | Rights, wrong codes, damaged messages, rate limits. No hardware. | 309 checks, 0 failures. | `node tools/banc/securite.js` |
 | **Station rules** | What the page shows depending on the state of the modules. | 28 tests passed. | `node tools/poste/regles.test.js` |
 | **Station gestures** | Hold, stop, by keyboard and by touch. | 12 tests passed. | `node tools/poste/gestes.test.js` |
@@ -162,7 +162,7 @@ The real driver code runs on a PC against a computed actuator. Nothing is measur
 
 | What | Why |
 |---|---|
-| **The v1.0 board**: power, charging, actuator, lights, inputs | It has never been built. Its schematic and layout are checked by software and reviewed. The [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md) describes its bring-up, then the [first tests of the program](board-tests-v1.md) take over. |
+| **The v1.0 board**: power, charging, actuator, LEDs, inputs | It has never been built. Its schematic and layout are checked by software and reviewed. The [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md) describes its bring-up, then the [first tests of the program](board-tests-v1.md) take over. |
 | **The `carte-v1` program on an ESP32** | It compiles, and its logic is tested on a PC. It has run on no board. |
 | **The test program of the board** | It compiles. It has run on no board. |
 | **A real actuator**: currents, durations, 1.1 A limit, stop on fault | Everything is simulated. The starting thresholds are to be compared with the real actuator. |

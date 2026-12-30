@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Refait toutes les images du dépôt, en une commande.
 
-    python docs/tools/tout.py                     tout, dans l'ordre : une demi-heure environ
+    python docs/tools/tout.py                     tout, dans l'ordre : environ 1 h 15
     python docs/tools/tout.py schemas ecrans      seulement ces familles
     python docs/tools/tout.py --sauf animations   tout, sauf la famille la plus longue
     python docs/tools/tout.py --liste             les familles, leur durée et ce qu'elles écrivent
@@ -19,21 +19,21 @@ DEPOT = os.path.dirname(os.path.dirname(ICI))
 # L'ordre compte : les schémas se servent des fonds, les documents de toutes les images.
 # nom : ce que c'est, durée, où ça s'écrit, ce qu'il faut en plus de Pillow et du navigateur, les commandes.
 FAMILLES = {
-    'fonds': ('cuivre et carte à plat, pour les schémas', '1 à 2 min', 'docs/tools/schemas/sources', ('modules', 'numpy', 'pygerber', 'node'),
-              ['schemas/sources/refaire.py', 'scene3d/couches.py fixe']),
-    'schemas': ('les sept schémas, en français et en anglais, clairs et sombres', '1 min', 'docs/img/schemas, docs/en/img/schemas', (),
+    'fonds': ('la carte ouverte et la carte à plat, pour les schémas', '1 min', 'docs/tools/schemas/sources', ('modules', 'numpy', 'pygerber', 'node', 'lettres', 'pymupdf'),
+              ['schemas/sources/refaire.py']),
+    'schemas': ('les onze schémas, en français et en anglais, clairs et sombres', '2 min', 'docs/img/schemas, docs/en/img/schemas', ('lettres',),
                 ['schemas/tout.py']),
-    'module': ('le module en 3D, onze images', '2 min', 'docs/img/3d', ('modules',),
+    'module': ('le module en 3D, dix images', '2 min', 'docs/img/3d', ('modules',),
                ['scene3d/images.py']),
     'carte': ('la carte seule en 3D, cinq images', '1 min', 'docs/img/3d', ('modules', 'pygerber'),
               ['atelier/photos.py']),
-    'ecrans': ("les écrans de l'application web", '1 min', 'docs/img/interface', ('modules', 'node'),
+    'ecrans': ("les écrans de l'application web", '2 min', 'docs/img/interface', ('modules', 'node'),
                ['captures.py']),
     'pupitre': ('les images fixes du premier pupitre', '1 min', 'tools/pupitre/images', ('modules',),
                 ['scene3d/images.py pupitre']),
     'vue3d': ('la vue 3D de la carte, à ouvrir dans un navigateur', '1 min', 'hardware/vue3d', ('modules', 'pygerber', 'node'),
               ['atelier/vue3d.py']),
-    'animations': ('les quatre animations', '20 min', 'docs/anim', ('modules', 'numpy', 'pygerber', 'node'),
+    'animations': ('les quatre animations', '1 h', 'docs/anim, docs/en/anim', ('modules', 'numpy', 'pygerber', 'pymupdf', 'lettres', 'node', 'ffmpeg'),
                    ['scene3d/monter.py tout', 'scene3d/couches.py film']),
     'documents': ('le manuel, la fiche et le schéma en PDF, avec les images du moment', '1 à 2 min', 'hardware/manuel, hardware/schema', ('pymupdf',),
                   ['../../hardware/manuel/source/construire.py']),
@@ -43,6 +43,8 @@ MANQUE = {
     'numpy': 'numpy : pip install numpy',
     'pygerber': 'pygerber : pip install pygerber',
     'pymupdf': 'PyMuPDF : pip install pymupdf',
+    'lettres': 'fontTools et brotli : pip install fonttools brotli',
+    'ffmpeg': 'ffmpeg, avec libaom, libwebp et libx265 : https://ffmpeg.org',
     'node': 'Node.js 22.19 ou plus : https://nodejs.org',
     'modules': 'les modules du serveur : npm ci --ignore-scripts, dans tools/banc',
     'navigateur': 'Edge ou Chrome ; CHROME donne le chemin du programme',
@@ -74,6 +76,8 @@ def manquants(noms):
         'numpy': lambda: importlib.util.find_spec('numpy'),
         'pygerber': lambda: importlib.util.find_spec('pygerber'),
         'pymupdf': lambda: importlib.util.find_spec('pymupdf'),
+        'lettres': lambda: importlib.util.find_spec('fontTools') and importlib.util.find_spec('brotli'),
+        'ffmpeg': lambda: shutil.which('ffmpeg'),
         'node': node,
         'modules': lambda: os.path.isdir(os.path.join(DEPOT, 'tools', 'banc', 'node_modules', 'three')),
         'navigateur': navigateur,

@@ -1,64 +1,45 @@
 """Le moteur des schémas du dépôt.
 
-Un schéma est décrit une seule fois, en Python, et sort en deux images à fond
-transparent : <nom>.png pour le thème clair de GitHub, <nom>-dark.png pour le
-thème sombre. S'il contient des mots, il sort aussi en anglais, dans docs/en/.
+Un schéma est décrit une seule fois, en Python, sur une feuille de 880 unités de large : la colonne du
+README de GitHub, une unité pour un pixel. Il sort en vectoriel et en image, à fond transparent, pour le
+thème clair et le thème sombre de GitHub, en français et en anglais :
+
+    docs/img/schemas/<nom>.svg   <nom>-dark.svg   <nom>.png   <nom>-dark.png       et les mêmes dans docs/en/
 
     from moteur import Schema, t
 
     def dessin(s):
-        a = s.boite(1, 1, 160, 64, "USB-C", [t("prise", "socket")])
-        b = s.boite(240, 1, 160, 64, "Chargeur", ["`U101`"])
+        a = s.boite(2, 2, 200, 64, "USB-C", [t("prise", "socket")])
+        b = s.boite(320, 2, 200, 64, t("Chargeur", "Charger"), ["`BQ25886` · `U101`"])
         s.lien([a.d(), b.g()], couleur="puissance")
 
-    SCHEMA = Schema("exemple", hauteur=66, dessin=dessin)
+    SCHEMA = Schema("exemple", hauteur=80, dessin=dessin)
 
-Avant d'écrire quoi que ce soit, le moteur mesure chaque texte dans la page et
-refuse un schéma où deux textes se touchent, où un texte sort du cadre, coupe
-un trait ou le bord d'une boîte, et où deux liaisons se croisent sans nœud.
+Les couleurs, les tailles, les traits et les ombres viennent de style.py, et de nulle part ailleurs.
+Avant d'écrire quoi que ce soit, le moteur contrôle le dessin et refuse un schéma où deux textes se
+touchent, où un texte sort du cadre, coupe un trait ou manque de contraste, où deux liaisons se croisent
+sans nœud, où une flèche n'arrive sur rien. La liste complète est dans README.md, à côté de ce fichier.
 
-Mode d'emploi complet : README.md, à côté de ce fichier. Seule dépendance
-hors de Python : Pillow. L'image est prise par Edge ou Chrome, sans fenêtre.
+Dépendances : Pillow, fontTools et brotli. L'image est prise par Edge ou Chrome, sans fenêtre, à partir du SVG livré.
 """
 import base64
 import html
 import io
-import json
+import math
 import os
-import re
 import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
 
+import style
+from style import BORD, COULEURS, COUDE, DENSITE, FEUILLE, FILET, LIAISON, RAYON, TAILLES, THEMES, n
+
 ICI = Path(__file__).resolve().parent
 DOCS = ICI.parent.parent
-LARGEUR = 1012          # la colonne du README de GitHub, en pixels CSS
-DENSITE = 2             # deux pixels d'image par pixel CSS
-
-# ------------------------------------------------------------------- charte ---
-SANS = '-apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'
-MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace'
-
-# jeton : (thème clair, thème sombre). Les accents ont chacun un seul sens.
-JETONS = {
-    "encre":     ("#1f2328", "#f0f6fc"),  # textes principaux, traits neutres
-    "second":    ("#59636e", "#9198a1"),  # textes secondaires, bords des boîtes
-    "filet":     ("#d1d9e0", "#3d444d"),  # filets, axes, séparateurs
-    "fond":      ("#ffffff", "#0d1117"),  # texte posé sur un aplat, jamais un fond d'image
-    "puissance": ("#d1242f", "#ff7b72"),  # alimentation
-    "masse":     ("#59636e", "#9198a1"),  # 0 V
-    "signal":    ("#0969da", "#4493f8"),  # tout ou rien, commande, bus de données
-    "analogique": ("#8250df", "#ab7df8"),  # mesures
-    "vérin":     ("#bc4c00", "#f0883e"),  # sortie vers le vérin
-    "charge":    ("#1a7f37", "#3fb950"),  # charge, état correct
-}
-THEMES = {"clair": 0, "sombre": 1}
-TAILLES = (14, 12)      # 28 et 24 px dans l'image
-TRAIT, FILET = 2, 1     # épaisseurs, en pixels CSS
-FLECHE_L, FLECHE_H = 9, 4.5
 
 
 class SchemaRefuse(Exception):
@@ -74,23 +55,12 @@ def t(fr, en):
 
 
 def css(nom):
-    """Le nom d'un jeton devient une valeur CSS ; « none » reste tel quel."""
-    if nom == "none":
+    """Le nom d'une couleur de style.py devient une valeur SVG ; « none » et « url(…) » restent tels quels."""
+    if nom == "none" or nom.startswith("url("):
         return nom
-    if nom not in JETONS:
-        raise SchemaRefuse(f"couleur hors charte : {nom!r} (au choix : {', '.join(JETONS)})")
+    if nom not in COULEURS:
+        raise SchemaRefuse(f"couleur hors charte : {nom!r} (au choix : {', '.join(COULEURS)})")
     return f"var(--{nom})"
-
-
-def _n(v):
-    return f"{v:.2f}".rstrip("0").rstrip(".")
-
-
-def _balises(texte):
-    """« `nom` » passe en chasse fixe, « **mot** » en demi-gras."""
-    s = html.escape(texte, quote=False)
-    s = re.sub(r"`([^`]+)`", r'<tspan class="mono">\1</tspan>', s)
-    return re.sub(r"\*\*([^*]+)\*\*", r'<tspan class="gras">\1</tspan>', s)
 
 
 class Boite:
@@ -119,76 +89,107 @@ class Boite:
 
 
 class Page:
-    """La feuille sur laquelle dessin(s) écrit. Unités : pixels CSS."""
+    """La feuille sur laquelle dessin(s) écrit. Origine en haut à gauche, y vers le bas."""
 
     def __init__(self, nom, largeur, hauteur):
         self.nom, self.l, self.h = nom, largeur, hauteur
-        self.svg = []       # dessous : aplats et boîtes ; dessus : traits et textes
-        self.boites, self.liens, self.noeuds, self.obstacles = [], [], [], []
+        self.svg = []                   # (est-ce un texte, le morceau de SVG), du dessous vers le dessus
+        self.defs = []
+        self.textes, self.boites, self.liens, self.noeuds, self.obstacles = [], [], [], [], []
+        self.rappels, self.pointes, self.ancres, self.fautes = [], [], [], []
         self.images = 0
 
     # ----------------------------------------------------------- textes ---
-    def texte(self, x, y, contenu, taille=12, couleur="encre", gras=False, mono=False, ancre="g", autour=False):
-        """Une ligne de texte. y = ligne de base ; ancre : g, m (milieu) ou d.
+    def _taille(self, taille, contenu):
+        v = TAILLES.get(taille, taille)
+        if v not in TAILLES.values():
+            raise SchemaRefuse(f"{self.nom} : taille {taille!r} hors charte {TAILLES} pour « {contenu} »")
+        return v
 
-        autour=True : la ligne de base devient le milieu vertical des lettres.
+    def mesure(self, contenu, taille="texte", gras=False, mono=False):
+        """La largeur d'un texte, pour poser une colonne juste."""
+        return style.tracer(contenu, self._taille(taille, contenu), gras, mono)[1]
+
+    def texte(self, x, y, contenu, taille="texte", couleur="encre", gras=False, mono=False, ancre="g",
+              autour=False, tourne=0, libre=False):
+        """Une ligne de texte ; rend sa largeur. y = ligne de base ; ancre : g, m (milieu) ou d.
+
+        autour=True : y devient le milieu des lettres. tourne : angle en degrés autour de (x, y).
+        libre=True : le texte est posé sur une image, son fond n'a pas à être uni ; le contraste reste exigé.
         """
-        if taille not in TAILLES:
-            raise SchemaRefuse(f"{self.nom} : taille {taille} hors échelle {TAILLES} pour « {contenu} »")
-        if autour:
-            y += taille * 0.36
-        cls = " ".join(c for c, v in (("gras", gras), ("mono", mono)) if v)
-        cls = f' class="{cls}"' if cls else ""
-        anc = {"g": "start", "m": "middle", "d": "end"}[ancre]
-        self.svg.append(f'<text x="{_n(x)}" y="{_n(y)}" font-size="{taille}" text-anchor="{anc}"'
-                        f' fill="{css(couleur)}"{cls}>{_balises(contenu)}</text>')
+        taille = self._taille(taille, contenu)
+        trace, avance, (x0, y0, x1, y1) = style.tracer(contenu, taille, gras, mono)
+        dx = {"g": 0, "m": -avance / 2, "d": -avance}[ancre]
+        dy = taille * style.CAPITALE / 2 if autour else 0
+        pose = f"translate({n(x)} {n(y)}) rotate({n(tourne)}) translate({n(dx)} {n(dy)})" if tourne else f"translate({n(x + dx)} {n(y + dy)})"
+        a = math.radians(tourne)
+        coins = [(x + (u + dx) * math.cos(a) - (v + dy) * math.sin(a), y + (u + dx) * math.sin(a) + (v + dy) * math.cos(a))
+                 for u in (x0, x1) for v in (y0, y1)]
+        xs, ys = [c[0] for c in coins], [c[1] for c in coins]
+        self.textes.append(dict(mot=contenu, x=min(xs), y=min(ys), l=max(xs) - min(xs), h=max(ys) - min(ys), couleur=couleur, libre=libre))
+        self.svg.append((True, f'<path aria-label="{style.nu(contenu)}" transform="{pose}" fill="{css(couleur)}" d="{trace}"/>'))
+        return avance
 
-    def lignes(self, x, y, contenus, taille=12, interligne=18, **style):
+    def lignes(self, x, y, contenus, taille="texte", interligne=style.INTERLIGNE, **options):
         """Plusieurs lignes, de haut en bas ; rend la dernière ligne de base."""
         for i, c in enumerate(contenus):
-            self.texte(x, y + i * interligne, c, taille, **style)
+            self.texte(x, y + i * interligne, c, taille, **options)
         return y + (len(contenus) - 1) * interligne
 
-    # ----------------------------------------------------------- boîtes ---
-    def boite(self, x, y, l, h, titre="", lignes=(), bord="second", aligne="g", marge=14):
-        """Un rectangle au trait fin : un titre, puis des lignes secondaires.
+    # ----------------------------------------------------------- objets ---
+    def degrade(self, haut, bas, horizontal=False):
+        """Un dégradé entre deux couleurs de la charte ; à donner comme couleur de fond."""
+        nom = f"d{len(self.defs)}"
+        axe = 'x2="1" y2="0"' if horizontal else 'x2="0" y2="1"'
+        self.defs.append(f'<linearGradient id="{nom}" {axe}><stop stop-color="{css(haut)}"/><stop offset="1" stop-color="{css(bas)}"/></linearGradient>')
+        return f"url(#{nom})"
 
-        Le bloc de texte est centré en hauteur. aligne : g ou m (milieu).
-        Sans titre ni lignes, la boîte reste vide : poser ses textes soi-même.
-        """
-        b = Boite(x, y, l, h, titre)
-        self.boites.append(b)
-        self.svg.append(f'<rect x="{_n(x)}" y="{_n(y)}" width="{_n(l)}" height="{_n(h)}" fill="none"'
-                        f' stroke="{css(bord)}" stroke-width="{FILET}"/>')
-        if titre or lignes:
-            tx, anc = (b.cx, "m") if aligne == "m" else (x + marge, "g")
-            haut = (10 if titre else 0) + 18 * len(lignes) - (0 if titre else 9)
-            y0 = b.cy - haut / 2 + (10 if titre else 9)
-            if titre:
-                self.texte(tx, y0, titre, 14, gras=True, ancre=anc)
-                y0 += 18
-            self.lignes(tx, y0, lignes, couleur="second", ancre=anc)
+    def objet(self, x, y, l, h, fond="surface", bord="bord", rayon=RAYON, ombre=True, epaisseur=BORD, nom="", controle=True):
+        """Un rectangle plein, arrondi, avec son ombre ; rend une Boite. controle=False : il peut en recouvrir un autre."""
+        b = Boite(x, y, l, h, nom)
+        if controle:
+            self.boites.append(b)
+        if ombre:
+            self.brut(style.ombre(x, y, l, h, rayon))
+        self.brut(f'<rect x="{n(x)}" y="{n(y)}" width="{n(l)}" height="{n(h)}" rx="{n(rayon)}" fill="{css(fond)}"'
+                  + (f' stroke="{css(bord)}" stroke-width="{n(epaisseur)}"' if bord else "") + "/>")
         return b
 
-    def broche(self, x, y, nom, cote="d", couleur="signal", plein=False):
-        """Une étiquette de broche en chasse fixe, posée contre (x, y).
+    def boite(self, x, y, l, h, titre="", lignes=(), bord="bord", aligne="g", marge=style.MARGE, fond="surface", ombre=True):
+        """Une carte : un titre, puis des lignes secondaires, le tout centré en hauteur. aligne : g ou m.
 
-        cote : d = l'étiquette part vers la droite de x, g = vers la gauche.
+        Sans titre ni lignes, la boîte reste vide : poser ses textes soi-même.
         """
-        l = round(len(nom) * 12 * 0.605) + 14
-        b = Boite(x if cote == "d" else x - l, y - 10, l, 20, nom)
-        self.boites.append(b)
-        self.svg.append(f'<rect x="{_n(b.x)}" y="{_n(b.y)}" width="{l}" height="20"'
-                        f' fill="{css(couleur if plein else "none")}" stroke="{css(couleur)}"/>')
-        self.texte(b.cx, y, nom, 12, "fond" if plein else couleur, mono=True, ancre="m", autour=True)
+        b = self.objet(x, y, l, h, fond, bord, RAYON, ombre, nom=titre)
+        if titre or lignes:
+            tx, anc = (b.cx, "m") if aligne == "m" else (x + marge, "g")
+            grand, petit = TAILLES["titre"], TAILLES["texte"]
+            haut, corps, suite = grand * style.CAPITALE, petit * style.CAPITALE, style.INTERLIGNE
+            total = (haut if titre else 0) + (suite + 1 if titre and lignes else 0) + (len(lignes) - 1) * suite * bool(lignes) + (0 if titre else corps)
+            y0 = b.cy - total / 2 + (haut if titre else corps)
+            if titre:
+                self.texte(tx, y0, titre, grand, gras=True, ancre=anc)
+                y0 += suite + 1
+            self.lignes(tx, y0, lignes, petit, couleur="second", ancre=anc)
+        return b
+
+    def etiquette(self, x, y, mot, couleur="signal", cote="d", plein=True, taille="texte", hauteur=20):
+        """Un nom de broche ou de signal dans sa pastille, posée contre (x, y) ; rend une Boite.
+
+        cote : d = elle part vers la droite de x, g = vers la gauche, m = centrée.
+        """
+        l = self.mesure(mot, taille, gras=plein, mono=True) + 14
+        x0 = {"d": x, "g": x - l, "m": x - l / 2}[cote]
+        b = self.objet(x0, y - hauteur / 2, l, hauteur, couleur if plein else "surface", couleur, style.RAYON_PETIT, ombre=False, nom=mot)
+        self.texte(b.cx, y, mot, taille, "fond" if plein else couleur, gras=plein, mono=True, ancre="m", autour=True)
         return b
 
     # --------------------------------------------------------- liaisons ---
-    def lien(self, points, couleur="encre", fleche="fin", tirets=False, oblique=False, epaisseur=TRAIT):
-        """Une liaison qui passe par ces points. fleche : fin, debut, deux ou None.
+    def lien(self, points, couleur="encre", fleche="fin", tirets=False, oblique=False, epaisseur=LIAISON, coude=COUDE):
+        """Une liaison qui passe par ces points, coudes arrondis. fleche : fin, debut, deux ou None.
 
-        Les segments doivent être droits, horizontaux ou verticaux, sauf si
-        oblique=True.
+        Les segments sont horizontaux ou verticaux, sauf si oblique=True. Une pointe touche ce qu'elle désigne :
+        le bord d'une boîte, un nœud, ou un point déclaré par ancre().
         """
         c = css(couleur)
         pts = [tuple(map(float, p)) for p in points]
@@ -200,116 +201,151 @@ class Page:
         trace = list(pts)
         if fleche in ("fin", "deux"):
             trace[-1] = self._fleche(pts[-2], pts[-1], c)
+            self.pointes.append(pts[-1])
         if fleche in ("debut", "deux"):
             trace[0] = self._fleche(pts[1], pts[0], c)
-        d = "M" + " L".join(f"{_n(x)} {_n(y)}" for x, y in trace)
-        pointille = ' stroke-dasharray="6 4"' if tirets else ""
-        self.svg.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{epaisseur}"{pointille}/>')
+            self.pointes.append(pts[0])
+        pointille = f' stroke-dasharray="{style.TIRETS}"' if tirets else ""
+        self.brut(f'<path d="{chemin(trace, coude)}" fill="none" stroke="{c}" stroke-width="{n(epaisseur)}"{pointille}/>')
 
-    def _fleche(self, de, vers, c):
+    def _fleche(self, de, vers, c, taille=style.FLECHE, air=1.0):
         """Dessine la pointe et rend le point où le trait doit s'arrêter."""
+        long, demi = taille
         dx, dy = vers[0] - de[0], vers[1] - de[1]
-        n = (dx * dx + dy * dy) ** 0.5
-        ux, uy = dx / n, dy / n
-        px, py = vers[0] - ux, vers[1] - uy      # un pixel d'air avant le bord
-        bx, by = px - ux * FLECHE_L, py - uy * FLECHE_L
-        p = [(px, py), (bx - uy * FLECHE_H, by + ux * FLECHE_H), (bx + uy * FLECHE_H, by - ux * FLECHE_H)]
-        self.svg.append(f'<path d="M{" L".join(f"{_n(a)} {_n(b)}" for a, b in p)} Z" fill="{c}"/>')
-        return bx + ux, by + uy
+        d = math.hypot(dx, dy)
+        ux, uy = dx / d, dy / d
+        px, py = vers[0] - ux * air, vers[1] - uy * air
+        bx, by = px - ux * long, py - uy * long
+        creux = long * 0.16                     # l'arrière de la pointe, à peine rentré
+        p = [(px, py), (bx - uy * demi, by + ux * demi), (bx + ux * creux, by + uy * creux), (bx + uy * demi, by - ux * demi)]
+        self.brut(f'<path d="M{" L".join(f"{n(a)} {n(b)}" for a, b in p)} Z" fill="{c}" stroke="{c}" stroke-width="0.6" stroke-linejoin="round"/>')
+        return bx + ux * (creux + 0.5), by + uy * (creux + 0.5)
+
+    def ancre(self, x, y):
+        """Déclare un point où une flèche a le droit d'arriver : le bord d'un dessin fait à la main, un mot."""
+        self.ancres.append((x, y))
+        return x, y
 
     def noeud(self, x, y, couleur="puissance"):
         """Un point de jonction : ici, et seulement ici, des liaisons se touchent."""
         self.noeuds.append((x, y))
-        self.svg.append(f'<circle cx="{_n(x)}" cy="{_n(y)}" r="4" fill="{css(couleur)}"/>')
+        self.brut(f'<circle cx="{n(x)}" cy="{n(y)}" r="{style.NOEUD}" fill="{css(couleur)}"/>')
 
     # ------------------------------------------- traits, aplats, cotes ---
     def filet(self, x1, y1, x2, y2, couleur="filet", epaisseur=FILET, tirets=False, libre=False):
         """Un trait de mise en page. libre=True : un texte a le droit de le toucher."""
         if not libre:
             self.obstacles.append(((x1, y1), (x2, y2)))
-        pointille = ' stroke-dasharray="3 3"' if tirets else ""
-        self.svg.append(f'<path d="M{_n(x1)} {_n(y1)} L{_n(x2)} {_n(y2)}" stroke="{css(couleur)}"'
-                        f' stroke-width="{epaisseur}"{pointille}/>')
+        pointille = f' stroke-dasharray="{style.POINTILLE}"' if tirets else ""
+        self.brut(f'<path d="M{n(x1)} {n(y1)} L{n(x2)} {n(y2)}" stroke="{css(couleur)}" stroke-width="{n(epaisseur)}"{pointille}/>')
 
-    def aplat(self, x, y, l, h, couleur="charge", force=1.0):
-        """Un rectangle plein, sans bord. force : opacité (0.15 pour une teinte)."""
-        self.svg.append(f'<rect x="{_n(x)}" y="{_n(y)}" width="{_n(l)}" height="{_n(h)}"'
-                        f' fill="{css(couleur)}" fill-opacity="{_n(force)}"/>')
+    def rappel(self, points, image=False, bout=True):
+        """Une ligne de rappel : du point désigné, premier de la liste, jusqu'à son étiquette.
 
-    def cote(self, a, b, contenu, decalage=20, couleur="second"):
-        """Une cote horizontale ou verticale entre deux points, décalée de l'objet.
+        image=True : elle passe sur une photo ou un rendu ; elle est blanche, bordée de sombre, dans les deux thèmes.
+        Le changement se fait en deux appels : la partie sur l'image, puis la partie dehors, bout=False.
+        """
+        pts = [tuple(map(float, p)) for p in points]
+        self.rappels.append(pts)
+        d, (x, y) = chemin(pts, 0), pts[0]
+        if image:
+            self.brut(f'<path d="{d}" fill="none" stroke="#0d1117" stroke-opacity="0.7" stroke-width="{n(FILET * 1.25 + 2.5)}" stroke-linejoin="round"/>'
+                      f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="{n(FILET * 1.25)}" stroke-linejoin="round"/>')
+        else:
+            self.brut(f'<path d="{d}" fill="none" stroke="{css("second")}" stroke-width="{n(FILET * 1.25)}" stroke-linejoin="round"/>')
+        if bout:
+            encre, fond = ("#ffffff", "#0d1117") if image else (css("second"), "none")
+            self.brut(f'<circle cx="{n(x)}" cy="{n(y)}" r="{style.POINT}" fill="{encre}" stroke="{fond}" stroke-width="1.25"/>')
 
-        decalage > 0 : vers le bas ou la droite ; < 0 : vers le haut ou la gauche.
+    def aplat(self, x, y, l, h, couleur="charge", force=1.0, rayon=0):
+        """Un rectangle plein, sans bord. force : opacité (0.12 pour une teinte)."""
+        self.brut(f'<rect x="{n(x)}" y="{n(y)}" width="{n(l)}" height="{n(h)}" rx="{n(rayon)}" fill="{css(couleur)}" fill-opacity="{n(force)}"/>')
+
+    def cote(self, a, b, contenu, decalage=20, couleur="second", taille="texte"):
+        """Une cote horizontale ou verticale entre deux points, décalée de l'objet, son nombre dans le trait.
+
+        decalage > 0 : vers le bas ou la droite ; < 0 : vers le haut ou la gauche. Si le nombre ne tient pas
+        entre les flèches, il passe à côté, et les flèches viennent de l'extérieur quand elles non plus.
         """
         (xa, ya), (xb, yb) = a, b
-        s = 1 if decalage > 0 else -1
-        c = css(couleur)
-        if abs(ya - yb) < 0.01 or abs(xb - xa) > abs(yb - ya):
+        s, c = (1 if decalage > 0 else -1), css(couleur)
+        couchee = abs(ya - yb) < 0.01 or abs(xb - xa) > abs(yb - ya)
+        if couchee:
             y = (max(ya, yb) if s > 0 else min(ya, yb)) + decalage
-            p, q = (xa, y), (xb, y)
+            p, q = (min(xa, xb), y), (max(xa, xb), y)
             rappels = [((xa, ya + 3 * s), (xa, y + 4 * s)), ((xb, yb + 3 * s), (xb, y + 4 * s))]
-            pose = ((xa + xb) / 2, y - 7 if s < 0 else y + 17, "m")
         else:
             x = (max(xa, xb) if s > 0 else min(xa, xb)) + decalage
-            p, q = (x, ya), (x, yb)
+            p, q = (x, min(ya, yb)), (x, max(ya, yb))
             rappels = [((xa + 3 * s, ya), (x + 4 * s, ya)), ((xb + 3 * s, yb), (x + 4 * s, yb))]
-            pose = (x + 9 * s, (ya + yb) / 2 + 4.3, "g" if s > 0 else "d")
         for u, v in rappels:
-            self.filet(*u, *v, couleur="filet")
-        self.obstacles.append((p, q))
-        d1, d2 = self._fleche(q, p, c), self._fleche(p, q, c)
-        self.svg.append(f'<path d="M{_n(d1[0])} {_n(d1[1])} L{_n(d2[0])} {_n(d2[1])}" stroke="{c}"/>')
-        self.texte(pose[0], pose[1], contenu, 12, ancre=pose[2])
-
-    def legende(self, x, y, entrees, pas=None):
-        """Une ligne de légende : [(jeton, texte)] ou [(jeton, texte, True)] en tirets.
-
-        pas : écart entre deux entrées, une valeur ou une liste ; par défaut
-        il est estimé d'après la longueur du texte.
-        """
-        for i, e in enumerate(entrees):
-            jeton, mot, tir = (*e, False)[:3]
-            d = ' stroke-dasharray="6 4"' if tir else ""
-            self.svg.append(f'<path d="M{_n(x)} {_n(y)} h24" stroke="{css(jeton)}" stroke-width="{TRAIT}"{d}/>')
-            self.texte(x + 32, y, mot, 12, "second", autour=True)
-            p = pas[i] if isinstance(pas, (list, tuple)) and i < len(pas) else pas
-            x += p if isinstance(p, (int, float)) else 32 + len(mot) * 6.6 + 24
+            self.filet(*u, *v, couleur="bord", epaisseur=0.75)
+        long = math.dist(p, q)
+        place = (self.mesure(contenu, taille) if couchee else TAILLES["texte"]) + 12      # le trou laissé au nombre
+        ux, uy = (1, 0) if couchee else (0, 1)
+        dedans = long >= 2 * style.POINTE[0] + 6
+        trait = lambda u, v: self.brut(f'<path d="M{n(u[0])} {n(u[1])} L{n(v[0])} {n(v[1])}" stroke="{c}" stroke-width="{FILET}"/>')
+        if dedans:
+            d1, d2 = self._fleche(q, p, c, style.POINTE, 0), self._fleche(p, q, c, style.POINTE, 0)
+        else:
+            for bout, sens in ((p, -1), (q, 1)):
+                loin = bout[0] + sens * 18 * ux, bout[1] + sens * 18 * uy
+                trait(self._fleche(loin, bout, c, style.POINTE, 0), loin)
+        if long >= place + 2 * style.POINTE[0] + 12:
+            m = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+            for u, v in ((d1, (m[0] - ux * place / 2, m[1] - uy * place / 2)), ((m[0] + ux * place / 2, m[1] + uy * place / 2), d2)):
+                trait(u, v)
+                self.obstacles.append((u, v))
+            self.texte(*m, contenu, taille, ancre="m", autour=True)
+        else:
+            if dedans:
+                trait(d1, d2)
+            self.obstacles.append((p, q))
+            if couchee:
+                x, y, ou = ((p[0] + q[0]) / 2, p[1] + (-7 if s < 0 else 17), "m") if dedans else (q[0] + 24, p[1], "g")
+                self.texte(x, y, contenu, taille, ancre=ou, autour=not dedans)
+            else:
+                self.texte(p[0] + 9 * s, (p[1] + q[1]) / 2, contenu, taille, ancre="g" if s > 0 else "d", autour=True)
 
     def image(self, clair, x, y, l, h, sombre=None):
-        """Une image déjà faite (un cuivre, un rendu), une par thème au besoin.
+        """Une image déjà faite (un cuivre, un rendu 3D), une par thème au besoin : un chemin ou une image Pillow.
 
-        Un chemin, ou une image Pillow : elle est alors réduite ici à sa taille
-        exacte dans le fichier final, un point pour un point, sans moiré.
+        Elle est ramenée ici à la définition exacte du fichier final, un point pour un point, et reste sans perte.
+        Une image trop petite est refusée : il lui faut au moins l x DENSITE points de large.
         """
         self.images += 1
-        for chemin, cls in ((clair, "clair" if sombre else ""), (sombre, "sombre")):
-            if chemin:
-                if isinstance(chemin, Image.Image):
-                    im, f = chemin.convert("RGBA"), io.BytesIO()
-                    voulu = round(l * DENSITE), round(h * DENSITE)
-                    (im if im.size == voulu else im.resize(voulu, Image.LANCZOS)).save(f, "PNG")
-                    octets, typ = f.getvalue(), "png"
-                else:
-                    octets = Path(chemin).read_bytes()
-                    typ = "jpeg" if str(chemin).lower().endswith(("jpg", "jpeg")) else Path(chemin).suffix[1:]
-                donnees = base64.b64encode(octets).decode()
-                self.svg.append(f'<image class="{cls}" x="{_n(x)}" y="{_n(y)}" width="{_n(l)}" height="{_n(h)}"'
-                                f' href="data:image/{typ};base64,{donnees}"/>')
+        voulu = round(l * DENSITE), round(h * DENSITE)
+        for source, cls in ((clair, "clair" if sombre else ""), (sombre, "sombre")):
+            if source is None:
+                continue
+            im = source if isinstance(source, Image.Image) else Image.open(source)
+            im = im.convert("RGBA")
+            if im.width < voulu[0] * 0.99:
+                self.fautes.append(f"le fond posé en ({x:.0f}, {y:.0f}) fait {im.width} px de large, il en faut {voulu[0]}")
+            f = io.BytesIO()
+            (im if im.size == voulu else im.resize(voulu, Image.LANCZOS)).save(f, "PNG")
+            self.brut(f'<image{f" data-theme={chr(34)}{cls}{chr(34)}" if cls else ""} x="{n(x)}" y="{n(y)}" width="{n(l)}" height="{n(h)}"'
+                      f' preserveAspectRatio="none" href="data:image/png;base64,{base64.b64encode(f.getvalue()).decode()}"/>')
 
     def brut(self, svg):
-        """Du SVG écrit à la main. Couleurs : fill="var(--puissance)", etc.
+        """Du SVG écrit à la main, avec les couleurs de la charte : fill="var(--puissance)". Jamais de <text>."""
+        if "<text" in svg:
+            raise SchemaRefuse(f"{self.nom} : un <text> dans brut() ; passer par texte(), qui le met en tracés")
+        self.svg.append((False, svg))
 
-        Ses <text> sont contrôlés comme les autres ; ses traits ne le sont pas.
-        """
-        self.svg.append(svg)
+    # --------------------------------------------------------- sorties ---
+    def fichier(self, theme, avec_textes=True):
+        """Le SVG complet d'un thème : autonome, sans police, sans style, sans script."""
+        autre = "sombre" if theme == "clair" else "clair"
+        corps = "\n".join(s for texte, s in self.svg if (avec_textes or not texte) and f'data-theme="{autre}"' not in s)
+        defs = f'<defs>{"".join(self.defs)}</defs>\n' if self.defs else ""
+        return style.peindre(f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.l}" height="{self.h}" viewBox="0 0 {self.l} {self.h}">\n'
+                             f"{defs}{corps}\n</svg>\n", theme)
 
     # --------------------------------------------------------- contrôle ---
-    def controler(self, textes):
-        """Rend la liste des défauts, à partir des textes mesurés dans la page."""
-        fautes = []
-
-        def entre(p, a, b):
-            return min(a, b) - 0.01 <= p <= max(a, b) + 0.01
+    def controler(self):
+        """Rend la liste des défauts de géométrie."""
+        fautes = list(self.fautes)
 
         def rect(m):
             return m["x"], m["y"], m["x"] + m["l"], m["y"] + m["h"]
@@ -327,23 +363,23 @@ class Page:
                     t0, t1 = max(t0, a), min(t1, b)
             return t1 - t0 > 1e-6
 
-        for i, a in enumerate(textes):
+        for i, a in enumerate(self.textes):
             ra = rect(a)
-            if ra[0] < 0 or ra[1] < 0 or ra[2] > self.l or ra[3] > self.h:
-                fautes.append(f"« {a['mot']} » sort du cadre {self.l} x {self.h}")
-            for b in textes[i + 1:]:
+            if ra[0] < 1 or ra[1] < 1 or ra[2] > self.l - 1 or ra[3] > self.h - 1:
+                fautes.append(f"« {a['mot']} » sort du cadre {self.l} x {self.h} : {tuple(round(v, 1) for v in ra)}")
+            for b in self.textes[i + 1:]:
                 rb = rect(b)
-                if ra[0] < rb[2] + 2 and rb[0] < ra[2] + 2 and ra[1] < rb[3] and rb[1] < ra[3]:
+                if ra[0] < rb[2] + 3 and rb[0] < ra[2] + 3 and ra[1] < rb[3] + 1 and rb[1] < ra[3] + 1:
                     fautes.append(f"« {a['mot']} » et « {b['mot']} » se touchent")
-            for l in self.liens:
+            for l in self.liens + self.rappels:
                 if any(coupe(s, ra, 2) for s in zip(l, l[1:])):
                     fautes.append(f"« {a['mot']} » est coupé par une liaison")
             for s in self.obstacles:
-                if coupe(s, ra, 1):
+                if coupe(s, ra, 1.5):
                     fautes.append(f"« {a['mot']} » est coupé par un filet")
             for b in self.boites:
                 dehors = ra[2] <= b.x - 2 or ra[0] >= b.x2 + 2 or ra[3] <= b.y - 2 or ra[1] >= b.y2 + 2
-                dedans = ra[0] >= b.x + 4 and ra[2] <= b.x2 - 4 and ra[1] >= b.y + 2 and ra[3] <= b.y2 - 2
+                dedans = ra[0] >= b.x + 3 and ra[2] <= b.x2 - 3 and ra[1] >= b.y + 2 and ra[3] <= b.y2 - 2
                 if not dehors and not dedans:
                     fautes.append(f"« {a['mot']} » touche le bord de la boîte « {b.nom} »")
 
@@ -366,12 +402,23 @@ class Page:
                     if not (0 <= p[0] <= self.l and 0 <= p[1] <= self.h):
                         fautes.append(f"une liaison sort du cadre en {p}")
 
-        for i, la in enumerate(self.liens):
-            for lb in self.liens[i + 1:]:
+        def touche(p):
+            """La pointe est-elle posée sur quelque chose ?"""
+            for b in self.boites:
+                if b.x - 1.5 <= p[0] <= b.x2 + 1.5 and b.y - 1.5 <= p[1] <= b.y2 + 1.5:
+                    return True
+            return any(math.dist(p, q) < 1.5 for q in (*self.noeuds, *self.ancres))
+
+        fautes += [f"une flèche n'arrive sur rien en ({p[0]:.1f}, {p[1]:.1f})" for p in self.pointes if not touche(p)]
+
+        traits = self.liens + self.rappels      # une ligne de rappel peut passer sur un objet, pas sur un trait
+        for i, la in enumerate(traits):
+            for lb in traits[i + 1:]:
+                suite = i >= len(self.liens) and math.dist(la[-1], lb[0]) < 0.1     # les deux parties d'un même rappel
                 for (a, b) in zip(la, la[1:]):
                     for (c, d) in zip(lb, lb[1:]):
                         p = _croisement(a, b, c, d)
-                        if p and not any(abs(p[0] - x) < 1 and abs(p[1] - y) < 1 for x, y in self.noeuds):
+                        if p and not (suite and math.dist(p, lb[0]) < 1) and not any(abs(p[0] - x) < 1 and abs(p[1] - y) < 1 for x, y in self.noeuds):
                             fautes.append(f"deux liaisons se touchent sans nœud en ({p[0]:.0f}, {p[1]:.0f})")
                         # superposées sur une longueur, même avec un nœud
                         for k in (0, 1):
@@ -380,6 +427,48 @@ class Page:
                                 if min(max(a[j], b[j]), max(c[j], d[j])) - max(min(a[j], b[j]), min(c[j], d[j])) > 1:
                                     fautes.append(f"deux liaisons se superposent près de ({a[0]:.0f}, {a[1]:.0f})")
         return list(dict.fromkeys(fautes))
+
+    def controler_fond(self, im, theme):
+        """Rend les défauts vus sous les lettres, dans le dessin rendu sans ses textes : contraste, trait qui passe."""
+        fautes, k = [], im.width / self.l
+        for page in style.PAGES[theme]:
+            fond = Image.new("RGBA", im.size, page)
+            fond.alpha_composite(im)
+            for a in self.textes:
+                encre = style.rvb(COULEURS[a["couleur"]][THEMES[theme]])
+                r = [round(v * k) for v in (a["x"] - 0.5, a["y"] - 0.5, a["x"] + a["l"] + 0.5, a["y"] + a["h"] + 0.5)]
+                bout = fond.crop(r).convert("RGB")
+                tons = sorted(bout.getcolors(bout.width * bout.height), reverse=True)
+                total, courant = bout.width * bout.height, tons[0][1]
+                # le pire contraste, une fois écartés les 2 % de points les plus mauvais
+                notes = sorted((style.contraste(encre, c), q) for q, c in tons)
+                vus, pire = 0, notes[-1][0]
+                for note, q in notes:
+                    vus += q
+                    if vus > 0.02 * total:
+                        pire = note
+                        break
+                if pire < style.CONTRASTE:
+                    fautes.append(f"« {a['mot']} » manque de contraste : {pire:.1f} sur la page {page}, il faut {style.CONTRASTE}")
+                loin = sum(q for q, c in tons if max(abs(u - v) for u, v in zip(c, courant)) > 26)
+                if not a["libre"] and loin > 0.015 * total:
+                    fautes.append(f"« {a['mot']} » n'a pas un fond uni ({100 * loin / total:.0f} % s'en écarte) : un trait passe dessous ?")
+        return list(dict.fromkeys(fautes))
+
+
+def chemin(points, coude=COUDE):
+    """Le tracé d'une ligne brisée, ses coudes arrondis."""
+    d = f"M{n(points[0][0])} {n(points[0][1])}"
+    for a, b, c in zip(points, points[1:], points[2:]):
+        la, lc = math.dist(a, b), math.dist(b, c)
+        r = min(coude, la / 2, lc / 2)
+        if r < 0.5:
+            d += f" L{n(b[0])} {n(b[1])}"
+            continue
+        p = [b[i] + (a[i] - b[i]) * r / la for i in (0, 1)]
+        q = [b[i] + (c[i] - b[i]) * r / lc for i in (0, 1)]
+        d += f" L{n(p[0])} {n(p[1])} Q{n(b[0])} {n(b[1])} {n(q[0])} {n(q[1])}"
+    return d + f" L{n(points[-1][0])} {n(points[-1][1])}"
 
 
 def _croisement(a, b, c, d):
@@ -404,7 +493,7 @@ def navigateur():
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
         "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-        *(shutil.which(n) for n in ("microsoft-edge", "google-chrome", "chromium", "chromium-browser")),
+        *(shutil.which(nom) for nom in ("microsoft-edge", "google-chrome", "chromium", "chromium-browser")),
     ]
     for e in essais:
         if e and Path(e).exists():
@@ -412,118 +501,100 @@ def navigateur():
     raise SystemExit("Ni Edge ni Chrome trouvé : donner son chemin dans la variable NAVIGATEUR.")
 
 
-# La mesure se lit sur la hauteur des lettres, pas sur l'interligne de la police.
-MESURE = """
-const r = [...document.querySelectorAll('svg text')].map(e => {
-  const b = e.getBBox(), f = parseFloat(getComputedStyle(e).fontSize), y = parseFloat(e.getAttribute('y'));
-  const m = e.getCTM(), p = [[b.x, y - .76 * f], [b.x + b.width, y - .76 * f], [b.x, y + .22 * f], [b.x + b.width, y + .22 * f]]
-    .map(([u, v]) => [m.a * u + m.c * v + m.e, m.b * u + m.d * v + m.f]);
-  const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
-  return {mot: e.textContent, x: Math.min(...xs), y: Math.min(...ys),
-          l: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys)};
-});
-document.getElementById('mesure').textContent = JSON.stringify(r);
-"""
-
-
-def _html(page, theme):
-    jetons = ";".join(f"--{n}:{v[THEMES[theme]]}" for n, v in JETONS.items())
-    cache = "sombre" if theme == "clair" else "clair"
-    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
-:root{{{jetons}}}
-*{{margin:0;padding:0}} html,body{{background:transparent}}
-svg{{display:block;font-family:{SANS};text-rendering:geometricPrecision}}
-.mono{{font-family:{MONO}}} .gras{{font-weight:600}} image.{cache}{{display:none}}
-</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{page.l}" height="{page.h}" viewBox="0 0 {page.l} {page.h}">
-{chr(10).join(page.svg)}
-</svg><script type="application/json" id="mesure"></script><script>{MESURE}</script></body></html>"""
-
-
-def _lancer(options, page, dossier):
-    commande = [navigateur(), "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
-                "--disable-extensions", "--disable-lcd-text", f"--user-data-dir={dossier / 'profil'}",
-                f"--force-device-scale-factor={DENSITE}", "--default-background-color=00000000",
-                *options, page.as_uri()]
-    return subprocess.run(commande, capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
+def photographier(svg, l, h, densite, dossier, page=None, marge=0):
+    """Le SVG affiché comme sur GitHub, par une balise <img>, puis photographié ; rend une image Pillow."""
+    d = Path(tempfile.mkdtemp(dir=dossier))
+    (d / "s.svg").write_text(svg, encoding="utf-8")
+    (d / "p.html").write_text(f'<!doctype html><meta charset="utf-8"><style>*{{margin:0;padding:0}}html{{min-height:100vh}}html,body{{background:{page or "transparent"}}}'
+                              f'img{{display:block;margin:{marge}px;width:{l}px;height:auto}}</style><img src="s.svg" alt="">', encoding="utf-8")
+    commande = [navigateur(), "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", "--disable-extensions",
+                "--disable-lcd-text", "--force-color-profile=srgb", f"--user-data-dir={d / 'profil'}", f"--force-device-scale-factor={densite}",
+                "--default-background-color=00000000", f"--screenshot={d / 'p.png'}",
+                # fenêtre plus haute que la page : l'image est coupée au pixel ensuite
+                f"--window-size={max(500, l + 2 * marge)},{math.ceil(h + 2 * marge) + 120}", (d / "p.html").as_uri()]
+    subprocess.run(commande, capture_output=True, timeout=240)
+    if not (d / "p.png").exists():
+        raise SchemaRefuse("le navigateur n'a pas rendu d'image")
+    im = Image.open(d / "p.png").convert("RGBA")
+    voulu = round((l + 2 * marge) * densite), round((h + 2 * marge) * densite)
+    if im.width < voulu[0] or im.height < voulu[1]:
+        raise SchemaRefuse(f"capture de {im.size}, il en faut {voulu}")
+    return im.crop((0, 0, *voulu))
 
 
 # ------------------------------------------------------------------ schéma ---
 class Schema:
     """nom : celui du fichier, sans extension. dessin : fonction qui reçoit la Page.
 
+    largeur : celle de la colonne du README, sauf raison précise.
     langues : ("fr", "en") par défaut ; ("fr",) pour une image sans aucun mot.
     sortie : le sous-dossier de docs/ (et de docs/en/).
     """
 
-    def __init__(self, nom, hauteur, dessin, largeur=LARGEUR, langues=("fr", "en"), sortie="img/schemas"):
-        self.nom, self.h, self.l, self.dessin = nom, hauteur, largeur, dessin
+    def __init__(self, nom, hauteur, dessin, largeur=FEUILLE, langues=("fr", "en"), sortie="img/schemas"):
+        self.nom, self.h, self.l, self.dessin = nom, round(hauteur), largeur, dessin
         self.langues, self.sortie = langues, sortie
 
-    def chemin(self, langue, theme):
-        base = DOCS / "en" if langue == "en" else DOCS
-        return base / self.sortie / f"{self.nom}{'-dark' if theme == 'sombre' else ''}.png"
+    def chemin(self, langue, theme, suffixe=".png", racine=DOCS):
+        base = Path(racine) / "en" if langue == "en" else Path(racine)
+        return base / self.sortie / f"{self.nom}{'-dark' if theme == 'sombre' else ''}{suffixe}"
 
-    def rendre(self, apercu=None):
-        """Contrôle puis écrit toutes les variantes ; rend la liste des fichiers."""
+    def rendre(self, apercu=None, racine=DOCS):
+        """Contrôle puis écrit toutes les variantes ; rend la liste des fichiers. racine : écrire ailleurs que dans docs/."""
         global _langue
-        faits = []
-        with tempfile.TemporaryDirectory(prefix="schema-", ignore_cleanup_errors=True) as tmp:
-            tmp = Path(tmp)
-            pages = {}
-            for langue in self.langues:          # tout contrôler avant d'écrire
-                _langue = langue
-                p = pages[langue] = Page(self.nom, self.l, self.h)
+        faits, pages = [], {}
+        try:
+            for _langue in self.langues:
+                p = pages[_langue] = Page(self.nom, self.l, self.h)
                 self.dessin(p)
-                f = tmp / f"{langue}.html"
-                f.write_text(_html(p, "clair"), encoding="utf-8")
-                dom = _lancer(["--dump-dom"], f, tmp)
-                m = re.search(r'id="mesure">(.*?)</script>', dom, re.S)
-                if not m or not m.group(1):
-                    raise SchemaRefuse(f"{self.nom} : le navigateur n'a pas rendu la mesure")
-                fautes = p.controler(json.loads(html.unescape(m.group(1))))
-                if fautes:
-                    raise SchemaRefuse(f"{self.nom} ({langue}) : {len(fautes)} défaut(s)\n  - " + "\n  - ".join(fautes))
-            for langue, p in pages.items():
-                for theme in THEMES:
-                    f, brut = tmp / f"{langue}-{theme}.html", tmp / f"{langue}-{theme}.png"
-                    f.write_text(_html(p, theme), encoding="utf-8")
-                    # fenêtre plus haute que la page : l'image est coupée au pixel ensuite
-                    _lancer([f"--screenshot={brut}", f"--window-size={self.l},{self.h + 120}"], f, tmp)
-                    sortie = self.chemin(langue, theme)
-                    im = self._verifier(brut, p.images)
-                    sortie.parent.mkdir(parents=True, exist_ok=True)
-                    im.save(sortie, optimize=True)
-                    faits.append(sortie)
-        _langue = "fr"
-        if apercu:
-            self._apercu(Path(apercu))
+                self._refuser(_langue, p.controler())
+        finally:
+            _langue = "fr"
+        variantes = [(langue, theme) for langue in self.langues for theme in THEMES]
+        with tempfile.TemporaryDirectory(prefix="schema-", ignore_cleanup_errors=True) as tmp, ThreadPoolExecutor(4) as ex:
+            # tout contrôler avant d'écrire
+            nus = ex.map(lambda v: photographier(pages[v[0]].fichier(v[1], avec_textes=False), self.l, self.h, 3, tmp), variantes)
+            for (langue, theme), im in zip(variantes, nus):
+                self._refuser(langue, pages[langue].controler_fond(im, theme))
+            finis = ex.map(lambda v: photographier(pages[v[0]].fichier(v[1]), self.l, self.h, DENSITE, tmp), variantes)
+            for (langue, theme), im in zip(variantes, finis):
+                self._verifier(im, pages[langue].images)
+                svg, png = (self.chemin(langue, theme, s, racine) for s in (".svg", ".png"))
+                svg.parent.mkdir(parents=True, exist_ok=True)
+                svg.write_text(pages[langue].fichier(theme), encoding="utf-8", newline="\n")
+                im.save(png, optimize=True)
+                faits += [svg, png]
+            if apercu:
+                self._apercu(Path(apercu), pages, tmp, racine)
         return faits
 
-    def _verifier(self, chemin, images):
-        if not chemin.exists():
-            raise SchemaRefuse(f"{self.nom} : le navigateur n'a pas rendu d'image")
-        l, h = self.l * DENSITE, self.h * DENSITE
-        im = Image.open(chemin)
-        if im.mode != "RGBA" or im.width < l or im.height < h:
-            raise SchemaRefuse(f"{self.nom} : capture {im.mode} {im.size}, attendu RGBA {l} x {h} au moins")
-        im = im.crop((0, 0, l, h))
+    def _refuser(self, langue, fautes):
+        if fautes:
+            raise SchemaRefuse(f"{self.nom} ({langue}) : {len(fautes)} défaut(s)\n  - " + "\n  - ".join(fautes))
+
+    def _verifier(self, im, images):
+        l, h = im.size
         alpha = im.getchannel("A")
         # une image posée (la carte, un cuivre) peut couvrir la feuille : ses bords restent contrôlés
-        if alpha.histogram()[0] < (0.05 if images else 0.4) * l * h:
+        if alpha.histogram()[0] < (0.05 if images else 0.3) * l * h:
             raise SchemaRefuse(f"{self.nom} : le fond n'est pas transparent")
         x0, y0, x1, y1 = alpha.getbbox()
-        if (x0 == 0 or y0 == 0 or x1 == l or y1 == h):
+        if x0 == 0 or y0 == 0 or x1 == l or y1 == h:
             raise SchemaRefuse(f"{self.nom} : le dessin touche le bord de l'image {(x0, y0, x1, y1)} et risque d'être coupé")
-        if h - y1 > 60 * DENSITE:
-            print(f"  {self.nom} : {(h - y1) // DENSITE} px vides en bas, la hauteur peut être réduite")
-        return im
+        vides = {"à gauche": x0, "en haut": y0, "à droite": l - x1, "en bas": h - y1}
+        for cote, v in vides.items():
+            if v > 16 * DENSITE:
+                print(f"  {self.nom} : {v // DENSITE} unités vides {cote}")
 
-    def _apercu(self, dossier):
-        """Chaque variante posée sur le fond de GitHub qui la reçoit, et sur l'autre."""
+    def _apercu(self, dossier, pages, tmp, racine):
+        """Chaque variante sur le fond de GitHub qui la reçoit : l'image entière, puis à sa taille d'affichage."""
         dossier.mkdir(parents=True, exist_ok=True)
         for langue in self.langues:
-            for theme, fond in (("clair", "#ffffff"), ("sombre", "#0d1117")):
-                im = Image.open(self.chemin(langue, theme))
-                f = Image.new("RGBA", (im.width + 80, im.height + 80), fond)
-                f.alpha_composite(im, (40, 40))
-                f.convert("RGB").save(dossier / f"{self.nom}-{langue}-{theme}.png")
+            for theme in THEMES:
+                fond, base = style.PAGES[theme][0], f"{self.nom}-{langue}-{theme}"
+                im = Image.open(self.chemin(langue, theme, racine=racine))
+                f = Image.new("RGBA", (im.width + 120, im.height + 120), fond)
+                f.alpha_composite(im, (60, 60))
+                f.convert("RGB").save(dossier / f"{base}.png")
+                for nom, l, densite in (("ordinateur", 880, 1), ("telephone", 360, 3)):
+                    photographier(pages[langue].fichier(theme), l, self.h * l / self.l, densite, tmp, fond, 16).convert("RGB").save(dossier / f"{base}-{nom}.png")

@@ -30,7 +30,7 @@ The files are ready for JLCPCB.
 | `Gerber_SwitchTrack_v1.0.zip` | The printed circuit: layers and drills. |
 | `BOM_SwitchTrack_v1.0.csv` | The list of the 189 parts, 87 part numbers, with their LCSC codes. |
 | `CPL_SwitchTrack_v1.0.csv` | The position and orientation of each part. |
-| `PCB_SwitchTrack_v1.0.pdf` | The placement and drill drawings, and the parts list. |
+| `PCB_SwitchTrack_v1.0.pdf` | The placement and drill drawings, and the parts list. Neither pin 1 nor polarities. |
 | `Netlist_SwitchTrack_v1.0.net` | The list of connections, for checking. |
 
 1. Upload the Gerber file and choose: **4 layers**, 1.6 mm, **ENIG** finish. **Any solder-mask colour.**
@@ -44,7 +44,7 @@ The files are ready for JLCPCB.
    ESP32 antenna overhangs the board edge on purpose.
    ```
 
-6. Before paying, check the orientation of the parts on the placement image, with the table in section 4.2 of the [manual](../manuel/Manual_SwitchTrack_v1.0_EN.pdf).
+6. Before paying, check the orientation of the parts on the placement image, with the table in section 4.2 of the [manual](../manuel/Manual_SwitchTrack_v1.0_EN.pdf) and the [list in the report](../RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb) (in French).
 
 The thinnest mask bridge on the board is 0.149 mm. JLCPCB asks for at least 0.13 mm in black and white, 0.10 mm in the other colours: the first remark asks them to keep these bridges. The second keeps the antenna, which overhangs by 6 mm, from being taken for a mistake.
 
@@ -60,7 +60,7 @@ The two 18650 cells are not included. Use two of the same model, **without built
 - **Charging is locked by default.** The board only charges its cells if a program allows it through two signals at once, IO17 and IO2.
 - **Two programs are made for this board, one after the other.**
   1. The [test program](../tests/), for the first power-up. It checks the board part by part, does nothing by itself, and does not supervise charging over time.
-  2. The real program, `carte-v1`, once the whole sheet has passed. It drives the actuator, watches the cells and manages charging. It is built at the root of the repository: `pio run -e carte-v1 -t upload`. It has only run on a PC, against a simulated board: follow its [first tests](../../docs/en/board-tests-v1.md).
+  2. The real program, `carte-v1`, once the whole sheet has passed. It drives the actuator, watches the cells and manages charging. It is built at the root of the repository: `python -m platformio run -e carte-v1 -t upload`. **First remove the cells and disconnect the actuator**: this program moves the table by itself, 15 s after power-up at the earliest, until the actuator has been tuned. It has only run on a PC, against a simulated board: follow its [first tests](../../docs/en/board-tests-v1.md).
 
 > [!CAUTION]
 > **Never put the bare ESP32 program (`-e devkit`) on this board.** It would announce moves the actuator does not make, and would not watch the cells. Over the network, `carte-v1` refuses it; over the cable, nothing stops it.

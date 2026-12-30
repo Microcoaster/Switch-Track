@@ -27,7 +27,6 @@ Il faut Python 3.10 ou plus récent, `pip install pillow pymupdf`, et Edge ou Ch
 | `source/manuel.fr.md`, `manuel.en.md` | Le texte du manuel. |
 | `../FICHE_TESTS_SwitchTrack_v1.0.md`, `../en/TEST_SHEET_SwitchTrack_v1.0.md` | La fiche : la même source pour GitHub et pour le PDF. |
 | `../schema/complement.fr.md`, `complement.en.md` | Les feuilles ajoutées au schéma. |
-| `source/donnees.py` | Les tableaux communs, dans les deux langues, et les dessins. Brochage, points de test et compte des pièces sont comparés aux fichiers de fabrication à chaque construction : une différence l'arrête. |
+| `source/donnees.py` | Les tableaux communs, dans les deux langues. Brochage, points de test et compte des pièces sont comparés aux fichiers de fabrication à chaque construction : une différence l'arrête. |
 | `source/document.css` | Le style de tous ces documents. |
 | `source/polices/` | Instrument Sans et JetBrains Mono, avec leur licence OFL. |
-| `points-de-test.svg` | La carte des points de test, tirée des fichiers de fabrication. |

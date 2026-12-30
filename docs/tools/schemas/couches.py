@@ -1,43 +1,43 @@
-"""La carte ouverte en étages, dans leur ordre réel : composants, vernis, quatre couches de cuivre, accus.
+"""La carte ouverte en étages, dans leur ordre réel : composants, vernis, quatre couches de cuivre, supports, accus.
 
 Le fond est rendu en 3D par ../scene3d/couches.py (« couches.py fixe »), qui prend le cuivre et le vernis
 dans les Gerber, les trous dans les fichiers de perçage, les composants et la sérigraphie dans le modèle 3D.
-L'écart entre les étages est agrandi. Si la palette donne une teinte à chaque couche, une pastille la rappelle.
+L'écart entre les étages est agrandi : le circuit fait 1,6 mm d'épaisseur.
 
-Le rôle de chaque couche est relevé sur les Gerber de hardware/fabrication :
-
-  1  TopLayer      pistes de puissance de 1 mm (BUS, accus), signaux, masse autour ; 185 composants
-  2  InnerLayer1   un plan de masse d'un seul morceau, 5 340 mm² une fois percé ; aucune piste
-  3  InnerLayer2   des signaux de 0,2 mm, et 80 mm de pistes 3,3 V de 0,4 mm ; aucun plan
-  4  BottomLayer   puissance des accus et de l'USB en 1 mm, signaux, masse autour ; 4 composants
+Les noms sont ceux de l'animation, dans sources/etages.py, avec l'origine de chacun.
 """
 import json
 
 from PIL import Image
 
-from moteur import Schema, t
-from sources.fabrication import ICI
+from moteur import Schema, SchemaRefuse, t
+from sources.etages import ETAGES
+from sources.fabrication import ICI, placement
 
-L = 560                                     # largeur de la pile, en pixels
-X0 = 120
-NOMS = {"composants": ("Composants", "Components"), "vernis": ("Vernis et sérigraphie", "Solder mask and silkscreen"),
-        "cuivre1": ("Couche 1 · dessus", "Layer 1 · top"), "cuivre2": ("Couche 2 · masse", "Layer 2 · ground"),
-        "cuivre3": ("Couche 3 · signaux et 3,3 V", "Layer 3 · signals and 3.3 V"), "cuivre4": ("Couche 4 · dessous", "Layer 4 · bottom"),
-        "vernis_dessous": ("Vernis", "Solder mask"), "accus": ("Accus 18650", "18650 cells")}
+PILE = 610                                  # largeur de la pile
+X0, Y0 = 56, 4
+BOUT = X0 + PILE + 40                       # les rappels finissent tous là
+
+
+def controle():
+    """« sur le dessus » : tous les composants, sauf les deux supports d'accus et leurs deux voisins."""
+    dessous = sorted(r for r, p in placement().items() if p[2].startswith("B"))
+    if dessous != ["BT1", "BT2", "C109", "RT101"]:
+        raise SchemaRefuse(f"couches : les composants du dessous ont changé : {dessous}")
 
 
 def dessin(s):
+    controle()
     pile = json.loads((ICI / "couches.json").read_text(encoding="utf-8"))
-    s.image(Image.open(ICI / "couches.png"), X0, 1, L, L * pile["taille"][1] / pile["taille"][0])
-    bout = X0 + L + 34                      # les tirets finissent tous au même endroit
-    for etage, nom in NOMS.items():
-        x, y = X0 + pile["etages"][etage][0] * L, 1 + pile["etages"][etage][1] * L
-        s.filet(x + 4, y, bout, y, couleur="encre", epaisseur=1.5)
-        teinte = pile["pastilles"][int(etage[-1]) - 1] if pile["pastilles"] and etage.startswith("cuivre") else None
-        if teinte:
-            s.brut(f'<circle cx="{bout + 13}" cy="{y}" r="7" fill="{teinte}"/>')
-        s.texte(bout + (28 if teinte else 10), y, t(*nom), 14, autour=True)
+    s.image(Image.open(ICI / "couches.png"), X0, Y0, PILE, PILE * pile["taille"][1] / pile["taille"][0])
+    for etage, noms in ETAGES.items():
+        x, y = X0 + pile["etages"][etage][0] * PILE, Y0 + pile["etages"][etage][1] * PILE
+        nom, precision = t(*noms)
+        s.rappel([(x, y), (BOUT, y)], bout=False)
+        s.brut(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" fill="#ffffff" stroke="#0d1117" stroke-width="1.25"/>')
+        s.texte(BOUT + 10, y - 3, nom, "titre", gras=True)
+        s.texte(BOUT + 10, y + 14, precision, couleur="second")
 
 
 with Image.open(ICI / "couches.png") as _im:
-    SCHEMA = Schema("couches", hauteur=round(L * _im.height / _im.width) + 3, dessin=dessin)
+    SCHEMA = Schema("couches", hauteur=round(PILE * _im.height / _im.width) + 2 * Y0, dessin=dessin)

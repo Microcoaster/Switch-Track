@@ -475,17 +475,11 @@ Un détecteur donne une impulsion quand l'aimant du train passe devant lui. Le m
 
 Une séquence démarre quand un train passe, table immobile et dans la position `entry`.
 
-```mermaid
-stateDiagram-v2
-    direction TB
-    [*] --> counting: premier passage
-    counting --> clearing: before passages
-    clearing --> switching: voie dégagée
-    switching --> leaving: table arrivée
-    leaving --> homing: after passages
-    homing --> returning: voie dégagée
-    returning --> [*]: table revenue
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/schemas/sequence-dark.svg">
+  <img src="img/schemas/sequence.svg" alt="Les six étapes de la séquence automatique : compter, dégager, changer de voie, compter, dégager, revenir, puis attendre le train suivant." width="100%">
+</picture>
+<p align="center"><em>La séquence automatique, étape par étape. En bleu, un train passe devant le détecteur ; en orange, la table arrive ; en noir ou en blanc, plus rien n'est vu pendant <code>clearMs</code>. En gris, les raccourcis que donnent les réglages. Le petit aiguillage montre le cas courant : le train passe, s'arrête plus loin, puis revient par l'autre voie.</em></p>
 
 Pendant la séquence, `state` porte `"lock": "sequence"` et cet objet :
 
@@ -565,19 +559,11 @@ Un détecteur qui reste actif garde le module verrouillé. Avec `zone`, un train
 
 Elle se fait en **Bluetooth**, depuis la page « Ajouter un module », dans Chrome ou Edge. L'utilisateur donne le code du module, choisit son Wi-Fi et tape son mot de passe. Il n'a aucune adresse à taper.
 
-```mermaid
-sequenceDiagram
-    participant P as Page
-    participant M as Module
-    participant S as Serveur
-    P->>M: scan, avec le code
-    M-->>P: un réseau par message
-    M-->>P: liste complète
-    P->>M: wifi, réseau, mot de passe, adresse du serveur
-    M-->>P: Wi-Fi rejoint
-    M->>S: connexion, identifiant et code
-    M-->>P: serveur trouvé
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/schemas/mise-en-route-dark.svg">
+  <img src="img/schemas/mise-en-route.svg" alt="Les échanges entre la page, le module et le serveur, de haut en bas : la recherche des réseaux, le choix du Wi-Fi, puis la connexion au serveur." width="100%">
+</picture>
+<p align="center"><em>La mise en route quand tout va bien, de haut en bas. Entre la page et le module, tout passe en Bluetooth ; en tirets, le Wi-Fi. En bleu, les demandes ; en gris, les réponses. Chaque demande de la page porte le code du module.</em></p>
 
 Le module s'annonce sous le nom `Switch Track B2C3` : la fin de son identifiant, jamais son code. Le Bluetooth reste allumé tant que le module n'est relié à aucun serveur, et s'éteint 30 s après.
 
@@ -655,10 +641,10 @@ Un module qui connaît un Wi-Fi ne revient jamais seul en mode réglage. Si ce W
 
 C'est `BOOT` sur un ESP32 nu, `SWITCH` sur la carte v1.0.
 
-| Appui | Voyant pendant l'appui | Effet |
+| Appui | LED pendant l'appui | Effet |
 |---|---|---|
 | Court | | Change de voie. |
-| 2 à 5 s | éteint | Arrêt d'urgence enclenché : réarme, et rien d'autre. Sinon : « la voie est libre ». |
+| 2 à 5 s | éteinte | Arrêt d'urgence enclenché : réarme, et rien d'autre. Sinon : « la voie est libre ». |
 | 5 à 10 s | scintille | Rallume le Bluetooth 2 minutes. |
 | 10 s | | Efface tout. |
 

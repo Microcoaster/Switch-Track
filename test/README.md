@@ -20,7 +20,7 @@ Ces essais tournent aussi à chaque pull request.
 `test/pc/` essaie le vérin, les accus, la charge et les garde-fous sur une carte **simulée** (`simulation.h`) : un vérin calculé d'après les fiches des vendeurs (`verin.h`), deux accus, un chargeur, l'USB qu'on branche et débranche. C'est le même code que sur la carte ; seules les broches sont remplacées. À chaque pas, la simulation vérifie aussi ce qui ne doit jamais arriver, par exemple le pont et la charge actifs ensemble. Une règle violée fait échouer l'essai en cours, même s'il porte sur autre chose.
 
 ```
-pio test -e native
+python -m platformio test -e native
 ```
 
 | Dossier | Ce qu'il essaie |
@@ -32,7 +32,7 @@ pio test -e native
 | `test_reglage` | L'auto-réglage, puis les seuils obtenus dans d'autres conditions |
 | `test_accus`, `test_charge` | Mesure des accus, charge, blocages |
 | `test_puissance` | Des centaines de scénarios au hasard |
-| `test_securites` | Broches, boutons, voyants, programme d'une autre carte |
+| `test_securites` | Broches, boutons, LED, programme d'une autre carte |
 
 Chaque essai porte un nom en clair. Sans g++ sur le PC (Windows), `pip install ziglang` suffit : `compilateur.py` s'en sert tout seul.
 

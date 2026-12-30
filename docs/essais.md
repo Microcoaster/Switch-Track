@@ -12,7 +12,7 @@ Chaque comportement du module, avec l'essai qui le couvre.
 | Série | Ce qu'elle essaie | Résultat | Pour la relancer |
 |---|---|---|---|
 | **Logique de circuit** | Les séquences, les détecteurs, l'arrêt d'urgence et le tri des ordres, sur PC, avec un temps simulé. | 355 vérifications, 0 échec. Refaite à chaque pull request. | [test/](../test/README.md) |
-| **Carte v1.0 simulée** | Le programme `carte-v1` sur PC : vérin, auto-réglage, accus, charge, broches, boutons, voyants. | 134 essais réussis, sur `1.0.0-dev.13`. Refaite à chaque pull request. | `pio test -e native` |
+| **Carte v1.0 simulée** | Le programme `carte-v1` sur PC : vérin, auto-réglage, accus, charge, broches, boutons, LED. | 134 essais réussis, sur `1.0.0-dev.13`. Refaite à chaque pull request. | `python -m platformio test -e native` |
 | **Serveur** | Les droits, les codes faux, les messages abîmés, la cadence. Sans matériel. | 309 vérifications, 0 échec. | `node tools/banc/securite.js` |
 | **Règles du poste** | Ce que la page affiche selon l'état des modules. | 28 essais réussis. | `node tools/poste/regles.test.js` |
 | **Gestes du poste** | Maintenir, arrêter, au clavier et au doigt. | 12 essais réussis. | `node tools/poste/gestes.test.js` |
@@ -162,7 +162,7 @@ Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesur
 
 | Quoi | Pourquoi |
 |---|---|
-| **La carte v1.0** : alimentation, charge, vérin, voyants, entrées | Elle n'a jamais été fabriquée. Son schéma et son tracé sont contrôlés par logiciel et relus. La [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md) décrit sa mise en service, puis les [premiers essais du programme](essais-carte-v1.md) prennent la suite. |
+| **La carte v1.0** : alimentation, charge, vérin, LED, entrées | Elle n'a jamais été fabriquée. Son schéma et son tracé sont contrôlés par logiciel et relus. La [fiche de tests](../hardware/FICHE_TESTS_SwitchTrack_v1.0.md) décrit sa mise en service, puis les [premiers essais du programme](essais-carte-v1.md) prennent la suite. |
 | **Le programme `carte-v1` sur un ESP32** | Il compile, et sa logique est essayée sur PC. Il n'a tourné sur aucune carte. |
 | **Le programme de test de la carte** | Il compile. Il n'a tourné sur aucune carte. |
 | **Un vrai vérin** : courants, durées, limite à 1,1 A, arrêt sur défaut | Tout est simulé. Les seuils de départ sont à comparer au vrai vérin. |

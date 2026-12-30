@@ -45,6 +45,7 @@ L'ordre va du moins risqué au plus risqué : la carte seule, puis l'USB, puis l
 - Un multimètre : tension continue et ohmmètre.
 - Un câble USB-C **qui transmet les données**, pas un câble « charge seule ».
 - Une alimentation 5 V pour la première mise sous tension (étapes 2.1 à 2.7). Au mieux, une alimentation de laboratoire réglée sur **5,0 V et limitée à 0,5 A**, reliée à la prise USB-C : la limite réduit les dégâts en cas de court-circuit. À défaut, un chargeur USB 5 V / 2 A.
+- Pour relier l'alimentation de laboratoire à la prise USB-C : un câble USB-C **à fils nus**, ou un adaptateur USB-C à bornes à vis. Le + va sur `VBUS`, le − sur la masse (`GND`). Les couleurs des fils ne sont pas une garantie : vérifier le sens au multimètre **avant** de brancher la carte.
 - Un ordinateur avec l'IDE Arduino, préparé comme plus bas. À partir de l'étape 2.8, la carte s'y branche directement, sans multiprise USB, sur une prise USB 3 (bleue) ou USB-C.
 - Deux accus 18650 **sans protection intégrée**, du même modèle, chacun entre **3,6 et 3,9 V**.
 - Un fil ou un trombone, pour simuler un bouton ou un détecteur.
@@ -67,9 +68,9 @@ Sauf indication contraire, fil **noir** du multimètre sur **GND**, fil rouge su
 
 Les points SYS et EN existent aussi ; ils ne servent pas ici.
 
-<!--!figure points l150 | @points | Les dix points de test, à leur place sur la carte vue de dessus. En noir, les trois points reliés aux accus sans fusible.-->
-<p align="center"><img src="manuel/points-de-test.svg" width="760" alt="Carte vue de dessus. GND et BUS sont à droite, MID au bord droit, B+ au centre, B- et 3V3 à gauche, VBAT et EN à gauche du centre, USB et SYS en haut à gauche."></p>
-<p align="center"><em>Les dix points de test, à leur place sur la carte vue de dessus. En noir, les trois points reliés aux accus sans fusible.</em></p>
+<!--!figure points | docs/img/schemas/points-de-test.svg | Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points reliés aux accus sans fusible.-->
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/schemas/points-de-test-dark.svg"><img src="../docs/img/schemas/points-de-test.svg" alt="Carte vue de dessus. GND et BUS sont à droite, MID au bord droit, B+ au centre, B- et 3V3 à gauche, VBAT et EN à gauche du centre, USB et SYS en haut à gauche." width="100%"></picture></p>
+<p align="center"><em>Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points reliés aux accus sans fusible.</em></p>
 
 > [!CAUTION]
 > **B+, MID et B- sont reliés aux accus sans aucun fusible.** Accus en place, ne jamais les relier entre eux, ni par un fil, ni par une pointe, ni par l'ohmmètre. Relier **B-** et **MID** met un accu en court-circuit direct.
@@ -121,7 +122,7 @@ Une valeur qui reste proche de 0 Ω est un court-circuit : ne pas brancher la ca
 |---|---|---|---|---|
 | 2.1 | Interrupteur sur **OFF**. Brancher l'alimentation 5 V. | LED POWER éteinte. La LED CHARGE peut clignoter : charge non autorisée, c'est normal. Une alimentation de laboratoire ne reste pas en limite de courant. | | ☐ |
 | 2.2 | Mesurer **USB**. | 4,75 à 5,25 V. | ____ V | ☐ |
-| 2.3 | Mesurer **3V3**. | Moins de 0,5 V : la carte est à l'arrêt. BUS reste vers 5 V tant que l'USB est branché. | ____ V | ☐ |
+| 2.3 | Mesurer **3V3**. | Moins de 0,5 V : la carte est à l'arrêt. BUS reste à environ 4,8 V tant que l'USB est branché. | ____ V | ☐ |
 | 2.4 | Interrupteur sur **ON**. | LED POWER allumée, blanche. | | ☐ |
 | 2.5 | Mesurer **BUS**. | Environ **4,8 V**. Accepté de 4,5 à 5,25 V pour la suite ; voir la note sur le vérin. | ____ V | ☐ |
 | 2.6 | Mesurer **3V3**. | **3,2 à 3,45 V**. Sinon, débrancher tout de suite. | ____ V | ☐ |
@@ -239,11 +240,15 @@ Avant de commencer, mesurer **BUS** : environ 4,8 V. Relevé : ____ V. En dessou
 
 ## Après cette fiche
 
-Toutes les parties sont bonnes : retirer les accus, débrancher le vérin, puis charger le vrai programme depuis la racine du dépôt, avec [PlatformIO](https://platformio.org) :
+Toutes les parties sont bonnes : retirer les accus, débrancher le vérin, puis charger le vrai programme depuis la racine du dépôt, avec [Python](https://www.python.org/downloads/) et [PlatformIO](https://platformio.org) :
 
 ```sh
-pio run -e carte-v1 -t upload
+pip install platformio
+python -m platformio run -e carte-v1 -t upload
 ```
+
+> [!CAUTION]
+> **Avec ce programme, la table bouge toute seule**, au plus tôt 15 s après l'allumage, en mode manuel, tant que le vérin n'a pas été réglé. Une fois le vérin rebranché, garder la voie libre à chaque allumage.
 
 Suivre alors les [premiers essais du programme](../docs/essais-carte-v1.md). Ils vérifient ses gardes avant de rebrancher le vérin, étalonnent la mesure des accus, règlent le vérin, puis surveillent une première charge complète.
 

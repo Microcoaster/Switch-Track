@@ -44,7 +44,7 @@ class Rendu:
         self.avant[c['n']] = im
         chemin = c['sortie'] if not c['dossier'] else os.path.join(c['sortie'], c['motif'] % i)
         os.makedirs(os.path.dirname(os.path.abspath(chemin)), exist_ok=True)
-        im.save(chemin, **({'quality': 95, 'subsampling': 0} if chemin.lower().endswith(('.jpg', '.jpeg')) else {}))
+        im.save(chemin, **({'quality': 95, 'subsampling': 0} if chemin.lower().endswith(('.jpg', '.jpeg')) else {'compress_level': 1} if c.get('film') else {}))
         print('  %s  %dx%d' % (chemin, *im.size), flush=True)
 
     def cree(self, port):
@@ -113,7 +113,7 @@ def ferme(p, marque):
 def main():
     p = argparse.ArgumentParser(description='Les vues et les animations 3D du dépôt.')
     p.add_argument('--vue', nargs='+', default=[], help='une ou plusieurs vues ; avec --film, la caméra du film')
-    p.add_argument('--film', help='cycle, bascule ou passage (films.js)')
+    p.add_argument('--film', help='cycle, bascule ou carte (films.js)')
     p.add_argument('--images', type=int, help='nombre d\'images du film')
     p.add_argument('--instant', type=float, nargs='+', help='seulement ces instants du film, en secondes')
     p.add_argument('--largeur', type=int, default=2560)

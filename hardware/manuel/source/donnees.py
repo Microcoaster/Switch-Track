@@ -92,7 +92,7 @@ CONNECTEURS = [
     (("`BUTTONS` (`J2`) : JST XH, 4 contacts, pas de 2,5 mm", "`BUTTONS` (`J2`): JST XH, 4 contacts, 2.5 mm pitch"),),
     ("B", ("bouton externe B", "external button B"), ("Contact vers `G`. Lu sur IO19.", "Contact to `G`. Read on IO19.")),
     ("A", ("bouton externe A", "external button A"), ("Contact vers `G`. Lu sur IO18.", "Contact to `G`. Read on IO18.")),
-    ("3V", ("≈ 2,9 V", "≈ 2.9 V"), ("Pour un voyant de bouton. 60 mA en tout, avec les deux `SENSOR`.", "For a button light. 60 mA in total, shared with both `SENSOR` terminals.")),
+    ("3V", ("≈ 2,9 V", "≈ 2.9 V"), ("Pour la LED d'un bouton. 60 mA en tout, avec les deux `SENSOR`.", "For a button's LED. 60 mA in total, shared with both `SENSOR` terminals.")),
     ("G", ("masse", "ground"), ("Retour commun des boutons.", "Common return for the buttons.")),
     (("`SENSOR 1` (`J3`) et `SENSOR 2` (`J4`) : borniers à vis, pas de 3,5 mm", "`SENSOR 1` (`J3`) and `SENSOR 2` (`J4`): screw terminals, 3.5 mm pitch"),),
     ("S", ("signal, fil jaune", "signal, yellow wire"), ("0 V quand un train passe. Lu sur IO14 (`SENSOR 1`) et IO5 (`SENSOR 2`).", "0 V when a train passes. Read on IO14 (`SENSOR 1`) and IO5 (`SENSOR 2`).")),
@@ -188,7 +188,7 @@ SUPPORT = [
     (("Plateau", "Frame"), ("105,8 × 66 mm, 3 mm d'épaisseur", "105.8 × 66 mm, 3 mm thick"), ("Ouvert au centre, pour laisser passer les accus. À droite, sa largeur descend à 61,2 mm, pour tenir entre les deux pieds.", "Open in the middle to clear the cells. On the right it narrows to 61.2 mm, to fit between the two legs.")),
     (("Rebord", "Rim"), ("sur trois côtés, au ras de la carte", "on three sides, flush with the board"), ("Cale la carte. Le côté des prises est libre au-delà de 24 mm.", "Locates the board. The connector side is open beyond 24 mm.")),
     (("Trous de la carte", "Board holes"), ("4 × Ø 3,2 mm, entraxe 92 × 53 mm", "4 × Ø 3.2 mm, 92 × 53 mm centres"), ("Vis M3.", "M3 screws.")),
-    (("Deux pattes larges, à gauche", "Two wide legs, on the left"), ("14 mm de large, 22 mm de haut", "14 mm wide, 22 mm high"), ("Une devant, une derrière, à 5,2 mm du bord gauche de la carte. Deux vis chacune.", "One in front, one behind, 5.2 mm from the left edge of the board. Two screws each.")),
+    (("Deux pattes larges, à gauche", "Two wide legs, on the left"), ("14 mm de large, 22 mm de haut", "14 mm wide, 22 mm high"), ("Une devant, une derrière, à 5,2 mm du bord gauche de la carte. Deux vis chacune. Deux équerres de 6 mm dehors : 82,3 mm hors tout.", "One in front, one behind, 5.2 mm from the left edge of the board. Two screws each. Two 6 mm gussets outside: 82.3 mm overall.")),
     (("Une patte fine, devant à droite", "One thin leg, front right"), ("3,2 mm de large, 22 mm de haut", "3.2 mm wide, 22 mm high"), ("Entre l'interrupteur et le bouton `SWITCH`. Deux vis dans sa semelle de 9,2 mm.", "Between the power switch and the `SWITCH` button. Two screws in its 9.2 mm foot.")),
 ]
 
@@ -272,7 +272,7 @@ def tableau(nom, doc):
     raise KeyError(nom)
 
 
-# ───────────── les dessins ─────────────
+# ───────────── la carte, pour le schéma des points de test (docs/tools/schemas) ─────────────
 @cache
 def marquage():
     """Le marquage du dessus de la carte, tiré du Gerber : {largeur de trait: chemin SVG}, et ses aplats."""
@@ -324,86 +324,3 @@ def pastilles():
         w, h, a = r[c["PAD_SIZEX"]] * .0254, r[c["PAD_SIZEY"]] * .0254, r[c["PAD_ANGLE"]]
         out.append((r[c["PIN_X"]] * .0254, 60 - r[c["PIN_Y"]] * .0254, w, h, a, r[c["PAD_SHAPE"]]))
     return out
-
-
-# où poser chaque étiquette : décalage en mm depuis le point, et ancrage du texte
-ETIQUETTES = {"GND": (103.5, 48.46), "USB": (-9.5, 54.35), "BUS": (103.5, 30.45), "3V3": (-9.5, 12.10), "VBAT": (36.5, 64), "SYS": (-9.5, 45.40), "EN": (27, 64),
-              "B+": (55.96, -4), "MID": (103.5, 20.22), "B-": (26.19, -4)}
-
-
-def dessin(nom, doc):
-    return {"points": points_de_test, "support": support}[nom](doc)
-
-
-def points_de_test(doc):
-    chemins, aplats = marquage()
-    s = ['<svg viewBox="-19 -8.5 135 73" xmlns="http://www.w3.org/2000/svg" style="width:var(--l)" font-family="JetBrains Mono" font-size="3">']
-    s.append('<rect x="0" y="0" width="100" height="60" rx="3" fill="#fff" stroke="#111" stroke-width=".35"/>')
-    s.append('<g fill="#dcdcdc">')
-    for x, y, w, h, a, f in pastilles():
-        rx = min(w, h) / 2 if f in ("O", "C") else 0
-        if w < 90:
-            s.append(f'<rect x="{x - w / 2:.2f}" y="{y - h / 2:.2f}" width="{w:.2f}" height="{h:.2f}"' + (f' rx="{rx:.2f}"' if rx else "") + (f' transform="rotate({-a} {x:.2f} {y:.2f})"' if a % 180 else "") + "/>")
-    s.append('</g><g fill="none" stroke="#8a8a8a" stroke-linecap="round" stroke-linejoin="round">')
-    s += [f'<path stroke-width="{w:.2f}" d="{d}"/>' for w, d in chemins.items()]
-    s.append('</g><g fill="#8a8a8a">' + "".join(f'<path d="{a}Z"/>' for a in aplats) + "</g>")
-    s.append('<g fill="#fff" stroke="#111" stroke-width=".3">' + "".join(f'<circle cx="{x}" cy="{y}" r="1.6"/>' for x in (4, 96) for y in (3.5, 56.5)) + "</g>")
-    for n, x, y, *_ in POINTS:
-        ex, ey = ETIQUETTES[n]
-        Y, EY = 60 - y, 60 - ey
-        horizontal = abs(ey - y) < .01
-        fort = n in ("B+", "MID", "B-")
-        bout = (ex - .8 if ex > x else ex + 1) if horizontal else x
-        s.append(f'<path d="M{x} {Y}L{bout} {EY + (0 if horizontal else (.9 if EY < Y else -3))}" stroke="#fff" stroke-width="1.1"/><path d="M{x} {Y}L{bout} {EY + (0 if horizontal else (.9 if EY < Y else -3))}" stroke="#111" stroke-width=".3"/>')
-        s.append(f'<circle cx="{x}" cy="{Y}" r="1.15" fill="{"#111" if fort else "#fff"}" stroke="#111" stroke-width=".45"/>')
-        anc = "middle" if not horizontal else "start" if ex > x else "end"
-        s.append(f'<text x="{ex}" y="{EY + (1.05 if horizontal else 0)}" text-anchor="{anc}" font-weight="{700 if fort else 500}">{n}</text>')
-    return "".join(s) + "</svg>"
-
-
-def support(doc):
-    """Vue de dessus et vue de face du support, aux cotes de tools/pupitre/maquette.js (repère de la carte)."""
-    v = (lambda s: s) if doc.l == "fr" else (lambda s: s.replace(",", "."))
-    s = ['<svg viewBox="-22 -14 154 118" xmlns="http://www.w3.org/2000/svg" style="width:var(--l)" font-family="Instrument Sans" font-size="3.1" fill="none" stroke="#111" stroke-width=".35">']
-    Y = lambda y: 60 - y
-    pts = lambda l: "M" + "L".join(f"{x} {Y(y):.2f}" for x, y in l) + "Z"
-    ext = [(-2.6, -3), (91, -3), (91, -.4), (103.2, -.4), (103.2, 60.8), (91, 60.8), (91, 63), (-2.6, 63)]
-    trou = [(8, 3.2), (8, 58.8), (91.6, 58.8), (91.6, 52.7), (100.2, 52.7), (100.2, 6.7), (91.6, 6.7), (91.6, 3.2)]
-    s.append(f'<path d="{pts(ext)}{pts(trou)}" fill="#e6e6e6" fill-rule="evenodd"/>')
-    for x0, x1, y0, y1 in [(184.5, 198.5, 361.9, 367.7), (184.5, 198.5, 426.4, 432.2), (238.7, 247.9, 361.9, 367.7)]:
-        a, b, c, d = x0 - 179.3, x1 - 179.3, y0 - 367.05, y1 - 367.05
-        s.append(f'<rect x="{a:.2f}" y="{Y(d):.2f}" width="{b - a:.2f}" height="{d - c:.2f}" fill="#bdbdbd"/>')
-    for x in (4, 96):
-        for y in (3.5, 56.5):
-            s.append(f'<circle cx="{x}" cy="{Y(y)}" r="1.6" fill="#fff"/>')
-    s.append(f'<rect x="0" y="0" width="100" height="60" rx="3" stroke-dasharray="1.6 1.2" stroke="#777" stroke-width=".25"/>')
-    fl = "stroke-width='.22' marker-start='url(#f)' marker-end='url(#f)'"
-    s.insert(1, '<defs><marker id="f" viewBox="0 0 6 6" refX="6" refY="3" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1L6 3L0 5Z" fill="#111" stroke="none"/></marker></defs>')
-
-    def h(x0, x1, y, txt, de):  # une cote horizontale, ses deux rappels partant de y = de
-        s.append(f"<path d='M{x0} {de}V{y - .8 if y < de else y + .8}M{x1} {de}V{y - .8 if y < de else y + .8}' stroke-width='.15' stroke='#777'/><path d='M{x0} {y}H{x1}' {fl}/>"
-                 f"<text x='{(x0 + x1) / 2}' y='{y - .9}' text-anchor='middle' fill='#111' stroke='none'>{v(txt)}</text>")
-
-    def vv(y0, y1, x, txt, de):
-        s.append(f"<path d='M{de} {y0}H{x + .8 if x > de else x - .8}M{de} {y1}H{x + .8 if x > de else x - .8}' stroke-width='.15' stroke='#777'/><path d='M{x} {y0}V{y1}' {fl}/>"
-                 f"<text x='{x + 1.2 if x > de else x - 1.2}' y='{(y0 + y1) / 2 + 1}' text-anchor='{'start' if x > de else 'end'}' fill='#111' stroke='none'>{v(txt)}</text>")
-    h(4, 96, -6.5, "92", 3.5)
-    h(-2.6, 103.2, -11, "105,8", 0)
-    vv(3.5, 56.5, 109, "53", 96)
-    vv(-.8, 60.4, 118, "61,2", 103.2)
-    vv(-3, 63, -8, "66", -2.6)
-    # vue de face : z vers le haut, 0 = dessus de la carte, devant (y = -3) face à nous
-    Z = lambda z: 90 - z
-    s.append(f'<rect x="-2.6" y="{Z(-1.86):.2f}" width="105.8" height="3" fill="#e6e6e6"/>')
-    s.append(f'<rect x="0" y="{Z(0)}" width="100" height="1.6" fill="#fff" stroke-dasharray="1.6 1.2" stroke="#777" stroke-width=".25"/>')
-    s.append(f'<rect x="-2.6" y="{Z(-.15):.2f}" width="93.6" height="1.75" fill="#e6e6e6"/>')
-    for x0, x1, a, b in [(5.2, 19.2, 5.2, 19.2), (62.4, 65.6, 59.4, 68.6)]:
-        s.append(f'<rect x="{x0}" y="{Z(16.7):.2f}" width="{x1 - x0:.2f}" height="21.56" fill="#e6e6e6"/><rect x="{a}" y="{Z(17.2):.2f}" width="{b - a:.2f}" height="1.8" fill="#bdbdbd"/>')
-    s.append(f'<path d="M-6 {Z(17.2):.2f}H108" stroke="#777" stroke-width=".2" stroke-dasharray="4 1 1 1"/>')
-    vv(round(Z(17.2), 2), round(Z(-4.86), 2), 112, "22", 103.2)
-    vv(round(Z(17.2), 2), round(Z(0), 2), -8, "17,2", -2.6)
-    h(5.2, 19.2, round(Z(-4.86) + 5.5, 2), "14", round(Z(-4.86), 2))
-    y = round(Z(-4.86) + 5.5, 2)  # trop étroite pour porter son nombre entre ses flèches
-    s.append(f"<path d='M62.4 {y - 5.5}V{y + .8}M65.6 {y - 5.5}V{y + .8}' stroke-width='.15' stroke='#777'/><path d='M57.4 {y}H62.4' stroke-width='.22' marker-end='url(#f)'/><path d='M76 {y}H65.6' stroke-width='.22' marker-end='url(#f)'/>"
-             f"<text x='70' y='{y - .9}' fill='#111' stroke='none'>{v('3,2')}</text>")
-    return "".join(s) + "</svg>"

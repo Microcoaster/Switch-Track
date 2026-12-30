@@ -263,7 +263,7 @@ La carte garde le nom **v1.0** : elle le gardera jusqu'à sa première fabricati
 | Le cadre H-BRIDGE passait sur le condensateur C92 | Cadre redessiné |
 | Textes périmés sur la page 1 du schéma (R39, R42, R43, LED4, LED5) | Retirés. Les deux LED concernées ont leur vrai titre : « ERROR LED » et « TRAIN LED » |
 
-Composants, liaisons, perçages et contour : inchangés. DRC : 0 erreur. ERC : 0 erreur et 7 avertissements, tous attendus : 6 liaisons portent plusieurs noms sur un même fil, et le dernier regroupe les 26 broches laissées libres exprès.
+Composants, liaisons, perçages et contour : inchangés. DRC : 0 erreur. ERC : 0 erreur et 7 avertissements, tous attendus : 6 liaisons portent plusieurs noms sur un même fil, et le dernier regroupe les 26 broches laissées libres exprès. La netlist compte 42 broches sans liaison : les 16 autres sont les broches inutilisées de la puce USB (U9).
 
 La remarque « Solder mask bridge is required » est à joindre à la commande, pour que le fabricant garde ces bandes de vernis.
 
@@ -382,9 +382,9 @@ Variante chiffrée et écartée : assemblage « Économique », dessus seulement
 Résumé : à faire **sans accus et sans vérin** d'abord, avec un multimètre.
 
 1. Inspection visuelle : pas de pont de soudure, surtout autour de l'USB-C, des supports d'accus et de l'ESP32.
-2. Mesurer à l'ohmmètre entre GND et les points BUS, 3V3, VBAT : pas de court-circuit (plus de quelques centaines d'ohms).
+2. Mesurer à l'ohmmètre entre GND et les points BUS, 3V3, VBAT : pas de court-circuit (plus de quelques centaines d'ohms). Mesurer aussi entre B+ et MID, MID et B-, B+ et B- : plus de 500 Ω, sinon ne jamais mettre d'accus sur cette carte.
 3. Brancher l'USB-C sur une alimentation limitée si possible (0,5 A). Interrupteur sur ON.
-4. Mesurer : point **USB** ≈ 5 V ; **BUS** ≈ 4,8 à 5 V ; **3V3** = 3,2 à 3,45 V. Si le 3,3 V est faux, débrancher tout de suite. Un BUS proche de 4,5 V suffit au 3,3 V, mais pas au vérin : le pont en H demande au moins 4,5 V, et le BUS baisse encore pendant un mouvement.
+4. Mesurer : point **USB** ≈ 5 V ; **BUS** ≈ 4,8 V ; **3V3** = 3,2 à 3,45 V. Si le 3,3 V est faux, débrancher tout de suite. Un BUS proche de 4,5 V suffit au 3,3 V, mais pas au vérin : le pont en H demande au moins 4,5 V, et le BUS baisse encore pendant un mouvement.
 5. Rien ne doit chauffer au doigt après une minute.
 6. L'ordinateur doit voir un port série (CP2102N). Charger un programme de test dans l'ESP32.
 7. Débrancher. Insérer **les deux accus dans le bon sens** (repères + / − dans les logements), chargés entre 3,6 et 3,9 V (sur accus, la carte ne démarre qu'au-dessus de 6,3 à 7,0 V au total).

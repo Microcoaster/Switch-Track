@@ -13,13 +13,18 @@ Règles : charge toujours sous surveillance, sur une surface qui ne brûle pas. 
 
 Les ordres s'envoient avec `tools/banc/ordre.js` ([mode d'emploi](../tools/banc/README.md#envoyer-un-ordre-à-la-main)). Sous Windows, les taper dans Git Bash. Les champs cités (`power`, `actuator`, `fault`…) ne s'affichent pas dans les pages : les lire sur `http://localhost:8080/flux`, serveur lancé. Leur sens est dans [le protocole](protocole.md).
 
+Matériel : un multimètre pour toutes les parties ; un oscilloscope et une résistance de 47 ohms, 2 W ou plus, pour la partie 2 ; un ampèremètre d'au moins 2 A pour la partie 4 (le calibre 10 A d'un multimètre convient). PlatformIO s'installe avec `pip install platformio`.
+
+> [!CAUTION]
+> **Avant le premier téléversement : retirer les accus et débrancher le vérin.** Les remettre seulement quand une partie le demande. Dès que le vérin est branché, et tant qu'il n'a pas été réglé, la table bouge toute seule, au plus tôt 15 secondes après l'allumage : garder la voie libre.
+
 ## 1. Sans accus ni vérin, sur USB
 
 | Geste | Attendu |
 |---|---|
-| `pio run -e carte-v1 -t upload` (jamais `-e devkit`) | Le port série affiche `(v1.0)` et le code d'appairage : le noter |
+| `python -m platformio run -e carte-v1 -t upload` (jamais `-e devkit`) | Le port série affiche `(v1.0)` et le code d'appairage : le noter |
 | Mettre en route, ouvrir `/flux` | `hw` : `v1.0`, `power.source` : `usb`, `battery` : `absent`, charge `blocked` |
-| Attendre 15 secondes après l'allumage | L'auto-réglage essaie et abandonne : `actuator_tune_failed`, `no_current`. Normal, le vérin n'est pas là |
+| Attendre au moins 15 secondes après l'allumage | L'auto-réglage essaie et abandonne : `actuator_tune_failed`, `no_current`. Normal, le vérin n'est pas là |
 | Demander un changement de voie | `failed`, `no_current`, `position` : `unknown`. Rien ne chauffe |
 | Oscilloscope ou multimètre sur le bornier ACTUATOR, pendant un redémarrage et un téléversement | 0 V, sans à-coup |
 
@@ -30,9 +35,9 @@ Les ordres s'envoient avec `tools/banc/ordre.js` ([mode d'emploi](../tools/banc/
 Deux programmes d'essai se provoquent un défaut 0,3 seconde après le début d'un mouvement. Dans PowerShell :
 
 ```
-$env:MC_EXTRA_FLAGS="-DMC_TEST_CRASH_MS=300"; pio run -e carte-v1 -t upload
-$env:MC_EXTRA_FLAGS="-DMC_TEST_HANG_MS=300";  pio run -e carte-v1 -t upload
-Remove-Item Env:MC_EXTRA_FLAGS;               pio run -e carte-v1 -t upload
+$env:MC_EXTRA_FLAGS="-DMC_TEST_CRASH_MS=300"; python -m platformio run -e carte-v1 -t upload
+$env:MC_EXTRA_FLAGS="-DMC_TEST_HANG_MS=300";  python -m platformio run -e carte-v1 -t upload
+Remove-Item Env:MC_EXTRA_FLAGS;               python -m platformio run -e carte-v1 -t upload
 ```
 
 | Geste | Attendu |
@@ -62,7 +67,7 @@ Vérin branché, rien dans sa course, voie libre.
 
 1. Un ordre `left`, un ordre `right`. Si gauche et droite sont inversées : `{"cmd":"set_actuator","invert":true}`.
 2. Vérin monté sur l'aiguillage : `{"cmd":"tune_actuator"}`. Attendu : cinq ou six mouvements, puis `done`. `state.actuator` donne les mesures et les seuils.
-3. Comparer `startMa`, `peakMa`, `meanMa` et `runMs` aux [chiffres simulés](verin-simulation.md#chiffres-sur-1-875-vérins-tirés-au-hasard). Vérifier `startMa` avec un ampèremètre, table bloquée un court instant. **C'est la première vraie mesure du projet** : la noter.
+3. Comparer `startMa`, `peakMa`, `meanMa` et `runMs` aux [chiffres simulés](verin-simulation.md#chiffres-sur-1-875-vérins-tirés-au-hasard). Vérifier `startMa` avec un ampèremètre, table bloquée un court instant. Noter ces mesures : les chiffres simulés, eux, n'ont jamais été comparés à un vrai vérin.
 4. Vingt courses dans chaque sens, sur USB, sur accus pleins, puis presque vides. Attendu : toujours `ok`, `checks` à 1.
 5. Provoquer chaque défaut, une fois. À chaque fois le vérin s'arrête et la position devient `unknown` :
 
@@ -99,4 +104,4 @@ Après l'essai des deux blocages, le témoin du chargeur reste surveillé : s'il
 | Couper l'interrupteur en pleine course | Au retour, `position` : `unknown`, rien ne bouge |
 | Mise à jour à distance depuis le banc, les deux programmes compilés | Le programme de la carte v1.0 est proposé, installé, confirmé |
 
-Reporter les mesures dans `test/pc/verin.h`, relancer les essais, et marquer les valeurs « mesurées » dans [`verin-simulation.md`](verin-simulation.md).
+Garder ces mesures avec la fiche de la carte. Pour les comparer au modèle qui a donné les seuils de départ : [le vérin simulé](verin-simulation.md#comparer-avec-votre-vérin).

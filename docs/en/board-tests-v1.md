@@ -13,13 +13,18 @@ Rules: always charge under supervision, on a surface that does not burn. Keep th
 
 Commands are sent with `tools/banc/ordre.js` ([how to use it](../../tools/banc/README.md#envoyer-un-ordre-à-la-main), in French). On Windows, type them in Git Bash. The fields quoted (`power`, `actuator`, `fault`…) are not shown in the pages: read them on `http://localhost:8080/flux`, with the server running. Their meaning is in [the protocol](protocol.md).
 
+Equipment: a multimeter for every part; an oscilloscope and a 47 ohm resistor, 2 W or more, for part 2; an ammeter for at least 2 A for part 4 (the 10 A range of a multimeter will do). PlatformIO installs with `pip install platformio`.
+
+> [!CAUTION]
+> **Before the first upload: remove the cells and disconnect the actuator.** Put them back only when a part asks for it. Once the actuator is connected, and until it has been tuned, the table moves by itself, 15 seconds after power-up at the earliest: keep the track clear.
+
 ## 1. Without cells or actuator, on USB
 
 | Action | Expected |
 |---|---|
-| `pio run -e carte-v1 -t upload` (never `-e devkit`) | The serial port shows `(v1.0)` and the pairing code: write it down |
+| `python -m platformio run -e carte-v1 -t upload` (never `-e devkit`) | The serial port shows `(v1.0)` and the pairing code: write it down |
 | Do the first setup, open `/flux` | `hw`: `v1.0`, `power.source`: `usb`, `battery`: `absent`, charge `blocked` |
-| Wait 15 seconds after power-up | Self-tuning tries and gives up: `actuator_tune_failed`, `no_current`. Normal, the actuator is not there |
+| Wait at least 15 seconds after power-up | Self-tuning tries and gives up: `actuator_tune_failed`, `no_current`. Normal, the actuator is not there |
 | Ask for a change of track | `failed`, `no_current`, `position`: `unknown`. Nothing gets hot |
 | Oscilloscope or multimeter on the ACTUATOR terminal, during a restart and an upload | 0 V, no spike |
 
@@ -30,9 +35,9 @@ To be done **before** connecting the actuator. In its place, on the ACTUATOR ter
 Two test programs cause a fault on purpose, 0.3 seconds after the start of a move. In PowerShell:
 
 ```
-$env:MC_EXTRA_FLAGS="-DMC_TEST_CRASH_MS=300"; pio run -e carte-v1 -t upload
-$env:MC_EXTRA_FLAGS="-DMC_TEST_HANG_MS=300";  pio run -e carte-v1 -t upload
-Remove-Item Env:MC_EXTRA_FLAGS;               pio run -e carte-v1 -t upload
+$env:MC_EXTRA_FLAGS="-DMC_TEST_CRASH_MS=300"; python -m platformio run -e carte-v1 -t upload
+$env:MC_EXTRA_FLAGS="-DMC_TEST_HANG_MS=300";  python -m platformio run -e carte-v1 -t upload
+Remove-Item Env:MC_EXTRA_FLAGS;               python -m platformio run -e carte-v1 -t upload
 ```
 
 | Action | Expected |
@@ -62,7 +67,7 @@ Actuator connected, nothing in its travel, track clear.
 
 1. A `left` command, a `right` command. If left and right are swapped: `{"cmd":"set_actuator","invert":true}`.
 2. Actuator mounted on the switch: `{"cmd":"tune_actuator"}`. Expected: five or six moves, then `done`. `state.actuator` gives the measurements and the thresholds.
-3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the [simulated figures](actuator-simulation.md#figures-over-1875-actuators-drawn-at-random). Check `startMa` with an ammeter, table blocked for a short moment. **This is the first real measurement of the project**: write it down.
+3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the [simulated figures](actuator-simulation.md#figures-over-1875-actuators-drawn-at-random). Check `startMa` with an ammeter, table blocked for a short moment. Write these measurements down: the simulated figures have never been compared with a real actuator.
 4. Twenty strokes in each direction, on USB, on full cells, then on almost empty cells. Expected: always `ok`, `checks` at 1.
 5. Cause each fault, once. Each time the actuator stops and the position becomes `unknown`:
 
@@ -99,4 +104,4 @@ After the test of the two locks, the charger indicator stays monitored: if it sh
 | Turn off the switch in the middle of a stroke | When it comes back, `position`: `unknown`, nothing moves |
 | Remote update from the bench page, with both programs compiled | The v1.0 board program is offered, installed, confirmed |
 
-Copy the measurements into `test/pc/verin.h`, run the tests again, and mark the values "measured" in [actuator-simulation.md](actuator-simulation.md).
+Keep these measurements with the board's sheet. To compare them with the model that gave the starting thresholds: [the simulated actuator](actuator-simulation.md#comparing-with-your-actuator).

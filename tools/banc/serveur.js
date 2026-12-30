@@ -35,14 +35,15 @@ const DOSSIERS = { pupitre: path.join(__dirname, '..', 'pupitre'), poste: path.j
   // les modèles 3D sont rangés avec les outils qui fabriquent les images
   modeles: path.join(RACINE, 'docs', 'tools', 'scene3d', 'modeles'), three: path.join(__dirname, 'node_modules', 'three') };
 // Un programme par carte : celui du kit ne sait ni commander le vérin de la carte v1.0
-// ni surveiller ses accus, et l'inverse n'a pas de sens non plus.
+// ni surveiller ses accus, et l'inverse n'a pas de sens non plus. « v1.0r2 » est le nom
+// interne de la carte v1.0 : un programme écrit pour un autre brochage ne lui va pas.
 const compile = cible => path.join(RACINE, '.pio', 'build', cible, 'firmware.bin');
 const PROGRAMMES = {
   '/firmware.bin': process.env.MC_FIRMWARE || compile('devkit'),
-  '/firmware-v1.0.bin': process.env.MC_FIRMWARE_V1 || compile('carte-v1'),
+  '/firmware-v1.0r2.bin': process.env.MC_FIRMWARE_V1 || compile('carte-v1'),
 };
 // Le programme qui va à cette carte, d'après ce que le module annonce (« hw »). Carte inconnue : aucun.
-const PAR_CARTE = new Map([['devkit', '/firmware.bin'], ['pc', '/firmware.bin'], ['v1.0', '/firmware-v1.0.bin']]);
+const PAR_CARTE = new Map([['devkit', '/firmware.bin'], ['pc', '/firmware.bin'], ['v1.0r2', '/firmware-v1.0r2.bin']]);
 
 const donnees = new Donnees(process.env.MC_DONNEES || path.join(__dirname, 'donnees.json'));
 const LANCE = Date.now();      // heure du lancement, donnée aux pages

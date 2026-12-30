@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > Tout ce qui suit est **simulé** ou lu sur des fiches de vendeurs. Rien n'a été mesuré sur un vrai vérin, et la carte v1.0 n'a jamais été fabriquée.
 
-Le vérin du projet : 6 V, course de 30 mm, 30 mm/s, deux fils, fins de course internes. Ce modèle est vendu sous de nombreuses marques. Le programme de la carte ne le voit que par le **courant** : il n'y a pas de capteur de position. Il fallait donc savoir quels courants attendre, et avec quelle marge.
+Le vérin du projet : 6 V, course de 30 mm, 30 mm/s, deux fils, fins de course internes. Ce modèle est vendu sous de nombreuses marques. Le programme de la carte le suit par son **courant** ; les deux capteurs de position sont facultatifs et ne font que confirmer l'arrivée. Il fallait donc savoir quels courants attendre, et avec quelle marge.
 
 ## Ce que disent les fiches
 
@@ -41,7 +41,8 @@ Ce que les fiches ne donnent **pas** pour ce modèle précis : le courant bloqu�
 | Effort pour décoller | × 1,4 | × 1,1 à × 2 | Hypothèse |
 | Effort demandé par la table | 3 N | 0 à 8 N | Hypothèse : glissières en plastique |
 | Diode de fin de course | 0,7 V | 0,4 à 1,1 V | Diodes courantes |
-| Alimentation | | USB de 4,55 à 5,1 V, accus de 7,0 à 8,4 V | En dessous de 4,2 à 4,5 V le pont se coupe ; sous 7,0 V le programme refuse de bouger |
+| Alimentation | Accus | Accus de 7,0 à 8,4 V, USB de 4,55 à 5,1 V annonçant 0,5, 1,5 ou 3 A | Sous 7,0 V, le programme se passe des accus |
+| Tension moyenne au vérin | 6 V | 6 V avec accus ; sans accus, 5 V (prise de 3 A) ou 4 V (1,5 A) | La table du programme (`src/supply.h`) |
 
 Le modèle (`test/pc/verin.h`) calcule le moteur toutes les 2,5 microsecondes. Il contient :
 
@@ -49,6 +50,12 @@ Le modèle (`test/pc/verin.h`) calcule le moteur toutes les 2,5 microsecondes. I
 - les fins de course qui ouvrent le circuit, leur diode, et le petit recul avant qu'elles se referment ;
 - le pont DRV8876 : découpage à 20 kHz, freinage entre les impulsions, limite de courant à 1,095 A ;
 - la mesure : 2,2 V par ampère, erreur du pont (5 % et 7,5 mA, d'après sa notice), filtre de la carte, puis l'ESP32 avec son bruit, son erreur de 3 % et 15 mV, et sa zone aveugle.
+
+Autour du vérin, `test/pc/simulation.h` calcule le reste de la carte :
+
+- **le BUS**, la tension qui alimente le vérin : 6,2 à 6,6 V sur USB sans accus, sinon celle des accus. Chaque prise a sa puissance ; les accus ajoutent ce qui manque, et sans eux le BUS s'effondre si le vérin en demande trop ;
+- **les capteurs de position** : fermés en butée, avec leurs rebonds, et les pannes qu'on leur donne (toujours ouvert, toujours fermé) ;
+- **la charge**, le surveillant des accus et l'arrêt à 8,0 V quand ils ont chaud.
 
 <a href="https://www.ti.com/lit/ds/symlink/drv8876.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/notice-pont-dark.svg"><img src="img/boutons/notice-pont.svg" alt="Notice du DRV8876" height="40"></picture></a>
 
@@ -72,21 +79,36 @@ Un fil coupé en pleine course n'est donc plus annoncé « arrivé », où que c
 
 **La première impulsion mesure aussi le courant du moteur bloqué**, avec la tension et la température du moment. Le blocage est jugé en proportion de cette mesure, et non plus par un nombre fixe.
 
-### Chiffres, sur 1 875 vérins tirés au hasard
+### Chiffres, sur 1 949 vérins tirés au hasard
+
+Avec des accus, donc 6 V en moyenne au vérin.
 
 | | Plus petit | 5 % | Milieu | 95 % | Plus grand |
 |---|---|---|---|---|---|
-| Impulsion de départ | 209 mA | 318 mA | 631 mA | 981 mA | 1 083 mA |
-| Pic pendant la course | 67 mA | 160 mA | 354 mA | 648 mA | 911 mA |
-| Le même, en part de l'impulsion | 19 % | 34 % | 59 % | 84 % | 100 % |
-| Courant de déplacement | 50 mA | 73 mA | 186 mA | 384 mA | 566 mA |
-| Durée de la course | 0,86 s | 1,07 s | 1,51 s | 2,22 s | 3,45 s |
+| Impulsion de départ | 261 mA | 358 mA | 700 mA | 1 017 mA | 1 086 mA |
+| Pic pendant la course | 67 mA | 160 mA | 361 mA | 666 mA | 965 mA |
+| Le même, en part de l'impulsion | 18 % | 32 % | 54 % | 79 % | 96 % |
+| Courant de déplacement | 50 mA | 74 mA | 192 mA | 397 mA | 584 mA |
+| Durée de la course | 0,86 s | 1,03 s | 1,35 s | 1,89 s | 2,40 s |
 
 Allure d'une course, vérin moyen sur accus pleins : une impulsion de 8 ms autour de 740 mA ; une montée progressive de 150 ms avec un pic vers 270 mA ; un palier vers 140 mA ; une chute à zéro vers 1,2 s ; puis 0,1 s de vérification.
 
-Pour 27 vérins sur 1 875, le courant de déplacement est trop faible pour être mesuré. Le programme vérifie alors plusieurs fois en route : la course avance par petits arrêts, mais l'arrivée reste juste.
+**Sans accus**, le même vérin est plus lent et a moins de force. Les mêmes 2 000 tirages :
 
-Une table coincée dès le départ est coupée en 0,58 à 0,63 s.
+| | Avec accus, 6 V | USB 3 A, 5 V | USB 1,5 A, 4 V |
+|---|---|---|---|
+| Impulsion de départ, la plus petite | 261 mA | 209 mA | 150 mA |
+| Durée de la course, au milieu | 1,35 s | 1,71 s | 2,23 s |
+| Durée de la course, la plus longue | 2,40 s | 3,32 s | 5,12 s |
+| Vérins trop chargés pour partir à coup sûr | 1,7 % | 7 % | **22 %** |
+
+Sur une prise de 1,5 A sans accus, un vérin simulé sur cinq environ n'a donc pas assez de marge de force. S'il ne part pas, il est arrêté et signalé (`stalled`), mais la table reste où elle est. Parmi les 1 556 autres, 7 ont aussi été arrêtés au départ, à tort.
+
+**La carte ne s'éteint pas.** 480 mouvements sans accus, sur prises de 1,5 et 3 A (USB à 4,75 V au moins), vérin libre ou bloqué : le BUS reste toujours au moins 1,1 V au-dessus de l'USB, quand 0,25 V suffit au chargeur. À 6 V sur une prise de 1,5 A, il s'effondrerait : c'est la raison de la limite.
+
+Pour 18 vérins sur 1 949, le courant de déplacement est trop faible pour être mesuré. Le programme vérifie alors plusieurs fois en route : la course avance par petits arrêts, mais l'arrivée reste juste.
+
+Une table coincée dès le départ est coupée en 0,59 à 0,66 s.
 
 ## Les seuils de départ
 
@@ -94,12 +116,12 @@ Ils servent pour un vérin inconnu, avant l'auto-réglage. Ils tiennent pour tou
 
 | Réglage | Valeur | Justification |
 |---|---|---|
-| `riseMa` | 80 mA | Une impulsion au-dessus : le courant passe. La plus faible simulée fait 209 mA (marge × 2,6) ; un fil coupé lit 35 mA, le plancher |
+| `riseMa` | 80 mA | Une impulsion au-dessus : le courant passe. La plus faible simulée fait 150 mA (à 4 V, marge × 1,9) ; un fil coupé lit 35 mA, le plancher |
 | `endMa` | 50 mA | En dessous : peut-être arrivé. 15 mA au-dessus du plancher. Se tromper ne coûte qu'une vérification |
 | `stallPct` | 80 % | Part de l'impulsion de départ au-dessus de laquelle le moteur est bloqué |
 | `stallMs` | 500 ms | Le pic de départ peut dépasser 80 %, mais quelques dizaines de millièmes de seconde seulement |
 | `minTravelMs` | 250 ms | Moins du tiers de la course la plus rapide simulée (0,86 s) |
-| `maxRunMs` | 8 000 ms | Plus du double de la plus lente (3,45 s) |
+| `maxRunMs` | 8 000 ms | Une fois et demie la plus lente (5,12 s, à 4 V) |
 
 ## L'auto-réglage
 
@@ -113,7 +135,7 @@ Il refuse, avec une raison claire, et reprend les valeurs de départ si :
 | `overload` | Le déplacement prend plus de 65 % du courant du moteur bloqué : la table force |
 | `duration_range` | Course de moins de 0,35 s ou de plus de 6 s |
 | `unsteady` | Deux courses du même sens diffèrent de plus de 25 %, ou les deux sens de plus de 80 % |
-| `source_changed` | USB branché ou débranché pendant les mesures |
+| `source_changed` | La tension moyenne permise a changé pendant les mesures, ou le BUS a baissé |
 | `stalled`, `timeout`, `too_fast` | Un des mouvements a échoué |
 
 Sinon il fixe :
@@ -122,30 +144,34 @@ Sinon il fixe :
 |---|---|---|
 | `riseMa` | Le quart de la plus faible impulsion | 80 à 250 mA |
 | `endMa` | La moitié du courant de déplacement | 50 à 100 mA |
-| `stallPct` | À mi-chemin entre « avance » et « bloqué » | 70 à 81 % |
-| `minTravelMs` | La moitié de la plus courte course ; 30 % si mesurée sur USB, car le vérin va plus vite sur accus | 0,3 à 1,1 s |
-| `maxRunMs` | Trois fois la plus longue, plus 0,5 s | 3,2 à 8 s |
+| `stallPct` | À mi-chemin entre « avance » et « bloqué » | 70 à 74 % |
+| `minTravelMs` | La moitié de la plus courte course à 6 V ; moins si elle est mesurée à 4 ou 5 V, car le vérin ira plus vite à 6 V | 0,5 à 1,1 s |
+| `maxRunMs` | Trois fois la plus longue, plus 0,5 s | 3,4 à 7,1 s |
 
 Son principal apport : une fin de course qui coupe à 30 % du trajet passe inaperçue avec les valeurs de départ. Après réglage, elle est signalée (`too_fast`).
 
+Un vérin réglé à 4 ou 5 V garde ces seuils avec des accus. Refaire l'auto-réglage une fois les accus posés les resserre.
+
 ## Ce qui est prouvé, sur ce modèle
 
-`test/pc/test_tolerances` et `test/pc/test_reglage`, tirages toujours identiques :
+`test/pc/test_tolerances`, `test_reglage`, `test_source` et `test_position`, tirages toujours identiques :
 
-- **250 vérins** : arrivée reconnue, aucun faux blocage au départ, table coincée au départ ou au milieu, fin de course en panne, vérin débranché, fil coupé à 10 % et à 95 % de la course. Aucune erreur dans le domaine promis.
-- **72 vérins réglés**, puis essayés dans trois autres conditions (chaud, froid, USB, accus) : 615 mouvements, aucune erreur.
+- **250 vérins, avec accus** : arrivée reconnue, aucun faux blocage au départ, table coincée au départ ou au milieu, fin de course en panne, vérin débranché, fil coupé à 10 % et à 95 % de la course. Aucune erreur dans le domaine promis.
+- **76 vérins réglés**, puis essayés dans trois autres conditions (chaud, froid, USB, accus) : 678 mouvements, aucune erreur.
+- **Sans accus** : les 480 mouvements ci-dessus, dont 74 avec un vérin trop chargé, comptés à part.
+- **Les capteurs de position** : arrivée confirmée, contact qui manque, contacts échangés, les deux fermés, table poussée à la main, rebonds.
 
 ## Les limites
 
-- **Vérin trop chargé.** S'il lui faut plus de 70 % de sa force pour décoller, il peut être déclaré bloqué, souvent à raison : il ne part pas. 6 % des tirages sont dans ce cas et sont comptés à part, pas comme des réussites.
+- **Vérin trop chargé.** S'il lui faut plus de 70 % de sa force pour décoller, il peut être déclaré bloqué, souvent à raison : il ne part pas. Moins de 2 % des tirages avec accus sont dans ce cas, mais 22 % sur une prise de 1,5 A sans accus. Ils sont comptés à part, pas comme des réussites.
 - **Fil qui lâche après l'arrivée** : vu seulement au mouvement suivant.
-- **Fin de course qui coupe un peu trop tôt** (au-delà de la moitié de la course environ) : non vue.
+- **Fin de course qui coupe un peu trop tôt** (au-delà de la moitié de la course environ) : non vue par le courant. Des capteurs de position la voient.
 - **Un vérin sans diodes internes** ne pourrait pas repartir d'une butée. Il serait déclaré débranché. Toutes les fiches lues parlent de fins de course internes ; une seule parle des diodes.
 - **Un vérin à fins de course internes est supposé.** Un modèle sans elles forcerait en butée : le mouvement finirait en `stalled`.
 
 ## Comparer avec votre vérin
 
-Relever `startMa`, `peakMa`, `meanMa` et `runMs` dans les `move_report`, et les comparer au tableau des chiffres. S'ils sortent de la plage essayée, la simulation ne décrit pas votre vérin : les résultats de cette page ne s'y appliquent plus. Les valeurs du modèle sont dans `VerinType` et `tirage()`, fichier `test/pc/verin.h`.
+Relever `startMa`, `peakMa`, `meanMa` et `runMs` dans les `move_report` dont `limit_mv` vaut 6000, et les comparer au tableau des chiffres. S'ils sortent de la plage essayée, la simulation ne décrit pas votre vérin : les résultats de cette page ne s'y appliquent plus. Les valeurs du modèle sont dans `VerinType` et `tirage()`, fichier `test/pc/verin.h`.
 
 <a href="essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
 

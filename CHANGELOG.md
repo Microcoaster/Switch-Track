@@ -8,29 +8,20 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 ### Carte v1.0
 
-- **28 décembre 2026.** Fichiers publiés dans `hardware/` : schéma, fabrication, projet EasyEDA, manuel en français et en anglais, programme et fiche de tests. La carte n'a jamais été fabriquée.
+- **30 décembre 2026.** Le projet EasyEDA ne contient plus que le Switch Track, son schéma et son tracé. La carte n'a pas changé.
+- **29 décembre 2026.** Fiche de tests complétée : valeurs de conception, colonnes de relevé, marge du BUS pour le vérin (environ 4,8 V sur USB).
 - **29 décembre 2026, retouches.** La carte garde le nom v1.0 jusqu'à sa première fabrication.
   - Ouvertures du vernis resserrées autour de `USB1`, `U4`, `U7`, `U9` et `U101`. La bande de vernis la plus fine fait 0,149 mm : toutes les couleurs peuvent être commandées. La remarque « Solder mask bridge is required » est à joindre à la commande.
   - Point de test `MID` déplacé au bord droit de la carte, à côté de la pastille d'accu de la même liaison. Il était trop près de `B-` : les relier met un accu en court-circuit.
   - Sérigraphie : le cadre H-BRIDGE ne passe plus sur `C92`.
   - Schéma, première page : textes périmés retirés, titres ERROR LED et TRAIN LED.
   - Rien d'autre ne change : perçages, contour, nomenclature, placement et liaisons sont les mêmes (113 liaisons, 584 broches). 0 erreur aux contrôles du tracé et du schéma.
-- **29 décembre 2026.** Fiche de tests complétée : valeurs de conception, colonnes de relevé, marge du BUS pour le vérin (environ 4,8 V sur USB).
-- **30 décembre 2026.** Le projet EasyEDA ne contient plus que le Switch Track, son schéma et son tracé. La carte n'a pas changé.
+- **28 décembre 2026.** Fichiers publiés dans `hardware/` : schéma, fabrication, projet EasyEDA, manuel en français et en anglais, programme et fiche de tests. La carte n'a jamais été fabriquée.
 
 ### Programme du module
 
 Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mouvement de la table est simulé, et `carte-v1` pour la carte v1.0.
 
-- **Le socle** : liaison MQTT qui se refait seule, ordres numérotés avec réponse en deux temps, code d'appairage à huit chiffres, mise en route par Bluetooth sans adresse à taper.
-- **Les passages de train** : comptage, mode manuel, mode automatique (passage puis marche arrière, spike derrière le train, va-et-vient, alternance).
-- **Le second détecteur**, facultatif, au rôle réglable selon son emplacement.
-- **La robustesse** : détecteurs lus par interruption, ordres rejoués ignorés, détecteur resté actif signalé, réglages refusés avec un train sur l'aiguillage.
-- **Le Wi-Fi** : changement à distance avec retour automatique à l'ancien réseau, oubli d'un module à distance. Ces deux ordres exigent le code d'appairage.
-- **La mise à jour par le réseau**, avec empreinte vérifiée, période d'essai et retour automatique à l'ancienne version.
-- **L'arrêt d'urgence**, qui reste enclenché après une coupure de courant.
-- **`1.0.0-dev.11`** : l'arrêt s'exécute même si son numéro d'ordre a déjà servi, et abandonne une séquence en cours de comptage sans oublier le train. Le mode reste réglable pendant l'arrêt. Dix codes faux en Bluetooth bloquent le module 5 minutes.
-- **`1.0.0-dev.12`** : après un réarmement, le premier passage ne lance jamais de séquence. Le bouton tenu de 2 à 5 s pendant l'arrêt réarme seulement. Les noms Bluetooth et Wi-Fi de réglage portent la fin de l'identifiant, plus celle du code.
 - **`1.0.0-dev.13`** : le programme de la carte v1.0, à côté de celui de l'ESP32 nu. Il n'a tourné que sur PC, avec une carte, un vérin et des accus simulés.
   - **Le vérin** : pont en H, arrivée vérifiée par deux impulsions de courant, arrêt sur blocage, fil coupé ou durée dépassée.
   - **L'auto-réglage** : le module mesure son vérin à la première mise en service et en tire ses seuils. Les seuils de départ viennent d'un modèle calculé ([docs/verin-simulation.md](docs/verin-simulation.md)).
@@ -38,16 +29,26 @@ Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mo
   - **Les gardes** : sorties remises au repos si le programme plante ou se fige.
   - **Chaque carte a son programme** : le module de la carte v1.0 refuse, par le réseau, celui de l'ESP32 nu.
   - **ESP32 nu** : les LED facultatives `LEFT` et `RIGHT` passent de IO26 et IO27 à IO13 et IO33. Sur la carte v1.0, IO26 et IO27 commandent le vérin. La compilation s'arrête si une LED revient sur une broche du vérin ou de la charge.
+- **`1.0.0-dev.12`** : après un réarmement, le premier passage ne lance jamais de séquence. Le bouton tenu de 2 à 5 s pendant l'arrêt réarme seulement. Les noms Bluetooth et Wi-Fi de réglage portent la fin de l'identifiant, plus celle du code.
+- **`1.0.0-dev.11`** : l'arrêt s'exécute même si son numéro d'ordre a déjà servi, et abandonne une séquence en cours de comptage sans oublier le train. Le mode reste réglable pendant l'arrêt. Dix codes faux en Bluetooth bloquent le module 5 minutes.
+- **Le socle** : liaison MQTT qui se refait seule, ordres numérotés avec réponse en deux temps, code d'appairage à huit chiffres, mise en route par Bluetooth sans adresse à taper.
+- **Les passages de train** : comptage, mode manuel, mode automatique (passage puis marche arrière, spike derrière le train, va-et-vient, alternance).
+- **Le second détecteur**, facultatif, au rôle réglable selon son emplacement.
+- **La robustesse** : détecteurs lus par interruption, ordres rejoués ignorés, détecteur resté actif signalé, réglages refusés avec un train sur l'aiguillage.
+- **Le Wi-Fi** : changement à distance avec retour automatique à l'ancien réseau, oubli d'un module à distance. Ces deux ordres exigent le code d'appairage.
+- **La mise à jour par le réseau**, avec empreinte vérifiée, période d'essai et retour automatique à l'ancienne version.
+- **L'arrêt d'urgence**, qui reste enclenché après une coupure de courant.
 
 ### Serveur et pages
 
-- **Le serveur** (`tools/banc`) : messages, pages et mises à jour. Pages ouvertes sur cet ordinateur seulement, ordres limités à une liste, codes faux comptés, nouveaux modules freinés, module éteint retiré sans son code. Essais de sécurité dans `securite.js`. Il propose à chaque carte son propre programme. `ordre.js` envoie un ordre à la main, en mode essais.
-- **Le pupitre** (`tools/pupitre`) : première page de conduite, avec l'aiguillage en 3D.
-- **Le poste** (`tools/poste`) : la page de conduite actuelle. Ce qui demande un geste vient en premier ; chaque module a son boîtier. Thème sombre sur le téléphone, arrêt d'urgence en couronne.
 - **Le boîtier à deux volets** : la porte pivote sur ses gonds et découvre la séquence, un second volet découvre le module. La vue s'approche de l'intérieur ; la partie ouverte, sa poignée ou Échap ramènent d'un niveau.
+- **Le poste** (`tools/poste`) : la page de conduite actuelle. Ce qui demande un geste vient en premier ; chaque module a son boîtier. Thème sombre sur le téléphone, arrêt d'urgence en couronne.
+- **Le pupitre** (`tools/pupitre`) : première page de conduite, avec l'aiguillage en 3D.
+- **Le serveur** (`tools/banc`) : messages, pages et mises à jour. Pages ouvertes sur cet ordinateur seulement, ordres limités à une liste, codes faux comptés, nouveaux modules freinés, module éteint retiré sans son code. Essais de sécurité dans `securite.js`. Il propose à chaque carte son propre programme. `ordre.js` envoie un ordre à la main, en mode essais.
 
 ### Dépôt
 
+- **30 décembre 2026, relecture.** Un seul ordre pour la carte, les accus et le montage, le même dans la page d'accueil, le manuel, la fiche et les premiers essais : on ne pose les accus, on ne monte et on ne câble que carte éteinte. Durée minimale de passage, 20 ms, écrite dans le manuel.
 - Page d'accueil réécrite, en français et en anglais : le module, la carte, le logiciel, la sécurité, la construction.
 - **Schémas redessinés** dans un style commun : onze schémas, en français et en anglais, clairs et sombres, en vectoriel et en image de 4400 pixels de large. Chacun relit dans les fichiers de la carte ou du programme les valeurs qu'il montre.
 - **Animations refaites** : changement de voie, cycle complet, carte en 3D, carte ouverte en étages. Elles sont rendues en 4K à 60 images par seconde. La page les montre en AVIF, avec un WebP de secours ; la vidéo 4K se télécharge d'un clic.

@@ -6,7 +6,7 @@ Les pages qui servent à faire rouler le circuit. C'est l'interface actuelle ; [
 |---|---|---|
 | **Le circuit** | `/poste/` | Voir d'abord ce qui demande un geste, pourquoi, et le régler au même endroit. La liste des modules vient ensuite. |
 | **Les boîtiers** | `/poste/boitiers.html` | Voir tous les modules d'un coup, chacun en miniature de son boîtier. |
-| **Le boîtier** | `/poste/boitier.html#/MC-ST-…` | Conduire un module : voie, mode, voie libre, arrêt d'urgence. Le loquet ouvre la porte sur ses réglages. |
+| **Le boîtier** | `/poste/boitier.html#/MC-ST-…` | Conduire un module : voie, mode, voie libre, arrêt d'urgence. Il s'ouvre en deux temps : la porte découvre la séquence, un second volet découvre le module. |
 
 ## Ouvrir
 
@@ -33,7 +33,8 @@ Hors démonstration, tout vient du serveur.
 - **Un voyant change quand le module confirme**, jamais au clic.
 - **L'arrêt d'urgence part dès l'appui**, et la page l'envoie jusqu'à quatre fois tant que le module n'a pas répondu. Il part même si la page croit le serveur perdu.
 - **Réarmer et déclarer la voie libre** demandent un appui maintenu d'une seconde.
-- **Rien ne part avant APPLIQUER** dans les réglages. Un brouillon survit à un rechargement.
+- **Le loquet de droite ouvre la porte sur la séquence**, celui de la séquence ouvre le second volet sur le module. La vue s'approche de l'intérieur. Toute la partie ouverte, sa poignée et Échap ramènent d'un niveau.
+- **Rien ne part avant APPLIQUER** dans la séquence. Un brouillon survit à un rechargement.
 - **« Tout arrêter »** ne touche pas un module hors ligne : la page le nomme, il faut couper son alimentation.
 - **Après un réarmement**, chaque module en automatique attend sa propre confirmation VOIE LIBRE. C'est le module qui l'exige.
 
@@ -72,8 +73,9 @@ Retirer un module hors ligne et installer une mise à jour ne se font que depuis
 | Fichier | Rôle |
 |---|---|
 | `boitier.html`, `boitier.js` | Le boîtier et ses commandes. |
-| `porte.js` | L'ouverture de la porte. |
-| `terminal.js` | Les réglages, derrière la porte. |
+| `porte.js` | L'ouverture des deux volets, et la vue qui s'approche. |
+| `images/porte/` | Le revers des volets pendant qu'ils tournent, rendu d'avance par [`rendu-porte/`](rendu-porte/README.md). |
+| `terminal.js` | L'intérieur : la séquence sur le second volet, le module au fond. |
 | `table.js` | L'aiguillage vu de dessus : 201 images du modèle 3D, rendues d'avance (`images/table`). |
 | `afficheur.js` | La ligne de texte de l'écran. |
 

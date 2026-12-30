@@ -1,4 +1,4 @@
-// node rendu14.mjs [volet] [images…]     volets : large, bord, haute (la porte), volet-large, volet-haute (le second) ; sans argument, tout est refait
+// node rendu.mjs [volet] [images…]     volets : large, bord, haute (la porte), volet-large, volet-haute (le second) ; sans argument, tout est refait
 //   PAGE   l'adresse de boitier.html servi avec three (ou http://localhost:8455/poste/boitier.html)      SORTIE   le dossier des images
 import{ouvre}from'./cdp.mjs';import{EP,vu}from'./geo.js';import{readFileSync,writeFileSync,mkdirSync}from'node:fs';import{fileURLToPath}from'node:url';
 const ici=n=>fileURLToPath(new URL(n,import.meta.url)),S=process.env.SORTIE||ici('../images/porte/'),PAGE=process.env.PAGE||'http://localhost:8455/poste/boitier.html',[,,quel,...lesquelles]=process.argv;mkdirSync(S,{recursive:true});
@@ -30,7 +30,7 @@ const VH={W:59.3,H:101.4,kd:.5,volet:true,haut:true,ret:1.5,ec:.84,loquet:[56.3,
 const PLANS={large:{l:130,p:300,s:.57,oxf:0},bord:{l:130,p:300,s:.86,oxf:27},haute:{l:62,p:170,s:.78,oxf:12},'volet-large':{l:126.2,p:300,s0:1,ox0:52,s:.79,oxf:38.5,loin:50},'volet-haute':{l:59.3,p:170,s0:.82,ox0:22.5,s:.82,oxf:22.5,loin:50}};
 const PAS=[0,2,4.5,7.5,11,15,20,26,33,41,50,60,71,82];
 const o=await ouvre();const bilan={};try{await o.taille(1200,800);await o.va(PAGE+'?demo=1',2500);
- const f=readFileSync(ici('rendu14.js'),'utf-8').replace(/^\/\/.*\n/,'');
+ const f=readFileSync(ici('rendu.js'),'utf-8').replace(/^\/\/.*\n/,'');
  for(const [n,F] of [['large',L],['bord',B],['haute',T],['volet-large',V],['volet-haute',VH]]){if(quel&&quel!==n)continue;const P=PLANS[n],H=F.H,my=.05*H;
   let a0=60;while(vu(P,a0).h<(F.haut?9:14))a0+=.1;const angles=[...PAS.map(x=>+(a0+x).toFixed(1)).filter(a=>a<174),180];
   const D=F.haut?[-F.W-10,14]:[-F.W-11,24],prises=angles.map((A,i)=>{const v=vu(P,A);return i<angles.length-1?{n:String(i+1),A,...v,cadre:[...D,-my,H+my],px:24,dl:6.5*Math.min(1,Math.max(.3,2.6*v.h/Math.hypot(v.h,v.es-F.W/2))),dh:6.5}:{n:'fin',A,...v,cadre:[-F.W-2,2,-my,H+my],px:28,dl:7,dh:7,q:.92}});

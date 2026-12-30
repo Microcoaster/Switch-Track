@@ -2,16 +2,16 @@
 
 Scripts qui produisent les images de `tools/poste/images/porte/` : le dos des deux volets du boîtier, vus en perspective pendant qu'ils tournent. `porte.js` les pose sur les volets.
 
-- `rendu14.mjs` : les places des organes de chaque volet et les prises de vue ; lance le rendu et écrit les images.
-- `rendu14.js` : la scène en 3D (tôle, commandes vues de derrière, câblage, gaine, poignée, lumière).
+- `rendu.mjs` : les places des organes de chaque volet et les prises de vue ; lance le rendu et écrit les images.
+- `rendu.js` : la scène en 3D (tôle, commandes vues de derrière, câblage, gaine, poignée, lumière).
 - `geo.js` : la géométrie de la caméra, la même que dans `porte.js`.
 - `cdp.mjs` : pilote un Chrome à part, sans fenêtre.
 
-Les volets : `large`, `bord`, `haute` pour la porte, `volet-large` et `volet-haute` pour le second volet, celui de la séquence. Si une commande change de place sur la face, mesurer sa nouvelle position dans la page et la reporter dans `rendu14.mjs`.
+Les volets : `large`, `bord`, `haute` pour la porte, `volet-large` et `volet-haute` pour le second volet, celui de la séquence. Si une commande change de place sur la face, mesurer sa nouvelle position dans la page et la reporter dans `rendu.mjs`.
 
 ```
-node rendu14.mjs volet-large          # toutes ses images
-node rendu14.mjs volet-large fin 5    # seulement la dernière et la cinquième
+node rendu.mjs volet-large          # toutes ses images
+node rendu.mjs volet-large fin 5    # seulement la dernière et la cinquième
 ```
 
 Il faut une adresse qui sert `tools/` et, sous `/three/`, `banc/node_modules/three/` (le banc le fait) : `PAGE=http://localhost:8080/poste/boitier.html`. `SORTIE` change le dossier des images.

@@ -113,7 +113,7 @@ Une seule carte fait tout : elle alimente le vérin, charge et protège les acc
 |---|---|
 | **Taille** | 100 × 60 mm, 1,6 mm d'épaisseur, environ 32 mm de haut avec les accus |
 | **Fixation** | 4 trous de 3,2 mm, entraxes 92 × 53 mm |
-| **Circuit** | 4 couches de cuivre, 725 traversées, 130 liaisons |
+| **Circuit** | 4 couches de cuivre, 726 traversées, 130 liaisons |
 | **Composants** | 232 : 205 dessus et 27 dessous (les deux supports d'accus, la sonde de température et 24 petites pièces) |
 | **Microcontrôleur** | ESP32-WROOM-32E, 8 Mo de mémoire, Wi-Fi et Bluetooth |
 | **Alimentation** | USB-C 5 V, ou deux accus 18650 en série, de 6,0 à 8,4 V |

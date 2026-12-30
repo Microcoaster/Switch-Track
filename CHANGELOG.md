@@ -19,6 +19,7 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
   - **Un second surveillant coupe la charge** vers 4,25 V par accu, même si le programme se trompe.
   - **Les points de test des accus ne peuvent plus faire de court-circuit** : 1 kΩ dans chacun.
   - **Nouveau brochage de l'ESP32** : l'ancien programme ne convient plus. Le nouveau est `1.0.0-dev.14`.
+  - **Pistes de puissance élargies** à 1,20 mm, et textes imprimés replacés : aucun n'est plus percé par un trou.
   - **Retiré** : le sélecteur de source et ses 11 pièces. Étudiés puis écartés : les capteurs de position et une sonde de température à fils.
   - **Rien n'est mesuré** : la carte n'a jamais été fabriquée. Le premier point à essayer est le courant pris sur une prise de 3 A sans accus (fiche, étape 2.9). Le détail est dans la douzième passe du rapport de conception.
   - Le manuel (édition C), la fiche de mise en service, le schéma complété (10 feuilles) et les images suivent. Un schéma nouveau montre ce que permet chaque source.

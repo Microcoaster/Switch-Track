@@ -113,7 +113,7 @@ A single board does everything: it powers the actuator, charges and protects the
 |---|---|
 | **Size** | 100 × 60 mm, 1.6 mm thick, about 32 mm high with the cells |
 | **Mounting** | 4 holes of 3.2 mm, 92 × 53 mm between centres |
-| **Circuit** | 4 copper layers, 725 vias, 130 nets |
+| **Circuit** | 4 copper layers, 726 vias, 130 nets |
 | **Parts** | 232: 205 on top and 27 underneath (the two cell holders, the temperature probe and 24 small parts) |
 | **Microcontroller** | ESP32-WROOM-32E, 8 MB of memory, Wi-Fi and Bluetooth |
 | **Power supply** | 5 V USB-C, or two 18650 cells in series, 6.0 to 8.4 V |

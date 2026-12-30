@@ -338,7 +338,9 @@ Un programme écrit pour l'ancien brochage ne doit pas aller sur cette carte. Le
 
 **Étudiés, puis écartés** : une prise pour deux capteurs de position, et une sonde de température à fils à coller sur un accu. La position reste déduite du courant du vérin, et la température mesurée sur la carte.
 
-État final : ERC 0 erreur et 0 avertissement, DRC 0 erreur, 130 liaisons sur 130 dans les Gerbers, 232 pièces identiques dans tous les fichiers.
+**Le tracé, repris une dernière fois.** Les pistes de puissance passent à 1,20 mm : `BUS`, accus et vérin. Pour cela, 9 pièces ont bougé de 0,8 mm au plus. Les textes imprimés ont été replacés : plus aucun n'est percé par un trou ou posé sur une pastille. Au dos, de grands repères + et − et « 18650 » sont imprimés à côté des supports d'accus : ils se lisent une fois les pièces soudées. Dans le module, le support imprimé en 3D couvre à moitié les deux repères du côté de la prise ACTUATOR.
+
+État final : ERC 0 erreur et 0 avertissement, DRC 0 erreur, 130 liaisons sur 130 dans les Gerbers, 232 pièces identiques dans tous les fichiers. Plus petites cotes : piste 0,152 mm, isolement 0,150 mm, vernis 0,149 mm, anneau 0,152 mm, cuivre au bord 0,257 mm, trou à trou 0,306 mm. Le plan de masse couvre 93,58 % de sa couche.
 
 ### Ce qui reste, et pourquoi
 
@@ -356,13 +358,27 @@ Les autres points tiennent aux composants choisis, à la place ou à l'usage.
 | La sonde de température est soudée sur la carte, entre les deux supports, sans toucher les accus | Les supports laissent un vide entre accu et carte | Elle mesure la carte près des accus, pas les accus. Un accu qui chauffe est vu tard ; une carte tiède peut finir la charge à 8,0 V plus tôt que nécessaire. `U20` et `U21` n'en dépendent pas |
 | La position de la table est déduite du courant du vérin | Le vérin n'a que deux fils, et aucun capteur ne la confirme | Un fil qui lâche après l'arrivée n'est vu qu'au mouvement suivant |
 | Le second surveillant peut tomber en panne sans signe | Quatre pannes simples le neutralisent : `Q10` ou `Q13` coupé, `R187` coupée, `R188` en court-circuit | `U20` reste. L'étape 9.6 de la fiche le vérifie |
-| Une piste du `BUS` fait 0,88 mm de large sur 1,9 mm de long, au lieu de 1,2 mm | La place manque entre `C12` et une piste des accus | Échauffement calculé : 8 °C à 2 A |
+| Quelques pistes de puissance passent sous 1,2 mm au contact des puces et de la prise | Les pattes voisines ne laissent pas plus de place | Passages courts, chiffrés plus bas |
+| `R175`, `R178` et `R189` n'ont pas de repère imprimé | Aucune place lisible autour d'elles | Les trouver sur le plan de placement |
+| Les lettres des repères font 0,71 mm de haut, pour 1,0 mm conseillé par JLCPCB | Plus grandes, elles ne tiendraient pas dans les zones denses | Elles peuvent sortir un peu floues. Rien d'électrique |
 | Au pire des tolérances, la carte ne démarre sur accus qu'à 7,05 V | Seuil de `U7` | Accus entre 6,2 et 7,1 V : la carte peut attendre l'USB pour démarrer |
-| Passage étroit juste derrière la prise USB-C | Imposé par l'écartement des broches de la prise ; doublé sur l'autre face | Aucun échauffement notable |
 | Après coupure pour accus vides, les circuits de surveillance tirent encore quelques dizaines de microampères | Ils vivent sur les accus | Ne pas laisser des mois une carte « morte » sans recharger |
 | Accu monté à l'envers : rien ne casse, mais il se vide lentement | Limite du montage | Regarder les repères + / − avant d'insérer |
 | Après insertion des accus, la carte peut ne pas démarrer | Comportement normal de la puce de protection | Brancher l'USB une fois |
 | Pastilles du fusible F2 un peu longues | Empreinte de bibliothèque | Sans effet attendu sur la soudure |
+
+**Les passages étroits, en chiffres.** Échauffements calculés avec la formule IPC-2221, pour du cuivre de 35 µm. Rien n'est mesuré. Cette formule vaut pour une piste longue : sur un passage aussi court, entre deux zones plus larges, elle exagère.
+
+| Endroit | Largeur | Échauffement calculé |
+|---|---|---|
+| Pistes de puissance, cas général | 1,20 mm | + 5 °C à 2 A |
+| `BUS`, à la patte 11 de `U10` | 0,53 à 0,60 mm sur 1 mm | + 17 °C |
+| 5 V de l'USB, à la patte 23 de `U101` | 0,38 mm sur 0,7 mm | + 62 °C, théorique |
+| 5 V de l'USB, juste avant | 0,65 mm sur 0,85 mm | + 26 °C |
+| `SYS`, aux pattes 15 et 16 de `U101` | 0,38 à 0,87 mm | + 11 °C au plus |
+| 5 V, à la prise USB-C | 0,68 mm | + 9 °C |
+
+Le plus chaud est donc à l'entrée du chargeur, et seulement quand la prise donne son maximum, 2,65 A. L'étape 9.8 de la fiche y relève la température.
 
 ### Ce que le logiciel doit respecter
 

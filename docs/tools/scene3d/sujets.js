@@ -1,23 +1,15 @@
-// Ce que train.html sait montrer.
+// Ce que train.html sait montrer : le train, un porte-roues, un wagon, ou n'importe quelle pièce du catalogue à son nom.
 import * as T from 'three';
-import { wagon } from './pieces/wagon.js';
-
-// un tronçon de voie : deux rails, un câble central, des traverses
-export function voie(x0, x1) {
-  const g = new T.Group(), gris = new T.MeshStandardMaterial({ color: '#b2b5b9', roughness: .34, metalness: .25 }), noir = new T.MeshStandardMaterial({ color: '#1d1e20', roughness: .6 }), L = x1 - x0, xm = (x0 + x1) / 2;
-  const met = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
-  for (const c of [-1, 1]) met(new T.CylinderGeometry(1.6, 1.6, L, 40).rotateZ(Math.PI / 2), gris, xm, c * 9.5, 0);
-  met(new T.CylinderGeometry(2, 2, L, 32).rotateZ(Math.PI / 2), noir, xm, 0, -10.8);
-  return g;
-}
+import { train, voie, cotes, matieres, CATALOGUE } from './pieces/train/index.js';
 
 export async function sujet(nom, vue) {
-  const g = new T.Group();
-  if (nom === 'train') {
-    g.add(voie(-150, 40)); const X = 26.9;                             // l'essieu avant de l'ancien train est à 26,9 mm du centre du premier wagon
-    for (let i = 0; i < 3; i++) { const w = wagon(T, i, 3); w.position.x = -43 * i - X; g.add(w); }
-    if (vue.voie === false) g.remove(g.children[0]);
-    return g;
-  }
-  throw new Error(`sujet inconnu : ${nom}`);
+  const g = new T.Group(), detail = vue.detail || 'fin';
+  if (CATALOGUE[nom]) { const f = CATALOGUE[nom]; g.add(new T.Mesh(f.geo(cotes(vue.cotes), detail), matieres(vue.couleurs)[f.matiere])); return g; }
+  const t = train({ detail, cotes: vue.cotes, couleurs: vue.couleurs }); g.add(t.groupe);
+  t.place(t.plat, vue.x || 0); if (vue.eclate) t.eclate(vue.eclate, vue.ecart);
+  if (vue.releve) for (const n of t.noeuds) if (vue.releve.includes(n.name)) t.ouvre(n, 1);
+  if (nom === 'train') { if (vue.voie !== false) g.add(voie({ x0: -152, x1: 26, detail, cotes: vue.cotes }).groupe); return g; }
+  // une partie du train : on cache le reste. `garde` liste des noms de véhicule, de sous-ensemble ou de pièce.
+  if (nom === 'partie') { const garde = n => vue.garde.every(q => [].concat(q).some(r => [n.name, n.userData.piece, n.userData.sous, n.userData.ensemble].some(v => String(v).startsWith(r)))); for (const n of t.noeuds) if (garde(n) === !!vue.sauf) for (const m of n.children.filter(m => m.isMesh)) m.removeFromParent(); return g; }
+  throw new Error(`sujet inconnu : ${nom}. Les pièces : ${Object.keys(CATALOGUE).join(', ')}`);
 }

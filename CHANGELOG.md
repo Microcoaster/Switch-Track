@@ -8,6 +8,7 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 ### Carte v1.0
 
+- **30 décembre 2026, schéma rangé.** Les textes du schéma ne se chevauchent plus, les titres des blocs sont tous en anglais avec un cadre par fonction, et la deuxième feuille s'appelle « Battery & Charger ». Rien d'électrique ne change : mêmes 113 liaisons et 584 broches, mêmes composants, tracé et fichiers de fabrication inchangés.
 - **30 décembre 2026.** Le projet EasyEDA ne contient plus que le Switch Track, son schéma et son tracé. La carte n'a pas changé.
 - **29 décembre 2026.** Fiche de tests complétée : valeurs de conception, colonnes de relevé, marge du BUS pour le vérin (environ 4,8 V sur USB).
 - **29 décembre 2026, retouches.** La carte garde le nom v1.0 jusqu'à sa première fabrication.

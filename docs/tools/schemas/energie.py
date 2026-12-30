@@ -77,7 +77,7 @@ def controle():
 
 
 # Les colonnes (bord gauche, largeur) et les rangs (milieu).
-SOURCE, CHOIX, ETAGE, USAGE = (14, 208), (302, 124), (532, 122), (730, 136)
+SOURCE, CHOIX, ETAGE, USAGE = (14, 208), (302, 128), (532, 122), (730, 136)
 HAUT, MILIEU, BAS = 52, 234, 346
 H = 56                          # une boîte de deux lignes
 
@@ -115,7 +115,9 @@ def dessin(s):
     pile = accus(s)
     usb = s.boite(62, MILIEU - H / 2, SOURCE[0] + SOURCE[1] - 62, H, "USB-C", ["5 V, 2 A"])
     chargeur = carte(SOURCE, BAS, t("Chargeur", "Charger"), ["`BQ25886` · `U101`"])
-    fusible = carte(CHOIX, HAUT, t("Fusible", "Fuse"), [t("électronique", "electronic"), "`TPS259571` · `U7`"], 76)
+    fusible = s.boite(CHOIX[0], HAUT - 38, CHOIX[1], 76)        # un nom sur deux lignes
+    for y, mot, titre in ((-13, t("Fusible", "Electronic"), True), (7, t("électronique", "fuse"), True), (26, "`TPS259571` · `U7`", False)):
+        s.texte(fusible.x + style.MARGE, HAUT + y, mot, "titre" if titre else "texte", couleur="encre" if titre else "second", gras=titre)
     choix = carte(CHOIX, MILIEU, t("Sélecteur", "Selector"), [t("USB en priorité", "USB first"), "`TPS2121` · `U3`"], 76)
     pont = carte(ETAGE, HAUT, t("Pont en H", "H-bridge"), ["`DRV8876` · `U10`"])
     regul = carte(ETAGE, MILIEU, t("Régulateur", "Regulator"), ["`TPS62130` · `U4`"])

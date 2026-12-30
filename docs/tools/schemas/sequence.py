@@ -1,4 +1,4 @@
-"""La séquence automatique : ses six étapes, et ce qui fait passer de l'une à l'autre.
+"""La séquence automatique : ses six étapes, l'état de repos, et ce qui fait passer de l'une à l'autre.
 
 En haut, avant le changement de voie ; en bas, après, dans l'autre sens : la boucle se ferme sur l'attente.
 Une liaison a la couleur de ce qui la déclenche : le détecteur (bleu), la table qui arrive (vérin), le temps (encre).
@@ -29,6 +29,7 @@ PASSAGES = (
     "if (cfg_.returnHome) { wantMove_ = true; moveTarget_ = home_; moveAskedAt_ = now; stage_ = Stage::Returning; } else { stop(SeqEvent::Done); }",
     "if (!wantMove_ && !moving && position == home_) stop(SeqEvent::Done);",
 )
+REPOS = "idle"                          # stageName(), quand aucune séquence n'est en cours
 ETAPES = ("counting", "clearing", "switching", "leaving", "homing", "returning")
 
 L, H = 154, 106                         # une étape
@@ -42,6 +43,8 @@ def controle():
     noms = tuple(n for n in re.findall(r'case Stage::\w+: return "(\w+)"', src) if n != "idle")
     code = re.sub(r"\s+", " ", re.sub(r"//.*", "", src))
     manque = [p for p in PASSAGES if p not in code]
+    if f'default: return "{REPOS}";' not in code[code.index("stageName("):code.index("seqEventName(")]:
+        manque.append(f"l'état de repos ne s'appelle plus {REPOS}")
     if noms != ETAPES or manque:
         raise SchemaRefuse("sequence : le programme a changé\n  - " + "\n  - ".join([f"étapes : {noms}", *manque]))
 
@@ -84,7 +87,9 @@ def dessin(s):
     part = etape(2, BAS, "leaving", t("compte les passages", "counts the passes"), 1, 1)
     libere = etape(1, BAS, "homing", t("le train dégage", "the train clears"), 1, 0)
     revient = etape(0, BAS, "returning", t("la table revient", "the table returns"), 1, 0, mouvement=-1)
-    attente = s.boite(14, MILIEU - 24, 116, 48, t("Attente", "Waiting"), aligne="m")
+    attente = s.boite(14, MILIEU - 28, 116, 56)
+    s.texte(attente.cx, MILIEU - 4, REPOS, "titre", gras=True, mono=True, ancre="m")
+    s.texte(attente.cx, MILIEU + 15, t("attend un train", "waits for a train"), couleur="second", ancre="m")
 
     # la boucle
     x0, y1, y2 = attente.cx, compte.cy, revient.cy

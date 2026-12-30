@@ -19,9 +19,9 @@ from PIL import Image, ImageDraw, ImageFilter
 from moteur import FILET, Schema, SchemaRefuse, t
 from sources.fabrication import FAB, ICI, antenne, contour, mots_imprimes, placement
 
-E = 5.5                                             # unités par mm
+E = 5.22                                            # unités par mm
 CADRE = (-7, 101, -1, 62)                           # ce que montre le fond, en mm : celui de sources/refaire.py
-XC, YC = 183, 57                                    # le coin haut gauche de la carte
+XC, YC = 195.9, 57                                    # le coin haut gauche de la carte
 X = lambda v: XC + v * E
 Y = lambda v: YC + (60 - v) * E
 GAUCHE, DROITE = X(-6) - 20, X(100) + 28            # les bords des deux colonnes d'étiquettes
@@ -77,7 +77,7 @@ def reperes():
         # à gauche
         ("g", ["u101"], [(14.2, 52.9), (0, 52.9)], 52.9, t("Chargeur", "Charger"), puce("U101", "BQ25886")),
         ("g", ["u1"], [(-6, 33.6)], 33.6, "ESP32", puce("U1", "WROOM-32E")),
-        ("g", ["u7"], [C("U7"), (40.6, 19.2), (0, 19.2)], 19.2, t("Protection d’entrée", "Input protection"), puce("U7", "TPS259571")),
+        ("g", ["u7"], [C("U7"), (40.6, 19.2), (0, 19.2)], 19.2, t("Fusible électronique", "Electronic fuse"), puce("U7", "TPS259571")),
         ("g", ["u20"], [(37.6, 15.2), (0, 15.2)], 12, t("Protection des accus", "Cell protection"), puce("U20", "HY2120")),
         ("g", ["u4"], [(17.3, 6.8), (0, 6.8)], 4.8, t("Alimentation 3,3 V", "3.3 V supply"), puce("U4", "TPS62130")),
         # à droite

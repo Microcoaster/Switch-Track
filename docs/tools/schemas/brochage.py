@@ -46,7 +46,7 @@ BROCHES = {
     24: ("IO2", "CHG_EN2", "charge, autorisation 2", "charge, permission 2", "charge", "s", "d", "CHG_EN2", "CHARGE_EN2"),
     25: ("IO0", "", "bouton `BOOT`", "`BOOT` button", "signal", "e", "d", "IO0_BTN", ""),
     26: ("IO4", "BTN_TOGGLE", "bouton `SWITCH`", "`SWITCH` button", "signal", "e", "", "BTN_TOGGLE", "BTN_SWITCH"),
-    27: ("IO16", "EFUSE_FLT", "défaut du fusible", "eFuse fault", "signal", "e", "", "EFUSE_FLT", "EFUSE_N_FAULT"),
+    27: ("IO16", "EFUSE_FLT", "fusible électronique", "electronic fuse", "signal", "e", "", "EFUSE_FLT", "EFUSE_N_FAULT"),
     28: ("IO17", "CHG_EN", "charge, autorisation 1", "charge, permission 1", "charge", "s", "", "CHG_EN", "CHARGE_EN1"),
     29: ("IO5", "DET2", "prise `SENSOR 2`", "`SENSOR 2` socket", "signal", "e", "d", "DET2", "SENSOR_2"),
     30: ("IO18", "BTN_A", "bouton externe A", "external button A", "signal", "e", "", "BTN_A", "BTN_LEFT"),

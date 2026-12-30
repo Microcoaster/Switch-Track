@@ -25,6 +25,7 @@ X = lambda v: XC + v * E
 Y = lambda v: YC + (60 - v) * E
 SANS_FUSIBLE = {n for n, *_, quoi, _, _ in donnees.POINTS if "Sans fusible" in quoi[0]}
 VALEUR = {n: v for n, *_, v in donnees.POINTS}
+PREMIERE = lambda n: tuple(v.split(", ")[0] for v in VALEUR[n])        # la valeur seule, sans le mot qui la suit dans le tableau
 BUS = [next(l[1] for l in donnees.VALEURS["alimentation"] if l[0][0] == nom) for nom in ("`BUS` sur USB", "`BUS` sur accus")]
 
 # point : (côté, chemin du rappel depuis le point en mm, valeurs à écrire, couleur)
@@ -32,13 +33,13 @@ POINTS = {
     "SYS": ("h", [(16.2, 60)], [("sortie du chargeur", "charger output")], "puissance"),
     "EN": ("h", [(24.9, 39.2), (24.9, 60)], [VALEUR["EN"]], "signal"),
     "USB": ("g", [(0, 54.35)], [VALEUR["USB"]], "puissance"),
-    "B-": ("g", [(0, 17.5)], [(VALEUR["B-"][0].split(",")[0], VALEUR["B-"][1].split(",")[0])], "puissance"),
+    "B-": ("g", [(0, 17.5)], [PREMIERE("B-")], "puissance"),
     "3V3": ("g", [(0, 12.1)], [VALEUR["3V3"]], "puissance"),
     "GND": ("d", [(100, 48.46)], [VALEUR["GND"]], "masse"),
     "BUS": ("d", [(100, 30.6)], [(f"{BUS[0][0]} sur USB", f"{BUS[0][1]} on USB"), (f"{BUS[1][0]} sur accus", f"{BUS[1][1]} on cells")], "puissance"),
-    "MID": ("d", [(100, 20.22)], [(VALEUR["MID"][0].split(",")[0], VALEUR["MID"][1].split(",")[0])], "puissance"),
+    "MID": ("d", [(100, 20.22)], [PREMIERE("MID")], "puissance"),
     "VBAT": ("b", [(36.35, 22.95), (36.35, 0)], [VALEUR["VBAT"]], "puissance"),
-    "B+": ("b", [(57, 20.01), (57, 0)], [VALEUR["B+"]], "puissance"),
+    "B+": ("b", [(57, 20.01), (57, 0)], [PREMIERE("B+")], "puissance"),
 }
 
 

@@ -15,7 +15,8 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
   - Sérigraphie : le cadre H-BRIDGE ne passe plus sur `C92`.
   - Schéma, première page : textes périmés retirés, titres ERROR LED et TRAIN LED.
   - Rien d'autre ne change : perçages, contour, nomenclature, placement et liaisons sont les mêmes (113 liaisons, 584 broches). 0 erreur aux contrôles du tracé et du schéma.
-- **29 décembre 2026.** Fiche de tests complétée : valeurs de conception, colonnes de relevé, marge du BUS pour le vérin.
+- **29 décembre 2026.** Fiche de tests complétée : valeurs de conception, colonnes de relevé, marge du BUS pour le vérin (environ 4,8 V sur USB).
+- **30 décembre 2026.** Le projet EasyEDA ne contient plus que le Switch Track, son schéma et son tracé. La carte n'a pas changé.
 
 ### Programme du module
 
@@ -36,27 +37,31 @@ Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mo
   - **Les accus et la charge** : chaque accu mesuré au repos, charge derrière ses deux blocages, mouvement refusé puis veille quand les accus faiblissent.
   - **Les gardes** : sorties remises au repos si le programme plante ou se fige.
   - **Chaque carte a son programme** : le module de la carte v1.0 refuse, par le réseau, celui de l'ESP32 nu.
-  - **ESP32 nu** : les voyants facultatifs `LEFT` et `RIGHT` passent de IO26 et IO27 à IO13 et IO33. Sur la carte v1.0, IO26 et IO27 commandent le vérin. La compilation s'arrête si un voyant revient sur une broche du vérin ou de la charge.
+  - **ESP32 nu** : les LED facultatives `LEFT` et `RIGHT` passent de IO26 et IO27 à IO13 et IO33. Sur la carte v1.0, IO26 et IO27 commandent le vérin. La compilation s'arrête si une LED revient sur une broche du vérin ou de la charge.
 
 ### Serveur et pages
 
 - **Le serveur** (`tools/banc`) : messages, pages et mises à jour. Pages ouvertes sur cet ordinateur seulement, ordres limités à une liste, codes faux comptés, nouveaux modules freinés, module éteint retiré sans son code. Essais de sécurité dans `securite.js`. Il propose à chaque carte son propre programme. `ordre.js` envoie un ordre à la main, en mode essais.
 - **Le pupitre** (`tools/pupitre`) : première page de conduite, avec l'aiguillage en 3D.
-- **Le poste** (`tools/poste`) : la page de conduite actuelle. Ce qui demande un geste vient en premier ; chaque module a son boîtier, dont la porte pivote sur ses gonds et s'ouvre sur les réglages. Thème sombre sur le téléphone, arrêt d'urgence en couronne.
+- **Le poste** (`tools/poste`) : la page de conduite actuelle. Ce qui demande un geste vient en premier ; chaque module a son boîtier. Thème sombre sur le téléphone, arrêt d'urgence en couronne.
+- **Le boîtier à deux volets** : la porte pivote sur ses gonds et découvre la séquence, un second volet découvre le module. La vue s'approche de l'intérieur ; la partie ouverte, sa poignée ou Échap ramènent d'un niveau.
 
 ### Dépôt
 
 - Page d'accueil réécrite, en français et en anglais : le module, la carte, le logiciel, la sécurité, la construction.
-- Images refaites : vues 3D, animations, schémas en version claire et sombre, écrans de l'application. Les textes explicatifs sont dans les légendes, plus dans les images.
+- **Schémas redessinés** dans un style commun : onze schémas, en français et en anglais, clairs et sombres, en vectoriel et en image de 4400 pixels de large. Chacun relit dans les fichiers de la carte ou du programme les valeurs qu'il montre.
+- **Animations refaites** : changement de voie, cycle complet, carte en 3D, carte ouverte en étages. Elles sont rendues en 4K à 60 images par seconde. La page les montre en AVIF, avec un WebP de secours ; la vidéo 4K se télécharge d'un clic.
+- **Vues 3D et écrans** refaits, au moins 3840 pixels de large. Les textes explicatifs sont dans les légendes, plus dans les images.
 - Une seule commande refait toutes les images : `python docs/tools/tout.py`. Les modèles 3D dont elle part sont dans le dépôt.
 - Fichiers de fabrication réunis dans `hardware/fabrication/`.
-- Manuel réécrit, fiche de mise en service à imprimer et schéma complété, en français et en anglais, avec leurs sources.
+- Manuel réécrit et réordonné, fiche de mise en service à imprimer et schéma complété, en français et en anglais, avec leurs sources.
 - Verrous matériels de l'ESP32 étudiés (démarrage sécurisé, chiffrement de la mémoire, fermeture de la programmation USB). Ils sont irréversibles et ne sont pas activés.
 - Documents relus d'après le code : [protocole](docs/protocole.md) complet, avec des messages relevés, et traduit en anglais ; guides de chaque dossier.
 - À chaque pull request, la logique est essayée et les deux programmes sont compilés.
 
 ### Retiré
 
+- **Le schéma du mouvement et la vue éclatée du mécanisme**, remplacés par des vues 3D.
 - **L'ancien programme 2.0.0**, le 28 décembre 2026. Il était fait pour un montage à pont DRV8871 et ne convient pas à la carte v1.0.
 
 ## 2.0.0 - 4 octobre 2025

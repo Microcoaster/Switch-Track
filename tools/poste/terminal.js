@@ -1,17 +1,17 @@
-// Le terminal de configuration, derrière la porte du boîtier : une zone de couleur par groupe. Deux rubriques, nommées dans LIBELLES : la séquence (comment l'aiguillage se comporte)
-// et le module (son nom, son Wi-Fi, sa mise à jour). Les mêmes réglages, gardes et ordres que le volet du poste (vues/reglages.js) :
+// L'intérieur du boîtier, une zone de couleur par groupe. La séquence (comment l'aiguillage se comporte) est sur le second volet ; le module (son nom, son Wi-Fi,
+// sa mise à jour) est derrière lui, au fond de la caisse. Les mêmes réglages, gardes et ordres que le volet du poste (vues/reglages.js) :
 // les règles viennent de regles.js, les ordres de ordres.js, les fenêtres (code, Wi-Fi) de vues/fenetres.js.
 // Rien ne part avant APPLIQUER ; le brouillon survit à un rechargement.
 import { $, el, ecrit, pose, cache, classe, inerte, actif, radios, coche } from './outils.js';
 import { etat, change, retientBrouillon, remetATraiter } from './etat.js';
-import { COTE, aiguillage, bloque, deCote, lis, mots, placeDe, regle, sorte } from './regles.js';
-import { lisAdresse, lienModule } from './url.js';
+import { COTE, aiguillage, bloque, deCote, lis, mots, motsSequence, placeDe, regle } from './regles.js';
+import { lisAdresse } from './url.js';
 import { commande, dire, ditIci, renomme, simule, lanceEssai, finEssai, essaiDe } from './ordres.js';
 import { affiche, notif } from './afficheur.js';
 import { demandeRetrait, demandeWifi, demandeMaj } from './vues/fenetres.js';
 
 const t = id => $('t-' + id), ligne = id => $('l-' + id);
-// Les mots écrits sur les deux plaquettes et sur la zone bleue : pour les changer, c'est ici, et seulement ici.
+// Les mots gravés sur les deux plaques et sur la zone bleue : pour les changer, c'est ici, et seulement ici.
 const LIBELLES = { reglages: 'SÉQUENCE', module: 'MODULE', lien: 'SERVEUR' };
 for (const e of document.querySelectorAll('[data-libelle]')) e.textContent = LIBELLES[e.dataset.libelle];
 
@@ -28,19 +28,6 @@ const modifie = champs => {
 // Un train de passage n'empêche pas de préparer un réglage, seulement de l'appliquer. Un arrêt ou une absence bloque tout.
 const fige = () => (!lu ? 'Hors ligne' : bloque(lu, 'voie') || bloque(lu, 'mode'));
 const siLibre = f => (...a) => { const n = fige(); n ? refus(n) : f(...a); };
-
-// ───────────── les deux rubriques ─────────────
-const faces = [...t('faces').children];
-const rubrique = m => (m && !aiguillage(m) ? 'liaison' : lisAdresse(location).section === 'module' ? 'liaison' : 'conduite');
-radios(t('faces'), faces, b => {
-  const f = b.dataset.v;
-  if (!courant || f === rubrique(courant)) return;
-  if (!aiguillage(courant)) return refus('Rien à régler');
-  finEssai();
-  history.replaceState(history.state, '', location.pathname + location.search + lienModule(courant.id, f === 'liaison' ? 'module' : 'sequence'));
-  pose($('zones'), 'data-vers', f);   // les zones arrivent du côté de la touche
-  change();
-});
 
 // ───────────── le second détecteur ─────────────
 const places = [...t('places').querySelectorAll('[role=radio]')];
@@ -121,7 +108,9 @@ const nonSuite = () => bloque(lu, 'voie') || (!lu.auto ? 'Passe en AUTO d’abor
 for (const n of [1, 2]) { const b = t('sim' + n); b.addEventListener('click', () => { if (!lu) return; const non = nonSimple() || (n === 2 && sans2() ? 'Pas de détecteur 2' : ''); non ? refus(non) : simule(courant, n, { ou: OU, bouton: b }); }); }
 t('essai').addEventListener('click', () => { if (!lu) return; if (essaiDe(courant)) return finEssai(); const non = nonSuite(); non ? refus(non) : lanceEssai(courant); });
 
-export function quitteTerminal() { finEssai(); nomTouche = false; }   // un test ne continue pas porte fermée
+// Le volet refermé, ou celui du module ouvert : un test ne continue pas sans qu'on le voie. Le nom à moitié tapé ne s'oublie que boîtier fermé.
+export function quitteSequence() { finEssai(); }
+export function quitteTerminal() { nomTouche = false; }
 
 // ───────────── le dessin ─────────────
 const simple = texte => (/^(Hors ligne|Pas encore vu)/.test(texte) ? 'Hors ligne' : texte);
@@ -131,15 +120,13 @@ const neuf = (e, oui) => pose(e, 'data-neuf', oui);
 export function dessineTerminal(m, x) {
   if (courant !== m) nomTouche = false;
   courant = m;
-  const e = lu = lis(m, x), r = x.perdu ? null : regle(m, x), dit = notif(e) || ditIci(m, OU) || ditIci(m, 'panneau'), type = sorte(m).nom, estVoie = aiguillage(m), attente = change_(m), envoi = m.envoi?.cle === 'reglage';
-  const face = rubrique(m), arret = e.arret || e.nonConfirme;
-  pose($('terminal'), 'data-rubrique', face); pose($('terminal'), 'data-ton', !e.enLigne ? 'hors' : arret ? 'arret' : null);
-  for (const c of $('terminal').querySelectorAll('[data-face]')) cache(c, c.dataset.face !== face);
-  coche(faces, faces.find(b => b.dataset.v === face)); neuf(faces[0], attente && face === 'liaison'); inerte(faces[0], !estVoie);
-  ecrit(t('titre'), type); ecrit(t('nomme'), m.nom || m.titre);
-  // Arrêté, tout est bloqué ici : l'écran dit où réarmer.
-  affiche(t('dit'), dit || (envoi ? 'Envoi…' : x.perdu ? 'Serveur injoignable' : e.arret ? 'Arrêt d’urgence, réarme devant' : face === 'conduite' && attente && e.genre === 'pret' ? 'À appliquer' : face === 'liaison' && e.enLigne && !arret && e.maj === null ? 'En ligne' : simple(mots(m, x, r))),
-    dit ? '' : x.perdu || arret ? 'arret' : !e.enLigne ? 'hors' : '');
+  const e = lu = lis(m, x), r = x.perdu ? null : regle(m, x), dit = notif(e) || ditIci(m, OU) || ditIci(m, 'panneau'), estVoie = aiguillage(m), attente = change_(m), envoi = m.envoi?.cle === 'reglage';
+  const arret = e.arret || e.nonConfirme, ton = !e.enLigne ? 'hors' : arret ? 'arret' : null;
+  // Deux petits écrans : sur la séquence, l'étape en cours ou ce qu'elle attend ; sur le module, sa liaison. Arrêté, tout est bloqué ici : ils disent où réarmer.
+  for (const [ou, repos] of [['sequence', () => (attente && e.genre === 'pret' ? 'À appliquer' : motsSequence(m, x, r))], ['module', () => (e.enLigne && !arret && e.maj === null ? 'En ligne' : mots(m, x, r))]]) {
+    pose($(ou), 'data-ton', ton);
+    affiche(t('dit-' + ou), dit || (envoi ? 'Envoi…' : x.perdu ? 'Serveur injoignable' : e.arret ? 'Arrêt d’urgence, réarme devant' : simple(repos())), dit ? '' : x.perdu || arret ? 'arret' : !e.enLigne ? 'hors' : '');
+  }
 
   peins(m.config ? saisie(m) : {}, m, !!fige());
   const nonReglage = bloque(e, 'reglage');

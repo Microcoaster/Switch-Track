@@ -1,7 +1,7 @@
 // Essais des règles d'affichage, sans page ni serveur :
 //   node tools/poste/regles.test.js
 import assert from 'node:assert/strict';
-import { lis, deNom, regle, file, situation, mots, etapes, bloque, trie, trouve, duree, deCote, titreDePage, GARDE } from './regles.js';
+import { lis, deNom, regle, file, situation, mots, motsSequence, etapes, bloque, trie, trouve, duree, deCote, titreDePage, GARDE } from './regles.js';
 import { lisAdresse, ecrisAdresse } from './url.js';
 
 const T = 1_800_000_000_000, S = 1000;
@@ -165,6 +165,13 @@ essai('étapes de la séquence', () => {
   assert.deepEqual(e(null).map(b => b.nom), ['Avant', 'Changement', 'Après', 'Retour']);
   const b = e({ stage: 'leaving', seen: 1, needed: 2 }); assert.deepEqual(b.map(k => k.etat), ['fait', 'fait', 'ici', '']); assert.equal(b[2].vus, 1);
   assert.deepEqual(etapes(lis(module('A', { config: { mode: 'auto', sensor2: 'release' } }), x())).map(k => k.nom), ['Avant', 'Changement', 'Détecteur 2', 'Retour']); assert.deepEqual(etapes(lis(module('A'), x())), []);
+});
+essai('le petit écran de la séquence', () => {
+  const dit = (config, state = {}, plus = {}) => motsSequence(module('A', { config, state, ...plus }), x()), auto = { mode: 'auto', entry: 'left' }, seq = (sequence, plus = {}) => ({ lock: 'sequence', sequence, ...plus });
+  assert.equal(dit({}), 'En pause, mode MANU'); assert.equal(dit(auto), 'Attend un train sur LEFT'); assert.equal(dit({ ...auto, entry: 'any' }), 'Attend un train'); assert.equal(dit({ ...auto, entry: 'constructor' }), 'Attend un train');
+  assert.equal(dit(auto, seq({ stage: 'counting', seen: 1, needed: 2 })), 'Passage 1 sur 2'); assert.equal(dit(auto, seq({ stage: 'switching' }, { moving: true, target: 'right' })), 'Changement de voie'); assert.equal(dit(auto, seq({})), 'En cours');
+  assert.equal(dit(auto, seq({ stage: 'leaving', waiting: 'release' })), 'Attend le détecteur 2'); assert.equal(dit(auto, { stopped: true }), 'Arrêt d’urgence'); assert.equal(dit(auto, {}, { online: false }), mots(module('A', { online: false }), x()));
+  assert.equal(mots(module('A', { config: auto, state: seq({ stage: 'homing' }) }), x()), 'Séquence, le train dégage'); assert.equal(mots(module('A', { config: auto, state: seq({}) }), x()), 'Séquence');
 });
 essai('filtres, recherche, tris', () => {
   const a = module('Top hat 10', { suivi: { voie: T - 5 * S } }), b = module('Top hat 2', { state: { position: 'unknown' } }), c = module('Écluse', { config: { mode: 'auto', entry: 'left' } }), tous = [a, b, c];

@@ -118,10 +118,12 @@ A single board does everything: it powers the actuator, charges and protects the
 
 Each function has its own area, framed and named on the circuit. On a phone, tap a diagram to open it full size.
 
+<a href="docs/en/img/schemas/reperes.png?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/reperes-dark.png">
   <img src="docs/en/img/schemas/reperes.png" alt="Top view of the board, each functional area linked to its name" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 10. The functions of the board, each with its part reference. The named parts are lit, the rest is dimmed. The ESP32 antenna overhangs on the left; both cells are underneath.</em></p>
 
 <details>
@@ -150,10 +152,12 @@ Each function has its own area, framed and named on the circuit. On a phone, tap
 
 To design an enclosure, allow 32 mm in height and leave the antenna clear: it overhangs the edge. The cells, under the board, account for most of the thickness.
 
+<a href="docs/en/img/schemas/cotes.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/cotes-dark.svg">
   <img src="docs/en/img/schemas/cotes.svg" alt="Dimensioned drawing of the board, top view and end view" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 12. Board dimensions in millimetres: from above on the left, from its right-hand end on the right, cells on the right. Connector and control positions are counted from the left edge; the holes sit 4 mm and 3.5 mm from the edges, and the corners have a 2 mm radius. Dotted lines show the cell holders, under the board. Heights marked ≈ come from the 3D model, with the cells fitted.</em></p>
 
 <p align="center"><img src="docs/img/3d/carte-dessous.jpg" alt="The underside of the board, with two cylindrical cells in their holders" width="100%"></p>
@@ -184,10 +188,12 @@ The board was reviewed several times, then its files were checked: 0 errors in t
 
 The board has two sources, USB-C and the cells. A selector goes from one to the other by itself: if the cable is unplugged, the board carries on with its cells.
 
+<a href="docs/en/img/schemas/energie.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/energie-dark.svg">
   <img src="docs/en/img/schemas/energie.svg" alt="Diagram of the power path, from USB and the cells to the actuator, the sensors and the ESP32" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 16. The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, <code>IO17</code> and <code>IO2</code> (dashed). Six of the seven LEDs run on the 3.3 V; <code>CHARGE</code> is powered by the charger. Current limits are calculated values.</em></p>
 
 Five protections surround the cells. None depends on the firmware:
@@ -202,10 +208,12 @@ Five protections surround the cells. None depends on the firmware:
 
 Charging two lithium cells in series without watching each of them is dangerous. The board therefore starts from the opposite rule: **by default, it does not charge**. It takes two separate permissions, `IO17` and `IO2`, given by a program that measures each cell.
 
+<a href="docs/en/img/schemas/charge.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/charge-dark.svg">
   <img src="docs/en/img/schemas/charge.svg" alt="How a charge runs over time: voltage of a cell, USB and the two permissions, with two close-ups of the reading at rest" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 17. How a charge runs, cell by cell. Each time USB is plugged in, the program tries each permission alone, then charges if each cell is at 3.00 V or more. While charging, <code>IO2</code> drops for 1.2 s at each reading at rest. Charging stops at 4.20 V and resumes below 4.15 V. A dot marks a reading that decides. Calculated sequence; in the upper part, the time axis is not to scale and the number of readings is symbolic.</em></p>
 
 The board's own program, `carte-v1`, applies these rules. Before the first charge, it requires the cell reading to be calibrated with a multimeter. Each time USB is plugged in, it tries the two permissions one after the other: if a lock lets current through, it allows nothing. It cuts the charge during a move, an emergency stop or an update.
@@ -222,10 +230,12 @@ The connector edge, seen from the front as when plugging in a cable: the order i
 <p align="center"><img src="docs/img/3d/carte-prises.jpg" alt="The edge of the board that carries the five connectors" width="100%"></p>
 <p align="center"><em>Figure 18. The connector edge, from left to right: <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> and USB-C.</em></p>
 
+<a href="docs/en/img/schemas/ports.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/ports-dark.svg">
   <img src="docs/en/img/schemas/ports.svg" alt="The five connectors of the board and the role of each of their pins" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 19. The five connectors, pin by pin, in the order of the top view. <code>BUTTONS</code> is a JST XH connector with a 2.5 mm pitch; both <code>SENSOR</code> connectors are 3.5 mm screw terminals, <code>ACTUATOR</code> a 5 mm one. A sensor pulls <code>S</code> to 0 V when a train passes. Voltages and currents are calculated; <code>OUT1</code> and <code>OUT2</code> are not printed on the circuit. The <code>BUTTONS</code> wires are grey because their colour is up to you.</em></p>
 
 | Connector | What to plug in |
@@ -291,10 +301,12 @@ The opposite edge carries seven LEDs, the main switch and the `SWITCH` button:
 
 Every ESP32 pin used by the board, with its name, its direction and its role:
 
+<a href="docs/en/img/schemas/brochage.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/brochage-dark.svg">
   <img src="docs/en/img/schemas/brochage.svg" alt="The ESP32 from above, each pin linked to the signal it drives or reads" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 21. The 39 pads of the ESP32 on the v1.0 board, seen from above, antenna at the top. The arrow gives the signal direction; a diamond marks the pins read at start-up, a circle the input-only ones. <code>NC</code>: not connected. Pad 39, dotted, is under the module.</em></p>
 
 <details>

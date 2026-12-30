@@ -118,10 +118,12 @@ Une seule carte fait tout : elle alimente le vérin, charge et protège les acc
 
 Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un téléphone, toucher un schéma l'ouvre en grand.
 
+<a href="docs/img/schemas/reperes.png?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/reperes-dark.png">
   <img src="docs/img/schemas/reperes.png" alt="Vue de dessus de la carte, chaque zone fonctionnelle reliée à son nom" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 10. Les fonctions de la carte, chacune avec le repère de son composant. Les organes nommés sont éclairés, le reste est assombri. L'antenne de l'ESP32 dépasse à gauche ; les deux accus sont dessous.</em></p>
 
 <details>
@@ -150,10 +152,12 @@ Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un télépho
 
 Pour dessiner un boîtier, compter 32 mm de haut et laisser libre l'antenne, qui dépasse du bord. Ce sont les accus, sous la carte, qui font l'épaisseur.
 
+<a href="docs/img/schemas/cotes.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/cotes-dark.svg">
   <img src="docs/img/schemas/cotes.svg" alt="Dessin coté de la carte, vue de dessus et vue par le bout" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 12. Les cotes de la carte en millimètres : à gauche vue de dessus, à droite vue par son bout droit, accus à droite. Les positions des prises et des commandes sont comptées depuis le bord gauche ; les trous sont à 4 mm et 3,5 mm des bords, les coins ont un rayon de 2 mm. En pointillé, les logements des accus, sous la carte. Les hauteurs marquées ≈ viennent du modèle 3D, accus en place.</em></p>
 
 <p align="center"><img src="docs/img/3d/carte-dessous.jpg" alt="Le dessous de la carte, avec deux accus cylindriques dans leurs supports" width="100%"></p>
@@ -184,10 +188,12 @@ La carte a été relue plusieurs fois, puis ses fichiers contrôlés : 0 erreur
 
 La carte a deux sources, l'USB-C et les accus. Un sélecteur passe de l'une à l'autre tout seul : si le câble est débranché, elle continue sur ses accus.
 
+<a href="docs/img/schemas/energie.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/energie-dark.svg">
   <img src="docs/img/schemas/energie.svg" alt="Schéma du chemin de l'énergie, de l'USB et des accus vers le vérin, les capteurs et l'ESP32" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 16. Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, <code>IO17</code> et <code>IO2</code> (en tirets). Six des sept LED sont sur le 3,3 V ; <code>CHARGE</code> est alimentée par le chargeur. Les limites de courant sont des valeurs calculées.</em></p>
 
 Cinq protections entourent les accus. Aucune ne dépend du firmware :
@@ -202,10 +208,12 @@ Cinq protections entourent les accus. Aucune ne dépend du firmware :
 
 Charger deux accus lithium en série sans surveiller chacun d'eux est dangereux. La carte part donc du principe inverse : **par défaut, elle ne charge pas**. Il faut deux autorisations distinctes, `IO17` et `IO2`, données par un programme qui mesure chaque accu.
 
+<a href="docs/img/schemas/charge.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/charge-dark.svg">
   <img src="docs/img/schemas/charge.svg" alt="Déroulement d'une charge dans le temps : tension d'un accu, USB et les deux autorisations, avec deux loupes sur la mesure au repos" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 17. Le déroulement d'une charge, accu par accu. À chaque branchement, le programme essaie chaque autorisation seule, puis charge si chaque accu est à 3,00 V ou plus. Pendant la charge, <code>IO2</code> retombe 1,2 s à chaque mesure au repos. La charge s'arrête à 4,20 V et reprend sous 4,15 V. Un point marque une mesure qui décide. Séquence calculée ; en haut, l'axe du temps n'est pas à l'échelle et le nombre de mesures est symbolique.</em></p>
 
 Le programme de la carte, `carte-v1`, applique ces règles. Avant la première charge, il exige que la mesure des accus soit étalonnée au multimètre. À chaque branchement de l'USB, il essaie les deux autorisations l'une après l'autre : si un blocage laisse passer du courant, il n'autorise rien. Il coupe la charge pendant un mouvement, un arrêt d'urgence ou une mise à jour.
@@ -222,10 +230,12 @@ Le bord des prises, vu de face comme au moment de brancher un câble : l'ordre 
 <p align="center"><img src="docs/img/3d/carte-prises.jpg" alt="Le bord de la carte qui porte les cinq prises" width="100%"></p>
 <p align="center"><em>Figure 18. Le bord des prises, de gauche à droite : <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> et USB-C.</em></p>
 
+<a href="docs/img/schemas/ports.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/ports-dark.svg">
   <img src="docs/img/schemas/ports.svg" alt="Les cinq prises de la carte et le rôle de chacune de leurs broches" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 19. Les cinq prises, broche par broche, dans l'ordre de la vue de dessus. <code>BUTTONS</code> est un connecteur JST XH au pas de 2,5 mm ; les deux <code>SENSOR</code> sont des borniers à vis au pas de 3,5 mm, <code>ACTUATOR</code> au pas de 5 mm. Un capteur met <code>S</code> à 0 V quand un train passe. Tensions et courants sont calculés ; <code>OUT1</code> et <code>OUT2</code> ne sont pas imprimés sur le circuit. Les fils de <code>BUTTONS</code> sont gris parce que leur couleur est libre.</em></p>
 
 | Prise | À brancher |
@@ -291,10 +301,12 @@ Le bord opposé porte sept LED, l'interrupteur général et le bouton `SWITCH` 
 
 Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son rôle :
 
+<a href="docs/img/schemas/brochage.svg?raw=true">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/brochage-dark.svg">
   <img src="docs/img/schemas/brochage.svg" alt="L'ESP32 vu de dessus, chaque broche reliée au signal qu'elle commande ou qu'elle lit" width="100%">
 </picture>
+</a>
 <p align="center"><em>Figure 21. Les 39 pastilles de l'ESP32 de la carte v1.0, vu de dessus, antenne en haut. La flèche donne le sens du signal ; un losange marque les broches lues au démarrage, un rond celles qui ne peuvent être que des entrées. <code>NC</code> : non reliée. La pastille 39, en pointillé, est sous le module.</em></p>
 
 <details>

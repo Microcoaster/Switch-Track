@@ -52,10 +52,61 @@ ESSAI("niveaux : normal, avertissement sous 7,2 V, plus de mouvement sous 7,0 V"
     CHECK(b.carte.sain());
   }
 }
-ESSAI("accus trop bas mais USB branche : la table bouge quand meme") {
+ESSAI("accus trop bas et USB branche : comme sans accus, d'apres la prise") {
+  struct { UsbPort port; const char *want; uint16_t limit; } cas[] = {
+      {UsbPort::Strong, "ok", 5000}, {UsbPort::Medium, "ok", 4000}, {UsbPort::Weak, "refus: source_weak", 0}};
+  for (auto &c : cas) {
+    Banc b(true);
+    b.carte.port = c.port;
+    b.carte.cells(3.3, 3.3);
+    b.run(2000);
+    CHECK_TEXTE(b.move(Side::Right, true), c.want);
+    CHECK(b.power.status().limitMv == c.limit);
+    CHECK(!b.power.status().usableBattery);
+    CHECK(b.carte.sain());
+  }
+}
+ESSAI("le niveau des accus se mesure aussi sur USB") {
   Banc b(true);
-  b.carte.cells(3.3, 3.3);
-  CHECK_TEXTE(b.move(Side::Right, true), "ok");
+  b.carte.cells(3.57, 3.57);
+  b.run(1500);
+  CHECK_TEXTE(batteryLevelName(b.power.status().level), "low");
+  CHECK(b.power.status().usableBattery);
+}
+ESSAI("accus retires sur USB : comptes tout de suite, sans attendre la mesure suivante") {
+  Banc b(true);
+  b.run(15000);
+  CHECK(b.power.status().limitMv == 6000);
+  b.carte.packPresent = false;
+  b.run(400);
+  CHECK(b.power.status().limitMv == 5000);
+}
+ESSAI("sans USB, le BUS et les accus doivent concorder : sinon pas de charge") {
+  for (double gain : {0.93, 1.07}) {
+    Banc b;
+    b.carte.cells(3.9, 3.9);
+    b.carte.gainBus = gain;
+    b.run(4000);
+    CHECK(!b.power.status().mismatch);
+    b.run(3000);
+    CHECK(b.power.status().mismatch);
+    // Avec des accus, la table bouge encore : la tension est choisie d'apres la plus haute supposition.
+    CHECK_TEXTE(b.move(Side::Right, true), "ok");
+    CHECK(b.carte.maxMeanVolts < 6.05);
+    b.carte.usb = true;
+    b.run(20000);
+    CHECK_TEXTE(b.charge(), "blocked:measure_mismatch");
+    CHECK(b.carte.pulsesOn == 0);
+    b.carte.gainBus = 1;
+    b.carte.usb = false;
+    b.run(7000);
+    CHECK(!b.power.status().mismatch);
+  }
+}
+ESSAI("mesures justes : aucun desaccord, meme pendant et apres des mouvements") {
+  Banc b;
+  b.carte.gainBus = 1.03;
+  for (int i = 0; i < 6; i++) { CHECK_TEXTE(b.move(i % 2 ? Side::Left : Side::Right, true), "ok"); b.run(7000); CHECK(!b.power.status().mismatch); }
 }
 ESSAI("un seul accu faible suffit a refuser le mouvement") {
   Banc b;

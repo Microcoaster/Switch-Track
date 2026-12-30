@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdint>
 #include "../../src/current_sense.h"
+#include "../../src/supply.h"
 
 // Un exemplaire de vérin. Courants, vitesse et force s'entendent sous 6 V, à 20 °C.
 struct VerinType {
@@ -162,7 +163,7 @@ struct Hasard {
   bool pile() { return next() >> 31; }
 };
 
-struct Tirage { VerinType verin; MesureType mesure; double load, usbVolts, cellVolts; bool usb; };
+struct Tirage { VerinType verin; MesureType mesure; double load, usbVolts, cellVolts; bool usb; UsbPort port; };
 
 // Tirage à graine fixe. Bornes et raisons : docs/verin-simulation.md.
 inline Tirage tirage(uint32_t n) {
@@ -190,5 +191,6 @@ inline Tirage tirage(uint32_t n) {
   t.usb = h.pile();
   t.usbVolts = h.entre(4.55, 5.1);
   t.cellVolts = h.entre(3.5, 4.2);
+  t.port = (UsbPort)(1 + h.next() % 3);
   return t;
 }

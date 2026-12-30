@@ -4,11 +4,12 @@
     python docs/tools/scene3d/images.py              les images de docs/img/3d
     python docs/tools/scene3d/images.py module circuit seulement celles-là
     python docs/tools/scene3d/images.py pupitre      les quatre images de tools/pupitre/images
+    python docs/tools/scene3d/images.py poste        les 204 images de tools/poste/images et de son dossier table
 
 Une image de docs/img/3d est une vue de vues.json, du même nom, en 3840 px de large et en JPEG 97, couleurs entières ;
 celles de la carte seule viennent de ../atelier/photos.py.
-Les images du pupitre sortent de sa propre vue (tools/pupitre/scene.js), sur fond transparent : ce sont
-celles qu'il montre avant que la 3D soit chargée. Il faut ce que demande rendre.py.
+Les images du pupitre et du poste sortent de la vue du pupitre (tools/pupitre/scene.js), sur fond transparent :
+le pupitre les montre avant que la 3D soit chargée, le poste n'a qu'elles. Il faut ce que demande rendre.py.
 """
 import argparse, contextlib, http.server, io, json, os, shutil, subprocess, sys, tempfile, threading, urllib.parse
 from PIL import Image
@@ -20,6 +21,7 @@ IMAGES = ['module', 'module-large', 'table-left', 'table-right', 'verin', 'verin
 LARGEUR, PASSES, QUALITE = 3840, 2000, 97
 SORTIE = os.path.join(DEPOT, 'docs', 'img', '3d')
 PUPITRE = os.path.join(DEPOT, 'tools', 'pupitre', 'images')
+POSTE = os.path.join(DEPOT, 'tools', 'poste', 'images')
 
 
 def fixes(noms, passes, sortie):
@@ -34,10 +36,12 @@ def fixes(noms, passes, sortie):
             print('  %s  %d Ko' % (os.path.relpath(f, DEPOT) if f.startswith(DEPOT) else f, os.path.getsize(f) // 1024))
 
 
-# ───────────── les images du pupitre ─────────────
+# ───────────── les images du pupitre et du poste ─────────────
 # switch-left, switch-milieu, switch-right : la table à 0, 0,5 et 1. switch-film : 24 positions, de LEFT à
 # RIGHT, rangées de gauche à droite puis de haut en bas (tools/pupitre/app.js, FILM, et style.css, .photo .film).
 FILM, COLONNES, TUILE = 24, 4, (640, 360)
+# Au poste, la table qui glisse est faite de 201 vues, t000 (LEFT) à t200 (RIGHT) (tools/poste/table.js).
+VUES, VUE = 200, (960, 540)
 FIXES = {'switch-left': 0, 'switch-milieu': .5, 'switch-right': 1}
 PAGE = """<!doctype html><meta charset="utf-8"><style>body{margin:0}div{width:640px;height:360px}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
@@ -52,8 +56,8 @@ await import('/tools/pupitre/scene.js');
 </script>"""
 
 
-def pupitre(sortie):
-    poses = [(n, k, 1440, 810) for n, k in FIXES.items()] + [('film-%02d' % i, i / (FILM - 1), *TUILE) for i in range(FILM)]
+def tire(poses):
+    """Les images demandées, (nom, place de la table, largeur, hauteur), rendues par la vue du pupitre."""
     three = os.environ.get('THREE', os.path.join(DEPOT, 'tools', 'banc', 'node_modules', 'three'))
     if not os.path.isfile(os.path.join(three, 'build', 'three.module.js')):
         sys.exit('three.js est introuvable dans %s : lancer « npm ci --ignore-scripts » dans tools/banc, ou donner THREE.' % three)
@@ -111,28 +115,46 @@ def pupitre(sortie):
         rendre.ferme(nav, os.path.basename(profil))
         serveur.shutdown(); serveur.server_close(); shutil.rmtree(profil, ignore_errors=True)
     if erreurs or not ok:
-        sys.exit('Le pupitre n\'a pas rendu ses images : %s' % (erreurs[0] if erreurs else 'trop long'))
+        sys.exit('La vue du pupitre n\'a pas rendu ses images : %s' % (erreurs[0] if erreurs else 'trop long'))
+    return images
+
+
+def pose(f, im):
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    im.save(f, quality=82, alpha_quality=90, method=6)
+
+
+def pupitre(sortie):
+    images = tire([(n, k, 1440, 810) for n, k in FIXES.items()] + [('film-%02d' % i, i / (FILM - 1), *TUILE) for i in range(FILM)])
     planche = Image.new('RGBA', (TUILE[0] * COLONNES, TUILE[1] * (FILM // COLONNES)))
     for i in range(FILM):
         planche.paste(images['film-%02d' % i], (i % COLONNES * TUILE[0], i // COLONNES * TUILE[1]))
-    os.makedirs(sortie, exist_ok=True)
     for nom, im in [*((n, images[n]) for n in FIXES), ('switch-film', planche)]:
-        f = os.path.join(sortie, nom + '.webp'); im.save(f, quality=82, alpha_quality=90, method=6)
+        f = os.path.join(sortie, nom + '.webp'); pose(f, im)
         print('  %s  %dx%d  %d Ko' % (os.path.relpath(f, DEPOT) if f.startswith(DEPOT) else f, *im.size, os.path.getsize(f) // 1024))
+
+
+def poste(sortie):
+    images = tire([(n, k, 1440, 810) for n, k in FIXES.items()] + [('table/t%03d' % i, i / VUES, *VUE) for i in range(VUES + 1)])
+    for nom, im in images.items():
+        pose(os.path.join(sortie, *(nom + '.webp').split('/')), im)
+    print('  %s  %d images' % (os.path.relpath(sortie, DEPOT) if sortie.startswith(DEPOT) else sortie, len(images)))
 
 
 def principal(args=None):
     p = argparse.ArgumentParser(description='Les images fixes du dépôt.')
-    p.add_argument('noms', nargs='*', help='%s, ou pupitre' % ', '.join(IMAGES))
+    p.add_argument('noms', nargs='*', help='%s, pupitre ou poste' % ', '.join(IMAGES))
     p.add_argument('--passes', type=int, default=PASSES, help='passes par image (%d par défaut)' % PASSES)
     p.add_argument('--sortie', help='écrire ailleurs que dans le dépôt')
     a = p.parse_args(args)
-    inconnus = [n for n in a.noms if n not in IMAGES + ['pupitre']]
+    inconnus = [n for n in a.noms if n not in IMAGES + ['pupitre', 'poste']]
     if inconnus:
         p.error('image inconnue : %s' % ', '.join(inconnus))
     if 'pupitre' in a.noms:
         pupitre(a.sortie or PUPITRE)
-    noms = [n for n in a.noms if n != 'pupitre'] or ([] if a.noms else IMAGES)
+    if 'poste' in a.noms:
+        poste(a.sortie or POSTE)
+    noms = [n for n in a.noms if n not in ('pupitre', 'poste')] or ([] if a.noms else IMAGES)
     if noms:
         fixes(noms, a.passes, a.sortie or SORTIE)
 

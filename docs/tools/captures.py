@@ -285,8 +285,10 @@ class Navigateur:
             self.p.kill()
 
 
-# Les images et les polices sont là, plus rien ne glisse ; les clignotements s'arrêtent, lampe allumée.
+# Les images et les polices sont là, plus rien ne glisse ; les clignotements s'arrêtent, lampe allumée,
+# et un texte qui change pendant la prise n'est pas saisi au milieu de son fondu.
 CALME = '''await document.fonts.ready;
+const anime = Element.prototype.animate; Element.prototype.animate = function (...x) { const a = anime.apply(this, x); try { a.finish(); } catch { /* rien */ } return a; };
 await Promise.all([...document.images].filter(i => i.currentSrc && !i.hidden).map(i => i.decode().catch(() => {})));
 for (const a of document.getAnimations()) { const nom = a.animationName; try { if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = nom === 'alerte' ? 700 : nom === 'palpite' ? 220 : 0; } else a.finish(); } catch { /* rien */ } }
 await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));'''

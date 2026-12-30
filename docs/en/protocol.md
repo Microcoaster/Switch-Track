@@ -2,7 +2,7 @@
 
 <a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="../protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="40"></picture></a>
 
-How a module talks to the system: its messages, its commands, its first setup, its updates. This is version 1 of the protocol, the one spoken by the `1.0.0-dev.13` program in this repository.
+How a module talks to the system: its messages, its commands, its first setup, its updates. This is version 1 of the protocol, the one spoken by the `1.0.0-dev.14` program in this repository.
 
 The envelope is the same for every MicroCoaster module: topics, answers, pairing, Wi-Fi, updates. The content of `state` and `config`, and some of the commands, are specific to the track switch.
 
@@ -60,7 +60,7 @@ The module subscribes to its `cmd` at QoS 1, and the server publishes there at Q
 | `name` | text | Its original name. |
 | `fw` | text | The version of its program. |
 | `trial` | boolean | Present, as `true`, only while the program is on trial after an update. |
-| `hw` | text | The board: `devkit` for a bare ESP32, `v1.0` for the v1.0 board. |
+| `hw` | text | The board: `devkit` for a bare ESP32, `v1.0r2` for the v1.0 board. This is the internal name of its pinout: `v1.0` alone meant a first pinout, never built. |
 | `ip` | text | Its address on the network. |
 
 An absent module comes down to this:
@@ -100,19 +100,31 @@ The position is `unknown` at the very first start-up, after an emergency stop in
 #### `power`, the v1.0 board
 
 ```json
-{"source": "usb", "battery": "ok", "level": 62, "cells": [3.84, 3.86], "charge": "charging"}
+{"source": "usb_strong", "bus_mv": 7980, "limit_mv": 6000, "battery": "ok", "level": 62, "cells": [3.84, 3.86], "charge": "charging"}
 ```
 
 | Field | Type | Meaning |
 |---|---|---|
-| `source` | `usb`, `battery` | What powers the board. |
+| `source` | `battery`, `usb_weak`, `usb_medium`, `usb_strong` | What powers the board. For USB, the current announced by the port: 0.5 A, 1.5 A or 3 A. A port not read yet, or unreadable, counts as `usb_weak`. |
+| `bus_mv` | integer, mV | The voltage that feeds the actuator: 6.2 to 8.5 V normally. |
+| `limit_mv` | integer, mV | The average voltage the actuator may receive now (next table). 0: move refused. |
+| `measure_mismatch` | boolean | Present, as `true`, only when `bus_mv` and the cells contradict each other with USB unplugged: one of the two readings is wrong. Charging is forbidden. |
 | `battery` | text | `ok`; `low`: to be recharged; `too_low`: no more moves on the cells; `critical`: about to go to sleep; `unknown`: not measured yet; `absent`; `bad`: a damaged cell. |
 | `level` | integer, 0 to 100 | The level, from the weaker cell. It is an estimate. Absent when unknown. |
 | `cells` | two numbers, in volts | The lower cell, then the upper one. Present only with measured cells. |
 | `unbalanced` | boolean | Present, as `true`, only when the two cells differ too much. |
 | `calibrated` | boolean | Present, as `false`, only while the reading is not calibrated. Charging then stays forbidden. |
 | `charge` | text | `off`: no USB; `checking`: reading before the charge; `testing`: test of the two locks; `charging`; `paused`: for the time of a move; `full`; `blocked`: forbidden; `waiting`: the charger does not charge, new attempt 5 min later; `fault`: stopped until USB is plugged in again; `waking`: waking the cell protection. |
-| `chargeReason` | text | Why it is not charging (next table). Absent otherwise. |
+| `chargeReason` | text | Why it is not charging, or why it ended early (second table). Absent otherwise. |
+
+| Cells | Source | `limit_mv` |
+|---|---|---|
+| Good: at least 7.0 V, 3.4 V each | Any, or none | 6000 |
+| Absent or too low | USB 3 A | 5000 |
+| Absent or too low | USB 1.5 A | 4000 |
+| Absent or too low | USB 0.5 A, or no USB | 0 |
+
+The voltage is set before the start and never rises on the way. With 4 or 5 V, the stroke is slower.
 
 | `chargeReason` | Meaning |
 |---|---|
@@ -122,25 +134,28 @@ The position is `unknown` at the very first start-up, after an emergency stop in
 | `no_battery` | No cells, or their protection is open. |
 | `cell_low` | A cell below 3.00 V. |
 | `cell_bad` | A damaged cell. |
-| `efuse` | The electronic fuse has cut off. |
+| `measure_mismatch` | Two readings contradict each other (see above). |
 | `interlock` | One of the two charge locks does not work. **Unplug USB.** |
-| `timeout` | Twelve hours of charging reached. |
-| `suspended` | The charger stopped by itself, because of the temperature for example. |
+| `timeout` | Longest time reached: twelve hours, or twenty-four when the port only gave 0.5 A. |
+| `suspended` | The charger is waiting: cells too hot or too cold, or faulty temperature sensor on the board. |
 | `not_charging` | The charger does not start or stays silent. |
+| `replug` | The same, three times in a row: unplug the USB port, then plug it in again. |
+| `warm` | With `full`. Cells above 32 °C: the charge stops at 8.0 V instead of 8.4 V. **This is not a fault.** |
+| `supervisor` | With `full`. One cell is full before the other, and the board supervisor cut the charge. **This is not a fault.** |
 
 #### `actuator`, the v1.0 board
 
 The actuator thresholds, and where they come from.
 
 ```json
-{"tune": "done", "runMs": 1240, "startMa": 740, "peakMa": 270, "meanMa": 140, "source": "battery", "riseMa": 185, "endMa": 70, "stallPct": 70, "minTravelMs": 600, "maxRunMs": 4220}
+{"tune": "done", "runMs": 1240, "startMa": 740, "peakMa": 270, "meanMa": 140, "limit_mv": 6000, "riseMa": 185, "endMa": 70, "stallPct": 70, "minTravelMs": 600, "maxRunMs": 4220}
 ```
 
 | Field | Type | Meaning |
 |---|---|---|
 | `tune` | text | `none`: never tuned, safe values; `running`: self-tuning in progress; `done`: set from the measurements; `refused`: inconsistent measurements, safe values; `manual`: set by `set_actuator`. |
 | `tuneReason` | text | Why the last self-tuning did not succeed. Forgotten at restart. |
-| `runMs`, `startMa`, `peakMa`, `meanMa`, `source` | | With `done` only, what was measured: length of a stroke, current with the motor stopped, peak, average current, supply. `meanMa` at 0: too small to be measured. |
+| `runMs`, `startMa`, `peakMa`, `meanMa`, `limit_mv` | | With `done` only, what was measured: length of a stroke, current with the motor stopped, peak, average current, average voltage during these measurements. `meanMa` at 0: too small to be measured. |
 | `riseMa` | integer, mA | Above it, current flows: the actuator is there. |
 | `endMa` | integer, mA | Below it, it may have arrived: the program checks. |
 | `stallPct` | integer, % | Share of the starting current above which the actuator is considered stalled. |
@@ -184,7 +199,7 @@ The rules of the number:
 - **Without a number**, the command is executed but the module does not answer. `update`, `forget` and `restart` are then ignored.
 - It must not be guessable: the server in this repository draws a UUID.
 
-An unreadable message is ignored. A packet of more than 1024 bytes, topic included, does not reach the program.
+An unreadable message is ignored. A packet of more than 1536 bytes, topic included, does not reach the program.
 
 ### All the commands
 
@@ -237,7 +252,7 @@ They all require the pairing code, in `code`. A bare ESP32 answers `unknown_comm
 
 The v1.0 board program measures the connected actuator and works out its thresholds. The table goes left, makes two round trips, then comes back to the side it started from: five or six moves, about half a minute.
 
-- **It starts by itself once**, 15 s after power-up, as long as nothing is stored, and in manual mode only: in automatic mode, a train could arrive without warning. If it fails for a reason outside the actuator (actuator unplugged, train, emergency stop, weak cells), it is tried again at the next power-up.
+- **It starts by itself once**, 15 s after power-up, as long as nothing is stored, and in manual mode only: in automatic mode, a train could arrive without warning. If it fails for a reason outside the actuator (actuator unplugged, train, emergency stop, supply too weak), it is tried again at the next power-up.
 - **Refused** if a train is there, during an emergency stop, a sequence or a move, or if the supply does not allow it.
 - **Abandoned** if one of these conditions appears on the way. The emergency stop cuts the actuator at once. A train lets the current move finish, then nothing moves any more: a table left halfway would be worse. The previous thresholds are kept.
 - **Inconsistent measurements**: the module goes back to the safe values, and does not start again by itself.
@@ -364,9 +379,11 @@ The v1.0 board adds these:
 | `reason` | Meaning | Commands concerned |
 |---|---|---|
 | `tuning` | Self-tuning in progress. | All, except `stop` and `get_state` |
-| `battery_low` | Cells too weak to move. On USB, the table moves anyway. | `set_position`, `tune_actuator` |
+| `source_weak` | The USB port only announces 0.5 A and the cells are absent or too low. Plug in a USB-C port of 1.5 A or 3 A, or charge the cells. | `set_position`, `tune_actuator` |
+| `supply_low` | No cells to help, and the actuator voltage is unreadable or impossible. | `set_position`, `tune_actuator` |
+| `battery_low` | No USB, and cells too weak to move. | `set_position`, `tune_actuator` |
 | `battery_fault` | The board runs on its cells but does not see them: the reading has failed. | `set_position`, `tune_actuator` |
-| `busy` | Cells not measured yet (first second), or not at rest. | `set_position`, `tune_actuator`, `calibrate` |
+| `busy` | Cells or USB port not measured yet (first second), or cells not at rest. | `set_position`, `tune_actuator`, `calibrate` |
 | `stopped`, `train`, `sequence`, `moving` | As above. | `tune_actuator` |
 | `bad_request` | Voltage missing or impossible, or more than 8% off: the fault is then on the board. | `calibrate` |
 | `no_battery` | No cells to measure. | `calibrate` |
@@ -379,7 +396,7 @@ A **failed** command (`failed`) had started.
 |---|---|---|
 | `stopped` | An emergency stop cut the move. | `set_position` |
 | `actuator` | The table did not arrive; `detail` says why. v1.0 board only: the simulated move of a bare ESP32 always succeeds. | `set_position` |
-| `stopped`, `train`, `sequence`, `battery_low`, `battery_fault`, `busy` | Self-tuning abandoned on the way. The previous thresholds are kept. | `tune_actuator` |
+| `stopped`, `train`, `sequence`, `battery_low`, `battery_fault`, `source_weak`, `supply_low`, `busy` | Self-tuning abandoned on the way. The previous thresholds are kept. | `tune_actuator` |
 | `current_range`, `overload`, `duration_range`, `unsteady`, `source_changed`, or an actuator fault | Inconsistent measurements: the exact conditions are in **The simulated actuator**. | `tune_actuator` |
 | `wifi` | The new Wi-Fi did not lead to the server; the module went back to the old one. | `set_wifi` |
 | `bad_request` | Address, size or fingerprint missing or malformed. | `update` |
@@ -400,8 +417,9 @@ The actuator faults, on the v1.0 board. They are read in `detail`, then in `faul
 | `timeout` | Stroke too long. |
 | `too_fast` | At the end stop far too early for a full stroke. |
 | `driver` | The actuator bridge reports a fault. |
-| `efuse` | The electronic fuse has cut off. |
 | `low_supply` | Cells too weak under load. |
+| `supply_low` | The actuator voltage was collapsing, or the USB port started to announce less. |
+| `supply_lost` | Seen at restart: the board switched off during a move without cells. |
 | `current_sense` | The current reading does not work. |
 | `watchdog` | The program froze; the guard cut the actuator. |
 
@@ -437,15 +455,17 @@ On the v1.0 board only:
 
 | `event` | What happened | Extra fields |
 |---|---|---|
-| `move_report` | A move is over, successful or not. Used to follow the health of the actuator. | `ok`, `fault`, `runMs`, `startMa`, `peakMa`, `meanMa`, `checks` (checks on the way, 1 normally), `source` |
+| `move_report` | A move is over, successful or not. Used to follow the health of the actuator. | `ok`, `fault`, `runMs`, `startMa`, `peakMa`, `meanMa`, `checks` (checks on the way, 1 normally), `source`, `limit_mv`, `duty` (share of the time the actuator is powered, in thousandths), `bus_min_mv` (lowest voltage). Present, as `true`, only when it happened: `shed` (voltage dropping, actuator slowed down), `source_changed` (USB plugged in, unplugged or changed on the way) |
 | `actuator_fault` | The actuator has a fault. | `fault` |
 | `actuator_tuned` | Self-tuning succeeded. | |
 | `actuator_tune_failed` | Self-tuning failed. | `reason` |
 | `battery_low` | The cells dropped by one step. | `battery` |
 | `battery_critical` | Cells almost empty: the module goes to sleep. Only USB wakes it. | |
-| `charge_done` | Charge finished. | |
+| `charge_done` | Charge finished, including at 8.0 V (`warm`) or by the supervisor (`supervisor`). | |
 | `charge_fault` | Charge stopped on a fault. | `reason` |
-| `efuse_fault` | The electronic fuse has cut off. | |
+| `source_weak` | The USB port is too weak to move without cells. | |
+| `measure_mismatch` | Two voltage readings contradict each other. | |
+| `supply_lost` | The board has just restarted after switching off in the middle of a move. | |
 
 ## The emergency stop
 
@@ -691,7 +711,7 @@ The program of the module is replaced over the network, without a cable.
 {"event":"update_done","trainCount":0,"uptime":10}
 ```
 
-**One program per board.** The v1.0 board program contains a tag, checked after the fingerprint. The v1.0 board refuses any program without it (`failed`, reason `board`). The bare ESP32 refuses the v1.0 board program, but accepts older programs, which have no tag. This protects against a mistake, not against a malicious person, and does not apply to an upload over the cable.
+**One program per board.** The v1.0 board program contains a tag, `v1.0r2`, checked after the fingerprint. The v1.0 board refuses any program without it (`failed`, reason `board`), including those written for the first pinout (`1.0.0-dev.13`). The bare ESP32 refuses the v1.0 board program, but accepts older programs, which have no tag. This protects against a mistake, not against a malicious person, and does not apply to an upload over the cable.
 
 The download is abandoned if it makes no progress for 15 s, and in any case after 3 min.
 
@@ -720,7 +740,7 @@ The pages receive everything through an event stream (`GET /flux`) and make requ
 | `POST /module/wifi` | `id`, `ssid`, `pass`, `code` | `{"id":"<number>"}` |
 | `POST /oublier` | `id`, `code` | `{"enLigne":true,"id":"<number>"}` |
 | `POST /module/retirer` | `id` | `{"retire":"MC-ST-A1B2C3"}`. Module that is off only, no code. Nothing is erased in the module. |
-| `POST /maj` | `id` | `{"id":"<number>"}`. The address and the fingerprint come from the server, which picks the program from the `hw` of the module: `/firmware.bin` for a bare ESP32, `/firmware-v1.0.bin` for the v1.0 board. |
+| `POST /maj` | `id` | `{"id":"<number>"}`. The address and the fingerprint come from the server, which picks the program from the `hw` of the module: `/firmware.bin` for a bare ESP32, `/firmware-v1.0r2.bin` for the v1.0 board. |
 | `GET /module/connus` | | `{"max":200,"modules":[{"id":"MC-ST-A1B2C3","nom":"","enLigne":false}]}` |
 | `GET /infos` | | The addresses of the server, the MQTT port and the program on offer for bare ESP32s. |
 
@@ -752,7 +772,7 @@ This protocol is made for a home network.
 - **Two passes of the same train** more than `clearMs` apart count as two trains.
 - **A bare ESP32 simulates the move**: 1.2 s, always successful. It says nothing about a real actuator.
 - **The thresholds of the v1.0 board come from a simulation.** Currents, durations and voltages are to be checked on the board, with the first tests of the program.
-- **The pages do not show what is specific to the v1.0 board.** The module publishes its cells, its charge and its thresholds; neither the station nor the bench page displays them. For a refusal such as `battery_low`, the station gives a general message, and the bench page the raw word. The rest is read on `http://localhost:8080/flux`, which gives every message as is.
+- **The pages do not show what is specific to the v1.0 board.** The module publishes its cells, its charge and its thresholds; neither the station nor the bench page displays them. For a refusal such as `source_weak` or `battery_low`, the station gives a general message, and the bench page the raw word. The rest is read on `http://localhost:8080/flux`, which gives every message as is.
 
 What was tested, and what is still to be tested on the board:
 

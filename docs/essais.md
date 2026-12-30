@@ -12,8 +12,8 @@ Chaque comportement du module, avec l'essai qui le couvre.
 | Série | Ce qu'elle essaie | Résultat | Pour la relancer |
 |---|---|---|---|
 | **Logique de circuit** | Les séquences, les détecteurs, l'arrêt d'urgence et le tri des ordres, sur PC, avec un temps simulé. | 355 vérifications, 0 échec. Refaite à chaque pull request. | `test/`, voir **Essais sur PC** |
-| **Carte v1.0 simulée** | Le programme `carte-v1` sur PC : vérin, auto-réglage, accus, charge, broches, boutons, LED. | 134 essais réussis, sur `1.0.0-dev.13`. Refaite à chaque pull request. | `python -m platformio test -e native` |
-| **Serveur** | Les droits, les codes faux, les messages abîmés, la cadence. Sans matériel. | 309 vérifications, 0 échec. | `node tools/banc/securite.js` |
+| **Carte v1.0 simulée** | Le programme `carte-v1` sur PC : vérin, alimentation, auto-réglage, accus, charge, broches, boutons, LED. | 166 essais réussis, sur `1.0.0-dev.14`. Refaite à chaque pull request. | `python -m platformio test -e native` |
+| **Serveur** | Les droits, les codes faux, les messages abîmés, la cadence. Sans matériel. | 311 vérifications, 0 échec. | `node tools/banc/securite.js` |
 | **Règles du poste** | Ce que la page affiche selon l'état des modules. | 29 essais réussis. | `node tools/poste/regles.test.js` |
 | **Gestes du poste** | Maintenir, arrêter, au clavier et au doigt. | 12 essais réussis. | `node tools/poste/gestes.test.js` |
 | **ESP32, série courante** | Le vrai programme sur un ESP32 nu, à travers le serveur. | 140 vérifications, 0 échec, sur `1.0.0-dev.12`. | `tools/banc/`, voir **Essayer un ESP32** |
@@ -22,7 +22,7 @@ Chaque comportement du module, avec l'essai qui le couvre.
 
 <a href="../test/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-pc-dark.svg"><img src="img/boutons/essais-pc.svg" alt="Essais sur PC" height="40"></picture></a>&nbsp; <a href="../tools/banc/README.md#essayer-un-esp32"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-esp32-dark.svg"><img src="img/boutons/essais-esp32.svg" alt="Essayer un ESP32" height="40"></picture></a>
 
-Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32** les trois dernières séries. Une case vide veut dire : pas couvert par cette série. Les séries ESP32 n'ont pas été refaites avec `1.0.0-dev.13`.
+Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32** les trois dernières séries. Une case vide veut dire : pas couvert par cette série. Les séries ESP32 n'ont pas été refaites avec `1.0.0-dev.14`.
 
 ## Les ordres et les messages
 
@@ -145,16 +145,21 @@ Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesur
 | Comportement | Essai |
 |---|---|
 | Arrivée reconnue dans les deux sens, sur USB et sur accus ; cent allers-retours de suite | simulé |
-| 250 vérins différents, à froid, à chaud, de 4,55 V à 8,4 V : arrivée, blocage, fil coupé, vérin débranché | simulé |
+| 250 vérins différents, à froid, à chaud, accus de 7,0 à 8,4 V : arrivée, blocage, fil coupé, vérin débranché | simulé |
 | Fil coupé en pleine course : jamais annoncé comme une arrivée | simulé |
-| Table coincée au départ : coupée en 0,58 à 0,63 s | simulé |
+| Table coincée au départ : coupée en 0,59 à 0,66 s | simulé |
 | Jamais plus de 6 V en moyenne sur le vérin, accus pleins compris | simulé |
-| Défaut du pont, fusible électronique, mesure de courant en panne : arrêt | simulé |
+| Défaut du pont, mesure de courant en panne : arrêt | simulé |
+| Sans accus : 5 V sur une prise de 3 A, 4 V sur 1,5 A, mouvement refusé sur 0,5 A | simulé |
+| Sans accus, vérin libre ou bloqué, 480 mouvements : la carte ne s'éteint jamais | simulé |
+| Tension qui baisse en route : le vérin ralentit, puis s'arrête | simulé |
+| USB branché ou débranché en plein mouvement, accus bons : la table finit sa course | simulé |
 | Arrêt d'urgence en plein mouvement : pont au repos avant le tour de programme suivant | simulé |
-| Auto-réglage sur 72 vérins, puis 615 mouvements dans d'autres conditions | simulé |
+| Auto-réglage sur 76 vérins, puis 678 mouvements dans d'autres conditions | simulé |
 | Auto-réglage avec un train, un arrêt ou une séquence : rien ne bouge | simulé |
 | Charge complète : aucun accu au-dessus de 4,20 V au repos, puis arrêt | simulé |
 | Jamais le pont et la charge actifs ensemble, sur 200 scénarios au hasard | simulé |
+| Fin de charge à 8,0 V par temps chaud, ou coupée par le surveillant des accus : fin normale, pas un défaut | simulé |
 | Blocage de charge en panne : vu avant la première charge, ou plus tard par le témoin | simulé |
 | Accus faibles : avertissement, mouvement refusé, puis veille | simulé |
 | Programme de l'ESP32 nu mis par erreur sur la carte : aucune sortie sur le vérin, charge bloquée | simulé |

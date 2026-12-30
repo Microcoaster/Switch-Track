@@ -24,11 +24,14 @@ const char *chargeReasonName(ChargeReason r) {
     case ChargeReason::NoBattery: return "no_battery";
     case ChargeReason::CellLow: return "cell_low";
     case ChargeReason::CellBad: return "cell_bad";
-    case ChargeReason::Efuse: return "efuse";
+    case ChargeReason::Mismatch: return "measure_mismatch";
     case ChargeReason::Interlock: return "interlock";
     case ChargeReason::Timeout: return "timeout";
     case ChargeReason::Suspended: return "suspended";
     case ChargeReason::NotCharging: return "not_charging";
+    case ChargeReason::Replug: return "replug";
+    case ChargeReason::Warm: return "warm";
+    case ChargeReason::Supervisor: return "supervisor";
     default: return "";
   }
 }
@@ -40,9 +43,9 @@ void Charger::go(ChargeState s, uint32_t now, ChargeReason r) {
   reason_ = r;
   since_ = now;
   // Les deux autorisations sont décidées ici, et nulle part ailleurs.
-  en1_ = s == ChargeState::Charging || s == ChargeState::Measuring || s == ChargeState::Paused || s == ChargeState::Waking ||
-         (s == ChargeState::Testing && testStep_ == 0);
-  en2_ = s == ChargeState::Charging || s == ChargeState::Waking || (s == ChargeState::Testing && testStep_ == 1);
+  en1_ = s == ChargeState::Charging || s == ChargeState::Measuring || s == ChargeState::Waking || (s == ChargeState::Testing && testStep_ == 0);
+  en2_ = s == ChargeState::Charging || s == ChargeState::Paused || s == ChargeState::Waking || (s == ChargeState::Testing && testStep_ == 1);
+  if (s != ChargeState::Charging && s != ChargeState::Measuring && s != ChargeState::Paused) warm_ = false;
   // Le témoin se juge depuis ce changement.
   windowStart_ = now;
   statSince_ = now;
@@ -72,36 +75,67 @@ const char *Charger::wakeBattery(const Battery &battery) {
   return nullptr;
 }
 
+// Accus chauds : le total s'arrête de monter autour de 8,0 V, chargeur toujours en marche.
+void Charger::watchWarm(uint32_t now, const Battery &battery) {
+  uint16_t total = battery.livePackMv();
+  if (!stat_ || total < Charge::WARM_MIN_MV || total > Charge::WARM_MAX_MV) {
+    warm_ = false;
+    return;
+  }
+  uint16_t off = total > warmRef_ ? total - warmRef_ : warmRef_ - total;
+  if (warm_ && off <= Charge::WARM_FLAT_MV) return;
+  warm_ = true;   // premier passage, ou la tension bouge encore : on repart d'ici
+  warmSince_ = now;
+  warmRef_ = total;
+}
+
+void Charger::full(uint32_t now, ChargeReason why) {
+  if (!full_) fullAt_ = now;
+  full_ = true;
+  fullWhy_ = why;
+  chargerDone_ = false;
+  refused_ = 0;
+  go(ChargeState::Full, now, why);
+}
+
+// Durée maximale atteinte. Des accus chauds et stables n'iront pas plus loin : c'est fini.
+void Charger::expire(uint32_t now, const Battery &battery) {
+  if (warm_ && battery.livePackMv() >= Charge::WARM_MIN_MV) full(now, ChargeReason::Warm);
+  else go(ChargeState::Fault, now, ChargeReason::Timeout);
+}
+
 void Charger::decide(const ChargeInput &in, const Battery &battery) {
   uint32_t now = in.now;
   auto block = [&](ChargeReason r) {
     if (state_ != ChargeState::Blocked || reason_ != r) go(ChargeState::Blocked, now, r);
   };
-  if (elapsedMs_ >= (uint64_t)Charge::TOTAL_MAX_S * 1000) return go(ChargeState::Fault, now, ChargeReason::Timeout);
-  if (in.efuseFault) return block(ChargeReason::Efuse);
+  if (!full_ && timedOut()) return go(ChargeState::Fault, now, ChargeReason::Timeout);
   if (battery.health() == CellHealth::Absent) return block(ChargeReason::NoBattery);
   if (battery.health() != CellHealth::Ok) return block(ChargeReason::CellBad);
   if (!battery.calibration().done) return block(ChargeReason::NotCalibrated);
+  if (in.mismatch) return block(ChargeReason::Mismatch);
   if (battery.minCellMv() < Charge::CELL_MIN_MV) return block(ChargeReason::CellLow);
 
   uint16_t top = battery.maxCellMv();
   bool session = state_ == ChargeState::Measuring;
-  if (top >= Charge::CELL_STOP_MV || (chargerDone_ && top >= Charge::CELL_DONE_MV) || (!session && top >= Charge::CELL_RESUME_MV)) {
-    if (!full_) fullAt_ = now;
-    full_ = true;
-    chargerDone_ = false;
-    if (state_ != ChargeState::Full) go(ChargeState::Full, now);
-    return;
+  if (full_) {
+    // Une nouvelle charge commence quand les accus ont assez baissé, avec sa propre durée maximale.
+    uint16_t resume = fullWhy_ == ChargeReason::Warm ? Charge::WARM_RESUME_MV : fullWhy_ == ChargeReason::Supervisor ? Charge::SUPERVISOR_MV : Charge::CELL_RESUME_MV;
+    if (state_ != ChargeState::Full) return full(now, fullWhy_);   // revient d'un blocage passager
+    if (top >= resume || now - fullAt_ < Charge::RECHARGE_GAP_MS) return;
+    full_ = false;
+    elapsedMs_ = 0;
+    weak_ = false;
   }
+  // Le chargeur s'est arrêté avec un accu haut et un total trop bas : c'est le surveillant
+  // de la carte (U21) qui a coupé, un accu étant plein avant l'autre.
+  if (chargerDone_ && top >= Charge::SUPERVISOR_MV && battery.packMv() < Charge::PACK_FULL_MV) return full(now, ChargeReason::Supervisor);
+  if (top >= Charge::CELL_STOP_MV || (chargerDone_ && top >= Charge::CELL_DONE_MV) || (!session && top >= Charge::CELL_RESUME_MV)) return full(now, ChargeReason::None);
   if (chargerDone_) {
     // Le chargeur s'est arrêté alors que les accus ne sont pas pleins.
     chargerDone_ = false;
-    return go(ChargeState::Waiting, now, ChargeReason::NotCharging);
-  }
-  if (full_) {
-    if (now - fullAt_ < Charge::RECHARGE_GAP_MS) return;
-    full_ = false;
-    elapsedMs_ = 0;   // une nouvelle charge commence, avec ses propres douze heures
+    if (refused_ < 255) refused_++;
+    return go(ChargeState::Waiting, now, refused_ >= Charge::REPLUG_AFTER ? ChargeReason::Replug : ChargeReason::NotCharging);
   }
   if (!tested_) {
     testStep_ = 0;
@@ -121,8 +155,12 @@ void Charger::tick(const ChargeInput &in, const Battery &battery) {
     unplugged_ = true;
     usb_ = false;
     tested_ = wakeUsed_ = wakeAsked_ = full_ = chargerDone_ = false;
+    refused_ = 0;
     // Sauf le temps de charge : un câble qui bouge ne doit pas redonner douze heures.
-    if (now - unpluggedSince_ >= Charge::NEW_CHARGE_MS) elapsedMs_ = 0;
+    if (now - unpluggedSince_ >= Charge::NEW_CHARGE_MS) {
+      elapsedMs_ = 0;
+      weak_ = false;
+    }
     if (state_ != ChargeState::Off) go(ChargeState::Off, now);
     cut();
     return;
@@ -149,9 +187,8 @@ void Charger::tick(const ChargeInput &in, const Battery &battery) {
   // Le temps compté couvre toute la charge, pauses comprises.
   bool session = state_ == ChargeState::Charging || state_ == ChargeState::Measuring || state_ == ChargeState::Paused;
   if (session || state_ == ChargeState::Testing || state_ == ChargeState::Waking) elapsedMs_ += dt;
-  if (session && elapsedMs_ >= (uint64_t)Charge::TOTAL_MAX_S * 1000) return go(ChargeState::Fault, now, ChargeReason::Timeout);
-  // Le défaut du fusible coupe sans attendre la mesure suivante.
-  if (in.efuseFault && (en1_ || en2_)) return go(ChargeState::Blocked, now, ChargeReason::Efuse);
+  if (session && in.weakPort) weak_ = true;
+  if (session && timedOut()) return expire(now, battery);
 
   if (in.moving) {
     if (session) {
@@ -220,7 +257,17 @@ void Charger::tick(const ChargeInput &in, const Battery &battery) {
           break;
         }
       }
-      if (t >= (battery.maxCellMv() >= Charge::NEAR_FULL_MV ? Charge::MEASURE_NEAR_MS : Charge::MEASURE_EVERY_MS)) go(ChargeState::Measuring, now);
+      if (t >= Charge::WARM_SETTLE_MS) {
+        watchWarm(now, battery);
+        if (warm_ && now - warmSince_ >= (weak_ ? 2 : 1) * Charge::WARM_HOLD_MS) {
+          full(now, ChargeReason::Warm);
+          break;
+        }
+      }
+      if (t >= (battery.maxCellMv() >= Charge::NEAR_FULL_MV ? Charge::MEASURE_NEAR_MS : Charge::MEASURE_EVERY_MS)) {
+        refused_ = 0;   // il charge vraiment
+        go(ChargeState::Measuring, now);
+      }
       break;
     }
 

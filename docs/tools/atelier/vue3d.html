@@ -62,10 +62,10 @@ button:focus-visible{outline:2px solid var(--trait);outline-offset:-3px}
 <script>
 const MODELE = {{MODELE}};
 const TEXTES = {
-  en: { titre: 'MicroCoaster Switch Track, control board v1.0', faits: '100 × 60 mm, 4 copper layers, 189 components', etat: 'View of the design: this board has never been manufactured.',
+  en: { titre: 'MicroCoaster Switch Track, control board v1.0', faits: '100 × 60 mm, 4 copper layers, 232 components', etat: 'View of the design: this board has never been manufactured.',
     ensemble: 'Overview', dessus: 'Top', dessous: 'Bottom', prises: 'Connectors', reperes: 'Labels', accus: 'Cells', rotation: 'Rotate', vues: 'Views', options: 'Display',
     souris: 'Drag to rotate, scroll to zoom, right-drag to move. Zoom in to see more labels.', doigts: 'One finger rotates, two fingers zoom and move. Zoom in to see more labels.', scene: 'Interactive 3D view of the board. Arrow keys rotate, plus and minus zoom.' },
-  fr: { titre: 'MicroCoaster Switch Track, carte de commande v1.0', faits: '100 × 60 mm, 4 couches de cuivre, 189 composants', etat: 'Vue de la conception : cette carte n’a jamais été fabriquée.',
+  fr: { titre: 'MicroCoaster Switch Track, carte de commande v1.0', faits: '100 × 60 mm, 4 couches de cuivre, 232 composants', etat: 'Vue de la conception : cette carte n’a jamais été fabriquée.',
     ensemble: 'Ensemble', dessus: 'Dessus', dessous: 'Dessous', prises: 'Prises', reperes: 'Repères', accus: 'Accus', rotation: 'Rotation', vues: 'Vues', options: 'Affichage',
     souris: 'Glisser pour tourner, molette pour zoomer, clic droit pour déplacer. Zoomer montre plus de repères.', doigts: 'Un doigt tourne, deux doigts zooment et déplacent. Zoomer montre plus de repères.', scene: 'Vue 3D interactive de la carte. Les flèches tournent, plus et moins zooment.' },
 };
@@ -76,7 +76,7 @@ const REPERES = [
   ['ESP32-WROOM-32E module', 'Module ESP32-WROOM-32E', 10, 30, 3.2, 1], ['Motor driver DRV8876', 'Pilote moteur DRV8876', 84.6, 43.6, 1.2, 1],
   ['ON / OFF switch', 'Interrupteur ON / OFF', 59.5, 4.5, 5.6, 1], ['Track switch button', 'Bouton d’aiguillage', 69.3, 4.5, 5, 1], ['Status LEDs', 'LED d’état', 39.4, 4.6, 1, 1],
   ['2S charger BQ25886', 'Chargeur 2S BQ25886', 14.2, 51.5, 1, 1], ['USB-UART bridge CP2102N', 'Pont USB-UART CP2102N', 32.5, 43.9, .9, 1], ['3.3 V regulator TPS62130', 'Régulateur 3,3 V TPS62130', 17.3, 8, .8, 1],
-  ['Power source selector TPS2121', 'Sélecteur de source TPS2121', 51, 26.5, .8, 1], ['BOOT and RESET', 'BOOT et RESET', 64.8, 21, 1.6, 1], ['470 µF capacitor', 'Condensateur 470 µF', 80.3, 32, 10.05, 1],
+  ['Charge monitor HY2120', 'Surveillant de charge HY2120', 54.1, 31.7, .8, 1], ['BOOT and RESET', 'BOOT et RESET', 64.8, 21, 1.6, 1], ['470 µF capacitor', 'Condensateur 470 µF', 80.3, 32, 10.05, 1],
   ['Cell protection HY2120', 'Protection des accus HY2120', 37.6, 15.7, 1.4, 1], ['Fuse F2', 'Fusible F2', 23.7, 27.4, 2.7, 1], ['Antenna, past the board edge', 'Antenne, hors de la carte', -3.5, 30, .9, 1],
   ['Cell 1 balancer', 'Équilibrage de l’accu 1', 78.5, 24.2, 1.4, 1], ['Cell 2 balancer', 'Équilibrage de l’accu 2', 78.5, 14, 1.4, 1],
   ['18650 cell 1', 'Accu 18650 n° 1', 60.85, 41.6, -21.6, -1, 'accus'], ['18650 cell 2', 'Accu 18650 n° 2', 60.85, 17.5, -21.6, -1, 'accus'], ['Temperature probe', 'Sonde de température', 60, 29.55, -2.3, -1], ['Holder of cell 1', 'Support de l’accu 1', 98.6, 49.75, -16.8, -1], ['Holder of cell 2', 'Support de l’accu 2', 98.6, 9.35, -16.8, -1],

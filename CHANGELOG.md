@@ -1,8 +1,8 @@
 # Journal des modifications
 
-Les changements notables du projet, du plus récent au plus ancien. Ce qui a été essayé, et ce qui ne l'a pas été, est dans [docs/essais.md](docs/essais.md).
+Les changements notables du projet, du plus récent au plus ancien. Ce qui a été essayé, et ce qui ne l'a pas été, est dans `docs/essais.md`.
 
-Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0.0-dev.13`.
+Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0.0-dev.14`.
 
 ## [Non publié]
 
@@ -12,6 +12,17 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 ### Carte v1.0
 
+- **30 décembre 2026, l'alimentation refaite.** C'est le plus gros changement de la carte. Elle garde sa taille, ses trous, ses prises, ses boutons et ses LED, et passe de 189 à 232 composants.
+  - **6 V au vérin dès que les accus sont bons**, USB branché ou non. Avant, il recevait moins de 5 V sur USB. Le chargeur alimente maintenant toute la carte, et les accus aident l'USB quand un effort le demande.
+  - **La carte prend ce que la prise USB peut donner**, et pas plus : 0,5 A, 1,3 A ou 2,45 A. Avant, elle demandait la même chose à toutes.
+  - **Sans accus**, le vérin reçoit 5 V sur une prise de 3 A et 4 V sur 1,5 A. Sur 0,5 A, le mouvement est refusé.
+  - **Un second surveillant coupe la charge** vers 4,25 V par accu, même si le programme se trompe.
+  - **Les points de test des accus ne peuvent plus faire de court-circuit** : 1 kΩ dans chacun.
+  - **Nouveau brochage de l'ESP32** : l'ancien programme ne convient plus. Le nouveau est `1.0.0-dev.14`.
+  - **Pistes de puissance élargies** à 1,20 mm, et textes imprimés replacés : aucun n'est plus percé par un trou.
+  - **Retiré** : le sélecteur de source et ses 11 pièces. Étudiés puis écartés : les capteurs de position et une sonde de température à fils.
+  - **Rien n'est mesuré** : la carte n'a jamais été fabriquée. Le premier point à essayer est le courant pris sur une prise de 3 A sans accus (fiche, étape 2.9). Le détail est dans la douzième passe du rapport de conception.
+  - Le manuel (édition C), la fiche de mise en service, le schéma complété (10 feuilles) et les images suivent. Un schéma nouveau montre ce que permet chaque source.
 - **30 décembre 2026, schéma rangé.** Les textes du schéma ne se chevauchent plus, les titres des blocs sont tous en anglais avec un cadre par fonction, et la deuxième feuille s'appelle « Battery & Charger ». Rien d'électrique ne change : mêmes 113 liaisons et 584 broches, mêmes composants, tracé et fichiers de fabrication inchangés.
 - **30 décembre 2026.** Le projet EasyEDA ne contient plus que le Switch Track, son schéma et son tracé. La carte n'a pas changé.
 - **29 décembre 2026.** Fiche de tests complétée : valeurs de conception, colonnes de relevé, marge du BUS pour le vérin (environ 4,8 V sur USB).
@@ -27,9 +38,17 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mouvement de la table est simulé, et `carte-v1` pour la carte v1.0.
 
+- **`1.0.0-dev.14`** : le programme de la carte v1.0 à l'alimentation refaite, où le vérin, l'ESP32 et le pont vivent sur la sortie du chargeur (6,2 à 8,5 V). Il n'a tourné que sur PC, avec une carte simulée.
+  - **6 V au vérin, même sur USB** : la tension est réglée avant chaque départ. Avec des accus bons, 6 V quelle que soit la prise. Sans accus, 5 V sur une prise de 3 A et 4 V sur une prise de 1,5 A. Sur 0,5 A, le mouvement est refusé (`source_weak`).
+  - **USB branché ne veut plus dire « tout va bien »** : la tension est surveillée aussi sur USB. Elle baisse : le vérin ralentit, puis s'arrête (`supply_low`).
+  - **La charge** : 24 heures au plus sur une prise de 0,5 A, 12 sinon. L'arrêt à 8,0 V par temps chaud et la coupure du surveillant d'accus sont des fins normales.
+  - **Les LED** `LEFT` et `RIGHT`, `ERR` et `TRAIN` partagent une broche par paire.
+  - **Nouveau brochage, nouveau nom interne `v1.0r2`** : la carte refuse par le réseau le programme `1.0.0-dev.13`, et inversement. L'ancien brochage, jamais fabriqué, n'est plus pris en charge.
+  - **ESP32 nu** : la LED facultative `RIGHT` passe de IO33 à IO15.
+  - **Le programme de test** de la carte suit le nouveau brochage et couvre les nouveaux essais.
 - **`1.0.0-dev.13`** : le programme de la carte v1.0, à côté de celui de l'ESP32 nu. Il n'a tourné que sur PC, avec une carte, un vérin et des accus simulés.
   - **Le vérin** : pont en H, arrivée vérifiée par deux impulsions de courant, arrêt sur blocage, fil coupé ou durée dépassée.
-  - **L'auto-réglage** : le module mesure son vérin à la première mise en service et en tire ses seuils. Les seuils de départ viennent d'un modèle calculé ([docs/verin-simulation.md](docs/verin-simulation.md)).
+  - **L'auto-réglage** : le module mesure son vérin à la première mise en service et en tire ses seuils. Les seuils de départ viennent d'un modèle calculé (`docs/verin-simulation.md`).
   - **Les accus et la charge** : chaque accu mesuré au repos, charge derrière ses deux blocages, mouvement refusé puis veille quand les accus faiblissent.
   - **Les gardes** : sorties remises au repos si le programme plante ou se fige.
   - **Chaque carte a son programme** : le module de la carte v1.0 refuse, par le réseau, celui de l'ESP32 nu.
@@ -63,7 +82,7 @@ Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mo
 - Fichiers de fabrication réunis dans `hardware/fabrication/`.
 - Manuel réécrit et réordonné, fiche de mise en service à imprimer et schéma complété, en français et en anglais, avec leurs sources.
 - Verrous matériels de l'ESP32 étudiés (démarrage sécurisé, chiffrement de la mémoire, fermeture de la programmation USB). Ils sont irréversibles et ne sont pas activés.
-- Documents relus d'après le code : [protocole](docs/protocole.md) complet, avec des messages relevés, et traduit en anglais ; guides de chaque dossier.
+- Documents relus d'après le code : **protocole** (`docs/protocole.md`) complet, avec des messages relevés, et traduit en anglais ; guides de chaque dossier.
 - À chaque pull request, la logique est essayée et les deux programmes sont compilés.
 
 ### Retiré

@@ -72,11 +72,11 @@ Sur l'ESP32 :
 | LED bleue (IO2) | Clignote lentement : attend sa mise en route. Clignote vite : Wi-Fi ou serveur absent. Fixe : relié. |
 | IO14 reliée à `GND` | Le détecteur 1 voit le train. |
 | IO5 reliée à `GND` | Le détecteur 2 voit le train. |
-| IO13 et IO33 | LED `LEFT` et `RIGHT`, facultatives. Jusqu'à `1.0.0-dev.12`, c'étaient IO26 et IO27. |
+| IO13 et IO15 | LED `LEFT` et `RIGHT`, facultatives, allumées à 1. Avec `1.0.0-dev.13`, c'étaient IO13 et IO33 ; avant, IO26 et IO27. |
 
 ## Mettre à jour un module
 
-Le serveur propose à chaque module le programme compilé sur cet ordinateur pour sa carte : `python -m platformio run -e devkit` pour un ESP32 nu, `python -m platformio run -e carte-v1` pour la carte v1.0. Une carte ne reçoit jamais le programme d'une autre.
+Le serveur propose à chaque module le programme compilé sur cet ordinateur pour sa carte : `python -m platformio run -e devkit` pour un ESP32 nu, `python -m platformio run -e carte-v1` pour la carte v1.0. Une carte ne reçoit jamais le programme d'une autre : le serveur se fie au nom interne que le module annonce (`hw`), `devkit` ou `v1.0r2`, celui de la carte v1.0.
 
 Quand sa version diffère de celle d'un module, les pages offrent de l'installer. Le module télécharge, vérifie, redémarre, puis confirme ; s'il n'y arrive pas, il revient seul à l'ancien. Le détail est dans le protocole.
 
@@ -105,7 +105,7 @@ Un module en ligne est refusé (`en_ligne`) : il faut alors l'oublier, avec son 
 |---|---|---|
 | `MQTT_PORT` | `1883` | Port des modules, ouvert au réseau. |
 | `WEB_PORT` | `8080` | Port des pages, fermé au réseau. |
-| `FIRMWARE_PORT` | `WEB_PORT` + 1 | Port des mises à jour, ouvert au réseau. Il ne sert que `/firmware.bin` (ESP32 nu) et `/firmware-v1.0.bin` (carte v1.0). |
+| `FIRMWARE_PORT` | `WEB_PORT` + 1 | Port des mises à jour, ouvert au réseau. Il ne sert que `/firmware.bin` (ESP32 nu) et `/firmware-v1.0r2.bin` (carte v1.0). |
 | `MC_BIND` | cet ordinateur seulement | Adresse où servir les pages. `0.0.0.0` les ouvre à tout le réseau, **sans mot de passe**. |
 | `MC_HOTES` | | Autres noms acceptés pour cet ordinateur, séparés par des virgules. |
 | `MC_DONNEES` | `donnees.json` | Où garder les noms et les empreintes des codes. |

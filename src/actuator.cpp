@@ -8,8 +8,9 @@ const char *actuatorFaultName(ActuatorFault f) {
     case ActuatorFault::Timeout: return "timeout";
     case ActuatorFault::TooFast: return "too_fast";
     case ActuatorFault::Driver: return "driver";
-    case ActuatorFault::Efuse: return "efuse";
     case ActuatorFault::LowSupply: return "low_supply";
+    case ActuatorFault::SupplyLow: return "supply_low";
+    case ActuatorFault::SupplyLost: return "supply_lost";
     case ActuatorFault::CurrentSense: return "current_sense";
     case ActuatorFault::Stopped: return "stopped";
     case ActuatorFault::Watchdog: return "watchdog";
@@ -17,12 +18,10 @@ const char *actuatorFaultName(ActuatorFault f) {
   }
 }
 
-uint16_t dutyLimit(bool onUsb, uint16_t packMv) {
-  if (onUsb) return 1000;
-  // Une tension d'accus impossible ne prouve rien : on suppose des accus pleins.
-  if (packMv < 5000 || packMv > 9000) packMv = Drive::PACK_FULL_MV;
-  if (packMv <= Drive::VERIN_MAX_MV) return 1000;
-  return (uint16_t)((uint32_t)Drive::VERIN_MAX_MV * 1000 / packMv);
+uint16_t dutyLimit(uint16_t busMv, uint16_t limitMv) {
+  if (!busPlausible(busMv)) busMv = Supply::BUS_WORST_MV;
+  if (busMv <= limitMv) return 1000;
+  return (uint16_t)((uint32_t)limitMv * 1000 / busMv);
 }
 
 BridgeCommand bridgeDrive(bool in1Side, uint16_t duty) {
@@ -58,8 +57,11 @@ bool Actuator::start(Side target, bool fromOtherEnd, uint32_t now) {
   fromOtherEnd_ = fromOtherEnd;
   departed_ = false;
   ran_ = held_ = 0;
-  sagging_ = false;
-  driverCount_ = efuseCount_ = 0;
+  sagging_ = shedding_ = false;
+  driverCount_ = stopCount_ = 0;
+  busSamples_ = 0;
+  busKnown_ = false;
+  duty_ = 0;
   moveStart_ = now;
   lastTick_ = now;
   fault_ = ActuatorFault::None;
@@ -104,18 +106,37 @@ static bool counted(uint8_t &count, bool bad) {
   return count >= Drive::FAULT_COUNT;
 }
 
-bool Actuator::faulty(const ActuatorInput &in, uint32_t now) {
-  if (counted(efuseCount_, in.efuseFault)) {
-    finish(ActuatorFault::Efuse, now);
-    return true;
+// Fixe la tension du vérin pour tout le mouvement, d'après le BUS au repos.
+bool Actuator::setSupply(const ActuatorInput &in, uint32_t now) {
+  busKnown_ = in.busOk && busPlausible((uint16_t)bus_);
+  report_.onUsb = in.onUsb;
+  report_.port = in.port;
+  report_.limitMv = in.limitMv;
+  report_.busMinMv = (uint16_t)bus_;
+  // Sans accus, un BUS mal mesuré interdit de partir : rien d'autre ne dirait qu'il s'effondre.
+  if (!in.limitMv || (!in.battery && !busKnown_)) {
+    finish(ActuatorFault::SupplyLow, now);
+    return false;
   }
+  // Avec accus, la plus haute des deux mesures : se tromper vers le haut ne fait que ralentir.
+  uint16_t high = busKnown_ ? (uint16_t)bus_ : Supply::BUS_WORST_MV;
+  if (busKnown_ && in.battery && in.packMv > high && busPlausible(in.packMv)) high = in.packMv;
+  duty_ = report_.duty = dutyLimit(high, in.limitMv);
+  return true;
+}
+
+bool Actuator::faulty(const ActuatorInput &in, uint32_t now) {
   if (counted(driverCount_, in.driverFault)) {
     finish(ActuatorFault::Driver, now);
     return true;
   }
-  // Sur USB, la carte ne sait pas mesurer le BUS : une chute sous 4,2 à 4,5 V
-  // se voit seulement au défaut du pont.
-  if (!in.onUsb && in.packMv < Drive::RUN_MIN_PACK_MV) {
+  if (in.onUsb != report_.onUsb || in.port != report_.port) report_.sourceChanged = true;
+  // Sans accus, la prise annonce maintenant moins qu'au départ : elle ne suivra pas.
+  if (!in.battery && in.limitMv < report_.limitMv) {
+    finish(ActuatorFault::SupplyLow, now);
+    return true;
+  }
+  if (in.battery && in.packMv < Drive::RUN_MIN_PACK_MV) {
     if (!sagging_) sagSince_ = now;
     sagging_ = true;
     if ((int32_t)(now - sagSince_) >= Drive::SUPPLY_HOLD_MS) {
@@ -125,13 +146,28 @@ bool Actuator::faulty(const ActuatorInput &in, uint32_t now) {
   } else {
     sagging_ = false;
   }
+  // Le BUS baisse. En secours seulement : la tension a été choisie pour que cela n'arrive pas.
+  if (!busKnown_) return false;
+  if (in.busMv < report_.busMinMv) report_.busMinMv = in.busMv;
+  uint16_t rest = (uint16_t)bus_;
+  uint16_t stop = in.battery ? Drive::STOP_BATTERY_MV : rest - Drive::STOP_DROP_MV;
+  uint16_t shed = in.battery ? Drive::SHED_BATTERY_MV : rest - Drive::SHED_DROP_MV;
+  stopCount_ = in.busMv < stop ? stopCount_ + 1 : 0;
+  if (stopCount_ >= Drive::STOP_COUNT) {
+    finish(ActuatorFault::SupplyLow, now);
+    return true;
+  }
+  if (in.busMv < shed && !report_.shed) {
+    if (!shedding_) shedSince_ = now;
+    shedding_ = true;
+    if ((int32_t)(now - shedSince_) >= Drive::SHED_HOLD_MS) {
+      report_.shed = true;
+      duty_ = (uint16_t)((uint32_t)duty_ * Drive::SHED_KEEP_PCT / 100);
+    }
+  } else {
+    shedding_ = false;
+  }
   return false;
-}
-
-// La tension moyenne que reçoit le vérin à pleine commande.
-static uint16_t meanMv(const ActuatorInput &in) {
-  if (in.onUsb) return Drive::USB_MV;
-  return in.packMv >= 5000 && in.packMv < Drive::VERIN_MAX_MV ? in.packMv : Drive::VERIN_MAX_MV;
 }
 
 void Actuator::drive(Side side, uint32_t duty) {
@@ -148,7 +184,7 @@ bool Actuator::pulse(const ActuatorInput &in, Side side, uint32_t t) {
     if (count_ < 255) count_++;
   }
   if (t >= Drive::PULSE_MS && count_ >= Drive::PULSE_SAMPLES) return true;
-  drive(side, dutyLimit(in.onUsb, in.packMv));
+  drive(side, duty_);
   return false;
 }
 
@@ -157,11 +193,11 @@ void Actuator::run(const ActuatorInput &in, uint32_t t) {
   if (dt > 100) dt = 100;
   ma_ += ((float)in.currentMa - ma_) * (float)dt / (float)(dt + Drive::FILTER_MS);
   if (in.currentMa > report_.peakMa) report_.peakMa = in.currentMa;
-  if (in.onUsb != report_.onUsb) report_.sourceChanged = true;
 
   // Bloqué : le courant reste près de celui d'un moteur qui ne tourne pas. Ce
-  // courant suit la tension : USB et accus n'ont pas la même.
-  uint32_t stallMa = (uint32_t)report_.startMa * cfg_.stallPct / 100 * meanMv(in) / startMv_;
+  // courant suit la tension : BUS qui baisse, commande réduite.
+  uint32_t stallMa = (uint32_t)report_.startMa * cfg_.stallPct / 100 * duty_ / report_.duty;
+  if (busKnown_ && busPlausible(in.busMv)) stallMa = stallMa * in.busMv / (uint16_t)bus_;
   if (ma_ >= stallMa) {
     if (!hot_) hotSince_ = now;
     hot_ = true;
@@ -193,9 +229,7 @@ void Actuator::run(const ActuatorInput &in, uint32_t t) {
   }
   if (runMs(now) >= cfg_.maxRunMs) return finish(ActuatorFault::Timeout, now);
 
-  // Recalculé à chaque tour : si l'USB est débranché en plein mouvement, le BUS
-  // passe de 5 V à la tension des accus, et le découpage suit aussitôt.
-  uint32_t duty = dutyLimit(in.onUsb, in.packMv);
+  uint32_t duty = duty_;
   if (t < Drive::RAMP_MS && duty > Drive::RAMP_START) duty = Drive::RAMP_START + (duty - Drive::RAMP_START) * t / Drive::RAMP_MS;
   drive(target_, duty);
 }
@@ -209,7 +243,13 @@ void Actuator::tick(const ActuatorInput &in) {
   }
   if ((int32_t)(now - moveStart_) >= Drive::MOVE_MAX_MS) return finish(ActuatorFault::Timeout, now);
   uint32_t t = now - since_;
-  if (phase_ != Phase::Waiting && phase_ != Phase::Waking && faulty(in, now)) return;
+  if (phase_ == Phase::Waiting || phase_ == Phase::Waking) {
+    // Rien ne tourne encore : c'est le moment de mesurer le BUS.
+    bus_ = busSamples_ ? bus_ + ((float)in.busMv - bus_) / 4 : in.busMv;
+    if (busSamples_ < 255) busSamples_++;
+  } else if (faulty(in, now)) {
+    return;
+  }
 
   switch (phase_) {
     case Phase::Waiting:
@@ -217,7 +257,6 @@ void Actuator::tick(const ActuatorInput &in) {
       break;
 
     case Phase::Waking:
-      if (counted(efuseCount_, in.efuseFault)) return finish(ActuatorFault::Efuse, now);
       if (t < Drive::WAKE_MS) break;
       if (in.driverFault) {
         if (t >= Drive::WAKE_FAULT_MS) finish(ActuatorFault::Driver, now);
@@ -229,8 +268,7 @@ void Actuator::tick(const ActuatorInput &in) {
         if (t >= Drive::WAKE_FAULT_MS) finish(ActuatorFault::CurrentSense, now);
         break;
       }
-      report_.onUsb = in.onUsb;
-      startMv_ = meanMv(in);
+      if (!setSupply(in, now)) return;
       enter(Phase::Forward, now);
       pulse(in, target_, 0);
       break;
@@ -253,7 +291,7 @@ void Actuator::tick(const ActuatorInput &in) {
       ran_ += held_;   // ce n'était pas l'arrivée : la table avançait encore pendant l'attente
       held_ = 0;
       enter(Phase::Running, now);
-      drive(target_, Drive::RAMP_START);
+      drive(target_, duty_ < Drive::RAMP_START ? duty_ : Drive::RAMP_START);
       break;
 
     case Phase::Gap:

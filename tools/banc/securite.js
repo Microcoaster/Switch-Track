@@ -417,7 +417,7 @@ async function principaux() {
     verifie('rien n\'est parti', await rien(avant));
     verifie('sim_pass vers un ESP32 nu : 200', (await ordre(M, { cmd: 'sim_pass', sensor: 2 })).statut === 200);
     verifie('sim_pass, detecteur 3 : 400', (await ordre(M, { cmd: 'sim_pass', sensor: 3 })).statut === 400);
-    const carte = await module_('MC-ST-0000D4', { hw: 'v1.0' });
+    const carte = await module_('MC-ST-0000D4', { hw: 'v1.0r2' });
     verifie('sim_pass vers un vrai module : 403', (await ordre('MC-ST-0000D4', { cmd: 'sim_pass', sensor: 1 })).statut === 403);
     carte.end(true);
     for (const [methode, chemin, permis] of [['GET', '/ordre', 'POST'], ['POST', '/flux', 'GET'], ['PUT', '/infos', 'GET'], ['DELETE', '/pupitre/index.html', 'GET']]) {
@@ -461,16 +461,21 @@ async function principaux() {
     verifie('... et cette adresse donne bien le programme', telecharge.octets?.equals(octetsBinaire));
 
     // Chaque carte recoit son programme, et jamais celui d'une autre.
-    const v1 = await module_('MC-ST-0000A7', { hw: 'v1.0' }), autre = await module_('MC-ST-0000A8', { hw: 'v9.9' });
+    const v1 = await module_('MC-ST-0000A7', { hw: 'v1.0r2' }), autre = await module_('MC-ST-0000A8', { hw: 'v9.9' });
+    const ancienne = await module_('MC-ST-0000A9', { hw: 'v1.0' });
     const uv1 = await poste('/maj', { id: 'MC-ST-0000A7' });
     await jusqua(() => v1.recus.length === 1);
     const ov1 = v1.ordres()[0];
-    verifie('carte v1.0 : son propre programme', uv1.statut === 200 && ov1?.url === `http://127.0.0.1:${PROGRAMME}/firmware-v1.0.bin` && ov1.size === octetsV1.length && ov1.sha256 === crypto.createHash('sha256').update(octetsV1).digest('hex'), ov1);
-    verifie('... et cette adresse le donne', (await requete({ port: PROGRAMME, chemin: '/firmware-v1.0.bin' })).octets?.equals(octetsV1));
+    verifie('carte v1.0 : son propre programme', uv1.statut === 200 && ov1?.url === `http://127.0.0.1:${PROGRAMME}/firmware-v1.0r2.bin` && ov1.size === octetsV1.length && ov1.sha256 === crypto.createHash('sha256').update(octetsV1).digest('hex'), ov1);
+    verifie('... et cette adresse le donne', (await requete({ port: PROGRAMME, chemin: '/firmware-v1.0r2.bin' })).octets?.equals(octetsV1));
     const ua = await poste('/maj', { id: 'MC-ST-0000A8' });
     await attend(150);
     verifie('carte inconnue : aucun programme propose', ua.statut === 404 && ua.json.erreur === 'programme' && autre.recus.length === 0, ua);
-    v1.end(true); autre.end(true);
+    const uo = await poste('/maj', { id: 'MC-ST-0000A9' });
+    await attend(150);
+    verifie('carte annoncee v1.0, ancien brochage : aucun programme propose', uo.statut === 404 && uo.json.erreur === 'programme' && ancienne.recus.length === 0, uo);
+    verifie('... et l\'ancienne adresse ne donne rien', (await requete({ port: PROGRAMME, chemin: '/firmware-v1.0.bin' })).statut === 404);
+    v1.end(true); autre.end(true); ancienne.end(true);
 
     await attend(2000);
     const x = await poste('/oublier', { id, code: CODE });

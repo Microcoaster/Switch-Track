@@ -23,7 +23,7 @@ Ces essais tournent aussi à chaque pull request.
 
 ## La carte v1.0 simulée
 
-`test/pc/` essaie le vérin, les accus, la charge et les garde-fous sur une carte **simulée** (`simulation.h`) : un vérin calculé d'après les fiches des vendeurs (`verin.h`), deux accus, un chargeur, l'USB qu'on branche et débranche. C'est le même code que sur la carte ; seules les broches sont remplacées. À chaque pas, la simulation vérifie aussi ce qui ne doit jamais arriver, par exemple le pont et la charge actifs ensemble. Une règle violée fait échouer l'essai en cours, même s'il porte sur autre chose.
+`test/pc/` essaie le vérin, les accus, la charge et les garde-fous sur une carte **simulée** (`simulation.h`) : un vérin calculé d'après les fiches des vendeurs (`verin.h`), deux accus, un chargeur, une prise USB de 0,5, 1,5 ou 3 A qu'on branche et débranche. C'est le même code que sur la carte ; seules les broches sont remplacées. À chaque pas, la simulation vérifie aussi ce qui ne doit jamais arriver, par exemple le pont et la charge actifs ensemble. Une règle violée fait échouer l'essai en cours, même s'il porte sur autre chose.
 
 ```
 python -m platformio test -e native
@@ -34,8 +34,9 @@ python -m platformio test -e native
 | `test_circuit` | La logique de circuit, la même que ci-dessus |
 | `test_aiguillage` | Ordres, position retenue, arrêt d'urgence, séquence |
 | `test_verin` | Un vérin moyen et tous ses défauts |
-| `test_tolerances` | Le même code contre 250 vérins différents, à froid, à chaud, de 4,55 V à 8,4 V |
+| `test_tolerances` | Le même code contre 250 vérins différents, à froid, à chaud, sur accus et sur USB |
 | `test_reglage` | L'auto-réglage, puis les seuils obtenus dans d'autres conditions |
+| `test_source` | Ce que chaque source permet au vérin, les refus, une prise USB trop faible |
 | `test_accus`, `test_charge` | Mesure des accus, charge, blocages |
 | `test_puissance` | Des centaines de scénarios au hasard |
 | `test_securites` | Broches, boutons, LED, programme d'une autre carte |

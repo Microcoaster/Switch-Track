@@ -20,11 +20,25 @@ ESSAI("et de droite a gauche") {
   CHECK(b.carte.verin.position < 0.01);
   CHECK(b.carte.sain());
 }
-ESSAI("sur USB aussi, malgre une tension plus basse") {
+ESSAI("USB branche avec des accus : 6 V aussi, quelle que soit la prise") {
+  for (UsbPort p : {UsbPort::Weak, UsbPort::Medium, UsbPort::Strong}) {
+    Banc b(true);
+    b.carte.port = p;
+    CHECK_TEXTE(b.move(Side::Right, true), "ok");
+    CHECK(b.carte.verin.position > 0.99);
+    CHECK(b.power.report().onUsb && b.power.report().port == p);
+    CHECK(b.power.report().limitMv == 6000);
+    CHECK(b.carte.maxMeanVolts > 5.7 && b.carte.maxMeanVolts < 6.2);
+    CHECK(b.carte.sain());
+  }
+}
+ESSAI("sur une prise de 3 A sans accus : 5 V, la table arrive") {
   Banc b(true);
+  b.carte.packPresent = false;
   CHECK_TEXTE(b.move(Side::Right, true), "ok");
   CHECK(b.carte.verin.position > 0.99);
-  CHECK(b.power.report().onUsb);
+  CHECK(b.power.report().limitMv == 5000);
+  CHECK(b.carte.maxMeanVolts < 5.15);
   CHECK(b.carte.sain());
 }
 ESSAI("cent allers-retours de suite") {
@@ -44,13 +58,16 @@ ESSAI("le verin ne recoit jamais plus de 6 V en moyenne, meme accus pleins") {
     CHECK(b.carte.sain());
   }
 }
-ESSAI("plafond : 100 % sur USB, 71 % sur accus pleins, prudent si la mesure est folle") {
-  CHECK(dutyLimit(true, 8400) == 1000);
-  CHECK(dutyLimit(false, 8400) == 714);
-  CHECK(dutyLimit(false, 7200) == 833);
-  CHECK(dutyLimit(false, 5800) == 1000);
-  CHECK(dutyLimit(false, 0) == 714);
-  CHECK(dutyLimit(false, 20000) == 714);
+ESSAI("part du temps : tension visee sur BUS mesure, prudente si la mesure est folle") {
+  CHECK(dutyLimit(8400, 6000) == 714);
+  CHECK(dutyLimit(6400, 6000) == 937);
+  CHECK(dutyLimit(6400, 5000) == 781);
+  CHECK(dutyLimit(6400, 4000) == 625);
+  CHECK(dutyLimit(5800, 6000) == 1000);      // un BUS sous 6 V : rien a reduire
+  CHECK(dutyLimit(0, 6000) == 705);          // mesure impossible : 8,5 V supposes
+  CHECK(dutyLimit(20000, 6000) == 705);
+  // Jamais 100 % au-dessus de 6 V, quelle que soit la source.
+  for (uint16_t bus = 6010; bus <= 8800; bus += 10) for (uint16_t v : {4000, 5000, 6000}) CHECK(dutyLimit(bus, v) < 1000 && (uint32_t)dutyLimit(bus, v) * bus / 1000 <= v);
 }
 ESSAI("pendant les temps morts le verin est freine, dans les deux sens") {
   BridgeCommand l = bridgeDrive(true, 700), r = bridgeDrive(false, 700);
@@ -168,9 +185,9 @@ ESSAI("une seule lecture de defaut est ignoree") {
   b.run(1500);
   b.power.startMove(Side::Right, true, b.carte.now);
   b.run(500);
-  b.carte.driverFault = b.carte.efuseFault = true;
+  b.carte.driverFault = true;
   b.run(1);
-  b.carte.driverFault = b.carte.efuseFault = false;
+  b.carte.driverFault = false;
   CHECK_TEXTE(b.finish(), "ok");
 }
 ESSAI("pont en defaut des le reveil : aucune alimentation du verin") {
@@ -179,30 +196,24 @@ ESSAI("pont en defaut des le reveil : aucune alimentation du verin") {
   CHECK_TEXTE(b.move(Side::Right, true), "driver");
   CHECK(b.carte.verin.position == 0);
 }
-ESSAI("fusible electronique : arret pendant le mouvement") {
-  Banc b;
-  b.run(1500);
-  b.power.startMove(Side::Right, true, b.carte.now);
-  b.run(500);
-  b.carte.efuseFault = true;
-  CHECK_TEXTE(b.finish(), "efuse");
-  CHECK(b.atRest());
-}
-ESSAI("USB trop faible : la chute du BUS est vue par le defaut du pont") {
-  Banc b(true);
-  b.run(1500);
-  b.power.startMove(Side::Right, true, b.carte.now);
-  b.run(500);
-  b.carte.usbVolts = 4.1;
-  CHECK_TEXTE(b.finish(), "driver");
-}
-ESSAI("accus qui s'effondrent sous l'effort : arret") {
+ESSAI("accus qui s'effondrent sous l'effort : arret, USB branche ou non") {
   Banc b;
   b.carte.cells(3.9, 3.9);
-  b.carte.cellR = 2.0;   // accus uses
+  b.carte.cellR = 2.0;   // accus uses : le BUS passe sous 6,0 V d'un coup
   b.carte.verin.load = 15;
-  CHECK_TEXTE(b.move(Side::Right, true), "low_supply");
+  CHECK_TEXTE(b.move(Side::Right, true), "supply_low");
   CHECK(b.atRest());
+  // Accus entre 6,0 et 6,2 V, pendant 30 ms.
+  for (bool usb : {false, true}) {
+    Banc c(usb);
+    c.carte.port = UsbPort::Weak;
+    c.run(1500);
+    c.power.startMove(Side::Right, true, c.carte.now);
+    c.run(300);
+    c.carte.cells(3.07, 3.07);
+    CHECK_TEXTE(c.finish(), "low_supply");
+    CHECK(c.atRest());
+  }
 }
 ESSAI("mesure de courant en panne : le verin n'est pas alimente") {
   Banc b;
@@ -210,16 +221,32 @@ ESSAI("mesure de courant en panne : le verin n'est pas alimente") {
   CHECK_TEXTE(b.move(Side::Right, true), "current_sense");
   CHECK(b.carte.verin.position == 0);
 }
-ESSAI("USB debranche en plein mouvement : le decoupage s'adapte, l'arrivee aussi") {
-  Banc b(true);
-  b.carte.cells(4.18, 4.18);
+ESSAI("USB debranche en plein mouvement : les accus prennent le relais, le decoupage ne remonte pas") {
+  for (double v : {3.6, 4.18}) {
+    Banc b(true);
+    b.carte.cells(v, v);
+    b.run(1500);
+    b.power.startMove(Side::Right, true, b.carte.now);
+    b.run(500);
+    int before = b.carte.cmd.in2 - b.carte.cmd.in1;
+    b.carte.usb = false;
+    b.run(3);
+    CHECK(b.carte.cmd.in2 - b.carte.cmd.in1 == before);
+    CHECK_TEXTE(b.finish(), "ok");
+    CHECK(b.power.report().sourceChanged);
+    CHECK(b.carte.sain());
+  }
+}
+ESSAI("USB branche en plein mouvement : jamais plus de 6 V") {
+  Banc b;
+  b.carte.cells(3.56, 3.56);
   b.run(1500);
   b.power.startMove(Side::Right, true, b.carte.now);
   b.run(500);
-  b.carte.usb = false;
-  b.run(3);
-  CHECK(b.carte.cmd.in2 - b.carte.cmd.in1 < 760);
+  b.carte.usb = true;
   CHECK_TEXTE(b.finish(), "ok");
+  CHECK(b.power.report().sourceChanged);
+  CHECK(b.carte.maxMeanVolts < 6.2);
   CHECK(b.carte.sain());
 }
 ESSAI("arret d'urgence : pont au repos avant meme le tour suivant") {
@@ -292,7 +319,9 @@ ESSAI("programme ralenti a 10 ms par tour : l'arrivee est encore reconnue") {
     ActuatorInput in;
     in.now = c.now;
     in.currentMa = r.currentMv * 10 / 22;
-    in.packMv = 7600;
+    in.battery = true;
+    in.limitMv = 6000;
+    in.busMv = in.packMv = 7600;
     a.tick(in);
     c.bridge(a.command());
     done = a.takeFinished(ok);
@@ -312,7 +341,9 @@ ESSAI("le compteur de temps repasse par zero pendant un mouvement") {
     ActuatorInput in;
     in.now = c.now;
     in.currentMa = r.currentMv * 10 / 22;
-    in.packMv = 7600;
+    in.battery = true;
+    in.limitMv = 6000;
+    in.busMv = in.packMv = 7600;
     a.tick(in);
     c.bridge(a.command());
     done = a.takeFinished(ok);

@@ -21,7 +21,7 @@ ESSAI("deux cents scenarios au hasard : jamais pont et charge ensemble, jamais p
         case 1: b.carte.verin.connected = !b.carte.verin.connected; break;
         case 2: b.carte.verin.stuckAt = hasard(2) ? 0.5 : -1; break;
         case 3: b.carte.driverFault = hasard(4) == 0; break;
-        case 4: b.carte.efuseFault = hasard(4) == 0; break;
+        case 4: b.carte.port = (UsbPort)(1 + hasard(3)); break;
         case 5: b.power.setStopped(hasard(3) == 0, b.carte.now); break;
         case 6: b.carte.hot = hasard(3) == 0; break;
         case 7: b.power.setUpdating(hasard(5) == 0); break;
@@ -54,16 +54,6 @@ ESSAI("tout couper ecrit les broches meme si la logique les croit deja au repos"
   b.power.allOff(ActuatorFault::Watchdog, b.carte.now);
   CHECK(!b.carte.en1 && !b.carte.en2);
   CHECK(b.atRest());
-}
-ESSAI("defaut du fusible : signale dans l'etat, efface quand il disparait") {
-  Banc b;
-  b.run(1500);
-  b.carte.efuseFault = true;
-  b.run(100);
-  CHECK(b.power.status().efuseFault);
-  b.carte.efuseFault = false;
-  b.run(100);
-  CHECK(!b.power.status().efuseFault);
 }
 ESSAI("la carte vit sur ses accus mais n'en voit pas : mesure en panne, pas de mouvement") {
   Banc b;

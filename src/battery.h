@@ -16,7 +16,7 @@ enum class CellHealth : uint8_t {
   Bad,      // valeur impossible ou dangereuse
   Ok,
 };
-// Ce que les accus permettent quand la carte vit sur eux.
+// Ce que les accus permettent, USB branché ou non.
 enum class BatteryLevel : uint8_t { Unknown, Normal, Low, TooLow, Critical };
 const char *batteryLevelName(BatteryLevel l);
 
@@ -34,7 +34,7 @@ const uint16_t REST_MS = 1200;         // repos avant de croire une mesure (règ
 const uint16_t ABSENT_MV = 1000;
 const uint16_t MIN_MV = 2500;          // en dessous : accu abîmé
 const uint16_t MAX_MV = 4350;          // au-dessus : la protection coupe déjà à 4,28 V
-// Seuils bas, sur accus. 7,0 V vient du rapport de conception.
+// Seuils bas. 7,0 V vient du rapport de conception.
 const uint16_t WARN_PACK_MV = 7200, WARN_CELL_MV = 3550;
 const uint16_t MOVE_PACK_MV = 7000, MOVE_CELL_MV = 3400;   // plus de mouvement
 const uint16_t SLEEP_PACK_MV = 6600, SLEEP_CELL_MV = 3150; // mise en veille, avant la coupure à 2,9 V
@@ -71,6 +71,9 @@ class Battery {
 
   CellHealth health() const { return health_; }
   BatteryLevel level() const { return level_; }
+  // Assez bons pour aider le vérin. Sinon la carte fait comme s'il n'y en avait pas.
+  // L'accu du bas est relu en direct : des accus retirés comptent tout de suite.
+  bool usable() const { return health_ == CellHealth::Ok && liveLower_ >= Cells::ABSENT_MV && level_ != BatteryLevel::Unknown && level_ < BatteryLevel::TooLow; }
   // 0 à 100, d'après l'accu le plus faible. -1 : inconnu.
   int percent() const;
   // Accus trop bas depuis assez longtemps : il faut se mettre en veille.

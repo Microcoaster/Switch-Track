@@ -2,7 +2,7 @@
 
 <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/francais-actif-dark.svg"><img src="../docs/img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="en/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/english-dark.svg"><img src="../docs/img/boutons/english.svg" alt="English" height="40"></picture></a>
 
-Tout ce qu'il faut pour comprendre, faire fabriquer, vérifier ou modifier la carte de commande d'aiguillage : 100 × 60 mm, 4 couches, 189 composants.
+Tout ce qu'il faut pour comprendre, faire fabriquer, vérifier ou modifier la carte de commande d'aiguillage : 100 × 60 mm, 4 couches, 232 composants.
 
 > [!IMPORTANT]
 > **Cette carte n'a jamais été fabriquée.** Son schéma et son tracé sont contrôlés par logiciel et relus, pas essayés. Toutes les valeurs de ce dossier sont des valeurs de conception.
@@ -13,7 +13,7 @@ Tout ce qu'il faut pour comprendre, faire fabriquer, vérifier ou modifier la ca
 
 <a href="manuel/Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/manuel-dark.svg"><img src="../docs/img/boutons/manuel.svg" alt="Manuel (PDF)" height="40"></picture></a>
 
-**Comprendre.** Le schéma complété tient sur 9 feuilles A3 : schéma, énergie, brochage, prises, charge, points de test, composants. Le rapport de conception donne chaque choix, chaque défaut trouvé et sa correction. La carte en 3D se télécharge et s'ouvre dans un navigateur.
+**Comprendre.** Le schéma complété tient sur 10 feuilles A3 : schéma, énergie, brochage, prises, charge, points de test, composants. Le rapport de conception donne chaque choix, chaque défaut trouvé et sa correction. La carte en 3D se télécharge et s'ouvre dans un navigateur.
 
 <a href="schema/Schema_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/schema-dark.svg"><img src="../docs/img/boutons/schema.svg" alt="Schéma électrique (PDF)" height="40"></picture></a>&nbsp; <a href="RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/rapport-dark.svg"><img src="../docs/img/boutons/rapport.svg" alt="Rapport de conception" height="40"></picture></a>&nbsp; <a href="vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/vue3d-dark.svg"><img src="../docs/img/boutons/vue3d.svg" alt="Carte en 3D, à télécharger" height="40"></picture></a>
 
@@ -36,7 +36,7 @@ Les fichiers sont prêts pour JLCPCB.
 | Fichier de `fabrication/` | Ce qu'il contient |
 |---|---|
 | `Gerber_SwitchTrack_v1.0.zip` | Le circuit imprimé : couches et perçages. |
-| `BOM_SwitchTrack_v1.0.csv` | La liste des 189 composants, 87 références, avec leurs numéros LCSC. |
+| `BOM_SwitchTrack_v1.0.csv` | La liste des 232 composants, 86 références, avec leurs numéros LCSC. |
 | `CPL_SwitchTrack_v1.0.csv` | La position et le sens de chaque composant. |
 | `PCB_SwitchTrack_v1.0.pdf` | Les plans de placement et de perçage, et la nomenclature. Ni broche 1, ni polarités. |
 | `Netlist_SwitchTrack_v1.0.net` | La liste des liaisons, pour contrôle. |
@@ -60,13 +60,15 @@ La bande de vernis la plus fine de la carte fait 0,149 mm. JLCPCB en demande au 
 
 Autre chemin, plus court : ouvrir le projet dans EasyEDA Pro et choisir « Commander PCB/SMT chez JLCPCB ». L'éditeur envoie lui-même ces trois fichiers.
 
-Devis relevé le 27 décembre 2026 pour 5 circuits verts, dont 2 assemblés : 283,02 € hors port. Les prix et le stock changent.
+Un seul devis a été relevé, le 27 décembre 2026, avant que l'alimentation de la carte soit refaite : 283,02 € hors port pour 5 circuits verts, dont 2 assemblés. La carte a depuis 43 pièces de plus : le devis est à refaire.
 
 Prévoir deux accus 18650 du même modèle, **sans protection intégrée**.
 
 ## À savoir avant de s'en servir
 
-- **Suivre la fiche de tests à la première mise sous tension.** Elle commence sans accus et sans vérin. Ne jamais relier entre eux les points `B+`, `MID` et `B-` : ils sont branchés aux accus sans fusible.
+- **Suivre la fiche de tests à la première mise sous tension.** Elle commence sans accus et sans vérin. Les pattes des supports d'accus n'ont aucun fusible : mesurer seulement sur les points `B+`, `MID` et `B-`, protégés par 1 kΩ chacun.
+- **Sans accus, il faut un adaptateur USB-C de 3 A.** Sur une prise de 0,5 A, la carte marche mais refuse de bouger. Avec des accus chargés, toute prise convient.
+- **`JP1` reste ouvert** : ce sont deux pastilles nues, un secours de mise au point. Les relier sans retirer `R191` et `R192` chargerait les accus sans contrôle.
 - **La charge est bloquée par défaut.** La carte ne charge ses accus que si un programme l'autorise par deux commandes à la fois, IO17 et IO2.
 - **Deux programmes sont faits pour cette carte, l'un après l'autre.**
   1. Le programme de test, pour la première mise sous tension. Il vérifie la carte partie par partie, ne fait rien tout seul, et ne surveille pas la charge dans la durée.

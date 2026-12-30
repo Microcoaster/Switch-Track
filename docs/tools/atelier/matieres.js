@@ -35,13 +35,13 @@ const MARQUES = [
   ['mtl7', null, 29.7, 33, 58.9, 60, 3.2, 3.26], ['mtl27', 'mtl45', 66.7, 71.9, 7.48, 7.52, .5, 3.14],
   ['mtl18', 'mtl5', 34.2, 34.35, 30.3, 32.7, 1.2, 2], ['mtl4', 'mtl15', 77.24, 77.31, 54.2, 55, .6, .85],
   ['mtl7', 'mtl41', 60, 62.4, 23.58, 23.62, .16, .73], ['mtl7', 'mtl41', 67.5, 69.9, 23.58, 23.62, .16, .73],
-  ...[[28.6, 23], [41.4, 17.2], [44.2, 33.6], [45.2, 17.6], [82.3, 15.4], [82.3, 25.6], [90.3, 15.4], [90.3, 25.6]].map(([x, y]) => ['mtl16', 'mtl15', x, x + .75, y - .01, y + .05, .75, .99]),
+  ...[[28.6, 23], [41.4, 17.2], [44.2, 33.6], [45.2, 17.6], [82.3, 15.4], [82.3, 25.6], [90.3, 15.4], [90.3, 25.6], [49.68, 34.175], [53.7, 36.71]].map(([x, y]) => ['mtl16', 'mtl15', x, x + .75, y - .01, y + .05, .75, .99]),
 ];
 // La même marque sur le flanc de chaque résistance et de chaque gros condensateur : de petits triangles
 // noirs, plats, à la même hauteur partout. [matière voisine, z, Z]
 const FLANCS = [['mtl37', .235, .395], ['mtl14', .155, .505], ['mtl37', -2.27, -2.09]];
 // Ce que MAT ne règle pas : le corps des petits condensateurs, les embouts du fusible, les bords dorés de l'ESP32.
-const TEINTES = { mtl1: [0, .55, '#94724a'], mtl8: [.7, .4, '#cfa858'], mtl14: [0, .55, '#a5794a'], mtl21: [.75, .38, '#cfa552'], mtl48: [.8, .4, '#cfa552'] };
+const TEINTES = { mtl1: [0, .55, '#94724a'], mtl14: [0, .55, '#a5794a'], mtl21: [.75, .38, '#cfa552'], mtl48: [.8, .4, '#cfa552'] };
 // Deux résistances 0402 sans modèle 3D, remplacées par EasyEDA par un damier : on y copie leur voisine
 // de même boîtier et de même sens. [référence, x, y, voisine, x, y]
 const DAMIERS = [['R73', 79.2, 46.1, 'R83', 79.2, 42.9], ['R84', 43.6, 8, 'R67', 47.8, 8]];

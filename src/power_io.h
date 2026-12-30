@@ -11,8 +11,9 @@ struct PowerReadings {
   uint16_t currentMv = 0;     // IO36, moyenne de plusieurs mesures
   uint16_t vbatMv = 0;        // IO39
   uint16_t cellMv = 0;        // IO32
-  bool driverFault = false;   // IO34 à 0
-  bool efuseFault = false;    // IO16 à 0
+  uint16_t busMv = 0;         // IO34
+  uint16_t ccMv = 0;          // IO33
+  bool driverFault = false;   // IO16 à 0
   bool onUsb = false;         // IO35 à 1
   bool charging = false;      // IO21 à 0
 };

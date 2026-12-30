@@ -34,7 +34,7 @@ export function creeDemo(cas) {
     const calme = cas === 'calme' || cas === 'arret', depuis = Object.fromEntries(Object.entries(calme ? {} : d.il_y_a || {}).map(([k, s]) => [k, T0 - s * 1000]));
     const depart = d.config ? (['left', 'any'].includes(d.config.entry) ? 'left' : 'right') : d.state.position === 'right' ? 'right' : 'left';   // chacun à sa place : tout est calme
     const m = { id, nom: d.nom, d, minuteurs: new Set(), mouvement: null, numeroMouvement: null, attente: !calme && !!d.attente, muet: cas === 'muet' && d.nom === 'Switch 1',
-      status: d.horsLigne && !calme ? { online: false } : { online: true, type: 'switch-track', name: 'Switch Track', fw: 'demo-1', hw: d.hw || 'v1.0' },
+      status: d.horsLigne && !calme ? { online: false } : { online: true, type: 'switch-track', name: 'Switch Track', fw: 'demo-1', hw: d.hw || 'v1.0r2' },
       config: { ...REGLAGES, ...d.config }, seq: null,
       state: { position: 'left', moving: false, train: false, trainCount: 4, stopped: false, ...(calme ? { position: depart } : d.state) },
       suivi: { liaison: T0 - (d.horsLigne && !calme ? d.horsLigne : 1800) * 1000, voie: T0 - 900000, ...depuis } };

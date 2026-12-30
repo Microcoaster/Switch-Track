@@ -102,8 +102,8 @@ A single board does everything: it powers the actuator, charges and protects the
 |---|---|
 | **Size** | 100 × 60 mm, 1.6 mm thick, about 32 mm high with the cells |
 | **Mounting** | 4 holes of 3.2 mm, 92 × 53 mm between centres |
-| **Circuit** | 4 copper layers, 653 vias, 113 nets |
-| **Parts** | 189: 185 on top and 4 underneath (the two cell holders, the temperature probe and one capacitor) |
+| **Circuit** | 4 copper layers, 726 vias, 130 nets |
+| **Parts** | 232: 205 on top and 27 underneath (the two cell holders, the temperature probe and 24 small parts) |
 | **Microcontroller** | ESP32-WROOM-32E, 8 MB of memory, Wi-Fi and Bluetooth |
 | **Power supply** | 5 V USB-C, or two 18650 cells in series, 6.0 to 8.4 V |
 | **Actuator** | 6 V, current limited to 1.1 A |
@@ -128,11 +128,12 @@ Each function has its own area, framed and named on the circuit. On a phone, tap
 |---|---|---|
 | `U1` | ESP32-WROOM-32E | Runs the program. |
 | `U10` | DRV8876 | H-bridge: powers the actuator both ways and measures its current. |
-| `U101` | BQ25886 | Charges the two cells from USB. |
-| `U3` | TPS2121 | Chooses between USB and the cells. |
+| `U101` | BQ25886 | Charges the two cells from USB, and powers the whole board. |
 | `U4` | TPS62130 | Makes the 3.3 V. |
-| `U7` | TPS259571 | Electronic fuse, 2 A, on the cell side. |
+| `U7` | TPS259571 | Electronic fuse, 2 A, for the whole board. |
 | `U20` | HY2120 | Cuts the cells off on overcharge, deep discharge or short circuit. |
+| `U21` | HY2120 | Second supervisor: stops the charge if a cell climbs too high, without the ESP32. |
+| `U22` | LM393 | Reads what the USB port can give, and sets the charger to it. |
 | `U102`, `U103` | HY2213 | Balance the two cells. |
 | `U9` | CP2102N | Connects the USB port to the ESP32. |
 
@@ -161,7 +162,7 @@ To design an enclosure, allow 32 mm in height and leave the antenna clear: it o
 
 ### The four layers
 
-The copper is spread over four sheets. Power tracks are 1 mm wide almost everywhere; the finest ones are 0.15 mm.
+The copper is spread over four sheets. Power tracks are 1.2 mm wide almost everywhere; the finest ones are 0.15 mm.
 
 | Layer | What it carries |
 |---|---|
@@ -175,13 +176,13 @@ The copper is spread over four sheets. Power tracks are 1 mm wide almost everyw
 
 <p align="center"><a href="docs/en/img/schemas/couches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/couches-image-dark.svg"><img src="docs/en/img/boutons/couches-image.svg" alt="Exploded view, still" height="40"></picture></a>&nbsp; <a href="docs/en/anim/couches-4k.mp4?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/couches-video-dark.svg"><img src="docs/en/img/boutons/couches-video.svg" alt="4K video, to download" height="40"></picture></a></p>
 
-The board was reviewed several times, then its files were checked: 0 errors in the electrical check of the schematic, 0 errors in the check of the layout, and 113 nets out of 113 found again in the copper of the Gerber files. Every choice and every correction is in the design report (in French). The board can also be viewed in 3D in a browser, once the file is downloaded: rotate it, zoom in and read the part names.
+The board was reviewed several times, then its files were checked: 0 errors in the electrical check of the schematic, 0 errors in the check of the layout, and 130 nets out of 130 found again in the copper of the Gerber files. Every choice and every correction is in the design report (in French). The board can also be viewed in 3D in a browser, once the file is downloaded: rotate it, zoom in and read the part names.
 
 <a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-dark.svg"><img src="docs/en/img/boutons/rapport.svg" alt="Design report" height="40"></picture></a>&nbsp; <a href="hardware/vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/vue3d-dark.svg"><img src="docs/en/img/boutons/vue3d.svg" alt="Board in 3D, to download" height="40"></picture></a>
 
 ## Power
 
-The board has two sources, USB-C and the cells. A selector goes from one to the other by itself: if the cable is unplugged, the board carries on with its cells.
+The board has two sources, USB-C and the cells, joined by the charger. It powers everything else through a single line, the `BUS`. If the cable is unplugged, the board carries on with its cells, without a break.
 
 <a href="docs/en/img/schemas/energie.svg?raw=true">
 <picture>
@@ -189,15 +190,28 @@ The board has two sources, USB-C and the cells. A selector goes from one to the 
   <img src="docs/en/img/schemas/energie.svg" alt="Diagram of the power path, from USB and the cells to the actuator, the sensors and the ESP32" width="100%">
 </picture>
 </a>
-<p align="center"><em>Figure 16. The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, <code>IO17</code> and <code>IO2</code> (dashed). Six of the seven LEDs run on the 3.3 V; <code>CHARGE</code> is powered by the charger. Current limits are calculated values.</em></p>
+<p align="center"><em>Figure 16. The power path. USB feeds the charger; the cells fill up there, or take over. Dashed green, the two charging permissions given by the ESP32, <code>IO17</code> and <code>IO2</code>. Six of the seven LEDs run on the 3.3 V; <code>CHARGE</code> is powered by the charger. Voltages and currents are calculated values.</em></p>
 
-Five protections surround the cells. None depends on the firmware:
+The actuator is a 6 V model, and the `BUS` always sits above that. The program therefore pulses this voltage to give it **6 V on average**, on USB as well as on cells. Without cells, the USB port sets the limit: the actuator gets less, or the move is refused.
+
+<a href="docs/en/img/schemas/sources-energie.svg?raw=true">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/sources-energie-dark.svg">
+  <img src="docs/en/img/schemas/sources-energie.svg" alt="Bar table: for each USB port, the current drawn and the average voltage of the actuator, with and without cells" width="100%">
+</picture>
+</a>
+<p align="center"><em>Figure 17. What each source allows. An empty outline shows what the port announces, or the 6 V of the actuator; the filled part, what the board draws or gives. "With cells": at least 7.0 V together and 3.4 V each. Typical calculated values.</em></p>
+
+The board reads by itself what the USB-C port announces, and never asks for more. A charger with a USB-A socket counts as 0.5 A, whatever its power. To run **without cells**, use a 3 A USB-C adapter.
+
+Six protections surround the cells. None depends on the firmware:
 
 - **Overcharge, deep discharge, short circuit**: the HY2120 cuts the negative wire of the cells.
+- **Second supervisor**: another circuit, `U21`, stops the charge if a cell reaches about 4.25 V.
 - **Balancing**: one HY2213 per cell diverts the current above 4.20 V.
 - **Reversed cell**: charging only opens if each cell is the right way round.
-- **Temperature**: a probe between the two cells reduces the charge, then suspends it.
-- **Overcurrent**: a 5 A fuse, a resettable fuse, then a 2 A electronic fuse.
+- **Temperature**: a probe on the board, between the two holders, reduces the charge, then suspends it. Charging is allowed from 2 to 45 °C.
+- **Overcurrent**: a 5 A fuse, a resettable fuse, then the 2 A electronic fuse.
 
 ## Charging
 
@@ -209,9 +223,11 @@ Charging two lithium cells in series without watching each of them is dangerous.
   <img src="docs/en/img/schemas/charge.svg" alt="How a charge runs over time: voltage of a cell, USB and the two permissions, with two close-ups of the reading at rest" width="100%">
 </picture>
 </a>
-<p align="center"><em>Figure 17. How a charge runs, cell by cell. Each time USB is plugged in, the program tries each permission alone, then charges if each cell is at 3.00 V or more. While charging, <code>IO2</code> drops for 1.2 s at each reading at rest. Charging stops at 4.20 V and resumes below 4.15 V. A dot marks a reading that decides. Calculated sequence; in the upper part, the time axis is not to scale and the number of readings is symbolic.</em></p>
+<p align="center"><em>Figure 18. How a charge runs, cell by cell. Each time USB is plugged in, the program tries each permission alone, then charges if each cell is at 3.00 V or more. While charging, <code>IO2</code> drops for 1.2 s at each reading at rest. Charging stops at 4.20 V and resumes below 4.15 V. A dot marks a reading that decides. Calculated sequence; in the upper part, the time axis is not to scale and the number of readings is symbolic.</em></p>
 
 The board's own program, `carte-v1`, applies these rules. Before the first charge, it requires the cell reading to be calibrated with a multimeter. Each time USB is plugged in, it tries the two permissions one after the other: if a lock lets current through, it allows nothing. It cuts the charge during a move, an emergency stop or an update.
+
+A full charge takes 5 to 6 hours, by calculation. It stops in any case after 12 hours, or 24 on a 0.5 A port. Above about 33 °C, it ends at 8.0 V instead of 8.4 V: this is intended, a warm cell wears less that way.
 
 When the cells run low, the module gives a warning below 7.2 V, refuses to move below 7.0 V, then goes to sleep near 6.6 V. Only USB wakes it.
 
@@ -225,7 +241,7 @@ When the cells run low, the module gives a warning below 7.2 V, refuses to move
 The connector edge, seen from the front as when plugging in a cable: the order is reversed compared with the top view.
 
 <p align="center"><img src="docs/img/3d/carte-prises.jpg" alt="The edge of the board that carries the five connectors" width="100%"></p>
-<p align="center"><em>Figure 18. The connector edge, from left to right: <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> and USB-C.</em></p>
+<p align="center"><em>Figure 19. The connector edge, from left to right: <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> and USB-C.</em></p>
 
 <a href="docs/en/img/schemas/ports.svg?raw=true">
 <picture>
@@ -233,11 +249,11 @@ The connector edge, seen from the front as when plugging in a cable: the order i
   <img src="docs/en/img/schemas/ports.svg" alt="The five connectors of the board and the role of each of their pins" width="100%">
 </picture>
 </a>
-<p align="center"><em>Figure 19. The five connectors, pin by pin, in the order of the top view. <code>BUTTONS</code> is a JST XH connector with a 2.5 mm pitch; both <code>SENSOR</code> connectors are 3.5 mm screw terminals, <code>ACTUATOR</code> a 5 mm one. A sensor pulls <code>S</code> to 0 V when a train passes. Voltages and currents are calculated; <code>OUT1</code> and <code>OUT2</code> are not printed on the circuit. The <code>BUTTONS</code> wires are grey because their colour is up to you.</em></p>
+<p align="center"><em>Figure 20. The five connectors, pin by pin, in the order of the top view. <code>BUTTONS</code> is a JST XH connector with a 2.5 mm pitch; both <code>SENSOR</code> connectors are 3.5 mm screw terminals, <code>ACTUATOR</code> a 5 mm one. A sensor pulls <code>S</code> to 0 V when a train passes. Voltages and currents are calculated; <code>OUT1</code> and <code>OUT2</code> are not printed on the circuit. The <code>BUTTONS</code> wires are grey because their colour is up to you.</em></p>
 
 | Connector | What to plug in |
 |---|---|
-| **USB-C** | A 5 V adapter, 2 A advised, or a computer. |
+| **USB-C** | A 3 A USB-C adapter, or a computer. |
 | **`BUTTONS`** | One button between `A` and `G`, another between `B` and `G`. |
 | **`SENSOR 1`** | The module's train detector. |
 | **`SENSOR 2`** | A second detector, optional, to know the direction or the exit of the train. |
@@ -273,7 +289,7 @@ A Hall sensor must accept 2.7 V and have an open-collector output. The common 5
 The opposite edge carries seven LEDs, the main switch and the `SWITCH` button:
 
 <p align="center"><img src="docs/img/3d/commandes.jpg" alt="Close-up of the LEDs, the switch and the buttons of the board" width="100%"></p>
-<p align="center"><em>Figure 20. The front edge of the board: seven LEDs, the <code>OFF</code> / <code>ON</code> switch and the <code>SWITCH</code> button; above, <code>BOOT</code> and <code>RESET</code>. The lit LEDs are an illustration.</em></p>
+<p align="center"><em>Figure 21. The front edge of the board: seven LEDs, the <code>OFF</code> / <code>ON</code> switch and the <code>SWITCH</code> button; above, <code>BOOT</code> and <code>RESET</code>. The lit LEDs are an illustration.</em></p>
 
 | LED | Colour | On | Blinking |
 |---|---|---|---|
@@ -304,7 +320,7 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
   <img src="docs/en/img/schemas/brochage.svg" alt="The ESP32 from above, each pin linked to the signal it drives or reads" width="100%">
 </picture>
 </a>
-<p align="center"><em>Figure 21. The 39 pads of the ESP32 on the v1.0 board, seen from above, antenna at the top. The arrow gives the signal direction; a diamond marks the pins read at start-up, a circle the input-only ones. <code>NC</code>: not connected. Pad 39, dotted, is under the module.</em></p>
+<p align="center"><em>Figure 22. The 39 pads of the ESP32 on the v1.0 board, seen from above, antenna at the top. The arrow gives the signal direction; a diamond marks the pins read at start-up, a circle the input-only ones. <code>NC</code>: not connected. Pad 39, dotted, is under the module.</em></p>
 
 <details>
 <summary><b>The pin table</b></summary>
@@ -316,12 +332,13 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
 | `IO25` | `IN1` | output | Actuator, one way | PWM |
 | `IO26` | `IN2` | output | Actuator, the other way | PWM |
 | `IO27` | `NSLEEP` | output | Wakes the H-bridge | 1 = awake. Held at 0 by a resistor. |
-| `IO34` | `N_FAULT` | input | H-bridge fault | 0 = fault |
+| `IO16` | `N_FAULT` | input | H-bridge fault | 0 = fault |
 | `IO36` | `I_SENSE` | analog | Actuator current | 2.2 V per ampere |
 | `IO39` | `VBAT_SENSE` | analog | Voltage of both cells | actual voltage ÷ 5.545 |
 | `IO32` | `CELL_SENSE` | analog | Voltage of the lower cell | actual voltage ÷ 2 |
-| `IO35` | `MUX_ST` | input | Power source | 1 = USB, 0 = cells |
-| `IO16` | `EFUSE_FLT` | input | Electronic fuse fault | 0 = fault |
+| `IO34` | `BUS_SENSE` | analog | `BUS` voltage, the actuator's | actual voltage ÷ 5.545 |
+| `IO35` | `USB_SENSE` | input | USB cable plugged in | 1 = plugged in |
+| `IO33` | `CC_SENSE` | analog | Current the USB port announces | average of the two `CC` pins |
 | `IO17` | `CHG_EN` | output | Charge, permission 1 | 1 = allowed. Held at 0 by a resistor. |
 | `IO2`&nbsp;◆ | `CHG_EN2` | output | Charge, permission 2 | 1 = allowed. Held at 0 by a resistor. |
 | `IO21` | `CHG_STAT` | input | Charge in progress | 0 = charging |
@@ -330,18 +347,16 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
 | `IO4` | `BTN_TOGGLE` | input | `SWITCH` button | 0 = pressed |
 | `IO18` | `BTN_A` | input | `BUTTONS` socket, terminal `A` | 0 = pressed |
 | `IO19` | `BTN_B` | input | `BUTTONS` socket, terminal `B` | 0 = pressed |
-| `IO22` | `LED_WIFI` | output | `WIFI` LED, green | 0 = on |
-| `IO23` | `LED_TRAIN` | output | `TRAIN` LED, white | 0 = on |
-| `IO15`&nbsp;◆ | `LED_ERR` | output | `ERR` LED, red | 0 = on |
-| `IO13` | `LED_LEFT` | output | `LEFT` LED, green | 0 = on. `LED_A` on the circuit schematic. |
-| `IO33` | `LED_RIGHT` | output | `RIGHT` LED, yellow | 0 = on. `LED_B` on the circuit schematic. |
+| `IO12`&nbsp;◆ | `LED_WIFI` | output | `WIFI` LED, green | 1 = on. Must stay at 0 during start-up. |
+| `IO13` | `LED_DIR` | output | `LEFT` LED, green, and `RIGHT` LED, yellow | 0 = `LEFT`, 1 = `RIGHT`, floating = both off |
+| `IO15`&nbsp;◆ | `LED_STAT` | output | `ERR` LED, red, and `TRAIN` LED, white | 0 = `ERR`, 1 = `TRAIN`, floating = both off |
 | `IO1` | `TXD` | output | Sends to the USB port | through the `CP2102N` converter |
 | `IO3` | `RXD` | input | Receives from the USB port | through the `CP2102N` converter |
 | `IO0`&nbsp;◆ | | input | `BOOT` button | 0 at start-up = programming |
 | `EN` | | input | `RESET` button | 0 = ESP32 halted |
-| `IO12`&nbsp;◆ | | | Left free on purpose | At 1 during start-up, it stops the ESP32 from starting. |
+| `IO22`, `IO23` | | | Free | Not connected. |
 
-◆ Pin the ESP32 reads at power-up. `IO34`, `IO35`, `IO36` and `IO39` are inputs only, with no internal resistor. `IO6` to `IO11` serve the module's own flash and are not brought out.
+◆ Pin the ESP32 reads at power-up. Two LEDs share each of `IO13` and `IO15`: to light both together, the program alternates very fast. `IO34`, `IO35`, `IO36` and `IO39` are inputs only, with no internal resistor. `IO6` to `IO11` serve the module's own flash and are not brought out.
 
 </details>
 
@@ -355,7 +370,9 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
 | Both cells | V(`IO39`) × 5.545 | 1.40 V → 7.76 V |
 | Lower cell, `BT2` | V(`IO32`) × 2 | 1.90 V → 3.80 V |
 | Upper cell, `BT1` | total − lower cell | 7.76 − 3.80 = 3.96 V |
+| `BUS` voltage | V(`IO34`) × 5.545 | 1.16 V → 6.43 V |
 | Actuator current | V(`IO36`) ÷ 2.2 | 1.10 V → 0.50 A |
+| USB port current | V(`IO33`) | below 0.36 V: 0.5 A; up to 0.65 V: 1.5 A; above: 3 A |
 
 Read the cell voltages with the charge stopped and the actuator at rest. Each board must be calibrated once with a multimeter, using the `calibrate` command: without that, the error can reach 0.3 V on the upper cell, and the program refuses to charge.
 
@@ -363,7 +380,8 @@ Read the cell voltages with the charge stopped and the actuator at rest. Each bo
 
 | Pin | What to avoid |
 |---|---|
-| `IO12` | At 1 during start-up, it stops the ESP32 from starting. |
+| `IO12` | No resistor to 3.3 V: at 1 during start-up, it stops the ESP32 from starting. |
+| `IO33` | Never as an output: it would upset the charger's current limit. |
 | `IO16`, `IO17` | No `Serial2` and no PSRAM, which use them by default. |
 | `IO2` | No `LED_BUILTIN`: here, it is a charging permission. |
 
@@ -373,7 +391,7 @@ Read the cell voltages with the charge stopped and the actuator at rest. Each bo
 
 An ESP32 watches the detectors, changes the track and talks to a server on the home network. **The module decides, the server asks**: a command can be refused, and the answer always says why. Without Wi-Fi, the button, the detectors, the sequences and the lock keep working; the module reconnects on its own.
 
-Version `1.0.0-dev.13` gives **two programs**, made from the same sources.
+Version `1.0.0-dev.14` gives **two programs**, made from the same sources.
 
 | Program | For | The move |
 |---|---|---|
@@ -385,14 +403,14 @@ The `carte-v1` program has never run on a board. Its logic is tested on a PC, ag
 > [!CAUTION]
 > **Each board has its own program**: `-e devkit` for a bare ESP32, `-e carte-v1` for the board. Never put the bare ESP32 program on the board: it would announce moves the actuator does not make, and would not watch the cells.
 
-Two safeguards limit the consequences of a mistake. The build stops if an LED or a button is placed on an actuator or charging pin. Over the network, the v1.0 board refuses a program that is not its own; the cable checks nothing.
+Two safeguards limit the consequences of a mistake. The build stops if an LED or a button is placed on an actuator or charging pin. Over the network, the v1.0 board refuses a program that is not its own: its own carries the internal name of its pinout, `v1.0r2`. The cable checks nothing.
 
 ### How the board senses its actuator
 
 The actuator has only two wires, and no position sensor. The program follows it through its **current**.
 
 - **The arrival is checked.** At the end of its travel, the actuator cuts itself off and the current drops to zero. A cut wire would give the same thing. So the program sends two very short pulses, one each way: once arrived, the actuator only answers the other way; unplugged, it answers neither.
-- **Faults stop the move**: table blocked, wire cut, stroke too long or too short, cells too weak, chip fault. The position becomes `unknown`, and the answer says why.
+- **Faults stop the move**: table blocked, wire cut, stroke too long or too short, collapsing voltage, chip fault. The position becomes `unknown`, and the answer says why.
 - **Self-tuning adapts the thresholds to the real actuator.** Until it has been done, and in manual mode, the table makes five or six moves by itself, in half a minute, 15 s after power-up at the earliest. The program measures the current and the duration, then works out its thresholds. If the measurements do not agree, it keeps the starting values and says so. The `tune_actuator` command runs it again.
 
 The starting values come from a **computed model**, based on seller data sheets.
@@ -461,7 +479,7 @@ python -m platformio run -e carte-v1 -t upload
 The logic does not depend on the ESP32. It is tested on a PC, with nothing plugged in:
 
 ```sh
-# 134 tests of the simulated board, 355 checks of the circuit
+# 166 tests of the simulated board, 355 checks of the circuit
 python -m platformio test -e native
 ```
 
@@ -477,7 +495,7 @@ g++ -std=c++17 -Wall -Wextra -o test_circuit test/test_circuit.cpp src/circuit.c
 | Program | Room taken in its slot | RAM |
 |---|---|---|
 | `devkit` | 61.7% | 18.5% |
-| `carte-v1` | 37.3% | 18.7% |
+| `carte-v1` | 37.4% | 18.8% |
 
 On every pull request, GitHub runs these tests and both builds again.
 
@@ -503,6 +521,7 @@ On every pull request, GitHub runs these tests and both builds again.
 | `mover.h` | What moves the table: the real actuator, or the simulated move. | no |
 | `actuator.cpp`, `current_sense.h`, `tuner.cpp` | v1.0 board: the actuator, the reading of its current, self-tuning. | no |
 | `battery.cpp`, `charger.cpp` | v1.0 board: the cells and their charge. | no |
+| `supply.h` | v1.0 board: what the USB port gives, and the voltage allowed to the actuator. | no |
 | `power.cpp`, `power_v1.cpp` | v1.0 board: the rules that link actuator, cells and charge, then the pins and the guards. | no |
 
 </details>
@@ -530,7 +549,7 @@ The pins of the bare ESP32:
 | `IO0` | `BOOT` button |
 | `IO2` | Blue LED. Slow blink: waiting for its settings. Fast: no Wi-Fi or no server. Steady: connected. |
 | `IO14`, `IO5` | Detectors 1 and 2, active when connected to ground |
-| `IO13`, `IO33` | `LEFT` and `RIGHT` LEDs, optional, the same pins as on the v1.0 board |
+| `IO13`, `IO15` | `LEFT` and `RIGHT` LEDs, optional, on at 1 |
 
 </details>
 
@@ -643,7 +662,7 @@ First setup goes over Bluetooth, in Chrome or Edge, with **Ajouter un module** (
   <img src="docs/img/interface/ajouter-wifi.png" alt="Window for adding a module: list of Wi-Fi networks" width="32%">
   <img src="docs/img/interface/ajouter-pret.png" alt="Window for adding a module: the module is ready, field for its name" width="32%">
 </p>
-<p align="center"><em>Figure 22. Adding a module: its eight-digit code, the Wi-Fi network picked among those it can hear, then its name once it is connected to the server.</em></p>
+<p align="center"><em>Figure 23. Adding a module: its eight-digit code, the Wi-Fi network picked among those it can hear, then its name once it is connected to the server.</em></p>
 
 Without Bluetooth, on an iPhone for instance, a module that knows no Wi-Fi creates its own network, with a settings page.
 
@@ -652,17 +671,17 @@ Without Bluetooth, on an iPhone for instance, a module that knows no Wi-Fi creat
 Each module has its operator box. The circuit page shows them all; a click opens the one of a module.
 
 <p align="center"><img src="docs/img/interface/circuit.png" alt="Web page showing ten small operator boxes, one per module" width="100%"></p>
-<p align="center"><em>Figure 23. The circuit page: each module is a miniature operator box showing its current track. Here, ten simulated modules, one offline and one in emergency stop.</em></p>
+<p align="center"><em>Figure 24. The circuit page: each module is a miniature operator box showing its current track. Here, ten simulated modules, one offline and one in emergency stop.</em></p>
 
 `LEFT` and `RIGHT` choose the track. A light changes when the module has confirmed, never on the click. `MODE` goes from manual to automatic. `VOIE LIBRE` (track clear), held for one second, tells the module that the train is gone.
 
 <p align="center"><img src="docs/img/interface/boitier.png" alt="Operator box on screen: the switch from above, two track buttons, a selector and a red mushroom button" width="100%"></p>
-<p align="center"><em>Figure 24. A module's operator box: the switch from above, the <code>LEFT</code> and <code>RIGHT</code> tracks, the mode, <code>VOIE LIBRE</code> (track clear) and the emergency stop.</em></p>
+<p align="center"><em>Figure 25. A module's operator box: the switch from above, the <code>LEFT</code> and <code>RIGHT</code> tracks, the mode, <code>VOIE LIBRE</code> (track clear) and the emergency stop.</em></p>
 
 The red mushroom button acts as soon as it is pressed. Holding it for one second resets it.
 
 <p align="center"><img src="docs/img/interface/boitier-arret.png" alt="The same box, emergency stop engaged, track buttons off" width="100%"></p>
-<p align="center"><em>Figure 25. Emergency stop engaged: the track controls stay off until it is reset.</em></p>
+<p align="center"><em>Figure 26. Emergency stop engaged: the track controls stay off until it is reset.</em></p>
 
 ### Setting it up
 
@@ -671,10 +690,10 @@ The box opens in two steps, like a book. The latch, on the right, opens the door
 In the sequence, nothing goes to the module before **APPLIQUER** (apply).
 
 <p align="center"><img src="docs/img/interface/boitier-sequence.png" alt="The box, door open: the track drawing with the places of the second detector, the start, the passes and the wait" width="100%"></p>
-<p align="center"><em>Figure 26. Door open, the sequence: where the second detector sits and how the automatic mode runs.</em></p>
+<p align="center"><em>Figure 27. Door open, the sequence: where the second detector sits and how the automatic mode runs.</em></p>
 
 <p align="center"><img src="docs/img/interface/boitier-module.png" alt="The box, second panel open: the server link, the Wi-Fi, the update, the name and the removal of the module" width="100%"></p>
-<p align="center"><em>Figure 27. Second panel open, the module: server link, name, Wi-Fi, update and removal.</em></p>
+<p align="center"><em>Figure 28. Second panel open, the module: server link, name, Wi-Fi, update and removal.</em></p>
 
 With the factory settings, the automatic sequence starts with the table on `RIGHT`. In automatic mode with the table on `LEFT`, the display shows "Mauvais départ" (wrong start): change track, or change `DÉPART` (start).
 
@@ -682,7 +701,7 @@ With the factory settings, the automatic sequence starts with the table on `RIGH
   <img src="docs/img/interface/circuit-telephone.png" alt="The circuit page on a phone screen" width="26%">
   <img src="docs/img/interface/boitier-telephone.png" alt="A module's operator box on a phone screen" width="42.4%">
 </p>
-<p align="center"><em>Figure 28. The same two pages at phone width.</em></p>
+<p align="center"><em>Figure 29. The same two pages at phone width.</em></p>
 
 <details>
 <summary><b>Other screens</b></summary>
@@ -690,16 +709,16 @@ With the factory settings, the automatic sequence starts with the table on `RIGH
 <br>
 
 <p align="center"><img src="docs/img/interface/boitier-hors-ligne.png" alt="The box of an offline module, grey picture and lights out" width="100%"></p>
-<p align="center"><em>Figure 29. Module offline: the picture turns grey and the lights go out.</em></p>
+<p align="center"><em>Figure 30. Module offline: the picture turns grey and the lights go out.</em></p>
 
 <p align="center"><img src="docs/img/interface/boitier-mise-a-jour.png" alt="The second panel open during an update, progress shown on the display" width="100%"></p>
-<p align="center"><em>Figure 30. An update in progress, in demo mode: the display shows how far it has got.</em></p>
+<p align="center"><em>Figure 31. An update in progress, in demo mode: the display shows how far it has got.</em></p>
 
 <p align="center"><img src="docs/img/interface/pupitre.png" alt="The first console, with the 3D model of the switch and its buttons" width="100%"></p>
-<p align="center"><em>Figure 31. The first console, with the live 3D model.</em></p>
+<p align="center"><em>Figure 32. The first console, with the live 3D model.</em></p>
 
 <p align="center"><img src="docs/img/interface/banc.png" alt="The test bench page, with the list of messages exchanged" width="100%"></p>
-<p align="center"><em>Figure 32. The test bench page: commands sent to a simulated module and its replies.</em></p>
+<p align="center"><em>Figure 33. The test bench page: commands sent to a simulated module and its replies.</em></p>
 
 </details>
 
@@ -712,7 +731,7 @@ The tests of the pages and of the server run from the root of the repository:
 ```sh
 node tools/poste/regles.test.js     # 29 tests: what the page shows
 node tools/poste/gestes.test.js     # 12 tests: holding, stopping
-node tools/banc/securite.js         # 309 checks of the server
+node tools/banc/securite.js         # 311 checks of the server
 ```
 
 ## The protocol
@@ -781,7 +800,7 @@ They are feasible on this board. They also burn fuses inside the ESP32, with no 
 ## Build your own
 
 > [!CAUTION]
-> **No cells in a board that has not been checked.** The points `B+`, `MID` and `B-` go straight to the cells, with no fuse at all: a short between them can start a fire. The ohmmeter first, the cells afterwards, and never connect these points together.
+> **No cells in a board that has not been checked.** Between the cells and their first fuse, a bad solder joint makes a short that nothing stops: it can start a fire. The ohmmeter first, the cells afterwards.
 
 1. **Read the manual**: the board, its limits, its commissioning and its assembly.
 
@@ -805,7 +824,7 @@ They are feasible on this board. They also burn fuses inside the ESP32, with no 
    <a href="hardware/en/TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fiche-dark.svg"><img src="docs/en/img/boutons/fiche.svg" alt="Commissioning sheet" height="40"></picture></a>&nbsp; <a href="hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fiche-pdf-dark.svg"><img src="docs/en/img/boutons/fiche-pdf.svg" alt="Printable sheet (PDF)" height="40"></picture></a>&nbsp; <a href="hardware/tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/programme-test-dark.svg"><img src="docs/en/img/boutons/programme-test.svg" alt="Test program" height="40"></picture></a>
 
 5. **Load the real program**, `carte-v1`, once the whole sheet has passed. First switch off, remove the cells and disconnect the actuator, then flash it, as in **Build, test, flash**.
-6. **Start the first tests of the program**, still on the table, parts 1 to 3: the board without cells or actuator, then the guards, then the calibration, with the cells put back while the board is off. The server must be running and the module added, as in **The web app**: the commands go through it.
+6. **Start the first tests of the program**, still on the table, parts 1 to 3: the board without cells or actuator, on a 3 A adapter, then the guards, then the calibration, with the cells put back while the board is off. The server must be running and the module added, as in **The web app**: the commands go through it.
 
    <a href="docs/en/board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="40"></picture></a>
 
@@ -881,11 +900,11 @@ python docs/tools/tout.py
 
 | Part | Status |
 |---|---|
-| **v1.0 board** | Designed, reviewed and checked by software. **It has never been manufactured**: its voltages, currents and durations are calculated, none is measured. It keeps the name v1.0 until it is first manufactured, whatever the touch-ups. |
+| **v1.0 board** | Designed, reviewed and checked by software. **It has never been manufactured**: its voltages, currents and durations are calculated, none is measured. Its power supply was redone on 30 December 2026, with a new ESP32 pinout. It keeps the name v1.0 until it is first manufactured, whatever the touch-ups. |
 | **Support and wiring** | Modelled in 3D. The support has never been printed. |
 | **Firmware** | `devkit` runs on a bare ESP32, with a simulated move. `carte-v1` drives the actuator, the cells and charging, but has only run on a PC, against a simulated board. |
 | **Server and pages** | Work on a PC, with a bare ESP32 or a simulated module. |
-| **Tests** | On a PC: 355 checks of the circuit, 134 tests of the simulated v1.0 board, 309 checks of the server. On a bare ESP32: 140 checks, with version `1.0.0-dev.12`. No test with the board, an actuator, a detector or a train. |
+| **Tests** | On a PC: 355 checks of the circuit, 166 tests of the simulated v1.0 board, 311 checks of the server. On a bare ESP32: 140 checks, with version `1.0.0-dev.12`. No test with the board, an actuator, a detector or a train. |
 
 <a href="docs/en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-dark.svg"><img src="docs/en/img/boutons/essais.svg" alt="What is tested" height="40"></picture></a>
 

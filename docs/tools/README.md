@@ -33,12 +33,13 @@ Les durées sont celles d'un PC avec carte graphique.
 | Famille | Script | Ce qu'il écrit | Durée |
 |---|---|---|---|
 | `fonds` | `schemas/sources/refaire.py` | La carte ouverte et la carte à plat, dans `schemas/sources/`. Elles servent aux schémas. | 1 min |
-| `schemas` | `schemas/tout.py` | Les onze schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 2 min |
+| `schemas` | `schemas/tout.py` | Les douze schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 2 min |
 | `boutons` | `boutons.py` | Les boutons des pages, dans `docs/img/boutons/` et `docs/en/img/boutons/`. | 5 s |
 | `module` | `scene3d/images.py` | Dix vues du module, dans `docs/img/3d/`. | 2 min |
 | `carte` | `atelier/photos.py` | Les cinq images de la carte seule, `carte-*` et `commandes`, dans `docs/img/3d/`. | 1 min |
-| `ecrans` | `captures.py` | Les écrans de l'application, dans `docs/img/interface/`. | 2 min |
 | `pupitre` | `scene3d/images.py pupitre` | Les images fixes de `tools/pupitre/images/`. | 1 min |
+| `poste` | `scene3d/images.py poste` | L'aiguillage vu de dessus, 201 vues, et trois images fixes, dans `tools/poste/images/`. | 1 min |
+| `ecrans` | `captures.py` | Les écrans de l'application, dans `docs/img/interface/`. | 2 min |
 | `vue3d` | `atelier/vue3d.py` | `hardware/vue3d/SwitchTrack_3D.html`, un seul fichier. | 1 min |
 | `animations` | `scene3d/monter.py`, `scene3d/couches.py film` | Les quatre animations, dans `docs/anim/` et `docs/en/anim/`. | 1 h |
 | `documents` | `hardware/manuel/source/construire.py` | Le manuel, la fiche de mise en service et le schéma complété, en PDF. Ils reprennent les images de `docs/`. | 1 à 2 min |
@@ -60,7 +61,7 @@ python docs/tools/scene3d/monter.py bascule --brouillon --sortie essais/
 | Ce qui a changé | À relancer |
 |---|---|
 | Les pages web (`tools/poste`, `tools/pupitre`, `tools/banc`) | `ecrans` |
-| La maquette (`tools/pupitre/maquette.js`, `geometrie.js`) | `node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier.mjs`, puis `module`, `schemas`, `pupitre`, `ecrans`, `animations` et `documents` |
+| La maquette (`tools/pupitre/maquette.js`, `geometrie.js`) | `node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier.mjs`, puis `module`, `schemas`, `pupitre`, `poste`, `ecrans`, `animations` et `documents` |
 | La carte (`hardware/fabrication`) | Son modèle 3D d'abord, `scene3d/modeles/carte.*`, puis tout |
 | Une valeur écrite dans un schéma | `schemas` |
 | Le libellé d'un bouton, ou un bouton en plus | `boutons`, puis `python docs/tools/boutons.py --poser` |

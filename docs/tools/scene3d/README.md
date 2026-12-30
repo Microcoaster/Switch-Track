@@ -118,7 +118,7 @@ Mesures du 30 décembre 2026, sur un seul ordinateur, puissant. Rien n'a été m
 | `matieres.js` | Les matières de la carte et les accus. |
 | `circuit.js`, `pieces/` | La voie, le spike, les supports, le train. |
 | `films.js`, `vues.json` | Les films et les vues. |
-| `modeles/` | `switch.glb` (le module), `carte.json` et `carte.bin` (la carte). `compacter.mjs` refait `switch.glb` depuis l'export de la CAO. |
+| `modeles/` | `switch.glb` (le module), `carte.json` et `carte.bin` (la carte), refaits par `carte.js` et `carte.py` depuis le projet EasyEDA. `compacter.mjs` refait `switch.glb` depuis l'export de la CAO. |
 | `verifier.mjs` | Cherche les pièces qui se traversent ou qui flottent, et compare la carte au fichier de placement. |
 
 Après toute retouche de la maquette (une minute environ) :

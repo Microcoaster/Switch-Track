@@ -33,7 +33,7 @@ Les durées sont celles d'un PC avec carte graphique.
 | Famille | Script | Ce qu'il écrit | Durée |
 |---|---|---|---|
 | `fonds` | `schemas/sources/refaire.py` | La carte ouverte et la carte à plat, dans `schemas/sources/`. Elles servent aux schémas. | 1 min |
-| `schemas` | `schemas/tout.py` | Les onze schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 2 min |
+| `schemas` | `schemas/tout.py` | Les douze schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 2 min |
 | `boutons` | `boutons.py` | Les boutons des pages, dans `docs/img/boutons/` et `docs/en/img/boutons/`. | 5 s |
 | `module` | `scene3d/images.py` | Dix vues du module, dans `docs/img/3d/`. | 2 min |
 | `carte` | `atelier/photos.py` | Les cinq images de la carte seule, `carte-*` et `commandes`, dans `docs/img/3d/`. | 1 min |

@@ -21,7 +21,7 @@ DEPOT = os.path.dirname(os.path.dirname(ICI))
 FAMILLES = {
     'fonds': ('la carte ouverte et la carte à plat, pour les schémas', '1 min', 'docs/tools/schemas/sources', ('modules', 'numpy', 'pygerber', 'node', 'lettres', 'pymupdf'),
               ['schemas/sources/refaire.py']),
-    'schemas': ('les onze schémas, en français et en anglais, clairs et sombres', '2 min', 'docs/img/schemas, docs/en/img/schemas', ('lettres',),
+    'schemas': ('les douze schémas, en français et en anglais, clairs et sombres', '2 min', 'docs/img/schemas, docs/en/img/schemas', ('lettres',),
                 ['schemas/tout.py']),
     'boutons': ('les boutons des pages, en français et en anglais, clairs et sombres', '5 s', 'docs/img/boutons, docs/en/img/boutons', ('lettres',),
                 ['boutons.py']),

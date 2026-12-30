@@ -68,8 +68,8 @@ Object.defineProperty(Navigator.prototype, 'bluetooth', { configurable: true, ge
 # seul    avec le premier module seulement ; ces prises sont faites en premier
 # pret    ce qui doit être vrai avant de déclencher
 # cadre   ce qu'on garde, avec marge pixels autour ; sans cadre, toute la page, à la hauteur de son contenu
-#         hauteur impose la hauteur
-BUREAU, TELEPHONE, OUVERT = (1280, 800), (390, 844), (1800, 640)   # ouvert, le boîtier prend deux fois plus de large
+#         hauteur impose la hauteur ; largeur garde toute la largeur de la page
+BUREAU, TELEPHONE, OUVERT = (1280, 800), (390, 844), (1440, 900)
 
 
 def clic(quoi):
@@ -85,8 +85,10 @@ def ecrit(ou, texte):
 
 
 def boitier(nom, rubrique='', **plus):
-    lit = '#t-dit' if rubrique else '#dit'
-    return {'page': '/poste/boitier.html#/' + ID[nom] + rubrique, 'taille': OUVERT if rubrique else BUREAU, 'cadre': '.caisse, .ombre-page' if rubrique else '.boitier', 'marge': 32 if rubrique else 28,
+    """Le boîtier d'un module. Sans rubrique, fermé ; /sequence, la porte ouverte ; /module, le second volet ouvert aussi.
+    Ouvert, la page s'approche de l'intérieur et la porte sort de l'écran à gauche : l'image va donc d'un bord à l'autre de la page."""
+    lit = '#t-dit-' + rubrique[1:] if rubrique else '#dit'
+    return {'page': '/poste/boitier.html#/' + ID[nom] + rubrique, 'taille': OUVERT if rubrique else BUREAU, 'cadre': '.caisse' if rubrique else '.boitier', 'marge': 28, 'largeur': bool(rubrique),
             'pret': 'document.querySelector("%s").textContent.includes(%s)' % (lit, json.dumps(plus.pop('dit'))), **plus}
 
 
@@ -101,7 +103,7 @@ PRISES = {
     'circuit-telephone': {'page': '/poste/boitiers.html', 'taille': TELEPHONE, 'pret': 'document.querySelectorAll(".mini").length === 10'},
     'boitier': boitier('Switch 1', dit='Prêt'),
     'boitier-telephone': boitier('Switch 1', dit='Prêt', taille=TELEPHONE, marge=8),
-    'boitier-sequence': boitier('Switch 3', '/sequence', dit='Prêt'),
+    'boitier-sequence': boitier('Switch 3', '/sequence', dit='Attend un train'),
     'boitier-module': boitier('Switch 3', '/module', dit='En ligne'),
     'boitier-arret': boitier('Switch 7', dit='Arrêt'),
     'boitier-hors-ligne': boitier('Switch 5', dit='Hors ligne'),
@@ -337,7 +339,7 @@ def photographie(nav, nom, d, sortie):
         x, y, L, H = js('''const r = [...document.querySelectorAll(%s)].map(e => e.getBoundingClientRect()), m = %d;
             const x = Math.floor(Math.min(...r.map(e => e.left))) - m, y = Math.floor(Math.min(...r.map(e => e.top)) + scrollY) - m;
             return [x, y, Math.ceil(Math.max(...r.map(e => e.right))) + m - x, Math.ceil(Math.max(...r.map(e => e.bottom)) + scrollY) + m - y]''' % (json.dumps(d['cadre']), d['marge']))
-        return x, y, L, d.get('hauteur', H)
+        return (0, y, l, H) if d.get('largeur') else (x, y, L, d.get('hauteur', H))
 
     # la page se redessine à la densité voulue : textes, tracés et images sont nets, rien n'est agrandi après coup
     taille(h, math.ceil(LARGEUR / cadre()[2]))

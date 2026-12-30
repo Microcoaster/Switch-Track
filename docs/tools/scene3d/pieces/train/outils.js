@@ -61,6 +61,15 @@ export function contour(pts) {
   }
   return s;
 }
+// une ligne souple qui passe par tous les points donnés, n segments entre deux points
+export function courbe(pts, n = 5) {
+  const s = [], q = i => pts[max(0, min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < n; j++) {
+    const t = j / n, [a, b, c, d] = [q(i - 1), q(i), q(i + 1), q(i + 2)];
+    s.push([0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)));
+  }
+  return [...s, pts[pts.length - 1].slice(0, 2)];
+}
 // la distance signée à un contour fermé
 function plan(pts) {
   const n = pts.length, X = pts.map(p => p[0]), Y = pts.map(p => p[1]);

@@ -1,10 +1,10 @@
 # Le poste de conduite
 
-<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a>
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>
 
 Les pages qui servent à faire rouler le circuit. C'est l'interface actuelle ; l'ancien pupitre reste en place à côté.
 
-<a href="../pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/pupitre-dark.svg"><img src="../../docs/img/boutons/pupitre.svg" alt="Premier pupitre" height="44"></picture></a>
+<a href="../pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/pupitre-dark.svg"><img src="../../docs/img/boutons/pupitre.svg" alt="Premier pupitre" height="40"></picture></a>
 
 | Page | Adresse | Ce qu'on y fait |
 |---|---|---|
@@ -24,7 +24,7 @@ npm start
 
 Puis ouvrir `http://localhost:8080/poste/`. Sans carte branchée, `npm run faux-module` dans un second terminal fait un module d'essai.
 
-<a href="../banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/banc-dark.svg"><img src="../../docs/img/boutons/banc.svg" alt="Serveur et banc d'essai" height="44"></picture></a>
+<a href="../banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/banc-dark.svg"><img src="../../docs/img/boutons/banc.svg" alt="Serveur et banc d'essai" height="40"></picture></a>
 
 ## La démonstration
 
@@ -97,4 +97,4 @@ node tools/poste/gestes.test.js     # maintenir, arrêter, au clavier et au doig
 node tools/banc/securite.js         # le serveur, dont les adresses du poste
 ```
 
-<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#le-poste-de-conduite"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#le-poste-de-conduite"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

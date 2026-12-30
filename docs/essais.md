@@ -1,6 +1,6 @@
 # Ce qui est essayé, et ce qui ne l'est pas
 
-<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-actif-dark.svg"><img src="img/boutons/francais-actif.svg" alt="Français" height="44"></picture></a> <a href="en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-dark.svg"><img src="img/boutons/english.svg" alt="English" height="44"></picture></a>
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-actif-dark.svg"><img src="img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-dark.svg"><img src="img/boutons/english.svg" alt="English" height="40"></picture></a>
 
 Chaque comportement du module, avec l'essai qui le couvre.
 
@@ -20,7 +20,7 @@ Chaque comportement du module, avec l'essai qui le couvre.
 | **ESP32, entretien** | Le bouton, le Bluetooth, le Wi-Fi, l'oubli. | 19 vérifications, 0 échec, sur `1.0.0-dev.10`. | idem |
 | **ESP32, mise à jour** | Une mise à jour par le réseau. | 7 vérifications, 0 échec, sur `1.0.0-dev.10`. | idem |
 
-<a href="../test/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-pc-dark.svg"><img src="img/boutons/essais-pc.svg" alt="Essais sur PC" height="44"></picture></a> <a href="../tools/banc/README.md#essayer-un-esp32"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-esp32-dark.svg"><img src="img/boutons/essais-esp32.svg" alt="Essayer un ESP32" height="44"></picture></a>
+<a href="../test/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-pc-dark.svg"><img src="img/boutons/essais-pc.svg" alt="Essais sur PC" height="40"></picture></a>&nbsp; <a href="../tools/banc/README.md#essayer-un-esp32"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-esp32-dark.svg"><img src="img/boutons/essais-esp32.svg" alt="Essayer un ESP32" height="40"></picture></a>
 
 Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32** les trois dernières séries. Une case vide veut dire : pas couvert par cette série. Les séries ESP32 n'ont pas été refaites avec `1.0.0-dev.13`.
 
@@ -140,7 +140,7 @@ Dans les tableaux qui suivent, **PC** désigne la logique de circuit et **ESP32*
 
 Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesuré : les courants et les durées viennent des fiches de vendeurs, avec de larges marges.
 
-<a href="verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="Le vérin simulé" height="44"></picture></a>
+<a href="verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="Le vérin simulé" height="40"></picture></a>
 
 | Comportement | Essai |
 |---|---|
@@ -162,7 +162,7 @@ Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesur
 
 `src/power_v1.cpp` n'a **aucun essai automatique** : il parle directement à l'ESP32. Il contient la coupure des sorties, la garde de 500 ms, le chien de garde et la veille. Il se vérifie sur la carte, avec les premiers essais du programme.
 
-<a href="essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="44"></picture></a>
+<a href="essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
 
 ## Jamais essayé
 
@@ -183,4 +183,4 @@ Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesur
 | Module allumé plus de 25 jours, puis serveur relancé | Trop long ; corrigé à la lecture du code. |
 | Appui sur le bouton pendant que le programme est occupé | L'appui est ignoré : essayé sur PC seulement. |
 
-<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#ce-qui-est-essayé-et-ce-qui-ne-lest-pas"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#ce-qui-est-essayé-et-ce-qui-ne-lest-pas"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

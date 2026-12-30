@@ -5,7 +5,7 @@
   The mechanism, the control board, the firmware and the web app.
 </p>
 
-<p align="center"><a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/francais-dark.svg"><img src="docs/en/img/boutons/francais.svg" alt="Français" height="44"></picture></a> <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/english-actif-dark.svg"><img src="docs/en/img/boutons/english-actif.svg" alt="English" height="44"></picture></a></p>
+<p align="center"><a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/francais-dark.svg"><img src="docs/en/img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/english-actif-dark.svg"><img src="docs/en/img/boutons/english-actif.svg" alt="English" height="40"></picture></a></p>
 
 <p align="center"><img src="docs/img/3d/module-large.jpg" alt="The switch in a layout: a small white train runs on the curved track, the green board is under the track" width="100%"></p>
 <p align="center"><em>Figure 1. The Switch Track in its layout: a train takes the diverging track, above the control board.</em></p>
@@ -24,14 +24,14 @@ Clicking an animation on this page downloads its 4K version, at 60 frames per se
 | **What is in this repository** | The v1.0 board, ready to manufacture, the ESP32 firmware, the server and its pages, the 3D model, the manual and the tools that draw every picture. |
 | **Where the project stands** | Designed and simulated from end to end. The details are at the bottom of the page, in **Project status**. |
 
-<p align="center"><b>The module</b><br>
-<a href="#what-it-is-for"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-utilite-dark.svg"><img src="docs/en/img/boutons/section-utilite.svg" alt="What it is for" height="44"></picture></a> <a href="#how-it-switches"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-bascule-dark.svg"><img src="docs/en/img/boutons/section-bascule.svg" alt="How it switches" height="44"></picture></a> <a href="#the-mechanism-and-its-assembly"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-mecanisme-dark.svg"><img src="docs/en/img/boutons/section-mecanisme.svg" alt="The mechanism and its assembly" height="44"></picture></a></p>
-<p align="center"><b>The board</b><br>
-<a href="#the-control-board"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-carte-dark.svg"><img src="docs/en/img/boutons/section-carte.svg" alt="The control board" height="44"></picture></a> <a href="#power"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-energie-dark.svg"><img src="docs/en/img/boutons/section-energie.svg" alt="Power" height="44"></picture></a> <a href="#charging"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-charge-dark.svg"><img src="docs/en/img/boutons/section-charge.svg" alt="Charging" height="44"></picture></a> <a href="#connectors-leds-and-buttons"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-prises-dark.svg"><img src="docs/en/img/boutons/section-prises.svg" alt="Connectors, LEDs and buttons" height="44"></picture></a> <a href="#the-esp32-pinout"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-brochage-dark.svg"><img src="docs/en/img/boutons/section-brochage.svg" alt="The pinout" height="44"></picture></a></p>
-<p align="center"><b>The software</b><br>
-<a href="#the-firmware"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-firmware-dark.svg"><img src="docs/en/img/boutons/section-firmware.svg" alt="The firmware" height="44"></picture></a> <a href="#the-web-app"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-web-dark.svg"><img src="docs/en/img/boutons/section-web.svg" alt="The web app" height="44"></picture></a> <a href="#the-protocol"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-protocole-dark.svg"><img src="docs/en/img/boutons/section-protocole.svg" alt="The protocol" height="44"></picture></a> <a href="#security"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-securite-dark.svg"><img src="docs/en/img/boutons/section-securite.svg" alt="Security" height="44"></picture></a></p>
-<p align="center"><b>The repository</b><br>
-<a href="#build-your-own"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-construire-dark.svg"><img src="docs/en/img/boutons/section-construire.svg" alt="Build your own" height="44"></picture></a> <a href="#what-is-in-the-repository"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-depot-dark.svg"><img src="docs/en/img/boutons/section-depot.svg" alt="Repository contents" height="44"></picture></a> <a href="#making-the-pictures-again"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-images-dark.svg"><img src="docs/en/img/boutons/section-images.svg" alt="Making the pictures" height="44"></picture></a> <a href="#project-status"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-etat-dark.svg"><img src="docs/en/img/boutons/section-etat.svg" alt="Project status" height="44"></picture></a> <a href="#licences"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-licences-dark.svg"><img src="docs/en/img/boutons/section-licences.svg" alt="Licences" height="44"></picture></a></p>
+<p align="center"><b>The module</b></p>
+<p align="center"><a href="#what-it-is-for"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-utilite-dark.svg"><img src="docs/en/img/boutons/section-utilite.svg" alt="What it is for" height="40"></picture></a>&nbsp; <a href="#how-it-switches"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-bascule-dark.svg"><img src="docs/en/img/boutons/section-bascule.svg" alt="How it switches" height="40"></picture></a>&nbsp; <a href="#the-mechanism-and-its-assembly"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-mecanisme-dark.svg"><img src="docs/en/img/boutons/section-mecanisme.svg" alt="The mechanism and its assembly" height="40"></picture></a><br><br></p>
+<p align="center"><b>The board</b></p>
+<p align="center"><a href="#the-control-board"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-carte-dark.svg"><img src="docs/en/img/boutons/section-carte.svg" alt="The control board" height="40"></picture></a>&nbsp; <a href="#power"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-energie-dark.svg"><img src="docs/en/img/boutons/section-energie.svg" alt="Power" height="40"></picture></a>&nbsp; <a href="#charging"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-charge-dark.svg"><img src="docs/en/img/boutons/section-charge.svg" alt="Charging" height="40"></picture></a>&nbsp; <a href="#connectors-leds-and-buttons"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-prises-dark.svg"><img src="docs/en/img/boutons/section-prises.svg" alt="Connectors, LEDs and buttons" height="40"></picture></a>&nbsp; <a href="#the-esp32-pinout"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-brochage-dark.svg"><img src="docs/en/img/boutons/section-brochage.svg" alt="The pinout" height="40"></picture></a><br><br></p>
+<p align="center"><b>The software</b></p>
+<p align="center"><a href="#the-firmware"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-firmware-dark.svg"><img src="docs/en/img/boutons/section-firmware.svg" alt="The firmware" height="40"></picture></a>&nbsp; <a href="#the-web-app"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-web-dark.svg"><img src="docs/en/img/boutons/section-web.svg" alt="The web app" height="40"></picture></a>&nbsp; <a href="#the-protocol"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-protocole-dark.svg"><img src="docs/en/img/boutons/section-protocole.svg" alt="The protocol" height="40"></picture></a>&nbsp; <a href="#security"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-securite-dark.svg"><img src="docs/en/img/boutons/section-securite.svg" alt="Security" height="40"></picture></a><br><br></p>
+<p align="center"><b>The repository</b></p>
+<p align="center"><a href="#build-your-own"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-construire-dark.svg"><img src="docs/en/img/boutons/section-construire.svg" alt="Build your own" height="40"></picture></a>&nbsp; <a href="#what-is-in-the-repository"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-depot-dark.svg"><img src="docs/en/img/boutons/section-depot.svg" alt="Repository contents" height="40"></picture></a>&nbsp; <a href="#making-the-pictures-again"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-images-dark.svg"><img src="docs/en/img/boutons/section-images.svg" alt="Making the pictures" height="40"></picture></a>&nbsp; <a href="#project-status"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-etat-dark.svg"><img src="docs/en/img/boutons/section-etat.svg" alt="Project status" height="40"></picture></a>&nbsp; <a href="#licences"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/section-licences-dark.svg"><img src="docs/en/img/boutons/section-licences.svg" alt="Licences" height="40"></picture></a></p>
 
 ## What it is for
 
@@ -182,11 +182,11 @@ The copper is spread over four sheets. Power tracks are 1 mm wide almost everyw
 <p align="center"><a href="docs/en/anim/couches-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/en/anim/couches.avif"><img src="docs/en/anim/couches.webp" alt="The board opens level by level, from the components to the cells, then closes again" width="540"></picture></a></p>
 <p align="center"><em>Figure 15. The board opens level by level, then goes back together, in the real order: components, green solder mask and silkscreen, four copper layers, bottom solder mask, holders and cells. The gaps are enlarged, the circuit board itself is only 1.6 mm thick.</em></p>
 
-<p align="center"><a href="docs/en/img/schemas/couches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/couches-image-dark.svg"><img src="docs/en/img/boutons/couches-image.svg" alt="Exploded view, still" height="44"></picture></a> <a href="docs/en/anim/couches-4k.mp4?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/couches-video-dark.svg"><img src="docs/en/img/boutons/couches-video.svg" alt="4K video" height="44"></picture></a></p>
+<p align="center"><a href="docs/en/img/schemas/couches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/couches-image-dark.svg"><img src="docs/en/img/boutons/couches-image.svg" alt="Exploded view, still" height="40"></picture></a>&nbsp; <a href="docs/en/anim/couches-4k.mp4?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/couches-video-dark.svg"><img src="docs/en/img/boutons/couches-video.svg" alt="4K video, to download" height="40"></picture></a></p>
 
 The board was reviewed several times, then its files were checked: 0 errors in the electrical check of the schematic, 0 errors in the check of the layout, and 113 nets out of 113 found again in the copper of the Gerber files. Every choice and every correction is in the design report (in French). The board can also be viewed in 3D in a browser, once the file is downloaded: rotate it, zoom in and read the part names.
 
-<a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-dark.svg"><img src="docs/en/img/boutons/rapport.svg" alt="Design report" height="44"></picture></a> <a href="hardware/vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/vue3d-dark.svg"><img src="docs/en/img/boutons/vue3d.svg" alt="Board in 3D, to download" height="44"></picture></a>
+<a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-dark.svg"><img src="docs/en/img/boutons/rapport.svg" alt="Design report" height="40"></picture></a>&nbsp; <a href="hardware/vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/vue3d-dark.svg"><img src="docs/en/img/boutons/vue3d.svg" alt="Board in 3D, to download" height="40"></picture></a>
 
 ## Power
 
@@ -227,7 +227,7 @@ When the cells run low, the module gives a warning below 7.2 V, refuses to move
 > [!IMPORTANT]
 > This charging has only been tested on a PC, with **simulated** cells and charger. The first real charge is done under supervision, multimeter in hand, following the first tests of the program, part 5.
 >
-> <a href="docs/en/board-tests-v1.md#5-charging"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a>
+> <a href="docs/en/board-tests-v1.md#5-charging"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="40"></picture></a>
 
 ## Connectors, LEDs and buttons
 
@@ -368,7 +368,7 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
 
 Read the cell voltages with the charge stopped and the actuator at rest. Each board must be calibrated once with a multimeter, using the `calibrate` command: without that, the error can reach 0.3 V on the upper cell, and the program refuses to charge.
 
-<a href="docs/en/protocol.md#the-commands-of-the-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/ordres-carte-dark.svg"><img src="docs/en/img/boutons/ordres-carte.svg" alt="v1.0 board commands" height="44"></picture></a>
+<a href="docs/en/protocol.md#the-commands-of-the-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/ordres-carte-dark.svg"><img src="docs/en/img/boutons/ordres-carte.svg" alt="v1.0 board commands" height="40"></picture></a>
 
 | Pin | What to avoid |
 |---|---|
@@ -406,7 +406,7 @@ The actuator has only two wires, and no position sensor. The program follows it 
 
 The starting values come from a **computed model**, based on seller data sheets.
 
-<a href="docs/en/actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/verin-dark.svg"><img src="docs/en/img/boutons/verin.svg" alt="The simulated actuator" height="44"></picture></a>
+<a href="docs/en/actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/verin-dark.svg"><img src="docs/en/img/boutons/verin.svg" alt="The simulated actuator" height="40"></picture></a>
 
 > [!WARNING]
 > Self-tuning moves the table without being asked. Until it is done, the track must be clear at every power-up. A detected train or an emergency stop delays it without cancelling it: the table then moves as soon as the track is clear, or as soon as the stop is reset.
@@ -714,7 +714,7 @@ With the factory settings, the automatic sequence starts with the table on `RIGH
 
 The same server also provides the test bench, which shows every message, and the first console, in 3D. Their guides are in French.
 
-<a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/banc-dark.svg"><img src="docs/en/img/boutons/banc.svg" alt="Server and test bench" height="44"></picture></a> <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/poste-dark.svg"><img src="docs/en/img/boutons/poste.svg" alt="Driving console" height="44"></picture></a> <a href="tools/pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/pupitre-dark.svg"><img src="docs/en/img/boutons/pupitre.svg" alt="First console" height="44"></picture></a>
+<a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/banc-dark.svg"><img src="docs/en/img/boutons/banc.svg" alt="Server and test bench" height="40"></picture></a>&nbsp; <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/poste-dark.svg"><img src="docs/en/img/boutons/poste.svg" alt="Driving console" height="40"></picture></a>&nbsp; <a href="tools/pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/pupitre-dark.svg"><img src="docs/en/img/boutons/pupitre.svg" alt="First console" height="40"></picture></a>
 
 The tests of the pages and of the server run from the root of the repository:
 
@@ -760,7 +760,7 @@ The state of a module while it changes track:
 
 A module that disappears is declared absent after about 6 s. All the commands, the settings, the Bluetooth dialogue and the updates are described in the full protocol.
 
-<a href="docs/en/protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/protocole-dark.svg"><img src="docs/en/img/boutons/protocole.svg" alt="Full protocol" height="44"></picture></a>
+<a href="docs/en/protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/protocole-dark.svg"><img src="docs/en/img/boutons/protocole.svg" alt="Full protocol" height="40"></picture></a>
 
 ## Security
 
@@ -794,7 +794,7 @@ They are feasible on this board. They also burn fuses inside the ESP32, with no 
 
 1. **Read the manual**: the board, its limits, its commissioning and its assembly.
 
-   <a href="hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/manuel-dark.svg"><img src="docs/en/img/boutons/manuel.svg" alt="Manual (PDF)" height="44"></picture></a>
+   <a href="hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/manuel-dark.svg"><img src="docs/en/img/boutons/manuel.svg" alt="Manual (PDF)" height="40"></picture></a>
 
 2. **Order the board.** The files in `hardware/fabrication/` are in JLCPCB format: the Gerber for the circuit, the parts list (`BOM`) and the placement (`CPL`) for assembly. Choose 4 layers, 1.6 mm, ENIG finish, "Standard" assembly on both sides, and any solder-mask colour. The thinnest strip of solder mask is 0.149 mm; JLCPCB asks for 0.13 mm in black or white, and 0.10 mm in the other colours. Add these remarks to the order:
 
@@ -803,20 +803,20 @@ They are feasible on this board. They also burn fuses inside the ESP32, with no 
    ESP32 antenna overhangs the board edge on purpose.
    ```
 
-   <a href="hardware/fabrication/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fabrication-dark.svg"><img src="docs/en/img/boutons/fabrication.svg" alt="Manufacturing files" height="44"></picture></a>
+   <a href="hardware/fabrication/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fabrication-dark.svg"><img src="docs/en/img/boutons/fabrication.svg" alt="Manufacturing files" height="40"></picture></a>
 
 3. **Check the placement before paying.** This is where the direction of every polarised part is checked. Compare the manufacturer's picture with the "Orientation of the parts" table of the manual, section 4.2, then go through the list in the report (in French). The drawing `PCB_SwitchTrack_v1.0.pdf` shows neither pin 1 nor the polarities: it is no use for this check.
 
-   <a href="hardware/RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-controles-dark.svg"><img src="docs/en/img/boutons/rapport-controles.svg" alt="Checks before paying" height="44"></picture></a>
+   <a href="hardware/RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-controles-dark.svg"><img src="docs/en/img/boutons/rapport-controles.svg" alt="Checks before paying" height="40"></picture></a>
 
 4. **Check the bare board, then commission it**, lying on a table, with the commissioning sheet, to read here or to print. It starts with the ohmmeter, with nothing plugged in. Then come USB, the cells, charging, and the actuator last. Its test program does nothing by itself: it serves to check the board, not to run it.
 
-   <a href="hardware/en/TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fiche-dark.svg"><img src="docs/en/img/boutons/fiche.svg" alt="Commissioning sheet" height="44"></picture></a> <a href="hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fiche-pdf-dark.svg"><img src="docs/en/img/boutons/fiche-pdf.svg" alt="Printable sheet (PDF)" height="44"></picture></a> <a href="hardware/tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/programme-test-dark.svg"><img src="docs/en/img/boutons/programme-test.svg" alt="Test program" height="44"></picture></a>
+   <a href="hardware/en/TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fiche-dark.svg"><img src="docs/en/img/boutons/fiche.svg" alt="Commissioning sheet" height="40"></picture></a>&nbsp; <a href="hardware/manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/fiche-pdf-dark.svg"><img src="docs/en/img/boutons/fiche-pdf.svg" alt="Printable sheet (PDF)" height="40"></picture></a>&nbsp; <a href="hardware/tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/programme-test-dark.svg"><img src="docs/en/img/boutons/programme-test.svg" alt="Test program" height="40"></picture></a>
 
 5. **Load the real program**, `carte-v1`, once the whole sheet has passed. First switch off, remove the cells and disconnect the actuator, then flash it, as in **Build, test, flash**.
 6. **Start the first tests of the program**, still on the table, parts 1 to 3: the board without cells or actuator, then the guards, then the calibration, with the cells put back while the board is off. The server must be running and the module added, as in **The web app**: the commands go through it.
 
-   <a href="docs/en/board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a>
+   <a href="docs/en/board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="40"></picture></a>
 
 7. **Switch off: USB unplugged, power switch on `OFF`.** Remove the cells, screw the board onto its support, put the cells back. Then mount the support under the track, and wire the actuator and the detector, as in **The mechanism and its assembly**. All of this is done with the board off.
 8. **Switch on again, track clear, and finish the first tests**, parts 4 to 6: the actuator, then a first full charge, under supervision. Clear the track before every power-up: the table moves by itself, 15 s later at the earliest, until self-tuning has been done.
@@ -862,17 +862,17 @@ Switch-Track/
 └── CHANGELOG.md          the change log
 ```
 
-| To | Read |
-|---|---|
-| Manufacture, check, modify the board | <a href="hardware/en/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/carte-dark.svg"><img src="docs/en/img/boutons/carte.svg" alt="Board folder" height="44"></picture></a> |
-| Follow a signal, troubleshoot | <a href="hardware/schema/Schematic_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/schema-dark.svg"><img src="docs/en/img/boutons/schema.svg" alt="Schematic (PDF)" height="44"></picture></a> |
-| Understand a design choice (in French) | <a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-dark.svg"><img src="docs/en/img/boutons/rapport.svg" alt="Design report" height="44"></picture></a> |
-| Write a client or a new module | <a href="docs/en/protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/protocole-dark.svg"><img src="docs/en/img/boutons/protocole.svg" alt="Full protocol" height="44"></picture></a> |
-| Know what has been tested | <a href="docs/en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-dark.svg"><img src="docs/en/img/boutons/essais.svg" alt="What is tested" height="44"></picture></a> |
-| Put the program on the board | <a href="docs/en/board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a> |
-| Understand the actuator thresholds | <a href="docs/en/actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/verin-dark.svg"><img src="docs/en/img/boutons/verin.svg" alt="The simulated actuator" height="44"></picture></a> |
-| Install and set up the server (in French) | <a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/banc-dark.svg"><img src="docs/en/img/boutons/banc.svg" alt="Server and test bench" height="44"></picture></a> |
-| Drive the modules (in French) | <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/poste-dark.svg"><img src="docs/en/img/boutons/poste.svg" alt="Driving console" height="44"></picture></a> |
+**The board.** Manufacture, check or modify it; follow a signal and troubleshoot; understand a design choice (report in French).
+
+<a href="hardware/en/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/carte-dark.svg"><img src="docs/en/img/boutons/carte.svg" alt="Board folder" height="40"></picture></a>&nbsp; <a href="hardware/schema/Schematic_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/schema-dark.svg"><img src="docs/en/img/boutons/schema.svg" alt="Schematic (PDF)" height="40"></picture></a>&nbsp; <a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/rapport-dark.svg"><img src="docs/en/img/boutons/rapport.svg" alt="Design report" height="40"></picture></a>
+
+**The program.** Write a client or a new module; know what has been tested; put the program on the board; understand the actuator thresholds.
+
+<a href="docs/en/protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/protocole-dark.svg"><img src="docs/en/img/boutons/protocole.svg" alt="Full protocol" height="40"></picture></a>&nbsp; <a href="docs/en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-dark.svg"><img src="docs/en/img/boutons/essais.svg" alt="What is tested" height="40"></picture></a>&nbsp; <a href="docs/en/board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-carte-dark.svg"><img src="docs/en/img/boutons/essais-carte.svg" alt="First tests on the board" height="40"></picture></a>&nbsp; <a href="docs/en/actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/verin-dark.svg"><img src="docs/en/img/boutons/verin.svg" alt="The simulated actuator" height="40"></picture></a>
+
+**The server and the pages.** Install and set up the server; drive the modules. These two guides are in French.
+
+<a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/banc-dark.svg"><img src="docs/en/img/boutons/banc.svg" alt="Server and test bench" height="40"></picture></a>&nbsp; <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/poste-dark.svg"><img src="docs/en/img/boutons/poste.svg" alt="Driving console" height="40"></picture></a>
 
 ## Making the pictures again
 
@@ -884,7 +884,7 @@ python docs/tools/tout.py
 
 `python docs/tools/tout.py --liste` gives the families of pictures and how long they take, to make only one of them again. The tools have their own guide, in French.
 
-<a href="docs/tools/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/outils-dark.svg"><img src="docs/en/img/boutons/outils.svg" alt="Picture tools" height="44"></picture></a>
+<a href="docs/tools/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/outils-dark.svg"><img src="docs/en/img/boutons/outils.svg" alt="Picture tools" height="40"></picture></a>
 
 ## Project status
 
@@ -896,7 +896,7 @@ python docs/tools/tout.py
 | **Server and pages** | Work on a PC, with a bare ESP32 or a simulated module. |
 | **Tests** | On a PC: 355 checks of the circuit, 134 tests of the simulated v1.0 board, 309 checks of the server. On a bare ESP32: 140 checks, with version `1.0.0-dev.12`. No test with the board, an actuator, a detector or a train. |
 
-<a href="docs/en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-dark.svg"><img src="docs/en/img/boutons/essais.svg" alt="What is tested" height="44"></picture></a>
+<a href="docs/en/tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/essais-dark.svg"><img src="docs/en/img/boutons/essais.svg" alt="What is tested" height="40"></picture></a>
 
 All the views of the module and of the board are computer renders.
 
@@ -907,6 +907,6 @@ All the views of the module and of the board are computer renders.
 
 The MicroCoaster name and logo are not covered by either of these licences.
 
-<a href="hardware/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/licence-carte-dark.svg"><img src="docs/en/img/boutons/licence-carte.svg" alt="Board licence" height="44"></picture></a> <a href="LICENCE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/licence-depot-dark.svg"><img src="docs/en/img/boutons/licence-depot.svg" alt="Repository licence" height="44"></picture></a>
+<a href="hardware/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/licence-carte-dark.svg"><img src="docs/en/img/boutons/licence-carte.svg" alt="Board licence" height="40"></picture></a>&nbsp; <a href="LICENCE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/licence-depot-dark.svg"><img src="docs/en/img/boutons/licence-depot.svg" alt="Repository licence" height="40"></picture></a>
 
-<p align="center"><a href="#switch-track"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/haut-dark.svg"><img src="docs/en/img/boutons/haut.svg" alt="Back to top" height="44"></picture></a></p>
+<p align="center"><a href="#switch-track"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/haut-dark.svg"><img src="docs/en/img/boutons/haut.svg" alt="Back to top" height="40"></picture></a></p>

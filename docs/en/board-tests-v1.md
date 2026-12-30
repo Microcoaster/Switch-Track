@@ -1,10 +1,10 @@
 # First tests of the program on the v1.0 board
 
-<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="../essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="44"></picture></a> <a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="44"></picture></a>
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="../essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="40"></picture></a>
 
 To be done **after** the commissioning sheet, board by board, with every part passed. The sheet uses a test program, which powers the board part by part. Here, the real program, `carte-v1`, is loaded in its place, and you check that it uses the board well.
 
-<a href="../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-dark.svg"><img src="img/boutons/fiche.svg" alt="Commissioning sheet" height="44"></picture></a>
+<a href="../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-dark.svg"><img src="img/boutons/fiche.svg" alt="Commissioning sheet" height="40"></picture></a>
 
 > [!IMPORTANT]
 > The board has never been built. Everything below is a **proposed** procedure, never followed. The thresholds of the program come from a simulation, not from measurements.
@@ -15,7 +15,7 @@ Rules: only fit cells, connect or wire with the board off, USB unplugged and swi
 
 Commands are sent with `tools/banc/ordre.js` (its guide is in French). On Windows, type them in Git Bash. The fields quoted (`power`, `actuator`, `fault`…) are not shown in the pages: read them on `http://localhost:8080/flux`, with the server running. Their meaning is in the protocol.
 
-<a href="../../tools/banc/README.md#envoyer-un-ordre-à-la-main"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/ordre-main-dark.svg"><img src="img/boutons/ordre-main.svg" alt="Sending a command by hand" height="44"></picture></a> <a href="protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/protocole-dark.svg"><img src="img/boutons/protocole.svg" alt="Full protocol" height="44"></picture></a>
+<a href="../../tools/banc/README.md#envoyer-un-ordre-à-la-main"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/ordre-main-dark.svg"><img src="img/boutons/ordre-main.svg" alt="Sending a command by hand" height="40"></picture></a>&nbsp; <a href="protocol.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/protocole-dark.svg"><img src="img/boutons/protocole.svg" alt="Full protocol" height="40"></picture></a>
 
 Equipment: a multimeter for every part; an oscilloscope and a 47 ohm resistor, 2 W or more, for part 2; an ammeter for at least 2 A for part 4 (the 10 A range of a multimeter will do). PlatformIO installs with `pip install platformio`.
 
@@ -67,7 +67,7 @@ Expected: `done`, and `power.cells` equal to the multimeter within 0.02 V. Beyon
 
 **Before part 4**, switch the board off, mount it under the track, and wire the actuator and the detector: step 7 of **Build your own**, on the project page, and sections 7 and 8 of the manual.
 
-<a href="../../README.en.md#build-your-own"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/construire-dark.svg"><img src="img/boutons/construire.svg" alt="Build your own" height="44"></picture></a> <a href="../../hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/manuel-dark.svg"><img src="img/boutons/manuel.svg" alt="Manual (PDF)" height="44"></picture></a>
+<a href="../../README.en.md#build-your-own"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/construire-dark.svg"><img src="img/boutons/construire.svg" alt="Build your own" height="40"></picture></a>&nbsp; <a href="../../hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/manuel-dark.svg"><img src="img/boutons/manuel.svg" alt="Manual (PDF)" height="40"></picture></a>
 
 ## 4. The actuator
 
@@ -117,6 +117,6 @@ After the test of the two locks, the charger indicator stays monitored: if it sh
 
 Keep these measurements with the board's sheet. To compare them with the model that gave the starting thresholds:
 
-<a href="actuator-simulation.md#comparing-with-your-actuator"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="The simulated actuator" height="44"></picture></a>
+<a href="actuator-simulation.md#comparing-with-your-actuator"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="The simulated actuator" height="40"></picture></a>
 
-<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="#first-tests-of-the-program-on-the-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Back to top" height="44"></picture></a>
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="#first-tests-of-the-program-on-the-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Back to top" height="40"></picture></a>

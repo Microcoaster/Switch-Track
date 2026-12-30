@@ -1,6 +1,6 @@
 # Le serveur
 
-<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a>
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>
 
 Un programme Node.js qui relie les modules aux pages, sur un ordinateur de la maison.
 
@@ -17,7 +17,7 @@ Il n'est fait que pour le réseau de la maison : voir **Ce qui est protégé**, 
 | **Le banc** | `/` | La page technique : chaque message, chaque réglage, les mises à jour. |
 | **L'ancien pupitre** | `/pupitre/` | La première page de conduite. |
 
-<a href="../poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/poste-dark.svg"><img src="../../docs/img/boutons/poste.svg" alt="Poste de conduite" height="44"></picture></a> <a href="../pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/pupitre-dark.svg"><img src="../../docs/img/boutons/pupitre.svg" alt="Premier pupitre" height="44"></picture></a>
+<a href="../poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/poste-dark.svg"><img src="../../docs/img/boutons/poste.svg" alt="Poste de conduite" height="40"></picture></a>&nbsp; <a href="../pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/pupitre-dark.svg"><img src="../../docs/img/boutons/pupitre.svg" alt="Premier pupitre" height="40"></picture></a>
 
 ## Démarrer
 
@@ -80,7 +80,7 @@ Le serveur propose à chaque module le programme compilé sur cet ordinateur pou
 
 Quand sa version diffère de celle d'un module, les pages offrent de l'installer. Le module télécharge, vérifie, redémarre, puis confirme ; s'il n'y arrive pas, il revient seul à l'ancien. Le détail est dans le protocole.
 
-<a href="../../docs/protocole.md#les-mises-à-jour"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/protocole-dark.svg"><img src="../../docs/img/boutons/protocole.svg" alt="Protocole complet" height="44"></picture></a>
+<a href="../../docs/protocole.md#les-mises-à-jour"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/protocole-dark.svg"><img src="../../docs/img/boutons/protocole.svg" alt="Protocole complet" height="40"></picture></a>
 
 > [!NOTE]
 > Les pages lisent la version proposée dans le programme `devkit`. Il doit donc être compilé aussi, même si l'on n'a que des cartes v1.0 : `python -m platformio run -e devkit -e carte-v1`.
@@ -156,13 +156,13 @@ CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"tune_actuator"}'
 
 `CODE` est le code d'appairage du module. C'est ainsi que se demandent les ordres de la carte v1.0 qui n'ont pas de bouton dans les pages : auto-réglage et réglage du vérin, étalonnage, réveil des accus. Sous Windows, taper cette ligne dans **Git Bash** : PowerShell enlève les guillemets de l'ordre, et `ordre.js` ne le comprend plus.
 
-<a href="../../docs/protocole.md#les-ordres-de-la-carte-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/ordres-carte-dark.svg"><img src="../../docs/img/boutons/ordres-carte.svg" alt="Ordres de la carte v1.0" height="44"></picture></a>
+<a href="../../docs/protocole.md#les-ordres-de-la-carte-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/ordres-carte-dark.svg"><img src="../../docs/img/boutons/ordres-carte.svg" alt="Ordres de la carte v1.0" height="40"></picture></a>
 
 Ce que ces ordres changent (accus, charge, seuils du vérin) ne s'affiche pas dans les pages. L'adresse `http://localhost:8080/flux`, ouverte dans un navigateur, donne tous les messages tels quels.
 
 Ce qui est couvert, et ce qui ne l'est pas :
 
-<a href="../../docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/essais-dark.svg"><img src="../../docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="44"></picture></a>
+<a href="../../docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/essais-dark.svg"><img src="../../docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="40"></picture></a>
 
 ## Ce qui est protégé
 
@@ -174,7 +174,7 @@ Ce qui est couvert, et ce qui ne l'est pas :
 
 Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code y passe en clair, et le premier qui se présente avec un identifiant inconnu est cru. Il n'y a pas de comptes. La liste complète est à la fin du protocole.
 
-<a href="../../docs/protocole.md#les-limites"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/protocole-dark.svg"><img src="../../docs/img/boutons/protocole.svg" alt="Protocole complet" height="44"></picture></a>
+<a href="../../docs/protocole.md#les-limites"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/protocole-dark.svg"><img src="../../docs/img/boutons/protocole.svg" alt="Protocole complet" height="40"></picture></a>
 
 ## Les fichiers
 
@@ -188,4 +188,4 @@ Ce qui ne l'est pas : la liaison n'est pas chiffrée, le code y passe en clair, 
 | `securite.js`, `essais.js` | Les essais du serveur, les essais d'un ESP32. |
 | `ordre.js` | Un ordre envoyé à la main, en mode essais. |
 
-<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#le-serveur"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#le-serveur"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

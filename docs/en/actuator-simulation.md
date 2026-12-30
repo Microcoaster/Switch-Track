@@ -1,6 +1,6 @@
 # The simulated actuator, and the thresholds it gives
 
-<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="../verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="44"></picture></a> <a href="actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="44"></picture></a>
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="../verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="40"></picture></a>
 
 > [!IMPORTANT]
 > Everything below is **simulated** or read from seller data sheets. Nothing was measured on a real actuator, and the v1.0 board has never been built.
@@ -9,14 +9,18 @@ The actuator of the project: 6 V, 30 mm stroke, 30 mm/s, two wires, internal lim
 
 ## What the data sheets say
 
-| Actuator | Speed | Force | No-load current | Stall current | Source |
-|---|---|---|---|---|---|
-| CaryMart 30 mm, 6 V, the closest to the intended actuator | 30 ± 5 mm/s | 32 N | 0.04 to 0.08 A | not given (0.4 to 0.6 A at full load) | <a href="https://www.carymart.com/30mm-6v-12v-24v-micro-electric-linear-actuator-max-thrust-42-lbs-188n-19kgs-p-2492.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Data sheet" height="44"></picture></a> |
-| Maiqi LA-M (12 V table) | 30 mm/s | 30 N, stalled beyond 40 N | not given | not given | <a href="https://maiqiactuator.en.made-in-china.com/product/OXLJMoeyLhYg/China-6V-DC-Micro-Linear-Actuator-Motor.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Data sheet" height="44"></picture></a> |
-| Actuonix L12, 6 V, 50:1 | 25 mm/s | 22 N | not given | 0.46 A | <a href="https://s3.amazonaws.com/actuonix/Actuonix+L12+Datasheet.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Data sheet" height="44"></picture></a> |
-| Hitec HLS12, 6 V, 100:1 | 13 mm/s | | 0.10 A | 0.50 A | <a href="https://hitecrcd.com/products/servos/linear-series/hls12-30100-6v-1001-gear-ratio-30mm-stroke-5mm-lead-linear-servo-6v/product"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Data sheet" height="44"></picture></a> |
-| Precision Microdrives LA12, 6 V, 30 mm | 20.7 mm/s | 8 N | 0.22 A | 1.1 A | <a href="https://precisionmicrodrives.com/products/6323c77a-c464-4619-bd13-d6d8033f3280/LA12-V06-S030-G010-linear-actuator-6v-30mm-stroke-8n"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Data sheet" height="44"></picture></a> |
-| N20 motors alone (Pololu), 6 V | | | 0.04 to 0.15 A (± 50%) | 0.36 to 1.6 A | <a href="https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Data sheet" height="44"></picture></a> |
+| Actuator | Speed | Force | No-load current | Stall current |
+|---|---|---|---|---|
+| CaryMart 30 mm, 6 V, the closest to the intended actuator | 30 ± 5 mm/s | 32 N | 0.04 to 0.08 A | not given (0.4 to 0.6 A at full load) |
+| Maiqi LA-M (12 V table) | 30 mm/s | 30 N, stalled beyond 40 N | not given | not given |
+| Actuonix L12, 6 V, 50:1 | 25 mm/s | 22 N | not given | 0.46 A |
+| Hitec HLS12, 6 V, 100:1 | 13 mm/s | | 0.10 A | 0.50 A |
+| Precision Microdrives LA12, 6 V, 30 mm | 20.7 mm/s | 8 N | 0.22 A | 1.1 A |
+| N20 motors alone (Pololu), 6 V | | | 0.04 to 0.15 A (± 50%) | 0.36 to 1.6 A |
+
+The seller data sheets, in the order of the table:
+
+<a href="https://www.carymart.com/30mm-6v-12v-24v-micro-electric-linear-actuator-max-thrust-42-lbs-188n-19kgs-p-2492.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-carymart-dark.svg"><img src="img/boutons/vendeur-carymart.svg" alt="CaryMart" height="40"></picture></a>&nbsp; <a href="https://maiqiactuator.en.made-in-china.com/product/OXLJMoeyLhYg/China-6V-DC-Micro-Linear-Actuator-Motor.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-maiqi-dark.svg"><img src="img/boutons/vendeur-maiqi.svg" alt="Maiqi" height="40"></picture></a>&nbsp; <a href="https://s3.amazonaws.com/actuonix/Actuonix+L12+Datasheet.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-actuonix-dark.svg"><img src="img/boutons/vendeur-actuonix.svg" alt="Actuonix" height="40"></picture></a>&nbsp; <a href="https://hitecrcd.com/products/servos/linear-series/hls12-30100-6v-1001-gear-ratio-30mm-stroke-5mm-lead-linear-servo-6v/product"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-hitec-dark.svg"><img src="img/boutons/vendeur-hitec.svg" alt="Hitec" height="40"></picture></a>&nbsp; <a href="https://precisionmicrodrives.com/products/6323c77a-c464-4619-bd13-d6d8033f3280/LA12-V06-S030-G010-linear-actuator-6v-30mm-stroke-8n"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-precision-dark.svg"><img src="img/boutons/vendeur-precision.svg" alt="Precision Microdrives" height="40"></picture></a>&nbsp; <a href="https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-pololu-dark.svg"><img src="img/boutons/vendeur-pololu.svg" alt="Pololu" height="40"></picture></a>
 
 The same CaryMart actuator exists from 5 mm/s (188 N) to 150 mm/s (6 N): only the gearbox changes. The Actuonix data sheet confirms the internal diodes, which let the actuator leave again when a limit switch is open. Several sellers limit the duty cycle to 10 or 25% of the time.
 
@@ -46,7 +50,7 @@ The model (`test/pc/verin.h`) computes the motor every 2.5 microseconds. It cont
 - the DRV8876 bridge: switching at 20 kHz, braking between pulses, current limit at 1.095 A;
 - the reading: 2.2 V per ampere, error of the bridge (5% and 7.5 mA, from its data sheet), filter of the board, then the ESP32 with its noise, its error of 3% and 15 mV, and its blind zone.
 
-<a href="https://www.ti.com/lit/ds/symlink/drv8876.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/notice-pont-dark.svg"><img src="img/boutons/notice-pont.svg" alt="DRV8876 data sheet" height="44"></picture></a>
+<a href="https://www.ti.com/lit/ds/symlink/drv8876.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/notice-pont-dark.svg"><img src="img/boutons/notice-pont.svg" alt="DRV8876 data sheet" height="40"></picture></a>
 
 It is the **real** driver code (`src/actuator.cpp`, `src/power.cpp`, `src/tuner.cpp`) that runs against this model.
 
@@ -143,6 +147,6 @@ Its main benefit: a limit switch that cuts at 30% of the travel goes unnoticed w
 
 Note `startMa`, `peakMa`, `meanMa` and `runMs` in the `move_report` events, and compare them with the table of figures. If they fall outside the range tried, the simulation does not describe your actuator: the results on this page no longer apply to it. The values of the model are in `VerinType` and `tirage()`, file `test/pc/verin.h`.
 
-<a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a>
+<a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="First tests on the board" height="40"></picture></a>
 
-<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="#the-simulated-actuator-and-the-thresholds-it-gives"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Back to top" height="44"></picture></a>
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="#the-simulated-actuator-and-the-thresholds-it-gives"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Back to top" height="40"></picture></a>

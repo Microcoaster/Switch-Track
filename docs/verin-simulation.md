@@ -1,6 +1,6 @@
 # Le vérin simulé, et les seuils qui en sortent
 
-<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-actif-dark.svg"><img src="img/boutons/francais-actif.svg" alt="Français" height="44"></picture></a> <a href="en/actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-dark.svg"><img src="img/boutons/english.svg" alt="English" height="44"></picture></a>
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-actif-dark.svg"><img src="img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="en/actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-dark.svg"><img src="img/boutons/english.svg" alt="English" height="40"></picture></a>
 
 > [!IMPORTANT]
 > Tout ce qui suit est **simulé** ou lu sur des fiches de vendeurs. Rien n'a été mesuré sur un vrai vérin, et la carte v1.0 n'a jamais été fabriquée.
@@ -9,14 +9,18 @@ Le vérin du projet : 6 V, course de 30 mm, 30 mm/s, deux fils, fins de course i
 
 ## Ce que disent les fiches
 
-| Vérin | Vitesse | Force | Courant à vide | Courant bloqué | Source |
-|---|---|---|---|---|---|
-| CaryMart 30 mm, 6 V, le plus proche du vérin visé | 30 ± 5 mm/s | 32 N | 0,04 à 0,08 A | non donné (0,4 à 0,6 A à pleine charge) | <a href="https://www.carymart.com/30mm-6v-12v-24v-micro-electric-linear-actuator-max-thrust-42-lbs-188n-19kgs-p-2492.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Voir la fiche" height="44"></picture></a> |
-| Maiqi LA-M (tableau en 12 V) | 30 mm/s | 30 N, bloqué au-delà de 40 N | non donné | non donné | <a href="https://maiqiactuator.en.made-in-china.com/product/OXLJMoeyLhYg/China-6V-DC-Micro-Linear-Actuator-Motor.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Voir la fiche" height="44"></picture></a> |
-| Actuonix L12, 6 V, 50:1 | 25 mm/s | 22 N | non donné | 0,46 A | <a href="https://s3.amazonaws.com/actuonix/Actuonix+L12+Datasheet.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Voir la fiche" height="44"></picture></a> |
-| Hitec HLS12, 6 V, 100:1 | 13 mm/s | | 0,10 A | 0,50 A | <a href="https://hitecrcd.com/products/servos/linear-series/hls12-30100-6v-1001-gear-ratio-30mm-stroke-5mm-lead-linear-servo-6v/product"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Voir la fiche" height="44"></picture></a> |
-| Precision Microdrives LA12, 6 V, 30 mm | 20,7 mm/s | 8 N | 0,22 A | 1,1 A | <a href="https://precisionmicrodrives.com/products/6323c77a-c464-4619-bd13-d6d8033f3280/LA12-V06-S030-G010-linear-actuator-6v-30mm-stroke-8n"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Voir la fiche" height="44"></picture></a> |
-| Moteurs N20 seuls (Pololu), 6 V | | | 0,04 à 0,15 A (± 50 %) | 0,36 à 1,6 A | <a href="https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/fiche-vendeur-dark.svg"><img src="img/boutons/fiche-vendeur.svg" alt="Voir la fiche" height="44"></picture></a> |
+| Vérin | Vitesse | Force | Courant à vide | Courant bloqué |
+|---|---|---|---|---|
+| CaryMart 30 mm, 6 V, le plus proche du vérin visé | 30 ± 5 mm/s | 32 N | 0,04 à 0,08 A | non donné (0,4 à 0,6 A à pleine charge) |
+| Maiqi LA-M (tableau en 12 V) | 30 mm/s | 30 N, bloqué au-delà de 40 N | non donné | non donné |
+| Actuonix L12, 6 V, 50:1 | 25 mm/s | 22 N | non donné | 0,46 A |
+| Hitec HLS12, 6 V, 100:1 | 13 mm/s | | 0,10 A | 0,50 A |
+| Precision Microdrives LA12, 6 V, 30 mm | 20,7 mm/s | 8 N | 0,22 A | 1,1 A |
+| Moteurs N20 seuls (Pololu), 6 V | | | 0,04 à 0,15 A (± 50 %) | 0,36 à 1,6 A |
+
+Les fiches des vendeurs, dans l'ordre du tableau :
+
+<a href="https://www.carymart.com/30mm-6v-12v-24v-micro-electric-linear-actuator-max-thrust-42-lbs-188n-19kgs-p-2492.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-carymart-dark.svg"><img src="img/boutons/vendeur-carymart.svg" alt="CaryMart" height="40"></picture></a>&nbsp; <a href="https://maiqiactuator.en.made-in-china.com/product/OXLJMoeyLhYg/China-6V-DC-Micro-Linear-Actuator-Motor.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-maiqi-dark.svg"><img src="img/boutons/vendeur-maiqi.svg" alt="Maiqi" height="40"></picture></a>&nbsp; <a href="https://s3.amazonaws.com/actuonix/Actuonix+L12+Datasheet.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-actuonix-dark.svg"><img src="img/boutons/vendeur-actuonix.svg" alt="Actuonix" height="40"></picture></a>&nbsp; <a href="https://hitecrcd.com/products/servos/linear-series/hls12-30100-6v-1001-gear-ratio-30mm-stroke-5mm-lead-linear-servo-6v/product"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-hitec-dark.svg"><img src="img/boutons/vendeur-hitec.svg" alt="Hitec" height="40"></picture></a>&nbsp; <a href="https://precisionmicrodrives.com/products/6323c77a-c464-4619-bd13-d6d8033f3280/LA12-V06-S030-G010-linear-actuator-6v-30mm-stroke-8n"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-precision-dark.svg"><img src="img/boutons/vendeur-precision.svg" alt="Precision Microdrives" height="40"></picture></a>&nbsp; <a href="https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/vendeur-pololu-dark.svg"><img src="img/boutons/vendeur-pololu.svg" alt="Pololu" height="40"></picture></a>
 
 Le même vérin CaryMart existe de 5 mm/s (188 N) à 150 mm/s (6 N) : seul le réducteur change. La fiche Actuonix confirme les diodes internes, qui laissent repartir le vérin quand une fin de course est ouverte. Plusieurs vendeurs limitent le service à 10 ou 25 % du temps.
 
@@ -46,7 +50,7 @@ Le modèle (`test/pc/verin.h`) calcule le moteur toutes les 2,5 microsecondes. I
 - le pont DRV8876 : découpage à 20 kHz, freinage entre les impulsions, limite de courant à 1,095 A ;
 - la mesure : 2,2 V par ampère, erreur du pont (5 % et 7,5 mA, d'après sa notice), filtre de la carte, puis l'ESP32 avec son bruit, son erreur de 3 % et 15 mV, et sa zone aveugle.
 
-<a href="https://www.ti.com/lit/ds/symlink/drv8876.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/notice-pont-dark.svg"><img src="img/boutons/notice-pont.svg" alt="Notice du DRV8876" height="44"></picture></a>
+<a href="https://www.ti.com/lit/ds/symlink/drv8876.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/notice-pont-dark.svg"><img src="img/boutons/notice-pont.svg" alt="Notice du DRV8876" height="40"></picture></a>
 
 C'est le **vrai** code du pilote (`src/actuator.cpp`, `src/power.cpp`, `src/tuner.cpp`) qui tourne contre ce modèle.
 
@@ -143,6 +147,6 @@ Son principal apport : une fin de course qui coupe à 30 % du trajet passe inape
 
 Relever `startMa`, `peakMa`, `meanMa` et `runMs` dans les `move_report`, et les comparer au tableau des chiffres. S'ils sortent de la plage essayée, la simulation ne décrit pas votre vérin : les résultats de cette page ne s'y appliquent plus. Les valeurs du modèle sont dans `VerinType` et `tirage()`, fichier `test/pc/verin.h`.
 
-<a href="essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="44"></picture></a>
+<a href="essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
 
-<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#le-vérin-simulé-et-les-seuils-qui-en-sortent"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#le-vérin-simulé-et-les-seuils-qui-en-sortent"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

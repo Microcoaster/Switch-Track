@@ -1,12 +1,16 @@
 # Le manuel et les documents à imprimer
 
-<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/carte-dark.svg"><img src="../../docs/img/boutons/carte.svg" alt="Dossier de la carte" height="44"></picture></a>
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/carte-dark.svg"><img src="../../docs/img/boutons/carte.svg" alt="Dossier de la carte" height="40"></picture></a>
 
-| Document | Français | English |
-|---|---|---|
-| Manuel du module | <a href="Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/manuel-dark.svg"><img src="../../docs/img/boutons/manuel.svg" alt="Manuel (PDF)" height="44"></picture></a> | <a href="Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/manuel-dark.svg"><img src="../../docs/en/img/boutons/manuel.svg" alt="Manual (PDF)" height="44"></picture></a> |
-| Fiche de mise en service, à remplir | <a href="Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/fiche-pdf-dark.svg"><img src="../../docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="44"></picture></a> | <a href="Commissioning_sheet_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/fiche-pdf-dark.svg"><img src="../../docs/en/img/boutons/fiche-pdf.svg" alt="Printable sheet (PDF)" height="44"></picture></a> |
-| Schéma complété, en A3 | <a href="../schema/Schema_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/schema-dark.svg"><img src="../../docs/img/boutons/schema.svg" alt="Schéma électrique (PDF)" height="44"></picture></a> | <a href="../schema/Schematic_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/schema-dark.svg"><img src="../../docs/en/img/boutons/schema.svg" alt="Schematic (PDF)" height="44"></picture></a> |
+Le manuel du module, la fiche de mise en service à remplir et le schéma complété, en A3.
+
+**En français**
+
+<a href="Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/manuel-dark.svg"><img src="../../docs/img/boutons/manuel.svg" alt="Manuel (PDF)" height="40"></picture></a>&nbsp; <a href="Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/fiche-pdf-dark.svg"><img src="../../docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="40"></picture></a>&nbsp; <a href="../schema/Schema_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/schema-dark.svg"><img src="../../docs/img/boutons/schema.svg" alt="Schéma électrique (PDF)" height="40"></picture></a>
+
+**En anglais**
+
+<a href="Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/manuel-dark.svg"><img src="../../docs/en/img/boutons/manuel.svg" alt="Manual (PDF)" height="40"></picture></a>&nbsp; <a href="Commissioning_sheet_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/fiche-pdf-dark.svg"><img src="../../docs/en/img/boutons/fiche-pdf.svg" alt="Printable sheet (PDF)" height="40"></picture></a>&nbsp; <a href="../schema/Schematic_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/schema-dark.svg"><img src="../../docs/en/img/boutons/schema.svg" alt="Schematic (PDF)" height="40"></picture></a>
 
 ## Tout refaire
 
@@ -33,4 +37,4 @@ Il faut Python 3.10 ou plus récent, `pip install pillow pymupdf`, et Edge ou Ch
 | `source/document.css` | Le style de tous ces documents. |
 | `source/polices/` | Instrument Sans et JetBrains Mono, avec leur licence OFL. |
 
-<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#le-manuel-et-les-documents-à-imprimer"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#le-manuel-et-les-documents-à-imprimer"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

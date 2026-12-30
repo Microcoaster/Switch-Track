@@ -1,6 +1,6 @@
 # What has been tested, and what has not
 
-<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="../essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="44"></picture></a> <a href="tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="44"></picture></a>
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="../essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="tests.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="40"></picture></a>
 
 Each behaviour of the module, with the test that covers it.
 
@@ -138,7 +138,7 @@ In the tables below, **PC** means the circuit logic and **ESP32** the last three
 
 The real driver code runs on a PC against a computed actuator. Nothing is measured: currents and durations come from seller data sheets, with wide margins.
 
-<a href="actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="The simulated actuator" height="44"></picture></a>
+<a href="actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="The simulated actuator" height="40"></picture></a>
 
 | Behaviour | Test |
 |---|---|
@@ -160,7 +160,7 @@ The real driver code runs on a PC against a computed actuator. Nothing is measur
 
 `src/power_v1.cpp` has **no automatic test**: it talks directly to the ESP32. It contains the cut-off of the outputs, the 500 ms guard, the watchdog and the sleep mode. It is checked on the board, with the first tests of the program.
 
-<a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="First tests on the board" height="44"></picture></a>
+<a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="First tests on the board" height="40"></picture></a>
 
 ## Never tested
 
@@ -181,4 +181,4 @@ The real driver code runs on a PC against a computed actuator. Nothing is measur
 | Module on for more than 25 days, then server restarted | Too long; fixed by reading the code. |
 | Button pressed while the program is busy | The press is ignored: tested on a PC only. |
 
-<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="44"></picture></a> <a href="#what-has-been-tested-and-what-has-not"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Back to top" height="44"></picture></a>
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="#what-has-been-tested-and-what-has-not"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Back to top" height="40"></picture></a>

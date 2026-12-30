@@ -5,7 +5,7 @@
   La mécanique, la carte de commande, le firmware et l'application web.
 </p>
 
-<p align="center"><a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/francais-actif-dark.svg"><img src="docs/img/boutons/francais-actif.svg" alt="Français" height="44"></picture></a> <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/english-dark.svg"><img src="docs/img/boutons/english.svg" alt="English" height="44"></picture></a></p>
+<p align="center"><a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/francais-actif-dark.svg"><img src="docs/img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/english-dark.svg"><img src="docs/img/boutons/english.svg" alt="English" height="40"></picture></a></p>
 
 <p align="center"><img src="docs/img/3d/module-large.jpg" alt="L'aiguillage dans un circuit : un petit train blanc passe sur la voie courbe, la carte verte est sous la voie" width="100%"></p>
 <p align="center"><em>Figure 1. Le Switch Track dans son circuit : un train prend la voie déviée, au-dessus de la carte de commande.</em></p>
@@ -24,14 +24,14 @@ Un clic sur une animation de cette page télécharge sa version 4K, à 60 image
 | **Ce que contient ce dépôt** | La carte v1.0 prête à fabriquer, le firmware de l'ESP32, le serveur et ses pages, la maquette 3D, le manuel et les outils qui dessinent toutes les images. |
 | **Où en est le projet** | Conçu et simulé de bout en bout. Le détail est en bas de page, dans **État du projet**. |
 
-<p align="center"><b>Le module</b><br>
-<a href="#à-quoi-il-sert"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-utilite-dark.svg"><img src="docs/img/boutons/section-utilite.svg" alt="À quoi il sert" height="44"></picture></a> <a href="#comment-il-bascule"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-bascule-dark.svg"><img src="docs/img/boutons/section-bascule.svg" alt="Comment il bascule" height="44"></picture></a> <a href="#le-mécanisme-et-le-montage"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-mecanisme-dark.svg"><img src="docs/img/boutons/section-mecanisme.svg" alt="Le mécanisme et le montage" height="44"></picture></a></p>
-<p align="center"><b>La carte</b><br>
-<a href="#la-carte-de-commande"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-carte-dark.svg"><img src="docs/img/boutons/section-carte.svg" alt="La carte de commande" height="44"></picture></a> <a href="#lénergie"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-energie-dark.svg"><img src="docs/img/boutons/section-energie.svg" alt="L'énergie" height="44"></picture></a> <a href="#la-charge"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-charge-dark.svg"><img src="docs/img/boutons/section-charge.svg" alt="La charge" height="44"></picture></a> <a href="#prises-led-et-boutons"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-prises-dark.svg"><img src="docs/img/boutons/section-prises.svg" alt="Prises, LED et boutons" height="44"></picture></a> <a href="#le-brochage-de-lesp32"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-brochage-dark.svg"><img src="docs/img/boutons/section-brochage.svg" alt="Le brochage" height="44"></picture></a></p>
-<p align="center"><b>Le logiciel</b><br>
-<a href="#le-firmware"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-firmware-dark.svg"><img src="docs/img/boutons/section-firmware.svg" alt="Le firmware" height="44"></picture></a> <a href="#lapplication-web"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-web-dark.svg"><img src="docs/img/boutons/section-web.svg" alt="L'application web" height="44"></picture></a> <a href="#le-protocole"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-protocole-dark.svg"><img src="docs/img/boutons/section-protocole.svg" alt="Le protocole" height="44"></picture></a> <a href="#la-sécurité"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-securite-dark.svg"><img src="docs/img/boutons/section-securite.svg" alt="La sécurité" height="44"></picture></a></p>
-<p align="center"><b>Le dépôt</b><br>
-<a href="#construire-le-sien"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-construire-dark.svg"><img src="docs/img/boutons/section-construire.svg" alt="Construire le sien" height="44"></picture></a> <a href="#ce-que-contient-le-dépôt"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-depot-dark.svg"><img src="docs/img/boutons/section-depot.svg" alt="Contenu du dépôt" height="44"></picture></a> <a href="#refaire-les-images"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-images-dark.svg"><img src="docs/img/boutons/section-images.svg" alt="Refaire les images" height="44"></picture></a> <a href="#état-du-projet"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-etat-dark.svg"><img src="docs/img/boutons/section-etat.svg" alt="État du projet" height="44"></picture></a> <a href="#licences"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-licences-dark.svg"><img src="docs/img/boutons/section-licences.svg" alt="Licences" height="44"></picture></a></p>
+<p align="center"><b>Le module</b></p>
+<p align="center"><a href="#à-quoi-il-sert"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-utilite-dark.svg"><img src="docs/img/boutons/section-utilite.svg" alt="À quoi il sert" height="40"></picture></a>&nbsp; <a href="#comment-il-bascule"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-bascule-dark.svg"><img src="docs/img/boutons/section-bascule.svg" alt="Comment il bascule" height="40"></picture></a>&nbsp; <a href="#le-mécanisme-et-le-montage"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-mecanisme-dark.svg"><img src="docs/img/boutons/section-mecanisme.svg" alt="Le mécanisme et le montage" height="40"></picture></a><br><br></p>
+<p align="center"><b>La carte</b></p>
+<p align="center"><a href="#la-carte-de-commande"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-carte-dark.svg"><img src="docs/img/boutons/section-carte.svg" alt="La carte de commande" height="40"></picture></a>&nbsp; <a href="#lénergie"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-energie-dark.svg"><img src="docs/img/boutons/section-energie.svg" alt="L'énergie" height="40"></picture></a>&nbsp; <a href="#la-charge"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-charge-dark.svg"><img src="docs/img/boutons/section-charge.svg" alt="La charge" height="40"></picture></a>&nbsp; <a href="#prises-led-et-boutons"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-prises-dark.svg"><img src="docs/img/boutons/section-prises.svg" alt="Prises, LED et boutons" height="40"></picture></a>&nbsp; <a href="#le-brochage-de-lesp32"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-brochage-dark.svg"><img src="docs/img/boutons/section-brochage.svg" alt="Le brochage" height="40"></picture></a><br><br></p>
+<p align="center"><b>Le logiciel</b></p>
+<p align="center"><a href="#le-firmware"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-firmware-dark.svg"><img src="docs/img/boutons/section-firmware.svg" alt="Le firmware" height="40"></picture></a>&nbsp; <a href="#lapplication-web"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-web-dark.svg"><img src="docs/img/boutons/section-web.svg" alt="L'application web" height="40"></picture></a>&nbsp; <a href="#le-protocole"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-protocole-dark.svg"><img src="docs/img/boutons/section-protocole.svg" alt="Le protocole" height="40"></picture></a>&nbsp; <a href="#la-sécurité"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-securite-dark.svg"><img src="docs/img/boutons/section-securite.svg" alt="La sécurité" height="40"></picture></a><br><br></p>
+<p align="center"><b>Le dépôt</b></p>
+<p align="center"><a href="#construire-le-sien"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-construire-dark.svg"><img src="docs/img/boutons/section-construire.svg" alt="Construire le sien" height="40"></picture></a>&nbsp; <a href="#ce-que-contient-le-dépôt"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-depot-dark.svg"><img src="docs/img/boutons/section-depot.svg" alt="Contenu du dépôt" height="40"></picture></a>&nbsp; <a href="#refaire-les-images"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-images-dark.svg"><img src="docs/img/boutons/section-images.svg" alt="Refaire les images" height="40"></picture></a>&nbsp; <a href="#état-du-projet"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-etat-dark.svg"><img src="docs/img/boutons/section-etat.svg" alt="État du projet" height="40"></picture></a>&nbsp; <a href="#licences"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/section-licences-dark.svg"><img src="docs/img/boutons/section-licences.svg" alt="Licences" height="40"></picture></a></p>
 
 ## À quoi il sert
 
@@ -182,11 +182,11 @@ Le cuivre est réparti sur quatre feuilles. Les pistes de puissance font 1 mm d
 <p align="center"><a href="docs/anim/couches-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/couches.avif"><img src="docs/anim/couches.webp" alt="La carte s'ouvre en étages, des composants aux accus, puis se referme" width="540"></picture></a></p>
 <p align="center"><em>Figure 15. La carte s'ouvre étage par étage, puis se remonte, dans l'ordre réel : composants, vernis vert et sérigraphie, quatre couches de cuivre, vernis du dessous, supports et accus. L'écart est agrandi, le circuit ne fait que 1,6 mm d'épaisseur.</em></p>
 
-<p align="center"><a href="docs/img/schemas/couches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/couches-image-dark.svg"><img src="docs/img/boutons/couches-image.svg" alt="Vue éclatée, en image" height="44"></picture></a> <a href="docs/anim/couches-4k.mp4?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/couches-video-dark.svg"><img src="docs/img/boutons/couches-video.svg" alt="Vidéo 4K" height="44"></picture></a></p>
+<p align="center"><a href="docs/img/schemas/couches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/couches-image-dark.svg"><img src="docs/img/boutons/couches-image.svg" alt="Vue éclatée, en image" height="40"></picture></a>&nbsp; <a href="docs/anim/couches-4k.mp4?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/couches-video-dark.svg"><img src="docs/img/boutons/couches-video.svg" alt="Vidéo 4K, à télécharger" height="40"></picture></a></p>
 
 La carte a été relue plusieurs fois, puis ses fichiers contrôlés : 0 erreur au contrôle électrique du schéma, 0 erreur au contrôle du tracé, et 113 liaisons sur 113 retrouvées dans le cuivre des Gerber. Chaque choix et chaque correction sont dans le rapport de conception. La carte se regarde aussi en 3D dans un navigateur, une fois le fichier téléchargé : elle tourne, zoome et nomme ses composants.
 
-<a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-dark.svg"><img src="docs/img/boutons/rapport.svg" alt="Rapport de conception" height="44"></picture></a> <a href="hardware/vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/vue3d-dark.svg"><img src="docs/img/boutons/vue3d.svg" alt="Carte en 3D, à télécharger" height="44"></picture></a>
+<a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-dark.svg"><img src="docs/img/boutons/rapport.svg" alt="Rapport de conception" height="40"></picture></a>&nbsp; <a href="hardware/vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/vue3d-dark.svg"><img src="docs/img/boutons/vue3d.svg" alt="Carte en 3D, à télécharger" height="40"></picture></a>
 
 ## L'énergie
 
@@ -227,7 +227,7 @@ Quand les accus faiblissent, le module prévient sous 7,2 V, refuse de bouger s
 > [!IMPORTANT]
 > Cette charge n'a été essayée que sur PC, avec des accus et un chargeur **simulés**. La première vraie charge se fait sous surveillance, multimètre en main, en suivant les premiers essais du programme, partie 5.
 >
-> <a href="docs/essais-carte-v1.md#5-la-charge"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="44"></picture></a>
+> <a href="docs/essais-carte-v1.md#5-la-charge"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
 
 ## Prises, LED et boutons
 
@@ -368,7 +368,7 @@ Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son r
 
 La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte doit être étalonnée une fois au multimètre, avec l'ordre `calibrate` : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut, et le programme refuse de charger.
 
-<a href="docs/protocole.md#les-ordres-de-la-carte-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/ordres-carte-dark.svg"><img src="docs/img/boutons/ordres-carte.svg" alt="Ordres de la carte v1.0" height="44"></picture></a>
+<a href="docs/protocole.md#les-ordres-de-la-carte-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/ordres-carte-dark.svg"><img src="docs/img/boutons/ordres-carte.svg" alt="Ordres de la carte v1.0" height="40"></picture></a>
 
 | Broche | À éviter |
 |---|---|
@@ -406,7 +406,7 @@ Le vérin n'a que deux fils, et aucun capteur de position. Le programme le suit 
 
 Les valeurs de départ viennent d'un **modèle calculé**, d'après des fiches de vendeurs.
 
-<a href="docs/verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/verin-dark.svg"><img src="docs/img/boutons/verin.svg" alt="Le vérin simulé" height="44"></picture></a>
+<a href="docs/verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/verin-dark.svg"><img src="docs/img/boutons/verin.svg" alt="Le vérin simulé" height="40"></picture></a>
 
 > [!WARNING]
 > L'auto-réglage fait bouger la table sans qu'on le demande. Tant qu'il n'est pas fait, la voie doit être libre à chaque allumage. Un train détecté ou un arrêt d'urgence le retarde sans l'annuler : la table part alors dès que la voie est dégagée, ou dès le réarmement.
@@ -714,7 +714,7 @@ Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`.
 
 Le même serveur donne aussi le banc d'essai, qui montre chaque message, et le premier pupitre, en 3D.
 
-<a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/banc-dark.svg"><img src="docs/img/boutons/banc.svg" alt="Serveur et banc d'essai" height="44"></picture></a> <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/poste-dark.svg"><img src="docs/img/boutons/poste.svg" alt="Poste de conduite" height="44"></picture></a> <a href="tools/pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/pupitre-dark.svg"><img src="docs/img/boutons/pupitre.svg" alt="Premier pupitre" height="44"></picture></a>
+<a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/banc-dark.svg"><img src="docs/img/boutons/banc.svg" alt="Serveur et banc d'essai" height="40"></picture></a>&nbsp; <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/poste-dark.svg"><img src="docs/img/boutons/poste.svg" alt="Poste de conduite" height="40"></picture></a>&nbsp; <a href="tools/pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/pupitre-dark.svg"><img src="docs/img/boutons/pupitre.svg" alt="Premier pupitre" height="40"></picture></a>
 
 Les essais des pages et du serveur se lancent depuis la racine du dépôt :
 
@@ -760,7 +760,7 @@ L'état d'un module pendant qu'il change de voie :
 
 Un module qui disparaît est déclaré absent après 6 s environ. Tous les ordres, les réglages, le dialogue Bluetooth et les mises à jour sont décrits dans le protocole complet.
 
-<a href="docs/protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/protocole-dark.svg"><img src="docs/img/boutons/protocole.svg" alt="Protocole complet" height="44"></picture></a>
+<a href="docs/protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/protocole-dark.svg"><img src="docs/img/boutons/protocole.svg" alt="Protocole complet" height="40"></picture></a>
 
 ## La sécurité
 
@@ -794,7 +794,7 @@ Ils sont réalisables sur cette carte. Ils grillent aussi des fusibles internes 
 
 1. **Lire le manuel** : la carte, ses limites, sa mise en service et son montage.
 
-   <a href="hardware/manuel/Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/manuel-dark.svg"><img src="docs/img/boutons/manuel.svg" alt="Manuel (PDF)" height="44"></picture></a>
+   <a href="hardware/manuel/Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/manuel-dark.svg"><img src="docs/img/boutons/manuel.svg" alt="Manuel (PDF)" height="40"></picture></a>
 
 2. **Commander la carte.** Les fichiers de `hardware/fabrication/` sont au format de JLCPCB : le Gerber pour le circuit, la nomenclature (`BOM`) et le placement (`CPL`) pour l'assemblage. Choisir 4 couches, 1,6 mm, finition ENIG, assemblage « Standard » sur les deux faces, et n'importe quelle couleur de vernis. La bande de vernis la plus fine fait 0,149 mm ; JLCPCB en demande 0,13 mm en noir ou en blanc, et 0,10 mm dans les autres couleurs. Ajouter ces remarques à la commande :
 
@@ -803,20 +803,20 @@ Ils sont réalisables sur cette carte. Ils grillent aussi des fusibles internes 
    ESP32 antenna overhangs the board edge on purpose.
    ```
 
-   <a href="hardware/fabrication/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fabrication-dark.svg"><img src="docs/img/boutons/fabrication.svg" alt="Fichiers de fabrication" height="44"></picture></a>
+   <a href="hardware/fabrication/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fabrication-dark.svg"><img src="docs/img/boutons/fabrication.svg" alt="Fichiers de fabrication" height="40"></picture></a>
 
 3. **Contrôler le placement avant de payer.** C'est là que se vérifie le sens de chaque pièce polarisée. Comparer l'image du fabricant avec le tableau « Le sens des pièces » du manuel, section 4.2, puis suivre la liste du rapport. Le plan `PCB_SwitchTrack_v1.0.pdf` ne montre ni la broche 1 ni les polarités : il ne sert pas à ce contrôle.
 
-   <a href="hardware/RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-controles-dark.svg"><img src="docs/img/boutons/rapport-controles.svg" alt="Contrôles avant de payer" height="44"></picture></a>
+   <a href="hardware/RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-controles-dark.svg"><img src="docs/img/boutons/rapport-controles.svg" alt="Contrôles avant de payer" height="40"></picture></a>
 
 4. **Contrôler la carte nue, puis la mettre en service**, posée sur une table, avec la fiche de mise en service, à lire ici ou à imprimer. Elle commence à l'ohmmètre, sans rien brancher. Viennent ensuite l'USB, les accus, la charge, et le vérin en dernier. Son programme de test ne fait rien tout seul : il sert à vérifier la carte, pas à la faire marcher.
 
-   <a href="hardware/FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fiche-dark.svg"><img src="docs/img/boutons/fiche.svg" alt="Fiche de mise en service" height="44"></picture></a> <a href="hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fiche-pdf-dark.svg"><img src="docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="44"></picture></a> <a href="hardware/tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/programme-test-dark.svg"><img src="docs/img/boutons/programme-test.svg" alt="Programme de test" height="44"></picture></a>
+   <a href="hardware/FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fiche-dark.svg"><img src="docs/img/boutons/fiche.svg" alt="Fiche de mise en service" height="40"></picture></a>&nbsp; <a href="hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fiche-pdf-dark.svg"><img src="docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="40"></picture></a>&nbsp; <a href="hardware/tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/programme-test-dark.svg"><img src="docs/img/boutons/programme-test.svg" alt="Programme de test" height="40"></picture></a>
 
 5. **Charger le vrai programme**, `carte-v1`, une fois toute la fiche réussie. D'abord éteindre, retirer les accus et débrancher le vérin, puis téléverser, comme dans **Compiler, essayer, téléverser**.
 6. **Commencer les premiers essais du programme**, toujours sur la table, parties 1 à 3 : la carte sans accus ni vérin, puis les gardes, puis l'étalonnage, accus remis carte éteinte. Le serveur doit être lancé et le module ajouté, comme dans **L'application web** : les ordres passent par lui.
 
-   <a href="docs/essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="44"></picture></a>
+   <a href="docs/essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
 
 7. **Éteindre : USB débranché, interrupteur sur `OFF`.** Retirer les accus, visser la carte sur son support, remettre les accus. Monter alors le support sous la voie, puis câbler le vérin et le détecteur, comme dans **Le mécanisme et le montage**. Tout se fait carte éteinte.
 8. **Rallumer, voie libre, et finir les premiers essais**, parties 4 à 6 : le vérin, puis une première charge complète, sous surveillance. Dégager la voie avant chaque allumage : la table bouge seule, au plus tôt 15 s après, tant que l'auto-réglage n'est pas fait.
@@ -862,17 +862,17 @@ Switch-Track/
 └── CHANGELOG.md          le journal des modifications
 ```
 
-| Pour | Lire |
-|---|---|
-| Fabriquer, vérifier, modifier la carte | <a href="hardware/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/carte-dark.svg"><img src="docs/img/boutons/carte.svg" alt="Dossier de la carte" height="44"></picture></a> |
-| Suivre un signal, dépanner | <a href="hardware/schema/Schema_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/schema-dark.svg"><img src="docs/img/boutons/schema.svg" alt="Schéma électrique (PDF)" height="44"></picture></a> |
-| Comprendre un choix de conception | <a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-dark.svg"><img src="docs/img/boutons/rapport.svg" alt="Rapport de conception" height="44"></picture></a> |
-| Écrire un client ou un nouveau module | <a href="docs/protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/protocole-dark.svg"><img src="docs/img/boutons/protocole.svg" alt="Protocole complet" height="44"></picture></a> |
-| Savoir ce qui a été essayé | <a href="docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-dark.svg"><img src="docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="44"></picture></a> |
-| Mettre le programme sur la carte | <a href="docs/essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="44"></picture></a> |
-| Comprendre les seuils du vérin | <a href="docs/verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/verin-dark.svg"><img src="docs/img/boutons/verin.svg" alt="Le vérin simulé" height="44"></picture></a> |
-| Installer et régler le serveur | <a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/banc-dark.svg"><img src="docs/img/boutons/banc.svg" alt="Serveur et banc d'essai" height="44"></picture></a> |
-| Conduire les modules | <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/poste-dark.svg"><img src="docs/img/boutons/poste.svg" alt="Poste de conduite" height="44"></picture></a> |
+**La carte.** La fabriquer, la vérifier ou la modifier ; suivre un signal et dépanner ; comprendre un choix de conception.
+
+<a href="hardware/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/carte-dark.svg"><img src="docs/img/boutons/carte.svg" alt="Dossier de la carte" height="40"></picture></a>&nbsp; <a href="hardware/schema/Schema_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/schema-dark.svg"><img src="docs/img/boutons/schema.svg" alt="Schéma électrique (PDF)" height="40"></picture></a>&nbsp; <a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-dark.svg"><img src="docs/img/boutons/rapport.svg" alt="Rapport de conception" height="40"></picture></a>
+
+**Le programme.** Écrire un client ou un nouveau module ; savoir ce qui a été essayé ; mettre le programme sur la carte ; comprendre les seuils du vérin.
+
+<a href="docs/protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/protocole-dark.svg"><img src="docs/img/boutons/protocole.svg" alt="Protocole complet" height="40"></picture></a>&nbsp; <a href="docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-dark.svg"><img src="docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="40"></picture></a>&nbsp; <a href="docs/essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>&nbsp; <a href="docs/verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/verin-dark.svg"><img src="docs/img/boutons/verin.svg" alt="Le vérin simulé" height="40"></picture></a>
+
+**Le serveur et les pages.** Installer et régler le serveur ; conduire les modules.
+
+<a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/banc-dark.svg"><img src="docs/img/boutons/banc.svg" alt="Serveur et banc d'essai" height="40"></picture></a>&nbsp; <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/poste-dark.svg"><img src="docs/img/boutons/poste.svg" alt="Poste de conduite" height="40"></picture></a>
 
 ## Refaire les images
 
@@ -884,7 +884,7 @@ python docs/tools/tout.py
 
 `python docs/tools/tout.py --liste` donne les familles d'images et leur durée, pour n'en refaire qu'une. Les outils ont leur propre guide.
 
-<a href="docs/tools/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/outils-dark.svg"><img src="docs/img/boutons/outils.svg" alt="Outils des images" height="44"></picture></a>
+<a href="docs/tools/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/outils-dark.svg"><img src="docs/img/boutons/outils.svg" alt="Outils des images" height="40"></picture></a>
 
 ## État du projet
 
@@ -896,7 +896,7 @@ python docs/tools/tout.py
 | **Serveur et pages** | Fonctionnent sur un PC, avec un ESP32 nu ou un module simulé. |
 | **Essais** | Sur PC : 355 vérifications du circuit, 134 essais de la carte v1.0 simulée, 309 vérifications du serveur. Sur un ESP32 nu : 140 vérifications, avec la version `1.0.0-dev.12`. Aucun essai avec la carte, un vérin, un détecteur ou un train. |
 
-<a href="docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-dark.svg"><img src="docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="44"></picture></a>
+<a href="docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-dark.svg"><img src="docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="40"></picture></a>
 
 Toutes les vues du module et de la carte sont des images de synthèse.
 
@@ -907,6 +907,6 @@ Toutes les vues du module et de la carte sont des images de synthèse.
 
 Le nom et le logo MicroCoaster ne sont couverts par aucune de ces deux licences.
 
-<a href="hardware/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/licence-carte-dark.svg"><img src="docs/img/boutons/licence-carte.svg" alt="Licence de la carte" height="44"></picture></a> <a href="LICENCE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/licence-depot-dark.svg"><img src="docs/img/boutons/licence-depot.svg" alt="Licence du dépôt" height="44"></picture></a>
+<a href="hardware/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/licence-carte-dark.svg"><img src="docs/img/boutons/licence-carte.svg" alt="Licence de la carte" height="40"></picture></a>&nbsp; <a href="LICENCE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/licence-depot-dark.svg"><img src="docs/img/boutons/licence-depot.svg" alt="Licence du dépôt" height="40"></picture></a>
 
-<p align="center"><a href="#switch-track"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/haut-dark.svg"><img src="docs/img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a></p>
+<p align="center"><a href="#switch-track"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/haut-dark.svg"><img src="docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a></p>

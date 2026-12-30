@@ -1,6 +1,6 @@
 # Switch Track v1.0 : rapport de conception
 
-<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/carte-dark.svg"><img src="../docs/img/boutons/carte.svg" alt="Dossier de la carte" height="44"></picture></a>
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/carte-dark.svg"><img src="../docs/img/boutons/carte.svg" alt="Dossier de la carte" height="40"></picture></a>
 
 Ce rapport garde la trace des choix faits pendant la conception de la carte, de chaque défaut trouvé et de sa correction.
 
@@ -11,21 +11,21 @@ Carte 100 × 60 mm, 4 couches, 189 composants, 87 références, 113 liaisons. É
 
 Pour construire, câbler et utiliser le module, le document à lire est le manuel. Ce rapport dit pourquoi la carte est faite ainsi.
 
-<a href="manuel/Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/manuel-dark.svg"><img src="../docs/img/boutons/manuel.svg" alt="Manuel (PDF)" height="44"></picture></a>
+<a href="manuel/Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/manuel-dark.svg"><img src="../docs/img/boutons/manuel.svg" alt="Manuel (PDF)" height="40"></picture></a>
 
 | Section | Contenu |
 |---|---|
-| <a href="#1-fichiers-à-utiliser"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-1-dark.svg"><img src="../docs/img/boutons/numero-1.svg" alt="1" height="44"></picture></a> | Les fichiers |
-| <a href="#2-ce-qui-a-été-vérifié-et-comment"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-2-dark.svg"><img src="../docs/img/boutons/numero-2.svg" alt="2" height="44"></picture></a> | Ce qui a été vérifié, et comment |
-| <a href="#3-les-choix-principaux"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-3-dark.svg"><img src="../docs/img/boutons/numero-3.svg" alt="3" height="44"></picture></a> | Les choix principaux |
-| <a href="#4-problèmes-trouvés-et-corrections"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-4-dark.svg"><img src="../docs/img/boutons/numero-4.svg" alt="4" height="44"></picture></a> | Les problèmes trouvés, passe par passe, et ce que le logiciel doit respecter |
-| <a href="#5-composants--extended--30-types-3--de-frais-chacun"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-5-dark.svg"><img src="../docs/img/boutons/numero-5.svg" alt="5" height="44"></picture></a> | Les composants à frais de chargement |
-| <a href="#6-contrôles-avant-de-payer-chez-jlcpcb"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-6-dark.svg"><img src="../docs/img/boutons/numero-6.svg" alt="6" height="44"></picture></a> | Les contrôles avant de commander |
-| <a href="#7-coût-5-circuits-2-assemblés--devis-jlcpcb-relevé-le-27122026"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-7-dark.svg"><img src="../docs/img/boutons/numero-7.svg" alt="7" height="44"></picture></a> | Le coût |
-| <a href="#8-première-mise-sous-tension"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-8-dark.svg"><img src="../docs/img/boutons/numero-8.svg" alt="8" height="44"></picture></a> | La première mise sous tension |
-| <a href="#9-limites-demploi-à-connaître"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-9-dark.svg"><img src="../docs/img/boutons/numero-9.svg" alt="9" height="44"></picture></a> | Les limites d'emploi |
+| <a href="#1-fichiers-à-utiliser"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-1-dark.svg"><img src="../docs/img/boutons/numero-1.svg" alt="1" height="40"></picture></a> | Les fichiers |
+| <a href="#2-ce-qui-a-été-vérifié-et-comment"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-2-dark.svg"><img src="../docs/img/boutons/numero-2.svg" alt="2" height="40"></picture></a> | Ce qui a été vérifié, et comment |
+| <a href="#3-les-choix-principaux"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-3-dark.svg"><img src="../docs/img/boutons/numero-3.svg" alt="3" height="40"></picture></a> | Les choix principaux |
+| <a href="#4-problèmes-trouvés-et-corrections"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-4-dark.svg"><img src="../docs/img/boutons/numero-4.svg" alt="4" height="40"></picture></a> | Les problèmes trouvés, passe par passe, et ce que le logiciel doit respecter |
+| <a href="#5-composants--extended--30-types-3--de-frais-chacun"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-5-dark.svg"><img src="../docs/img/boutons/numero-5.svg" alt="5" height="40"></picture></a> | Les composants à frais de chargement |
+| <a href="#6-contrôles-avant-de-payer-chez-jlcpcb"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-6-dark.svg"><img src="../docs/img/boutons/numero-6.svg" alt="6" height="40"></picture></a> | Les contrôles avant de commander |
+| <a href="#7-coût-5-circuits-2-assemblés--devis-jlcpcb-relevé-le-27122026"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-7-dark.svg"><img src="../docs/img/boutons/numero-7.svg" alt="7" height="40"></picture></a> | Le coût |
+| <a href="#8-première-mise-sous-tension"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-8-dark.svg"><img src="../docs/img/boutons/numero-8.svg" alt="8" height="40"></picture></a> | La première mise sous tension |
+| <a href="#9-limites-demploi-à-connaître"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-9-dark.svg"><img src="../docs/img/boutons/numero-9.svg" alt="9" height="40"></picture></a> | Les limites d'emploi |
 
-<a href="#ce-que-le-logiciel-doit-respecter"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/logiciel-exige-dark.svg"><img src="../docs/img/boutons/logiciel-exige.svg" alt="Ce que le logiciel doit respecter" height="44"></picture></a>
+<a href="#ce-que-le-logiciel-doit-respecter"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/logiciel-exige-dark.svg"><img src="../docs/img/boutons/logiciel-exige.svg" alt="Ce que le logiciel doit respecter" height="40"></picture></a>
 
 Les comptes de composants et de liaisons cités dans une passe sont ceux de cette passe. Seuls ceux donnés ci-dessus sont définitifs.
 
@@ -299,7 +299,7 @@ Ces règles, écrites avec la carte, sont le cahier des charges de son programme
 
 Ce programme n'a tourné que sur PC, contre une carte simulée.
 
-<a href="../docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/essais-dark.svg"><img src="../docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="44"></picture></a>
+<a href="../docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/essais-dark.svg"><img src="../docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="40"></picture></a>
 
 Vérin et entrées :
 - Vérin : IO27 à 1 seulement pendant un mouvement ; IO25 / IO26 en PWM limité à 6 V moyens ; fin de course = courant (IO36) sous 50 mA pendant 50 ms ; durée maximale par mouvement.
@@ -387,7 +387,7 @@ Variante chiffrée et écartée : assemblage « Économique », dessus seulement
 
 **La procédure détaillée, à suivre à la place de ce résumé, est dans la fiche de mise en service, avec le programme `SwitchTrack_test.ino`.** Fiche et programme ont été relus par un relecteur indépendant et corrigés ; le programme compile sans erreur ni avertissement pour l'ESP32 (support Arduino ESP32 version 4.0.0, le 26/12/2026) ; il n'a pas été essayé sur une vraie carte.
 
-<a href="FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/fiche-dark.svg"><img src="../docs/img/boutons/fiche.svg" alt="Fiche de mise en service" height="44"></picture></a> <a href="manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/fiche-pdf-dark.svg"><img src="../docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="44"></picture></a> <a href="tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/programme-test-dark.svg"><img src="../docs/img/boutons/programme-test.svg" alt="Programme de test" height="44"></picture></a>
+<a href="FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/fiche-dark.svg"><img src="../docs/img/boutons/fiche.svg" alt="Fiche de mise en service" height="40"></picture></a>&nbsp; <a href="manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/fiche-pdf-dark.svg"><img src="../docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="40"></picture></a>&nbsp; <a href="tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/programme-test-dark.svg"><img src="../docs/img/boutons/programme-test.svg" alt="Programme de test" height="40"></picture></a>
 
 Résumé : à faire **sans accus et sans vérin** d'abord, avec un multimètre.
 
@@ -421,4 +421,4 @@ Résumé : à faire **sans accus et sans vérin** d'abord, avec un multimètre.
 - Consommation à l'arrêt (interrupteur sur OFF) : environ 50 à 70 µA (les mesures des accus ajoutent 9 µA) ; pour un stockage de plusieurs mois, retirer les accus ou les recharger tous les 6 mois.
 - Demander si possible un nettoyage de la carte après soudure (résidus de flux).
 
-<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="44"></picture></a> <a href="#switch-track-v10--rapport-de-conception"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/haut-dark.svg"><img src="../docs/img/boutons/haut.svg" alt="Haut de page" height="44"></picture></a>
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#switch-track-v10--rapport-de-conception"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/haut-dark.svg"><img src="../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

@@ -8,7 +8,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Y0, ZR, XB, PENTE, COURBE, dev } from '../../../tools/pupitre/geometrie.js';
 import { soude } from '../../../tools/pupitre/maquette.js';
-import { wagon } from './pieces/wagon.js';
+import { train as monte, COTES } from './pieces/train/index.js';
 import { build as plaqueC, ANNEAU_X, DISQUE_X } from './pieces/plaque_c.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), U = 1 / Math.hypot(1, PENTE);
@@ -179,22 +179,16 @@ const TRAJETS = { directe: trajet([[-900, Y0], [1300, Y0]]), deviee: trajet([dev
 const point = (P, s) => { s = Math.max(0, Math.min(P.L - .01, s)); let i = 1; while (P.d[i] < s) i++; const k = (s - P.d[i - 1]) / (P.d[i] - P.d[i - 1]), [a, b] = [P.p[i - 1], P.p[i]]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
 const abscisse = (P, x) => { let a = 0, b = P.L; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (point(P, m)[0] < x) a = m; else b = m; } return a; };
 
-export const WAGONS = 3, PAS_WAGON = 43;
+// Le train est celui de pieces/train/. Les rails du module sont à 9,2 mm de l'axe, 0,3 mm sous ZR : il se monte à cet écartement.
+export const WAGONS = COTES.wagons, PAS_WAGON = COTES.pas;
+// x est un point du premier wagon, juste devant son essieu ; NEZ est l'abscisse de l'essieu de tête, ESSIEU celle du premier wagon, QUEUE l'arrière du train
+export const NEZ = 27.3, ESSIEU = NEZ - COTES.premier, QUEUE = ESSIEU - (WAGONS - 1) * PAS_WAGON - 8;
 function train() {
-  const g = new T.Group(), wagons = [], ESSIEU = -13.5;
-  for (let i = 0; i < WAGONS; i++) { const w = wagon(T, i, WAGONS); w.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.add(w); wagons.push(w); }
-  const rail = (voie, s) => { const P = TRAJETS[voie], a = point(P, s); if (voie === 'directe' && a[0] < XS) { const q = spike(XS - a[0]); return [q[0], Y0, q[1]]; } return [...a, ZR]; };
-  // chaque wagon repose sur son essieu et sur celui de devant ; l'essieu suit la tangente du rail
-  const place = (voie, x) => {
-    const s0 = abscisse(TRAJETS[voie], x);
-    wagons.forEach((w, i) => {
-      const s = s0 - i * PAS_WAGON + ESSIEU, a = rail(voie, s), b = rail(voie, s + (i ? PAS_WAGON : 40.8)), d = b.map((v, k) => v - a[k]), L = Math.hypot(...d), t1 = rail(voie, s - 3), t2 = rail(voie, s + 3), bogie = w.getObjectByName('bogie');
-      w.position.set(...a.map((v, k) => v - ESSIEU * d[k] / L));
-      if (voie === 'directe') { const th = Math.atan2(-d[2], d[0]); w.rotation.set(0, th, 0); bogie.rotation.set(0, Math.atan2(t1[2] - t2[2], t2[0] - t1[0]) - th, 0); }
-      else { const th = Math.atan2(d[1], d[0]); w.rotation.set(0, 0, th); bogie.rotation.set(0, 0, Math.atan2(t2[1] - t1[1], t2[0] - t1[0]) - th); }
-    });
-  };
-  return { g, place };
+  const t = monte({ detail: 'moyen', cotes: { entraxe: 18.4 } }), BAS = -.33;
+  const rail = (voie, s) => { const P = TRAJETS[voie], a = point(P, s); if (voie === 'directe' && a[0] < XS) { const q = spike(XS - a[0], BAS); return [q[0], Y0, q[1]]; } return [...a, ZR + BAS]; };
+  // la tangente est prise sur 6 mm : elle lisse les petits angles du tracé relevé
+  const repere = voie => s => { const p = rail(voie, s), a = rail(voie, s - 3), b = rail(voie, s + 3), t = V(...b).sub(V(...a)).normalize(), n = voie === 'directe' ? new T.Vector3().crossVectors(t, V(0, 1, 0)) : V(0, 0, 1); return { p, t: t.toArray(), n: n.toArray() }; };
+  return { g: t.groupe, place(voie, x) { const s = abscisse(TRAJETS[voie], x) + NEZ; t.place(repere(voie), s); } };
 }
 
 // Tout le décor. `maquette` est ce que rend construit() : les pieds de la voie sont ceux du module.

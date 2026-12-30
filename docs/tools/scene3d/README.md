@@ -117,6 +117,9 @@ Mesures du 30 décembre 2026, sur un seul ordinateur, puissant. Rien n'a été m
 | `studio.js` | Lumière, fond, ombres, caméra. |
 | `matieres.js` | Les matières de la carte et les accus. |
 | `circuit.js`, `pieces/` | La voie, le spike, les supports, le train. |
+| `pieces/train/` | Le train, pièce par pièce : `cotes.js` (toutes les cotes), `catalogue.js` (les 24 pièces et leur rôle), `assemblage.js` (qui s'accroche à quoi), `matieres.js`, `outils.js` (le modelage). |
+| `train.py`, `train.html`, `vues_train.json` | Le train seul, ou une de ses pièces, dans le même studio. |
+| `exporter_train.mjs` | Range les pièces déjà calculées dans `tools/train/pieces.bin`, pour la page du train. |
 | `films.js`, `vues.json` | Les films et les vues. |
 | `modeles/` | `switch.glb` (le module), `carte.json` et `carte.bin` (la carte). `compacter.mjs` refait `switch.glb` depuis l'export de la CAO. |
 | `verifier.mjs` | Cherche les pièces qui se traversent ou qui flottent, et compare la carte au fichier de placement. |
@@ -126,5 +129,14 @@ Après toute retouche de la maquette (une minute environ) :
 ```
 node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier.mjs
 ```
+
+Après toute retouche d'une pièce du train :
+
+```
+node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/exporter_train.mjs
+node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier_train.mjs
+```
+
+La page du train (le tourner, le faire rouler, l'ouvrir en pièces) se sert depuis la racine du dépôt, une fois `npm ci --ignore-scripts` passé dans `tools/banc` : `python -m http.server 8470 --bind 127.0.0.1`, puis `http://localhost:8470/tools/train/`.
 
 <a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#la-scène-3d"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/haut-dark.svg"><img src="../../img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

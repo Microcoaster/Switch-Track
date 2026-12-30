@@ -5,7 +5,7 @@
 //   le tour     des stries circulaires sur les pièces tournées, et des reflets un peu inégaux qui font voir la rotation
 import * as T from 'three';
 
-export const COULEURS = { blanc: '#cfc7b6', noir: '#1c1e21', garniture: '#ab7845', fil: '#17181a', acier: '#cfc8bd', visserie: '#bfb8ad', rail: '#b2b5b9' };
+export const COULEURS = { blanc: '#c8bfad', noir: '#1c1e21', garniture: '#ab7845', fil: '#17181a', acier: '#cfc8bd', visserie: '#bfb8ad', rail: '#b2b5b9' };
 
 //            couleur, rugosité, métal, relief du grain, taille du grain, poussière, arête, tour
 const FICHES = {
@@ -25,7 +25,7 @@ float bruit(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
   return mix(mix(mix(hs(i), hs(i + vec3(1,0,0)), f.x), mix(hs(i + vec3(0,1,0)), hs(i + vec3(1,1,0)), f.x), f.y), mix(mix(hs(i + vec3(0,0,1)), hs(i + vec3(1,0,1)), f.x), mix(hs(i + vec3(0,1,1)), hs(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
 
 function matiere(f, couleur) {
-  const m = new T.MeshStandardMaterial({ color: couleur, roughness: f.r, metalness: f.m, envMapIntensity: f.m ? 1.7 : 1 }); m.name = f.nom;
+  const m = new T.MeshStandardMaterial({ color: couleur, roughness: f.r, metalness: f.m, envMapIntensity: f.m ? 1.7 : 1 }); m.name = f.nom; m.userData.train = true;
   const u = { grain: { value: new T.Vector2(f.grain, f.taille) }, usureK: { value: new T.Vector4(f.creux, f.arete, f.tour || 0, f.frotte || 0) }, poussiere: { value: new T.Color(f.poussiere) } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);

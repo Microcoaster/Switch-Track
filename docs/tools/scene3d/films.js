@@ -7,7 +7,7 @@
 // toutes les 150 ms.
 import * as T from 'three';
 import { DETECTEUR } from '../../../tools/pupitre/maquette.js';
-import { PAS_WAGON, WAGONS, spike } from './circuit.js';
+import { ESSIEU, PAS_WAGON, QUEUE, WAGONS, spike } from './circuit.js';
 import { Studio } from './studio.js';
 
 const COUP = .15, DEGAGE = 2, MOUVEMENT = 1.2, JUSTE = 1e-6;
@@ -18,7 +18,7 @@ const glisse = (t, debut) => doux((t - debut) / MOUVEMENT), bouge = (t, debut) =
 function voyants(debut, table, vers, train) {
   const l = ['POWER', 'WIFI'];
   if (vers) { if (Math.floor(debut / COUP + JUSTE) % 2 === 0) l.push(vers); } else l.push(table < .5 ? 'LEFT' : 'RIGHT');
-  if (train && train.x > DETECTEUR[0] - 6 && train.x - (WAGONS - 1) * PAS_WAGON - 24 < DETECTEUR[0] + 6) l.push('TRAIN');
+  if (train && train.x > DETECTEUR[0] - 6 && train.x + QUEUE < DETECTEUR[0] + 6) l.push('TRAIN');
   return l;
 }
 
@@ -28,7 +28,7 @@ function voyants(debut, table, vers, train) {
 // Il roule à vitesse constante sur le plat. Dans le spike il ralentit comme un objet lancé : sa vitesse
 // ne dépend que de la hauteur moyenne de ses wagons. Le mouvement est dessiné, pas mesuré.
 const VITESSE = 560, SOMMET = -470, LOIN = 900;
-const hauteur = x => { let h = 0; for (let i = 0; i < WAGONS; i++) h += spike(-113 - (x - i * PAS_WAGON - 13.5))[1] - spike(0)[1]; return h / WAGONS; };
+const hauteur = x => { let h = 0; for (let i = 0; i < WAGONS; i++) h += spike(-113 - (x + ESSIEU - i * PAS_WAGON))[1] - spike(0)[1]; return h / WAGONS; };
 const MONTEE = (() => {                                          // [temps avant le sommet, x], du sommet jusqu'au plat
   const H = hauteur(SOMMET), l = [[0, SOMMET]]; let x = SOMMET, t = 0;
   while (x < 40) { const pas = x < SOMMET + 1 ? .02 : .5; const v = VITESSE * Math.sqrt(Math.max(0, 1 - hauteur(x + pas / 2) / H)); t += pas / v; x += pas; l.push([t, x]); }

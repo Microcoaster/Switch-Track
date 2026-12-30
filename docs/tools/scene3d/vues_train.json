@@ -23,5 +23,8 @@
   "piece-garniture": {"sujet": "garniture", "orbite": [38, 24]},
   "piece-harnais": {"sujet": "harnais_gauche", "orbite": [30, 26]},
   "piece-vis": {"sujet": "vis_caisse", "retourne": true, "orbite": [40, 24]},
-  "piece-timon": {"sujet": "partie", "garde": ["wagon1", ["chassis_avant", "roulement_timon", "wagon1.bague_galet.1", "wagon1.bague_galet.2"]], "recul": 3.2, "retourne": true, "orbite": [20, 30]}
+  "piece-timon": {"sujet": "partie", "garde": ["wagon1", ["chassis_avant", "roulement_timon", "wagon1.bague_galet.1", "wagon1.bague_galet.2"]], "recul": 3.2, "retourne": true, "orbite": [20, 30]},
+  "eclate": {"sujet": "train", "eclate": 1, "voie": false, "orbite": [52, 22, 400], "cible": [-50, 0, 52], "leve": 34, "format": "16:9", "ombre": 260},
+  "eclate-wagon": {"sujet": "partie", "garde": ["wagon1"], "eclate": 1, "orbite": [48, 24], "recul": 2.9},
+  "porte-roues-eclate": {"sujet": "partie", "garde": ["wagon2", "porte-roues gauche"], "eclate": 1, "orbite": [62, 22], "recul": 3}
 }

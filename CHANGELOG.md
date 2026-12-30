@@ -46,6 +46,7 @@ Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mo
 
 ### Serveur et pages
 
+- **30 décembre 2026, les poignées du boîtier.** Celles des deux volets sont au bord libre, devant le loquet, et sortent de l'écran avec lui quand la vue s'approche. Toute la partie ouverte, à gauche de la page, referme d'un niveau.
 - **Le boîtier à deux volets** : la porte pivote sur ses gonds et découvre la séquence, un second volet découvre le module. La vue s'approche de l'intérieur ; la partie ouverte, sa poignée ou Échap ramènent d'un niveau.
 - **Le poste** (`tools/poste`) : la page de conduite actuelle. Ce qui demande un geste vient en premier ; chaque module a son boîtier. Thème sombre sur le téléphone, arrêt d'urgence en couronne.
 - **Le pupitre** (`tools/pupitre`) : première page de conduite, avec l'aiguillage en 3D.

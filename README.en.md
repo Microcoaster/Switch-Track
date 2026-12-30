@@ -13,7 +13,7 @@
 A small electric actuator slides a section of track by 30 mm, and the train goes straight on or takes the other branch. An ESP32 board drives the move, watches the trains and answers a web page open on a computer at home.
 
 <p align="center"><a href="docs/anim/bascule-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/bascule.avif"><img src="docs/anim/bascule.webp" alt="The table slides from one side to the other and changes the track in line with the rails" width="100%"></picture></a></p>
-<p align="center"><em>Figure 2. The table slides from <code>LEFT</code> to <code>RIGHT</code> and back. The actuator that drives it is hidden here: it is shown further down. One track change takes 1.2 s here, the duration simulated by the bare ESP32 program.</em></p>
+<p align="center"><em>Figure 2. The table slides from <code>LEFT</code> to <code>RIGHT</code> and back, driven by the actuator rod. One track change takes 1.2 s here, the duration simulated by the bare ESP32 program.</em></p>
 
 Clicking an animation on this page downloads its 4K version, at 60 frames per second (MP4, H.265).
 

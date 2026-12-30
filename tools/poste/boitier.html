@@ -144,9 +144,9 @@
   <div class="film" id="film" aria-hidden="true"></div>
   <i class="ombre-volet" aria-hidden="true"></i>
   <div class="film du-volet" id="film-volet" aria-hidden="true"></div>
-  <!-- revenir d'un niveau : tout le volet ouvert, ou sa poignée -->
+  <!-- revenir d'un niveau : tout le volet ouvert ; sa poignée fait la même chose à la souris, elle n'est pas une étape de plus au clavier (de près, elle est hors de l'écran) -->
   <button type="button" class="revers" id="t-revers" inert></button>
-  <button type="button" class="retour" id="t-retour" inert></button>
+  <button type="button" class="retour" id="t-retour" tabindex="-1" inert></button>
 </div>
 </div>
 

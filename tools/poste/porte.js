@@ -18,10 +18,10 @@ const EP = 2.4, COIN = 3.4, FIN = 180;
 const PLANS = { large: { l: 130, p: 300, s: .86, mini: 690 }, haute: { l: 62, p: 170, s: .84, mini: 292 } };
 const nomPlan = () => (debout.matches ? 'haute' : 'large');
 // Les volets, du dehors vers le dedans. bord : son retrait dans la caisse ; sous : ce qu'il découvre ; rebord : le gris de sa tôle ; dos : l'ombre de son revers
-// sur ce qu'il recouvre ; loin : l'angle où l'œil a fini de reculer, le volet se rabat ensuite devant une caméra immobile (le second part de tout près, l'œil s'écarte plus tôt) ; tient : jusqu'où va sa poignée, depuis les gonds : elle doit rester à l'écran de près (0 : trop loin des gonds, voir colle).
+// sur ce qu'il recouvre ; loin : l'angle où l'œil a fini de reculer, le volet se rabat ensuite devant une caméra immobile (le second part de tout près, l'œil s'écarte plus tôt) ; noms : son jeu d'images.
 const VOLETS = [
-  { face: $('battant'), film: $('film'), loquet: $('loquet'), get sous() { return $(boite.classList.contains('simple') ? 'd-module' : 'd-sequence'); }, dos: de('.ombre-page'), bord: { large: 0, haute: 0 }, rebord: 198, loin: 140, tient: { large: 0, bord: 0, haute: 14.6 }, noms: () => (debout.matches ? 'haute' : rogne ? 'bord' : 'large') },
-  { face: $('volet'), film: $('film-volet'), loquet: $('loquet-volet'), sous: $('d-module'), dos: de('.ombre-volet'), bord: { large: 1.9, haute: 1.35 }, rebord: 172, loin: 50, tient: { large: 20, haute: 12.8 }, noms: () => (debout.matches ? 'volet-haute' : 'volet-large') },
+  { face: $('battant'), film: $('film'), loquet: $('loquet'), get sous() { return $(boite.classList.contains('simple') ? 'd-module' : 'd-sequence'); }, dos: de('.ombre-page'), bord: { large: 0, haute: 0 }, rebord: 198, loin: 140, noms: () => (debout.matches ? 'haute' : rogne ? 'proche' : 'large') },
+  { face: $('volet'), film: $('film-volet'), loquet: $('loquet-volet'), sous: $('d-module'), dos: de('.ombre-volet'), bord: { large: 1.9, haute: 1.35 }, rebord: 172, loin: 50, noms: () => (debout.matches ? 'volet-haute' : 'volet-large') },
 ];
 VOLETS.forEach(v => { v.lueur = v.face.querySelector('.lueur'); v.fini = new Image(); v.toile = document.createElement('canvas'); v.encre = v.toile.getContext('2d'); v.vues = []; v.monte = ''; v.posee = -1; });
 const largeur = v => PLANS[nomPlan()].l - 2 * v.bord[nomPlan()];
@@ -31,9 +31,9 @@ const largeur = v => PLANS[nomPlan()].l - 2 * v.bord[nomPlan()];
 //   FACE   boîtier fermé.
 //   loin   la porte tourne : le boîtier et elle, à plat, deux fois sa largeur, tiennent ensemble dans la page. Sur un petit écran le boîtier serait
 //          illisible : il garde sa largeur mini, et la porte ouverte sort de l'écran à gauche (rogne).
-//   pres   on est dedans : l'intérieur prend toute la page, sauf la bande où la porte reste visible, assez large pour sa poignée.
+//   pres   on est dedans : l'intérieur prend toute la page, sauf la bande où le volet ouvert reste visible : toute la bande referme, jamais plus étroite qu'un doigt.
 //   ecart  le second volet tourne : juste assez de recul pour que son bord, qui vient vers l'œil, ne sorte pas de l'écran.
-const FACE = { s: 1, x: 0, y: 0 }, BANDE = .14, BANDE_MAX = .3;
+const FACE = { s: 1, x: 0, y: 0 }, BANDE = .14, BANDE_MAX = .3, DOIGT = 44;
 let route = null, niveau = 0, vise = 0;
 let loin = FACE, pres = FACE, ecart = FACE, rogne = false, mesures = null;
 function cale() {
@@ -44,11 +44,11 @@ function cale() {
   rogne = recul > juste + .002;
   loin = { s: recul, x: rogne ? (page - w) / 2 - marge : (2 * w * recul - w) / 2, y: 0 };
   // de près : la hauteur libre va du bas de la barre de navigation au bas de la page
-  const tient = Math.max(...VOLETS.map(v => v.tient[v.noms().replace('volet-', '')] + v.bord[nomPlan()])), dessus = Math.min(de0('.haut').bottom, y0), dessous = haut - marge, libre = dessous - dessus;
-  const z = Math.max(recul, Math.min((page - marge) * (1 - BANDE) / w, (page - marge) / (w + (tient + marge / u) * u), libre / h));
+  const dessus = Math.min(de0('.haut').bottom, y0), dessous = haut - marge, libre = dessous - dessus;
+  const z = Math.max(recul, Math.min((page - marge) * (1 - BANDE) / w, (page - marge - DOIGT) / w, libre / h));
   const W = w * z, demi = h * z / 2, bout = Math.min(page - marge, page * BANDE_MAX + W);
   pres = { s: z, x: bout - droite, y: demi * 2 <= libre ? borne(milieu, dessus + demi, dessous - demi) - milieu : 0 };
-  mesures = { plan, l, w, h, u, droite, milieu, page, haut, marge, centre: page / 2 };
+  mesures = { plan, l, w, h, u, droite, milieu, page, haut, centre: page / 2 };
   ecart = prendsDuChamp();
   boite.classList.toggle('rogne', rogne);
   // Les intérieurs sont mis en page à leur taille réelle, celle qu'ils ont de près (terminal.css annule l'échelle), et calés sur des pixels entiers : leurs textes restent nets.
@@ -60,7 +60,6 @@ function cale() {
     const X = Math.round(gx + x0 * u * z), Y = Math.round(gy + y1 * u * z), sur = n === 'v' ? b * u : 0;
     met(`--${n}x`, (X - gx) / z - sur + 'px'); met(`--${n}y`, (Y - gy) / z - sur + 'px'); met(`--${n}l`, Math.round(gx + (l - x1) * u * z) - X + 'px'); met(`--${n}h`, Math.round(gy + h * z - y2 * u * z) - Y + 'px');
   }
-  met('--colle', colle(scene(VOLETS[0]), pres) + 'px');
   if (VOLETS[0].monte) monteFilm(VOLETS[0]); if (VOLETS[1].monte) monteFilm(VOLETS[1]);
 }
 const de0 = s => document.querySelector(s).getBoundingClientRect();
@@ -85,18 +84,17 @@ const oeil = (sc, a, z) => {
 const vu = ({ p, ox }, a) => { const c = Math.cos(rad(a)), n = Math.sin(rad(a)); return { es: ox * c + (p + EP / 2) * n, h: ox * n - (p + EP / 2) * c }; };
 // Où tombe à l'écran un point du volet : x depuis les gonds, y depuis le milieu, z devant (1) ou derrière (-1).
 const projette = ({ p, ox }, a) => { const c = Math.cos(rad(a)), n = Math.sin(rad(a)); return (x, y, z) => { z *= EP / 2; const f = p / (p - x * n - z * c + EP / 2); return [ox + (x * c - z * n - ox) * f, y * f]; }; };
-// La poignée de la porte large est loin des gonds, hors de l'écran quand on est de près : elle s'arrête alors au bord de la page, et la porte glisse dessous.
-const POIGNEE = { large: 127.93, bord: 40.16 }, colle = (sc, { s, x }) => { const loin = POIGNEE[VOLETS[0].noms()]; return loin ? Math.max(0, (sc.marge - (sc.droite + x - sc.w * s - loin * sc.u * s)) / s) : 0; };
 
 // ───────────── les revers ─────────────
 // Le revers d'un volet est un objet en relief (câbles, contacts, poignée), rendu d'avance sous une quinzaine d'angles DANS LE PLAN DE SA TÔLE : posée à
 // plat sur le volet et tournée avec lui, chaque vue redonne l'objet tel que l'œil le voit. C'est la page qui le fait tourner, d'un mouvement continu ;
 // on ne change de vue que pour ses reliefs. La dernière reste ensuite à l'écran comme une image ordinaire, en trois définitions.
-// La porte a trois revers : large, le même avec sa poignée près des gonds (bord, quand elle sort de l'écran), et haute. Le second volet en a deux.
+// La porte a trois revers : large, le même vu d'un œil resté plus près (proche, quand la porte ouverte sort de l'écran), et haute. Le second volet en a deux.
+// La poignée est au bord libre de chacun, devant le dos du loquet : de près elle sort de l'écran avec lui, et c'est tout le volet ouvert qui referme.
 // a0 l'angle de la première vue, les suivantes à PAS ; s et ox la prise de vue du départ, s1 et oxf celle de l'arrivée ; zone ce que couvre une vue, de part et d'autre des gonds.
 const PAS = [0, 2, 4.5, 7.5, 11, 15, 20, 26, 33, 41, 50, 60, 71, 82];
 const REVERS = {
-  large: { l: 130, p: 300, a0: 89.5, s1: .57, oxf: 0 }, bord: { l: 130, p: 300, a0: 85.8, s1: .86, oxf: 27 }, haute: { l: 62, p: 170, a0: 87.8, s1: .78, oxf: 12 },
+  large: { l: 130, p: 300, a0: 89.5, s1: .57, oxf: 0 }, proche: { l: 130, p: 300, a0: 85.8, s1: .86, oxf: 27 }, haute: { l: 62, p: 170, a0: 87.8, s1: .78, oxf: 12 },
   'volet-large': { l: 126.2, p: 300, a0: 86.6, s: 1, ox: 52, s1: .79, oxf: 38.5, loin: 50 }, 'volet-haute': { l: 59.3, p: 170, a0: 86.7, s: .82, ox: 22.5, s1: .82, oxf: 22.5, loin: 50 },
 };
 const biais = (l, { es, h }) => Math.atan2(es - l / 2, h);   // ce qui choisit la vue : de combien l'œil est de côté
@@ -114,10 +112,10 @@ function monteFilm(v) {
 }
 // Le second volet n'est préparé que boîtier ouvert, et rendu quand on le referme.
 function demonte(v) { v.monte = ''; for (const b of v.vues) b?.close?.(); v.vues = []; v.fini = new Image(); v.film.replaceChildren(); }
-// la barre de la poignée : au repos (elle n'est montrée que collée au bord de la page), sortie sous le pointeur, enfoncée sous le doigt
+// la barre de la poignée, sortie sous le pointeur, enfoncée sous le doigt ; au repos, c'est le dessin du revers
 function montePoignee(v) {
   const n = v.monte; if (!n || poignee.dataset.de === n) return; poignee.dataset.de = n;
-  poignee.replaceChildren(...[...(POIGNEE[n] ? ['repos'] : []), 'survol', 'appui'].map(e => { const [img, f] = image(n, e); img.className = e; img.srcset = `${f}.webp 1x, ${f}-2x.webp 2x`; img.src = f + '.webp'; return img; }));
+  poignee.replaceChildren(...['survol', 'appui'].map(e => { const [img, f] = image(n, e); img.className = e; img.srcset = `${f}.webp 1x, ${f}-2x.webp 2x`; img.src = f + '.webp'; return img; }));
 }
 // Pose sur le volet la vue prise sous le biais du moment ; entre deux vues, un mélange des deux : la lumière glisse sur la tôle au lieu de sauter.
 // Rend vrai quand il est vu bien en face : la dernière vue, nette, peut prendre le relais.
@@ -139,7 +137,7 @@ debout.addEventListener('change', cale);
 new ResizeObserver(cale).observe(boite); addEventListener('resize', cale); addEventListener('porte-posee', cale); cale();
 
 // ───────────── une image du mouvement : le volet, de fermé (q = 0) à ouvert (1) ; l'œil, de loin (z = 0) à près (1) ─────────────
-const tranche = de('.tranche'), lame = tranche.getContext('2d', { willReadFrequently: true }), ombre = de('.ombre-porte'), mobiles = [boite, tranche, ombre, poignee, ...VOLETS.flatMap(v => [v.face, v.lueur, v.film, v.dos]), ...['d-sequence', 'd-module'].flatMap(d => [$(d), $(d).firstElementChild])];
+const tranche = de('.tranche'), lame = tranche.getContext('2d', { willReadFrequently: true }), ombre = de('.ombre-porte'), mobiles = [boite, tranche, ombre, ...VOLETS.flatMap(v => [v.face, v.lueur, v.film, v.dos]), ...['d-sequence', 'd-module'].flatMap(d => [$(d), $(d).firstElementChild])];
 let sc = null;
 function installe(v) {   // ce qui ne change pas pendant que le volet tourne : mesuré une fois
   sc = scene(v); sc.haut = sc.h / sc.u - 2 * sc.bord; sc.leger = boite.classList.contains('leger');
@@ -163,10 +161,8 @@ function dessine(q, z) {
   boite.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
   // une face ne se voit que du côté de l'œil. Effacée, la face avant reste peinte (.003 ne se voit pas) : au retour elle est là d'un coup
   v.face.style.transform = avant(face ? a : 70); v.face.style.opacity = face ? 1 : .003;
-  const enFace = dos && filme(v, l, oeilV); v.film.classList.toggle('net', enFace); v.film.style.transform = arriere; v.film.style.opacity = dos ? 1 : 0;
+  v.film.classList.toggle('net', dos && filme(v, l, oeilV)); v.film.style.transform = arriere; v.film.style.opacity = dos ? 1 : 0;
   const mince = a > .5 && oeilV.es > l; tranche.style.opacity = mince ? 1 : 0; if (mince) epaisseur(proj);
-  // la poignée qui s'arrête au bord de la page : posée sur la porte, au même angle qu'elle ; le second volet passe par-dessus
-  const garde = bord ? POIGNEE[VOLETS[0].monte] : enFace && z > 0; poignee.style.visibility = garde ? 'visible' : 'hidden'; if (garde) poignee.style.transform = `${bord ? '' : arriere} translateX(${colle(sc, oe)}px)`;
   // ce que le volet découvre ne bouge pas, et s'arrête à son bord
   const cache = Math.max(0, (bord + b - 1) * u); v.sous.style.transform = `translateX(${cache}px)`; v.sous.firstElementChild.style.translate = `${-cache}px`;
   ombre.style.transform = `scaleX(${borne(c * .95 + .13, .13)})`; ombre.style.opacity = borne(1.15 - q * 1.5);
@@ -174,7 +170,7 @@ function dessine(q, z) {
   v.lueur.style.opacity = face ? .62 * (1 - c) ** 1.2 : 0;
   v.dos.style.opacity = borne((a - 95) / 60); v.dos.style.transform = `scaleX(${borne(-c, .02)})`;
 }
-function rangeTout() { for (const e of mobiles) for (const k of ['transform', 'translate', 'opacity', 'visibility']) e?.style.removeProperty(k); for (const v of VOLETS) v.film.classList.remove('net'); }
+function rangeTout() { for (const e of mobiles) for (const k of ['transform', 'translate', 'opacity']) e?.style.removeProperty(k); for (const v of VOLETS) v.film.classList.remove('net'); }
 
 // ───────────── le geste ─────────────
 const bezier = (x1, y1, x2, y2) => x => { let a = 0, b = 1, t = x; for (let i = 0; i < 24; i++) { t = (a + b) / 2; (3 * t * (1 - t) ** 2 * x1 + 3 * t * t * (1 - t) * x2 + t ** 3 < x) ? a = t : b = t; } return 3 * t * (1 - t) ** 2 * y1 + 3 * t * t * (1 - t) * y2 + t ** 3; };
@@ -207,7 +203,7 @@ function range() {
 }
 function part() {
   const ouvre = vise > niveau, rang = ouvre ? niveau : niveau - 1, v = VOLETS[rang], pret = { oui: false };
-  prepare(rang); montePoignee(VOLETS[0]);
+  prepare(rang);
   const moi = route = { ...(ouvre ? OUVRE : FERME), ouvre, rang, v, t: 0, sens: 1, avant: 0, temps: [] };
   boite.dataset.tourne = rang + 1; delete boite.dataset.pose; boite.classList.add('anime'); installe(v); dessine(moi.q(0), moi.z(0));
   if (ouvre) pousse(v, 260);

@@ -9,7 +9,11 @@ Scripts qui produisent les images de `tools/poste/images/porte/` : le dos des de
 - `geo.js` : la géométrie de la caméra, la même que dans `porte.js`.
 - `cdp.mjs` : pilote un Chrome à part, sans fenêtre.
 
-Les volets : `large`, `bord`, `haute` pour la porte, `volet-large` et `volet-haute` pour le second volet, celui de la séquence. Si une commande change de place sur la face, mesurer sa nouvelle position dans la page et la reporter dans `rendu.mjs`.
+Les volets : `large`, `proche`, `haute` pour la porte, `volet-large` et `volet-haute` pour le second volet, celui de la séquence. `proche` est la même porte que `large`, vue d'un œil resté plus près : la page s'en sert quand la porte ouverte sort de l'écran.
+
+La poignée est au bord libre de chaque volet, devant le dos du loquet. À la fin de chaque rendu, `left`, `top`, `width` et `height` donnent `--px`, `--py`, `--pl` et `--ph`, à reporter dans `terminal.css`.
+
+Si une commande change de place sur la face, mesurer sa nouvelle position dans la page et la reporter dans `rendu.mjs`.
 
 ```
 node rendu.mjs volet-large          # toutes ses images

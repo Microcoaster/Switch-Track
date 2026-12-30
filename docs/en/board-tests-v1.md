@@ -87,7 +87,7 @@ The module is now **mounted and wired**, board under the track, actuator attache
 3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the simulated figures. Check `startMa` (at 6 V) with an ammeter, fitted in series with the board off, table blocked for a short moment. Write these measurements down: the simulated figures have never been compared with a real actuator.
 4. Twenty strokes in each direction, on USB with cells, then on cells alone. To be done again after part 5, on full cells, then on almost empty ones. Expected: always `ok`, `checks` at 1, `limit_mv` at 6000, `runMs` within 5% in both cases, never `shed`.
 5. With the board off, remove the cells. Twenty strokes on the 3 A charger, then on a 1.5 A USB-C port if you have one. Expected: `limit_mv` at 5000, then 4000; a slower but complete stroke; no restart; `bus_min_mv` above 5800. If the actuator lacks force at 4 V (`stalled`), write down that this board needs cells or a 3 A port. Fit the cells again, with the board off.
-7. Cause each fault, once. Each time the actuator stops and the position becomes `unknown`:
+6. Cause each fault, once. Each time the actuator stops and the position becomes `unknown`:
 
 | Action | Expected |
 |---|---|

@@ -113,8 +113,8 @@ Une seule carte fait tout : elle alimente le vérin, charge et protège les acc
 |---|---|
 | **Taille** | 100 × 60 mm, 1,6 mm d'épaisseur, environ 32 mm de haut avec les accus |
 | **Fixation** | 4 trous de 3,2 mm, entraxes 92 × 53 mm |
-| **Circuit** | 4 couches de cuivre, 653 traversées, 113 liaisons |
-| **Composants** | 189 : 185 dessus et 4 dessous (les deux supports d'accus, la sonde de température et un condensateur) |
+| **Circuit** | 4 couches de cuivre, 725 traversées, 130 liaisons |
+| **Composants** | 232 : 205 dessus et 27 dessous (les deux supports d'accus, la sonde de température et 24 petites pièces) |
 | **Microcontrôleur** | ESP32-WROOM-32E, 8 Mo de mémoire, Wi-Fi et Bluetooth |
 | **Alimentation** | USB-C 5 V, ou deux accus 18650 en série, de 6,0 à 8,4 V |
 | **Vérin** | 6 V, courant limité à 1,1 A |
@@ -139,11 +139,12 @@ Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un télépho
 |---|---|---|
 | `U1` | ESP32-WROOM-32E | Exécute le programme. |
 | `U10` | DRV8876 | Pont en H : alimente le vérin dans les deux sens et mesure son courant. |
-| `U101` | BQ25886 | Charge les deux accus depuis l'USB. |
-| `U3` | TPS2121 | Choisit entre l'USB et les accus. |
+| `U101` | BQ25886 | Charge les deux accus depuis l'USB, et alimente toute la carte. |
 | `U4` | TPS62130 | Fabrique le 3,3 V. |
-| `U7` | TPS259571 | Fusible électronique de 2 A, côté accus. |
+| `U7` | TPS259571 | Fusible électronique de 2 A, pour toute la carte. |
 | `U20` | HY2120 | Coupe les accus en cas de surcharge, de décharge profonde ou de court-circuit. |
+| `U21` | HY2120 | Second surveillant : arrête la charge si un accu monte trop haut, sans l'ESP32. |
+| `U22` | LM393 | Lit ce que la prise USB peut donner, et règle le chargeur dessus. |
 | `U102`, `U103` | HY2213 | Équilibrent les deux accus. |
 | `U9` | CP2102N | Relie le port USB à l'ESP32. |
 
@@ -186,13 +187,13 @@ Le cuivre est réparti sur quatre feuilles. Les pistes de puissance font 1 mm d
 
 <p align="center"><a href="docs/img/schemas/couches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/couches-image-dark.svg"><img src="docs/img/boutons/couches-image.svg" alt="Vue éclatée, en image" height="40"></picture></a>&nbsp; <a href="docs/anim/couches-4k.mp4?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/couches-video-dark.svg"><img src="docs/img/boutons/couches-video.svg" alt="Vidéo 4K, à télécharger" height="40"></picture></a></p>
 
-La carte a été relue plusieurs fois, puis ses fichiers contrôlés : 0 erreur au contrôle électrique du schéma, 0 erreur au contrôle du tracé, et 113 liaisons sur 113 retrouvées dans le cuivre des Gerber. Chaque choix et chaque correction sont dans le rapport de conception. La carte se regarde aussi en 3D dans un navigateur, une fois le fichier téléchargé : elle tourne, zoome et nomme ses composants.
+La carte a été relue plusieurs fois, puis ses fichiers contrôlés : 0 erreur au contrôle électrique du schéma, 0 erreur au contrôle du tracé, et 130 liaisons sur 130 retrouvées dans le cuivre des Gerber. Chaque choix et chaque correction sont dans le rapport de conception. La carte se regarde aussi en 3D dans un navigateur, une fois le fichier téléchargé : elle tourne, zoome et nomme ses composants.
 
 <a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-dark.svg"><img src="docs/img/boutons/rapport.svg" alt="Rapport de conception" height="40"></picture></a>&nbsp; <a href="hardware/vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/vue3d-dark.svg"><img src="docs/img/boutons/vue3d.svg" alt="Carte en 3D, à télécharger" height="40"></picture></a>
 
 ## L'énergie
 
-La carte a deux sources, l'USB-C et les accus. Un sélecteur passe de l'une à l'autre tout seul : si le câble est débranché, elle continue sur ses accus.
+La carte a deux sources, l'USB-C et les accus, réunies par le chargeur. Il alimente tout le reste, par une seule ligne, le `BUS`. Si le câble est débranché, la carte continue sur ses accus, sans coupure.
 
 <a href="docs/img/schemas/energie.svg?raw=true">
 <picture>
@@ -200,15 +201,28 @@ La carte a deux sources, l'USB-C et les accus. Un sélecteur passe de l'une à l
   <img src="docs/img/schemas/energie.svg" alt="Schéma du chemin de l'énergie, de l'USB et des accus vers le vérin, les capteurs et l'ESP32" width="100%">
 </picture>
 </a>
-<p align="center"><em>Figure 16. Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, <code>IO17</code> et <code>IO2</code> (en tirets). Six des sept LED sont sur le 3,3 V ; <code>CHARGE</code> est alimentée par le chargeur. Les limites de courant sont des valeurs calculées.</em></p>
+<p align="center"><em>Figure 16. Le chemin de l'énergie. L'USB nourrit le chargeur ; les accus s'y remplissent, ou prennent le relais. En tirets verts, les deux autorisations de charge que donne l'ESP32, <code>IO17</code> et <code>IO2</code>. Six des sept LED sont sur le 3,3 V ; <code>CHARGE</code> est alimentée par le chargeur. Les tensions et les courants sont des valeurs calculées.</em></p>
 
-Cinq protections entourent les accus. Aucune ne dépend du firmware :
+Le vérin est un modèle de 6 V, et le `BUS` est toujours au-dessus. Le programme découpe donc cette tension pour lui donner **6 V en moyenne**, sur USB comme sur accus. Sans accus, c'est la prise USB qui limite : le vérin reçoit moins, ou le mouvement est refusé.
+
+<a href="docs/img/schemas/sources-energie.svg?raw=true">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/sources-energie-dark.svg">
+  <img src="docs/img/schemas/sources-energie.svg" alt="Tableau en barres : pour chaque prise USB, le courant pris et la tension moyenne du vérin, avec et sans accus" width="100%">
+</picture>
+</a>
+<p align="center"><em>Figure 17. Ce que permet chaque source. Un contour vide montre ce que la prise annonce, ou les 6 V du vérin ; la partie pleine, ce que la carte en prend ou en donne. « Avec des accus » : au moins 7,0 V à deux et 3,4 V chacun. Valeurs typiques, calculées.</em></p>
+
+La carte lit elle-même ce que la prise USB-C annonce, et n'en demande jamais plus. Un chargeur à prise USB-A compte pour 0,5 A, quelle que soit sa puissance. Pour marcher **sans accus**, prendre un adaptateur USB-C de 3 A.
+
+Six protections entourent les accus. Aucune ne dépend du firmware :
 
 - **Surcharge, décharge profonde, court-circuit** : le HY2120 coupe le fil négatif des accus.
+- **Second surveillant** : un autre circuit, `U21`, arrête la charge si un accu atteint environ 4,25 V.
 - **Équilibrage** : un HY2213 par accu dérive le courant au-dessus de 4,20 V.
 - **Accu à l'envers** : la charge ne s'ouvre que si chaque accu est dans le bon sens.
-- **Température** : une sonde entre les deux accus réduit la charge, puis la suspend.
-- **Surintensité** : un fusible de 5 A, un fusible réarmable, puis un fusible électronique de 2 A.
+- **Température** : une sonde sur la carte, entre les deux logements, réduit la charge, puis la suspend. La charge est permise de 2 à 45 °C.
+- **Surintensité** : un fusible de 5 A, un fusible réarmable, puis le fusible électronique de 2 A.
 
 ## La charge
 
@@ -220,9 +234,11 @@ Charger deux accus lithium en série sans surveiller chacun d'eux est dangereux.
   <img src="docs/img/schemas/charge.svg" alt="Déroulement d'une charge dans le temps : tension d'un accu, USB et les deux autorisations, avec deux loupes sur la mesure au repos" width="100%">
 </picture>
 </a>
-<p align="center"><em>Figure 17. Le déroulement d'une charge, accu par accu. À chaque branchement, le programme essaie chaque autorisation seule, puis charge si chaque accu est à 3,00 V ou plus. Pendant la charge, <code>IO2</code> retombe 1,2 s à chaque mesure au repos. La charge s'arrête à 4,20 V et reprend sous 4,15 V. Un point marque une mesure qui décide. Séquence calculée ; en haut, l'axe du temps n'est pas à l'échelle et le nombre de mesures est symbolique.</em></p>
+<p align="center"><em>Figure 18. Le déroulement d'une charge, accu par accu. À chaque branchement, le programme essaie chaque autorisation seule, puis charge si chaque accu est à 3,00 V ou plus. Pendant la charge, <code>IO2</code> retombe 1,2 s à chaque mesure au repos. La charge s'arrête à 4,20 V et reprend sous 4,15 V. Un point marque une mesure qui décide. Séquence calculée ; en haut, l'axe du temps n'est pas à l'échelle et le nombre de mesures est symbolique.</em></p>
 
 Le programme de la carte, `carte-v1`, applique ces règles. Avant la première charge, il exige que la mesure des accus soit étalonnée au multimètre. À chaque branchement de l'USB, il essaie les deux autorisations l'une après l'autre : si un blocage laisse passer du courant, il n'autorise rien. Il coupe la charge pendant un mouvement, un arrêt d'urgence ou une mise à jour.
+
+Une charge complète demande 5 à 6 heures, d'après le calcul. Elle s'arrête d'office au bout de 12 heures, ou de 24 sur une prise de 0,5 A. Au-dessus de 33 °C environ, elle se termine à 8,0 V au lieu de 8,4 V : c'est voulu, un accu chaud s'use moins ainsi.
 
 Quand les accus faiblissent, le module prévient sous 7,2 V, refuse de bouger sous 7,0 V, puis se met en veille vers 6,6 V. Seul l'USB le réveille.
 
@@ -236,7 +252,7 @@ Quand les accus faiblissent, le module prévient sous 7,2 V, refuse de bouger s
 Le bord des prises, vu de face comme au moment de brancher un câble : l'ordre est inversé par rapport à la vue de dessus.
 
 <p align="center"><img src="docs/img/3d/carte-prises.jpg" alt="Le bord de la carte qui porte les cinq prises" width="100%"></p>
-<p align="center"><em>Figure 18. Le bord des prises, de gauche à droite : <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> et USB-C.</em></p>
+<p align="center"><em>Figure 19. Le bord des prises, de gauche à droite : <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> et USB-C.</em></p>
 
 <a href="docs/img/schemas/ports.svg?raw=true">
 <picture>
@@ -244,11 +260,11 @@ Le bord des prises, vu de face comme au moment de brancher un câble : l'ordre 
   <img src="docs/img/schemas/ports.svg" alt="Les cinq prises de la carte et le rôle de chacune de leurs broches" width="100%">
 </picture>
 </a>
-<p align="center"><em>Figure 19. Les cinq prises, broche par broche, dans l'ordre de la vue de dessus. <code>BUTTONS</code> est un connecteur JST XH au pas de 2,5 mm ; les deux <code>SENSOR</code> sont des borniers à vis au pas de 3,5 mm, <code>ACTUATOR</code> au pas de 5 mm. Un capteur met <code>S</code> à 0 V quand un train passe. Tensions et courants sont calculés ; <code>OUT1</code> et <code>OUT2</code> ne sont pas imprimés sur le circuit. Les fils de <code>BUTTONS</code> sont gris parce que leur couleur est libre.</em></p>
+<p align="center"><em>Figure 20. Les cinq prises, broche par broche, dans l'ordre de la vue de dessus. <code>BUTTONS</code> est un connecteur JST XH au pas de 2,5 mm ; les deux <code>SENSOR</code> sont des borniers à vis au pas de 3,5 mm, <code>ACTUATOR</code> au pas de 5 mm. Un capteur met <code>S</code> à 0 V quand un train passe. Tensions et courants sont calculés ; <code>OUT1</code> et <code>OUT2</code> ne sont pas imprimés sur le circuit. Les fils de <code>BUTTONS</code> sont gris parce que leur couleur est libre.</em></p>
 
 | Prise | À brancher |
 |---|---|
-| **USB-C** | Un adaptateur 5 V, 2 A conseillés, ou un ordinateur. |
+| **USB-C** | Un adaptateur USB-C de 3 A, ou un ordinateur. |
 | **`BUTTONS`** | Un bouton entre `A` et `G`, un autre entre `B` et `G`. |
 | **`SENSOR 1`** | Le détecteur de train du module. |
 | **`SENSOR 2`** | Un second détecteur, facultatif, pour connaître le sens ou la sortie du train. |
@@ -284,7 +300,7 @@ Un capteur Hall doit accepter 2,7 V et avoir une sortie à collecteur ouvert. L
 Le bord opposé porte sept LED, l'interrupteur général et le bouton `SWITCH` :
 
 <p align="center"><img src="docs/img/3d/commandes.jpg" alt="Gros plan sur les LED, l'interrupteur et les boutons de la carte" width="100%"></p>
-<p align="center"><em>Figure 20. Le bord avant de la carte : sept LED, l'interrupteur <code>OFF</code> / <code>ON</code> et le bouton <code>SWITCH</code> ; plus haut, <code>BOOT</code> et <code>RESET</code>. Les LED allumées sont une illustration.</em></p>
+<p align="center"><em>Figure 21. Le bord avant de la carte : sept LED, l'interrupteur <code>OFF</code> / <code>ON</code> et le bouton <code>SWITCH</code> ; plus haut, <code>BOOT</code> et <code>RESET</code>. Les LED allumées sont une illustration.</em></p>
 
 | LED | Couleur | Allumée | Clignotante |
 |---|---|---|---|
@@ -315,7 +331,7 @@ Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son r
   <img src="docs/img/schemas/brochage.svg" alt="L'ESP32 vu de dessus, chaque broche reliée au signal qu'elle commande ou qu'elle lit" width="100%">
 </picture>
 </a>
-<p align="center"><em>Figure 21. Les 39 pastilles de l'ESP32 de la carte v1.0, vu de dessus, antenne en haut. La flèche donne le sens du signal ; un losange marque les broches lues au démarrage, un rond celles qui ne peuvent être que des entrées. <code>NC</code> : non reliée. La pastille 39, en pointillé, est sous le module.</em></p>
+<p align="center"><em>Figure 22. Les 39 pastilles de l'ESP32 de la carte v1.0, vu de dessus, antenne en haut. La flèche donne le sens du signal ; un losange marque les broches lues au démarrage, un rond celles qui ne peuvent être que des entrées. <code>NC</code> : non reliée. La pastille 39, en pointillé, est sous le module.</em></p>
 
 <details>
 <summary><b>Le tableau des broches</b></summary>
@@ -327,12 +343,13 @@ Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son r
 | `IO25` | `IN1` | sortie | Vérin, un sens | PWM |
 | `IO26` | `IN2` | sortie | Vérin, l'autre sens | PWM |
 | `IO27` | `NSLEEP` | sortie | Réveil du pont en H | 1 = réveillé. Tenu à 0 par une résistance. |
-| `IO34` | `N_FAULT` | entrée | Défaut du pont en H | 0 = défaut |
+| `IO16` | `N_FAULT` | entrée | Défaut du pont en H | 0 = défaut |
 | `IO36` | `I_SENSE` | mesure | Courant du vérin | 2,2 V par ampère |
 | `IO39` | `VBAT_SENSE` | mesure | Tension des deux accus | tension réelle ÷ 5,545 |
 | `IO32` | `CELL_SENSE` | mesure | Tension de l'accu du bas | tension réelle ÷ 2 |
-| `IO35` | `MUX_ST` | entrée | Source d'alimentation | 1 = USB, 0 = accus |
-| `IO16` | `EFUSE_FLT` | entrée | Défaut du fusible électronique | 0 = défaut |
+| `IO34` | `BUS_SENSE` | mesure | Tension du `BUS`, celle du vérin | tension réelle ÷ 5,545 |
+| `IO35` | `USB_SENSE` | entrée | Câble USB branché | 1 = branché |
+| `IO33` | `CC_SENSE` | mesure | Courant annoncé par la prise USB | moyenne des deux broches `CC` |
 | `IO17` | `CHG_EN` | sortie | Charge, autorisation 1 | 1 = permise. Tenu à 0 par une résistance. |
 | `IO2`&nbsp;◆ | `CHG_EN2` | sortie | Charge, autorisation 2 | 1 = permise. Tenu à 0 par une résistance. |
 | `IO21` | `CHG_STAT` | entrée | Charge en cours | 0 = en charge |
@@ -341,18 +358,16 @@ Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son r
 | `IO4` | `BTN_TOGGLE` | entrée | Bouton `SWITCH` | 0 = appuyé |
 | `IO18` | `BTN_A` | entrée | Prise `BUTTONS`, borne `A` | 0 = appuyé |
 | `IO19` | `BTN_B` | entrée | Prise `BUTTONS`, borne `B` | 0 = appuyé |
-| `IO22` | `LED_WIFI` | sortie | LED `WIFI`, verte | 0 = allumée |
-| `IO23` | `LED_TRAIN` | sortie | LED `TRAIN`, blanche | 0 = allumée |
-| `IO15`&nbsp;◆ | `LED_ERR` | sortie | LED `ERR`, rouge | 0 = allumée |
-| `IO13` | `LED_LEFT` | sortie | LED `LEFT`, verte | 0 = allumée. `LED_A` sur le schéma électrique. |
-| `IO33` | `LED_RIGHT` | sortie | LED `RIGHT`, jaune | 0 = allumée. `LED_B` sur le schéma électrique. |
+| `IO12`&nbsp;◆ | `LED_WIFI` | sortie | LED `WIFI`, verte | 1 = allumée. Doit rester à 0 au démarrage. |
+| `IO13` | `LED_DIR` | sortie | LED `LEFT`, verte, et `RIGHT`, jaune | 0 = `LEFT`, 1 = `RIGHT`, en l'air = éteintes |
+| `IO15`&nbsp;◆ | `LED_STAT` | sortie | LED `ERR`, rouge, et `TRAIN`, blanche | 0 = `ERR`, 1 = `TRAIN`, en l'air = éteintes |
 | `IO1` | `TXD` | sortie | Envoie vers le port USB | à travers le convertisseur `CP2102N` |
 | `IO3` | `RXD` | entrée | Reçoit du port USB | à travers le convertisseur `CP2102N` |
 | `IO0`&nbsp;◆ | | entrée | Bouton `BOOT` | 0 au démarrage = programmation |
 | `EN` | | entrée | Bouton `RESET` | 0 = ESP32 à l'arrêt |
-| `IO12`&nbsp;◆ | | | Libre exprès | À 1 au démarrage, elle empêche l'ESP32 de démarrer. |
+| `IO22`, `IO23` | | | Libres | Non reliées. |
 
-◆ Broche lue par l'ESP32 à la mise sous tension. `IO34`, `IO35`, `IO36` et `IO39` sont des entrées seulement, sans résistance interne. `IO6` à `IO11` servent à la mémoire du module et n'en sortent pas.
+◆ Broche lue par l'ESP32 à la mise sous tension. Deux LED par broche, `IO13` et `IO15` : pour les allumer ensemble, le programme alterne très vite. `IO34`, `IO35`, `IO36` et `IO39` sont des entrées seulement, sans résistance interne. `IO6` à `IO11` servent à la mémoire du module et n'en sortent pas.
 
 </details>
 
@@ -366,7 +381,9 @@ Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son r
 | Les deux accus | V(`IO39`) × 5,545 | 1,40 V → 7,76 V |
 | Accu du bas, `BT2` | V(`IO32`) × 2 | 1,90 V → 3,80 V |
 | Accu du haut, `BT1` | total − accu du bas | 7,76 − 3,80 = 3,96 V |
+| Tension du `BUS` | V(`IO34`) × 5,545 | 1,16 V → 6,43 V |
 | Courant du vérin | V(`IO36`) ÷ 2,2 | 1,10 V → 0,50 A |
+| Courant de la prise USB | V(`IO33`) | sous 0,36 V : 0,5 A ; jusqu'à 0,65 V : 1,5 A ; au-dessus : 3 A |
 
 La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte doit être étalonnée une fois au multimètre, avec l'ordre `calibrate` : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut, et le programme refuse de charger.
 
@@ -374,7 +391,8 @@ La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte
 
 | Broche | À éviter |
 |---|---|
-| `IO12` | À 1 au démarrage, elle empêche l'ESP32 de démarrer. |
+| `IO12` | Aucune résistance vers le 3,3 V : à 1 au démarrage, elle empêche l'ESP32 de démarrer. |
+| `IO33` | Jamais en sortie : elle fausserait la limite de courant du chargeur. |
 | `IO16`, `IO17` | Pas de `Serial2` ni de PSRAM, qui s'en servent d'office. |
 | `IO2` | Pas de `LED_BUILTIN` : ici, c'est une autorisation de charge. |
 
@@ -384,7 +402,7 @@ La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte
 
 Un ESP32 surveille les détecteurs, change la voie et parle à un serveur sur le réseau de la maison. **Le module décide, le serveur demande** : un ordre peut être refusé, et la réponse dit toujours pourquoi. Sans Wi-Fi, le bouton, les détecteurs, les séquences et le verrou marchent quand même ; le module se reconnecte seul.
 
-La version `1.0.0-dev.13` donne **deux programmes**, faits des mêmes sources.
+La version `1.0.0-dev.14` donne **deux programmes**, faits des mêmes sources.
 
 | Programme | Pour | Le mouvement |
 |---|---|---|
@@ -396,14 +414,14 @@ Le programme `carte-v1` n'a jamais tourné sur une carte. Sa logique est essayé
 > [!CAUTION]
 > **Chaque carte a son programme** : `-e devkit` pour un ESP32 nu, `-e carte-v1` pour la carte. Ne jamais mettre celui de l'ESP32 nu sur la carte : il annoncerait des mouvements que le vérin ne fait pas, et ne surveillerait pas les accus.
 
-Deux garde-fous limitent les conséquences d'une erreur. La compilation s'arrête si une LED ou un bouton est placé sur une broche du vérin ou de la charge. Par le réseau, la carte v1.0 refuse un programme qui n'est pas le sien ; le câble, lui, ne vérifie rien.
+Deux garde-fous limitent les conséquences d'une erreur. La compilation s'arrête si une LED ou un bouton est placé sur une broche du vérin ou de la charge. Par le réseau, la carte v1.0 refuse un programme qui n'est pas le sien : le sien porte le nom interne de son brochage, `v1.0r2`. Le câble, lui, ne vérifie rien.
 
 ### Comment la carte sent son vérin
 
 Le vérin n'a que deux fils, et aucun capteur de position. Le programme le suit par son **courant**.
 
 - **L'arrivée est vérifiée.** Au bout de sa course, le vérin se coupe seul et le courant tombe à zéro. Un fil coupé donnerait la même chose. Le programme envoie donc deux impulsions très courtes, une dans chaque sens : arrivé, le vérin ne répond que dans l'autre sens ; débranché, il ne répond dans aucun.
-- **Les défauts arrêtent le mouvement** : table bloquée, fil coupé, course trop longue ou trop courte, accus trop faibles, puce en défaut. La position devient `unknown`, et la réponse dit pourquoi.
+- **Les défauts arrêtent le mouvement** : table bloquée, fil coupé, course trop longue ou trop courte, tension qui s'effondre, puce en défaut. La position devient `unknown`, et la réponse dit pourquoi.
 - **L'auto-réglage adapte les seuils au vrai vérin.** Tant qu'il n'a pas été fait, et en mode manuel, la table fait seule cinq ou six mouvements, en une demi-minute, au plus tôt 15 s après l'allumage. Le programme mesure le courant et la durée, puis en tire ses seuils. Si les mesures ne se ressemblent pas, il garde les valeurs de départ et le dit. L'ordre `tune_actuator` le relance.
 
 Les valeurs de départ viennent d'un **modèle calculé**, d'après des fiches de vendeurs.
@@ -472,7 +490,7 @@ python -m platformio run -e carte-v1 -t upload
 La logique ne dépend pas de l'ESP32. Elle s'essaie sur un PC, sans rien brancher :
 
 ```sh
-# 134 essais de la carte simulée, 355 vérifications du circuit
+# 166 essais de la carte simulée, 355 vérifications du circuit
 python -m platformio test -e native
 ```
 
@@ -488,7 +506,7 @@ g++ -std=c++17 -Wall -Wextra -o test_circuit test/test_circuit.cpp src/circuit.c
 | Programme | Place prise dans son emplacement | Mémoire vive |
 |---|---|---|
 | `devkit` | 61,7 % | 18,5 % |
-| `carte-v1` | 37,3 % | 18,7 % |
+| `carte-v1` | 37,4 % | 18,8 % |
 
 À chaque pull request, GitHub refait ces essais et les deux compilations.
 
@@ -514,6 +532,7 @@ g++ -std=c++17 -Wall -Wextra -o test_circuit test/test_circuit.cpp src/circuit.c
 | `mover.h` | Ce qui déplace la table : le vrai vérin, ou le mouvement simulé. | non |
 | `actuator.cpp`, `current_sense.h`, `tuner.cpp` | Carte v1.0 : le vérin, la mesure de son courant, l'auto-réglage. | non |
 | `battery.cpp`, `charger.cpp` | Carte v1.0 : les accus et leur charge. | non |
+| `supply.h` | Carte v1.0 : ce que donne la prise USB, et la tension permise au vérin. | non |
 | `power.cpp`, `power_v1.cpp` | Carte v1.0 : les règles qui lient vérin, accus et charge, puis les broches et les gardes. | non |
 
 </details>
@@ -541,7 +560,7 @@ Les broches de l'ESP32 nu :
 | `IO0` | Bouton `BOOT` |
 | `IO2` | LED bleue. Clignote lentement : attend ses réglages. Vite : Wi-Fi ou serveur absent. Fixe : relié. |
 | `IO14`, `IO5` | Détecteurs 1 et 2, actifs quand ils sont reliés à la masse |
-| `IO13`, `IO33` | LED `LEFT` et `RIGHT`, facultatives, les mêmes broches que sur la carte v1.0 |
+| `IO13`, `IO15` | LED `LEFT` et `RIGHT`, facultatives, allumées à 1 |
 
 </details>
 
@@ -654,7 +673,7 @@ La mise en route se fait en Bluetooth, dans Chrome ou Edge, avec **Ajouter un mo
   <img src="docs/img/interface/ajouter-wifi.png" alt="Fenêtre d'ajout d'un module : liste des réseaux Wi-Fi" width="32%">
   <img src="docs/img/interface/ajouter-pret.png" alt="Fenêtre d'ajout d'un module : le module est prêt, champ pour son nom" width="32%">
 </p>
-<p align="center"><em>Figure 22. Ajouter un module : son code à huit chiffres, le réseau Wi-Fi choisi parmi ceux qu'il capte, puis son nom une fois relié au serveur.</em></p>
+<p align="center"><em>Figure 23. Ajouter un module : son code à huit chiffres, le réseau Wi-Fi choisi parmi ceux qu'il capte, puis son nom une fois relié au serveur.</em></p>
 
 Sans Bluetooth, sur un iPhone par exemple, un module qui ne connaît aucun Wi-Fi crée son propre réseau, avec une page de réglage.
 
@@ -663,17 +682,17 @@ Sans Bluetooth, sur un iPhone par exemple, un module qui ne connaît aucun Wi-Fi
 Chaque module a son boîtier. La page du circuit les montre tous ; un clic ouvre celui d'un module.
 
 <p align="center"><img src="docs/img/interface/circuit.png" alt="Page web montrant dix petits boîtiers de commande, un par module" width="100%"></p>
-<p align="center"><em>Figure 23. La page du circuit : chaque module y est un petit boîtier avec sa voie en place. Ici dix modules simulés, dont un hors ligne et un en arrêt d'urgence.</em></p>
+<p align="center"><em>Figure 24. La page du circuit : chaque module y est un petit boîtier avec sa voie en place. Ici dix modules simulés, dont un hors ligne et un en arrêt d'urgence.</em></p>
 
 `LEFT` et `RIGHT` choisissent la voie. Un voyant change quand le module a confirmé, jamais au clic. `MODE` passe de manuel à automatique. `VOIE LIBRE`, maintenu une seconde, dit au module que le train est parti.
 
 <p align="center"><img src="docs/img/interface/boitier.png" alt="Boîtier de commande à l'écran : l'aiguillage vu de dessus, deux boutons de voie, un sélecteur et un champignon rouge" width="100%"></p>
-<p align="center"><em>Figure 24. Le boîtier d'un module : l'aiguillage vu de dessus, les voies <code>LEFT</code> et <code>RIGHT</code>, le mode, <code>VOIE LIBRE</code> et l'arrêt d'urgence.</em></p>
+<p align="center"><em>Figure 25. Le boîtier d'un module : l'aiguillage vu de dessus, les voies <code>LEFT</code> et <code>RIGHT</code>, le mode, <code>VOIE LIBRE</code> et l'arrêt d'urgence.</em></p>
 
 Le champignon rouge part dès l'appui. Le maintenir une seconde réarme.
 
 <p align="center"><img src="docs/img/interface/boitier-arret.png" alt="Le même boîtier, arrêt d'urgence enclenché, boutons de voie éteints" width="100%"></p>
-<p align="center"><em>Figure 25. Arrêt d'urgence enclenché : les commandes de voie sont éteintes jusqu'au réarmement.</em></p>
+<p align="center"><em>Figure 26. Arrêt d'urgence enclenché : les commandes de voie sont éteintes jusqu'au réarmement.</em></p>
 
 ### Régler
 
@@ -682,10 +701,10 @@ Le boîtier s'ouvre en deux temps, comme un livre. Le loquet, à droite, ouvre l
 Dans la séquence, rien ne part vers le module avant **APPLIQUER**.
 
 <p align="center"><img src="docs/img/interface/boitier-sequence.png" alt="Le boîtier, porte ouverte : le tracé de la voie avec les places du second détecteur, le départ, les passages et l'attente" width="100%"></p>
-<p align="center"><em>Figure 26. Porte ouverte, la séquence : la place du second détecteur et le programme du mode automatique.</em></p>
+<p align="center"><em>Figure 27. Porte ouverte, la séquence : la place du second détecteur et le programme du mode automatique.</em></p>
 
 <p align="center"><img src="docs/img/interface/boitier-module.png" alt="Le boîtier, second volet ouvert : la liaison au serveur, le Wi-Fi, la mise à jour, le nom et le retrait du module" width="100%"></p>
-<p align="center"><em>Figure 27. Second volet ouvert, le module : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.</em></p>
+<p align="center"><em>Figure 28. Second volet ouvert, le module : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.</em></p>
 
 Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`. En mode automatique avec la table sur `LEFT`, l'écran affiche « Mauvais départ » : il suffit de changer de voie, ou de changer `DÉPART`.
 
@@ -693,7 +712,7 @@ Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`.
   <img src="docs/img/interface/circuit-telephone.png" alt="La page du circuit sur un écran de téléphone" width="26%">
   <img src="docs/img/interface/boitier-telephone.png" alt="Le boîtier d'un module sur un écran de téléphone" width="42.4%">
 </p>
-<p align="center"><em>Figure 28. Les deux mêmes pages à la largeur d'un téléphone.</em></p>
+<p align="center"><em>Figure 29. Les deux mêmes pages à la largeur d'un téléphone.</em></p>
 
 <details>
 <summary><b>D'autres écrans</b></summary>
@@ -701,16 +720,16 @@ Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`.
 <br>
 
 <p align="center"><img src="docs/img/interface/boitier-hors-ligne.png" alt="Le boîtier d'un module hors ligne, image grise et voyants éteints" width="100%"></p>
-<p align="center"><em>Figure 29. Module hors ligne : l'image passe en gris et les voyants s'éteignent.</em></p>
+<p align="center"><em>Figure 30. Module hors ligne : l'image passe en gris et les voyants s'éteignent.</em></p>
 
 <p align="center"><img src="docs/img/interface/boitier-mise-a-jour.png" alt="Le second volet ouvert pendant une mise à jour, avancement affiché à l'écran" width="100%"></p>
-<p align="center"><em>Figure 30. Une mise à jour en cours, en démonstration : l'écran donne l'avancement.</em></p>
+<p align="center"><em>Figure 31. Une mise à jour en cours, en démonstration : l'écran donne l'avancement.</em></p>
 
 <p align="center"><img src="docs/img/interface/pupitre.png" alt="Le premier pupitre, avec la maquette 3D de l'aiguillage et ses boutons" width="100%"></p>
-<p align="center"><em>Figure 31. Le premier pupitre, avec la maquette 3D en direct.</em></p>
+<p align="center"><em>Figure 32. Le premier pupitre, avec la maquette 3D en direct.</em></p>
 
 <p align="center"><img src="docs/img/interface/banc.png" alt="La page du banc d'essai, avec la liste des messages échangés" width="100%"></p>
-<p align="center"><em>Figure 32. La page du banc d'essai : les ordres envoyés à un module simulé et ses réponses.</em></p>
+<p align="center"><em>Figure 33. La page du banc d'essai : les ordres envoyés à un module simulé et ses réponses.</em></p>
 
 </details>
 
@@ -723,7 +742,7 @@ Les essais des pages et du serveur se lancent depuis la racine du dépôt :
 ```sh
 node tools/poste/regles.test.js     # 29 essais : ce que la page affiche
 node tools/poste/gestes.test.js     # 12 essais : maintenir, arrêter
-node tools/banc/securite.js         # 309 vérifications du serveur
+node tools/banc/securite.js         # 311 vérifications du serveur
 ```
 
 ## Le protocole
@@ -792,7 +811,7 @@ Ils sont réalisables sur cette carte. Ils grillent aussi des fusibles internes 
 ## Construire le sien
 
 > [!CAUTION]
-> **Pas d'accus sur une carte qui n'a pas été contrôlée.** Les points `B+`, `MID` et `B-` vont droit aux accus, sans aucun fusible : un court-circuit entre eux peut mettre le feu. L'ohmmètre d'abord, les accus ensuite, et ne jamais relier ces points entre eux.
+> **Pas d'accus sur une carte qui n'a pas été contrôlée.** Entre les accus et leur premier fusible, une soudure ratée fait un court-circuit que rien n'arrête : il peut mettre le feu. L'ohmmètre d'abord, les accus ensuite.
 
 1. **Lire le manuel** : la carte, ses limites, sa mise en service et son montage.
 
@@ -816,7 +835,7 @@ Ils sont réalisables sur cette carte. Ils grillent aussi des fusibles internes 
    <a href="hardware/FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fiche-dark.svg"><img src="docs/img/boutons/fiche.svg" alt="Fiche de mise en service" height="40"></picture></a>&nbsp; <a href="hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fiche-pdf-dark.svg"><img src="docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="40"></picture></a>&nbsp; <a href="hardware/tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/programme-test-dark.svg"><img src="docs/img/boutons/programme-test.svg" alt="Programme de test" height="40"></picture></a>
 
 5. **Charger le vrai programme**, `carte-v1`, une fois toute la fiche réussie. D'abord éteindre, retirer les accus et débrancher le vérin, puis téléverser, comme dans **Compiler, essayer, téléverser**.
-6. **Commencer les premiers essais du programme**, toujours sur la table, parties 1 à 3 : la carte sans accus ni vérin, puis les gardes, puis l'étalonnage, accus remis carte éteinte. Le serveur doit être lancé et le module ajouté, comme dans **L'application web** : les ordres passent par lui.
+6. **Commencer les premiers essais du programme**, toujours sur la table, parties 1 à 3 : la carte sans accus ni vérin, sur un adaptateur de 3 A, puis les gardes, puis l'étalonnage, accus remis carte éteinte. Le serveur doit être lancé et le module ajouté, comme dans **L'application web** : les ordres passent par lui.
 
    <a href="docs/essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
 
@@ -892,11 +911,11 @@ python docs/tools/tout.py
 
 | Partie | État |
 |---|---|
-| **Carte v1.0** | Conçue, relue et contrôlée par logiciel. **Elle n'a jamais été fabriquée** : ses tensions, ses courants et ses durées sont calculés, aucun n'est mesuré. Elle garde le nom v1.0 jusqu'à sa première fabrication, quelles que soient les retouches. |
+| **Carte v1.0** | Conçue, relue et contrôlée par logiciel. **Elle n'a jamais été fabriquée** : ses tensions, ses courants et ses durées sont calculés, aucun n'est mesuré. Son alimentation a été refaite le 30 décembre 2026, avec un nouveau brochage de l'ESP32. Elle garde le nom v1.0 jusqu'à sa première fabrication, quelles que soient les retouches. |
 | **Support et câblage** | Modélisés en 3D. Le support n'a jamais été imprimé. |
 | **Firmware** | `devkit` tourne sur un ESP32 nu, mouvement simulé. `carte-v1` pilote le vérin, les accus et la charge, mais n'a tourné que sur PC, contre une carte simulée. |
 | **Serveur et pages** | Fonctionnent sur un PC, avec un ESP32 nu ou un module simulé. |
-| **Essais** | Sur PC : 355 vérifications du circuit, 134 essais de la carte v1.0 simulée, 309 vérifications du serveur. Sur un ESP32 nu : 140 vérifications, avec la version `1.0.0-dev.12`. Aucun essai avec la carte, un vérin, un détecteur ou un train. |
+| **Essais** | Sur PC : 355 vérifications du circuit, 166 essais de la carte v1.0 simulée, 311 vérifications du serveur. Sur un ESP32 nu : 140 vérifications, avec la version `1.0.0-dev.12`. Aucun essai avec la carte, un vérin, un détecteur ou un train. |
 
 <a href="docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-dark.svg"><img src="docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="40"></picture></a>
 

@@ -87,7 +87,7 @@ Le module est maintenant **monté et câblé**, carte sous la voie, vérin attac
 3. Comparer `startMa`, `peakMa`, `meanMa` et `runMs` aux chiffres simulés. Vérifier `startMa` (à 6 V) avec un ampèremètre, posé en série carte éteinte, table bloquée un court instant. Noter ces mesures : les chiffres simulés, eux, n'ont jamais été comparés à un vrai vérin.
 4. Vingt courses dans chaque sens, sur USB avec accus, puis sur accus seuls. À refaire après la partie 5, sur accus pleins, puis presque vides. Attendu : toujours `ok`, `checks` à 1, `limit_mv` à 6000, `runMs` à 5 % près dans les deux cas, jamais de `shed`.
 5. Carte éteinte, retirer les accus. Vingt courses sur le chargeur de 3 A, puis sur une prise USB-C de 1,5 A si vous en avez une. Attendu : `limit_mv` à 5000, puis 4000 ; une course plus lente mais complète ; aucun redémarrage ; `bus_min_mv` au-dessus de 5800. Si le vérin manque de force à 4 V (`stalled`), noter que cette carte demande des accus ou une prise de 3 A. Remettre les accus, carte éteinte.
-7. Provoquer chaque défaut, une fois. À chaque fois le vérin s'arrête et la position devient `unknown` :
+6. Provoquer chaque défaut, une fois. À chaque fois le vérin s'arrête et la position devient `unknown` :
 
 | Geste | Attendu |
 |---|---|

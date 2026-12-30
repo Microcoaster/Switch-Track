@@ -76,7 +76,9 @@ for (let i = 0; i < FILS.length; i++) for (let j = i + 1; j < FILS.length; j++) 
 }
 
 console.log('2. les pièces qui ne doivent pas se traverser');
-const croise = (a, b, marge) => { const A = new Solide(a), B = new Solide(b), l = groupes([...B.percees(A, marge), ...A.percees(B, marge)]); dit(!l.length, `${a} / ${b}${l.length ? ` : ${l.length} endroit(s), ${l.slice(0, 5).map(f1).join(' ; ')}` : ''}`); };
+// l'encre de la sérigraphie (mtl58) a une épaisseur dans le modèle d'EasyEDA, presque aucune en vrai : elle ne compte pas
+const sansEncre = o => o.name !== 'mtl58';
+const croise = (a, b, marge) => { const A = new Solide(a, sansEncre), B = new Solide(b, sansEncre), l = groupes([...B.percees(A, marge), ...A.percees(B, marge)]); dit(!l.length, `${a} / ${b}${l.length ? ` : ${l.length} endroit(s), ${l.slice(0, 5).map(f1).join(' ; ')}` : ''}`); };
 maquette.table(0);
 croise('support', 'carte'); croise('support', 'chassis'); croise('support', 'pieds_droite'); croise('support', 'pieds_gauche'); croise('support', 'verin'); croise('support', 'socle'); croise('support', 'vis'); croise('support', 'boulons_droite');
 croise('carte', 'chassis'); croise('carte', 'pieds_droite'); croise('carte', 'verin'); croise('carte', 'socle');

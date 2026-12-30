@@ -33,13 +33,13 @@ POINTS = {
     "SYS": ("h", [(16.2, 60)], [("sortie du chargeur", "charger output")], "puissance"),
     "EN": ("h", [(26.3, 39.2), (26.3, 60)], [VALEUR["EN"]], "signal"),
     "USB": ("g", [(0, 54.35)], [VALEUR["USB"]], "puissance"),
-    "B-": ("g", [(0, 18.6)], [PREMIERE("B-")], "puissance"),
+    "B-": ("g", [(0, 19.35)], [PREMIERE("B-")], "puissance"),
     "3V3": ("g", [(15.85, 10.9), (0, 10.9)], [VALEUR["3V3"]], "puissance"),
     "GND": ("d", [(100, 48.46)], [VALEUR["GND"]], "masse"),
     "BUS": ("d", [(100, 30.6)], [(f"{BUS[0][0]} sans accus", f"{BUS[0][1]}, no cells"), (f"{BUS[1][0]} avec accus", f"{BUS[1][1]}, cells")], "puissance"),
     "MID": ("d", [(100, 21.2)], [PREMIERE("MID")], "puissance"),
-    "VBAT": ("b", [(36.35, 22.95), (36.35, 0)], [VALEUR["VBAT"]], "puissance"),
-    "B+": ("b", [(57, 20.01), (57, 0)], [PREMIERE("B+")], "puissance"),
+    "VBAT": ("b", [(36.05, 22.95), (36.05, 8.8), (36.75, 8.8), (36.75, 0)], [VALEUR["VBAT"]], "puissance"),
+    "B+": ("b", [(57.6, 20.01), (57.6, 0)], [PREMIERE("B+")], "puissance"),
 }
 
 

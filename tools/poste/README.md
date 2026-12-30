@@ -82,7 +82,7 @@ Retirer un module hors ligne et installer une mise à jour ne se font que depuis
 | `porte.js` | L'ouverture des deux volets, et la vue qui s'approche. |
 | `images/porte/` | Le revers des volets pendant qu'ils tournent, rendu d'avance par `rendu-porte/`. |
 | `terminal.js` | L'intérieur : la séquence sur le second volet, le module au fond. |
-| `table.js` | L'aiguillage vu de dessus : 201 images du modèle 3D, rendues d'avance (`images/table`). |
+| `table.js` | L'aiguillage vu de dessus : 201 images du modèle 3D, rendues d'avance dans `images/table` par `python docs/tools/tout.py poste`. |
 | `afficheur.js` | La ligne de texte de l'écran. |
 
 `reglages.html` renvoie les anciennes adresses vers le boîtier. La vue 3D du circuit et l'ajout par Bluetooth viennent de l'ancien pupitre (`../pupitre/scene.js`, `../pupitre/ajouter.js`), sans copie : ne pas supprimer ce dossier.

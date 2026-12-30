@@ -21,6 +21,7 @@ Il faut Python avec Pillow, et Edge ou Chrome. Le rendu passe par un serveur loc
 python docs/tools/scene3d/images.py               les dix images de docs/img/3d, 3840 pixels de large
 python docs/tools/scene3d/images.py module circuit  seulement celles-là
 python docs/tools/scene3d/images.py pupitre       les quatre images de tools/pupitre/images
+python docs/tools/scene3d/images.py poste         les 204 images de tools/poste/images
 ```
 
 Chaque image de `docs/img/3d` est la vue du même nom dans `vues.json`. Celles de la carte seule (`carte-dessus`, `carte-dessous`, `carte-prises`, `carte-detail`, `commandes`) viennent de `docs/tools/atelier/photos.py`. À relancer après une retouche de la maquette.

@@ -16,7 +16,7 @@ import argparse, importlib.util, os, re, shutil, subprocess, sys, time
 ICI = os.path.dirname(os.path.abspath(__file__))
 DEPOT = os.path.dirname(os.path.dirname(ICI))
 
-# L'ordre compte : les schémas se servent des fonds, les documents de toutes les images.
+# L'ordre compte : les schémas se servent des fonds, les écrans des images du poste, les documents de toutes les images.
 # nom : ce que c'est, durée, où ça s'écrit, ce qu'il faut en plus de Pillow et du navigateur, les commandes.
 FAMILLES = {
     'fonds': ('la carte ouverte et la carte à plat, pour les schémas', '1 min', 'docs/tools/schemas/sources', ('modules', 'numpy', 'pygerber', 'node', 'lettres', 'pymupdf'),
@@ -29,10 +29,12 @@ FAMILLES = {
                ['scene3d/images.py']),
     'carte': ('la carte seule en 3D, cinq images', '1 min', 'docs/img/3d', ('modules', 'pygerber'),
               ['atelier/photos.py']),
-    'ecrans': ("les écrans de l'application web", '2 min', 'docs/img/interface', ('modules', 'node'),
-               ['captures.py']),
     'pupitre': ('les images fixes du premier pupitre', '1 min', 'tools/pupitre/images', ('modules',),
                 ['scene3d/images.py pupitre']),
+    'poste': ("l'aiguillage vu de dessus, 201 vues pour le poste", '1 min', 'tools/poste/images', ('modules',),
+              ['scene3d/images.py poste']),
+    'ecrans': ("les écrans de l'application web", '2 min', 'docs/img/interface', ('modules', 'node'),
+               ['captures.py']),
     'vue3d': ('la vue 3D de la carte, à ouvrir dans un navigateur', '1 min', 'hardware/vue3d', ('modules', 'pygerber', 'node'),
               ['atelier/vue3d.py']),
     'animations': ('les quatre animations', '1 h', 'docs/anim, docs/en/anim', ('modules', 'numpy', 'pygerber', 'pymupdf', 'lettres', 'node', 'ffmpeg'),

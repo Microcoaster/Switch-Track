@@ -77,14 +77,14 @@ def reperes():
         # à gauche
         ("g", ["u101"], [(14.2, 52.9), (0, 52.9)], 52.9, t("Chargeur", "Charger"), puce("U101", "BQ25886")),
         ("g", ["u1"], [(-6, 33.6)], 33.6, "ESP32", puce("U1", "WROOM-32E")),
-        ("g", ["u7"], [C("U7"), (40.6, 19.2), (0, 19.2)], 19.2, t("Fusible électronique", "Electronic fuse"), puce("U7", "TPS259571")),
+        ("g", ["u7"], [(39.8, 26.2), (39.8, 19.2), (0, 19.2)], 19.2, t("Fusible électronique", "Electronic fuse"), puce("U7", "TPS259571")),
         ("g", ["u20"], [(37.6, 15.2), (0, 15.2)], 12, t("Protection des accus", "Cell protection"), puce("U20", "HY2120-CB")),
         ("g", ["u4"], [(17.3, 6.8), (0, 6.8)], 4.8, t("Alimentation 3,3 V", "3.3 V supply"), puce("U4", "TPS62130")),
         # à droite
         ("d", ["u10"], [(84.6, 44.8), (100, 44.8)], 44.8, t("Pont en H", "H-bridge"), puce("U10", "DRV8876")),
         ("d", ["c88"], [(80.3, 34.8), (100, 34.8)], 34.8, t("Réserve du vérin", "Actuator reserve"), "`C88` · 470 µF"),
-        ("d", ["u21"], [(54.1, 33.35), (71.4, 33.35), (71.4, 27.3), (100, 27.3)], 27.3, t("Surveillant de charge", "Charge supervisor"), puce("U21", "HY2120-LB")),
-        ("d", ["u102", "u103"], [(78.5, 24.2), (78.5, 14.2), (78.5, 18.1), (100, 18.1)], 18.1, t("Équilibreurs", "Balancers"), "`U102`  `U103` · `HY2213`"),
+        ("d", ["u21"], [(54.1, 32.45), (71.4, 32.45), (71.4, 27.3), (100, 27.3)], 27.3, t("Surveillant de charge", "Charge supervisor"), puce("U21", "HY2120-LB")),
+        ("d", ["u102", "u103"], [(78.5, 24.2), (78.5, 14.2), (78.5, 18.82), (100, 18.82)], 18.82, t("Équilibreurs", "Balancers"), "`U102`  `U103` · `HY2213`"),
         # en bas
         ("b", ["led"], [(41.5, 0.5), (41.5, 0)], 0, t("Sept LED", "Seven LEDs"), t("`LED3` à `LED9`", "`LED3` to `LED9`")),
         ("b", ["sw3"], [(56.6, 2.6), (56.6, 0)], 0, "`OFF / ON`", "`SW3`"),
@@ -119,6 +119,9 @@ def fond():
     d = ImageDraw.Draw(masque)
     for _, (x0, y0, x1, y1) in ORGANES.values():
         d.rounded_rectangle([round((x0 - CADRE[0]) * k), round((CADRE[3] - y1) * k), round((x1 - CADRE[0]) * k), round((CADRE[3] - y0) * k)], radius=round(0.5 * k), fill=255)
+        for a, b, c, e in mots_imprimes():          # un mot voisin, à cheval sur le bord, reste dans l'ombre
+            if a < x1 and c > x0 and b < y1 and e > y0 and not (x0 <= a and c <= x1 and y0 <= b and e <= y1):
+                d.rectangle([round((a - 0.15 - CADRE[0]) * k), round((CADRE[3] - e - 0.15) * k), round((c + 0.15 - CADRE[0]) * k), round((CADRE[3] - b + 0.15) * k)], fill=0)
     masque = masque.filter(ImageFilter.GaussianBlur(0.05 * k))
     rvb = im.convert("RGB")
     sombre = Image.blend(rvb.convert("L").convert("RGB"), rvb, GRIS).point(lambda v: round(v * OMBRE))

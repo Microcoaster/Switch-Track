@@ -69,7 +69,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, `IO17` et `IO2` (en tirets). Les limites de courant sont des valeurs calculées.
+!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, `IO17` et `IO2` (en tirets). Six des sept LED sont sur le 3,3 V ; `CHARGE` est alimentée par le chargeur. Les limites de courant sont des valeurs calculées.
 
 !html
 <div class="colonnes c2"><div>

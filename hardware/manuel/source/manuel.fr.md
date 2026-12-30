@@ -429,7 +429,7 @@ Le connecteur `BUTTONS` reçoit deux boutons : l'un entre `A` et `G`, l'autre en
 
 # Alimenter {#alimenter}
 
-!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, `IO17` et `IO2` (en tirets). Les limites de courant sont des valeurs calculées.
+!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, `IO17` et `IO2` (en tirets). Six des sept LED sont sur le 3,3 V ; `CHARGE` est alimentée par le chargeur. Les limites de courant sont des valeurs calculées.
 
 La carte choisit seule sa source, sans coupure : l'USB quand il est branché, les accus sinon.
 
@@ -574,7 +574,7 @@ Un module qui ne connaît aucun Wi-Fi ouvre aussi son propre réseau, `MicroCoas
 
 ## Changer de Wi-Fi, ou tout effacer {#changer-wifi}
 
-- **Depuis la page** : ouvrir la porte du boîtier, plaquette `MODULE`, `CHANGER`. Si le nouveau réseau ne mène pas au serveur en 30 secondes, le module revient à l'ancien.
+- **Depuis la page** : ouvrir la porte du boîtier, puis le second volet, et appuyer sur `CHANGER`. Si le nouveau réseau ne mène pas au serveur en 30 secondes, le module revient à l'ancien.
 - **Sur place** : maintenir le bouton de 5 à 10 s. Le Bluetooth se rallume pour 2 minutes ; recommencer « Ajouter un module ».
 - **Tout effacer** : maintenir le bouton 10 s. Le module redémarre comme neuf, avec le même code.
 
@@ -603,9 +603,9 @@ Le bouton du module change aussi de voie, même sans réseau. Dans tous les cas,
 
 Le train passe devant le détecteur. Le module attend qu'il ait dégagé, change de voie derrière lui, compte ses passages suivants, puis remet la table en place.
 
-Le loquet, à droite du boîtier, ouvre la porte sur les réglages. Rien n'est envoyé avant `APPLIQUER`.
+Le boîtier s'ouvre en deux temps. Le loquet, à droite, ouvre la porte sur la séquence ; celui de la séquence ouvre un second volet sur le module. Un appui sur la partie ouverte, à gauche, ou la touche Échap, ramène d'un niveau. Dans la séquence, rien n'est envoyé avant `APPLIQUER`.
 
-!figure fig-sequence | docs/img/interface/boitier-sequence.png | Porte ouverte, plaquette `SÉQUENCE` : la place du second détecteur et le programme du mode automatique.
+!figure fig-sequence | docs/img/interface/boitier-sequence.png | Porte ouverte, la séquence : la place du second détecteur et le programme du mode automatique.
 
 | Réglage | D'usine | Sens |
 |---|---|---|
@@ -634,9 +634,9 @@ Le loquet, à droite du boîtier, ouvre la porte sur les réglages. Rien n'est e
 
 ## Mettre à jour un module {#maj}
 
-Le serveur propose à chaque module le programme de sa carte, compilé sur le même ordinateur. Après `python -m platformio run -e devkit -e carte-v1`, un module d'une autre version affiche `INSTALLER` dans sa plaquette `MODULE`. Il télécharge le programme, le vérifie, redémarre, l'essaie 10 secondes, puis le garde. S'il n'y arrive pas, il revient seul à l'ancien. La carte v1.0 refuse par le réseau le programme d'un ESP32 nu ; par le câble, rien ne le vérifie.
+Le serveur propose à chaque module le programme de sa carte, compilé sur le même ordinateur. Après `python -m platformio run -e devkit -e carte-v1`, un module d'une autre version affiche `INSTALLER` sous le second volet de son boîtier. Il télécharge le programme, le vérifie, redémarre, l'essaie 10 secondes, puis le garde. S'il n'y arrive pas, il revient seul à l'ancien. La carte v1.0 refuse par le réseau le programme d'un ESP32 nu ; par le câble, rien ne le vérifie.
 
-!figure fig-boitier-module | docs/img/interface/boitier-module.png | Porte ouverte, plaquette `MODULE` : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.
+!figure fig-boitier-module | docs/img/interface/boitier-module.png | Second volet ouvert, le module : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.
 
 # Dépannage {#depannage}
 

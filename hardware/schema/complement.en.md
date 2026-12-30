@@ -69,7 +69,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-energie | docs/img/schemas/energie.svg | The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, `IO17` and `IO2` (dashed). Current limits are calculated values.
+!figure fig-energie | docs/img/schemas/energie.svg | The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, `IO17` and `IO2` (dashed). Six of the seven LEDs run on the 3.3 V; `CHARGE` is powered by the charger. Current limits are calculated values.
 
 !html
 <div class="colonnes c2"><div>

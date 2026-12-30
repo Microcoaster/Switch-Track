@@ -429,7 +429,7 @@ The `BUTTONS` connector takes two buttons: one between `A` and `G`, the other be
 
 # Powering {#alimenter}
 
-!figure fig-energie | docs/img/schemas/energie.svg | The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, `IO17` and `IO2` (dashed). Current limits are calculated values.
+!figure fig-energie | docs/img/schemas/energie.svg | The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, `IO17` and `IO2` (dashed). Six of the seven LEDs run on the 3.3 V; `CHARGE` is powered by the charger. Current limits are calculated values.
 
 The board chooses its source by itself, without interruption: USB when it is plugged in, the cells otherwise.
 
@@ -574,7 +574,7 @@ A module that knows no Wi-Fi also opens its own network, `MicroCoaster-SwitchTra
 
 ## Changing the Wi-Fi, or erasing everything {#changer-wifi}
 
-- **From the page**: open the door of the control box, `MODULE` panel, `CHANGER`. If the new network does not lead to the server within 30 seconds, the module goes back to the old one.
+- **From the page**: open the door of the control box, then the second panel, and press `CHANGER` (change). If the new network does not lead to the server within 30 seconds, the module goes back to the old one.
 - **On the spot**: hold the button for 5 to 10 s. Bluetooth comes back for 2 minutes; start "Ajouter un module" again.
 - **Erase everything**: hold the button for 10 s. The module restarts as new, with the same code.
 
@@ -603,9 +603,9 @@ The button on the module also changes track, even without a network. In every ca
 
 The train passes the detector. The module waits until it has cleared, changes track behind it, counts its next passes, then puts the table back.
 
-The latch, on the right of the control box, opens the door on the settings. Nothing is sent before `APPLIQUER` (apply).
+The box opens in two steps. The latch, on the right, opens the door on the sequence; the one on the sequence opens a second panel on the module. Pressing the open part, on the left, or the Escape key, goes back one level. In the sequence, nothing is sent before `APPLIQUER` (apply).
 
-!figure fig-sequence | docs/img/interface/boitier-sequence.png | Door open, `SÉQUENCE` panel: the place of the second detector and the program of the automatic mode.
+!figure fig-sequence | docs/img/interface/boitier-sequence.png | Door open, the sequence: the place of the second detector and the program of the automatic mode.
 
 | Setting | Factory | Meaning |
 |---|---|---|
@@ -634,9 +634,9 @@ The latch, on the right of the control box, opens the door on the settings. Noth
 
 ## Updating a module {#maj}
 
-The server offers each module the program of its board, built on the same computer. After `python -m platformio run -e devkit -e carte-v1`, a module with another version shows `INSTALLER` (install) in its `MODULE` panel. It downloads the program, checks it, restarts, tries it for 10 seconds, then keeps it. If that fails, it goes back to the old one by itself. Over the network, the v1.0 board refuses the program of a bare ESP32; over the cable, nothing checks it.
+The server offers each module the program of its board, built on the same computer. After `python -m platformio run -e devkit -e carte-v1`, a module with another version shows `INSTALLER` (install) behind the second panel of its box. It downloads the program, checks it, restarts, tries it for 10 seconds, then keeps it. If that fails, it goes back to the old one by itself. Over the network, the v1.0 board refuses the program of a bare ESP32; over the cable, nothing checks it.
 
-!figure fig-boitier-module | docs/img/interface/boitier-module.png | Door open, `MODULE` panel: the link to the server, the name, the Wi-Fi, updating and removal.
+!figure fig-boitier-module | docs/img/interface/boitier-module.png | Second panel open, the module: the link to the server, the name, the Wi-Fi, updating and removal.
 
 # Troubleshooting {#depannage}
 

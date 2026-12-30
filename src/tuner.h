@@ -10,7 +10,8 @@
 //     pendant une séquence, ou si les accus sont trop bas (tuneRefusal) ;
 //   - cela est revérifié avant CHAQUE mouvement ; au moindre changement on
 //     abandonne, et les réglages d'avant sont gardés ;
-//   - des mesures incohérentes sont refusées : retour aux valeurs sûres.
+//   - des mesures incohérentes sont refusées : retour aux valeurs sûres ;
+//   - les quatre mesures se font à la même tension moyenne, sinon elles ne se comparent pas.
 //
 // Sans Arduino : essayé contre le vérin simulé (test/pc/test_reglage).
 #pragma once
@@ -35,7 +36,7 @@ struct TuneResult {
   uint16_t peakMa = 0;    // pic de démarrage, le plus fort
   uint16_t meanMa = 0;    // courant de déplacement ; 0 = trop faible pour être mesuré
   uint16_t runMs = 0;     // la course la plus longue
-  bool onUsb = false;     // alimentation pendant les mesures
+  uint16_t limitMv = 0;   // tension moyenne du vérin pendant les mesures
 };
 
 enum class TuneState : uint8_t {

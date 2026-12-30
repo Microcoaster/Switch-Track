@@ -97,6 +97,15 @@ void SwitchTrack::finish(bool ok) {
 }
 
 void SwitchTrack::loop(uint32_t now) {
+  // La table a quitté sa place sans ordre : un train ne doit plus compter dessus.
+  if (!moving_ && position_ != Position::Unknown) {
+    if (const char *why = mover_->positionFault(position_ == Position::Left)) {
+      position_ = Position::Unknown;
+      positionFault_ = why;
+      changed_ = true;
+      seq_.moveFailed();
+    }
+  }
   seq_.observe((uint8_t)position_, moving_);
   for (SensorEdge e; sensorsNext(e);) edge(e.sensor, e.low, e.at);
   bool raw = false;

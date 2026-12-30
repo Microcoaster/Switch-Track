@@ -41,6 +41,14 @@ inline Lights lightsFor(const LightsInput &i) {
   return l;
 }
 
+// Sur la carte v1.0, deux LED tête-bêche partagent une broche : à 0 l'une s'allume, à 1
+// l'autre, en haute impédance aucune. Pour les deux à la fois, la broche alterne
+// trop vite pour l'œil.
+enum class PairDrive : uint8_t { Off, Low, High, Both };
+inline PairDrive pairDrive(bool lowLed, bool highLed) {
+  return lowLed ? (highLed ? PairDrive::Both : PairDrive::Low) : highLed ? PairDrive::High : PairDrive::Off;
+}
+
 // Prépare les broches (éteintes), puis les écrit.
 void lightsBegin();
 void lightsShow(const Lights &l);

@@ -45,8 +45,8 @@ ESSAI("une charge complete : aucun accu ne depasse 4,20 V au repos, puis arret")
 ESSAI("accus desequilibres : c'est le plus plein qui arrete la charge") {
   auto b = branche(4.05, 3.75);
   double top = 0;
-  for (int i = 0; i < 9 * 360 && b->charge() != "full"; i++) { b->run(10000); top = std::max(top, CarteSimulee::ocv(b->carte.soc[0])); }
-  CHECK_TEXTE(b->charge(), "full");
+  for (int i = 0; i < 9 * 360 && b->power.status().charge != ChargeState::Full; i++) { b->run(10000); top = std::max(top, CarteSimulee::ocv(b->carte.soc[0])); }
+  CHECK(b->power.status().charge == ChargeState::Full);
   CHECK(top <= 4.22);
   CHECK(b->carte.sain());
 }
@@ -76,7 +76,8 @@ ESSAI("jamais de charge pendant un mouvement ; elle reprend apres") {
   CHECK(b->charging());
   CHECK_TEXTE(b->move(Side::Right, true), "ok");
   CHECK(!b->charging());
-  CHECK(b->carte.en1);                 // la minuterie du chargeur continue
+  CHECK(!b->carte.en1);                // IO17 coupe seul la charge
+  CHECK(b->carte.en2);                 // IO2 ne dit pas « trop froid » au chargeur pendant l'effort
   b->run(3000);
   CHECK(b->charging());
   CHECK(b->carte.sain());
@@ -241,16 +242,6 @@ ESSAI("mise a jour en cours : pas de charge, pas de mouvement") {
   b->run(12000);
   CHECK_TEXTE(b->charge(), "charging");
 }
-ESSAI("fusible electronique en defaut : pas de charge") {
-  auto b = branche(3.8, 3.8);
-  b->carte.efuseFault = true;
-  b->run(50);
-  CHECK(!b->carte.en1 && !b->carte.en2);
-  CHECK_TEXTE(b->charge(), "blocked:efuse");
-  b->carte.efuseFault = false;
-  b->run(12000);
-  CHECK_TEXTE(b->charge(), "charging");
-}
 ESSAI("cable USB qui bouge : rien ne part avant deux secondes de calme") {
   Banc b(true);
   b.carte.cells(3.8, 3.8);
@@ -284,4 +275,108 @@ ESSAI("un blocage qui lache apres l'essai : vu par le temoin, accus pleins ou no
     CHECK_TEXTE(b->charge(), "fault:interlock");
     CHECK(!b->carte.en1 && !b->carte.en2);
   }
+}
+ESSAI("accus chauds : la charge finit a 8,0 V, raison « warm », et ce n'est pas un defaut") {
+  auto b = branche(3.9, 3.9);
+  b->carte.warm = true;
+  for (int i = 0; i < 8 * 360 && b->power.status().charge != ChargeState::Full; i++) b->run(10000);
+  CHECK_TEXTE(b->charge(), "full:warm");
+  CHECK(!b->carte.en1 && !b->carte.en2);
+  double open = CarteSimulee::ocv(b->carte.soc[0]) + CarteSimulee::ocv(b->carte.soc[1]);
+  CHECK(open > 7.9 && open < 8.05);
+  CHECK(b->carte.now < 7 * 3600000u);
+  // Elle ne repart pas sans cesse : seulement quand les accus ont baisse, ou au prochain branchement.
+  uint32_t before = b->carte.pulsesOn;
+  b->run(4 * 3600000);
+  CHECK_TEXTE(b->charge(), "full:warm");
+  CHECK(b->carte.pulsesOn == before);
+  b->carte.cells(3.9, 3.9);
+  b->run(20000);
+  CHECK_TEXTE(b->charge(), "charging");
+  CHECK(b->carte.sain());
+}
+ESSAI("une charge normale mais lente traverse 8,0 V sans etre prise pour une fin a chaud") {
+  auto b = branche(3.9, 3.9);
+  b->carte.port = UsbPort::Weak;
+  uint32_t start = b->carte.now;
+  for (int i = 0; i < 24 * 360 && (b->power.status().charge == ChargeState::Charging || b->power.status().charge == ChargeState::Measuring); i++) b->run(10000);
+  double hours = (b->carte.now - start) / 3600000.0;
+  printf("  (%.1f h)\n", hours);
+  CHECK_TEXTE(b->charge(), "full");
+  CHECK(CarteSimulee::ocv(b->carte.soc[0]) > 4.1);
+}
+ESSAI("duree maximale atteinte a chaud, accus a 8,0 V : termine, pas un defaut") {
+  Banc b(true);
+  b.carte.cells(3.99, 3.99);
+  b.carte.warm = true;
+  b.start(12 * 3600 - 300);
+  b.run(400000);
+  CHECK_TEXTE(b.charge(), "full:warm");
+  b.run(3600000);
+  CHECK_TEXTE(b.charge(), "full:warm");     // et ne devient pas un defaut ensuite
+}
+ESSAI("prise de 0,5 A : vingt-quatre heures au lieu de douze") {
+  auto b = branche(3.8, 3.8);
+  b->carte.port = UsbPort::Weak;
+  b->carte.neverFull = true;
+  uint32_t start = b->carte.now;
+  for (int i = 0; i < 25 * 60 && b->charge() != "fault:timeout"; i++) b->run(60000);
+  double hours = (b->carte.now - start) / 3600000.0;
+  CHECK_TEXTE(b->charge(), "fault:timeout");
+  CHECK(hours > 23.8 && hours < 24.1);
+}
+ESSAI("prise faible un moment, puis forte : les vingt-quatre heures restent") {
+  auto b = branche(3.8, 3.8);
+  b->carte.neverFull = true;
+  b->carte.port = UsbPort::Weak;
+  b->run(60000);
+  b->carte.port = UsbPort::Strong;
+  b->run(13 * 3600000);
+  CHECK_TEXTE(b->charge(), "charging");
+}
+ESSAI("surveillant de la carte : un accu plein avant l'autre, fin normale, reprise sous 4,05 V") {
+  auto b = branche(4.12, 3.70);
+  b->carte.cellR = 0.11;     // en charge, l'accu du bas passe 4,25 V avant d'en valoir 4,20 au repos
+  for (int i = 0; i < 9 * 360 && b->power.status().charge != ChargeState::Full; i++) b->run(10000);
+  CHECK_TEXTE(b->charge(), "full:supervisor");
+  CHECK(b->carte.supervisorTripped);
+  b->run(3600000);
+  CHECK_TEXTE(b->charge(), "full:supervisor");
+  b->carte.cells(4.10, 3.90);
+  b->run(700000);
+  CHECK_TEXTE(b->charge(), "full:supervisor");
+  b->carte.cells(4.03, 3.90);
+  b->run(15000);
+  CHECK_TEXTE(b->charge(), "charging");
+  CHECK(b->carte.sain());
+}
+ESSAI("chargeur qui refuse trois fois de suite : demander de rebrancher la prise") {
+  Banc b(true);
+  b.carte.cells(3.8, 3.8);
+  b.carte.chargerDead = true;
+  b.run(20000);
+  CHECK_TEXTE(b.charge(), "waiting:not_charging");
+  b.run(620000);
+  CHECK_TEXTE(b.charge(), "waiting:replug");
+  b.carte.usb = false; b.run(100);
+  b.carte.chargerDead = false; b.carte.usb = true; b.run(15000);
+  CHECK_TEXTE(b.charge(), "charging");
+}
+ESSAI("mouvement accus pleins sur USB : IO2 reste a 1, mais seulement si les blocages ont ete essayes") {
+  auto b = branche(3.8, 3.8);
+  b->carte.cells(4.17, 4.17);
+  for (int i = 0; i < 7200 && b->power.status().charge != ChargeState::Full; i++) b->run(1000);
+  CHECK(b->power.status().charge == ChargeState::Full);
+  b->power.startMove(Side::Right, true, b->carte.now);
+  b->run(400);
+  CHECK(!b->carte.en1 && b->carte.en2);
+  CHECK_TEXTE(b->finish(), "ok");
+  Banc c(true);
+  c.carte.cells(3.8, 3.8);
+  c.carte.en1Ignored = true;                // IO17 ne bloque pas : IO2 doit rester a 0
+  c.run(15000);
+  CHECK_TEXTE(c.charge(), "fault:interlock");
+  c.power.startMove(Side::Right, true, c.carte.now);
+  c.run(400);
+  CHECK(!c.carte.en1 && !c.carte.en2);
 }

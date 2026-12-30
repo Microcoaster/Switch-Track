@@ -19,18 +19,32 @@ constexpr uint32_t mask(int pin) { return 1UL << pin; }
 constexpr uint32_t POWER_PINS = mask(Board::BRIDGE_IN1) | mask(Board::BRIDGE_IN2) | mask(Board::BRIDGE_NSLEEP) |
                                 mask(Board::CHARGE_EN1) | mask(Board::CHARGE_EN2);
 static_assert(Board::BRIDGE_IN1 < 32 && Board::BRIDGE_IN2 < 32 && Board::BRIDGE_NSLEEP < 32 && Board::CHARGE_EN1 < 32 && Board::CHARGE_EN2 < 32,
-              "safeOutputs() n'ecrit que les broches 0 a 31");
+              "safePower() n'ecrit que les broches 0 a 31");
+constexpr uint32_t LED_PINS = mask(Board::LED_LINK) | mask(Board::LED_DIR) | mask(Board::LED_STAT);
+static_assert(Board::LED_LINK < 32 && Board::LED_DIR < 32 && Board::LED_STAT < 32, "safeOutputs() n'ecrit que les broches 0 a 31");
 }  // namespace
 
 // Pont endormi, charge bloquée. En mémoire rapide et par les registres : marche
 // même pendant un plantage, et même si le programme en flash n'est plus lisible.
-extern "C" void IRAM_ATTR safeOutputs() {
+extern "C" void IRAM_ATTR safePower() {
   REG_WRITE(GPIO_OUT_W1TC_REG, POWER_PINS);      // les cinq à 0
   // IN1 et IN2 sont reliées au découpage : on les rend à la commande directe.
   // (Fonctions en mémoire morte.)
   esp_rom_gpio_connect_out_signal(Board::BRIDGE_IN1, SIG_GPIO_OUT_IDX, false, false);
   esp_rom_gpio_connect_out_signal(Board::BRIDGE_IN2, SIG_GPIO_OUT_IDX, false, false);
   REG_WRITE(GPIO_ENABLE_W1TS_REG, POWER_PINS);   // et tenues en sortie
+}
+
+// La même chose, et les LED relâchées. IO12 surtout : l'ESP32 la lit en démarrant et
+// elle doit être basse. Un arrêt d'urgence ne passe pas ici : ses LED doivent clignoter.
+extern "C" void IRAM_ATTR safeOutputs() {
+  safePower();
+  // Pas de boucle sur une liste : elle serait lue en flash, peut-être illisible ici.
+  esp_rom_gpio_connect_out_signal(Board::LED_LINK, SIG_GPIO_OUT_IDX, false, false);
+  esp_rom_gpio_connect_out_signal(Board::LED_DIR, SIG_GPIO_OUT_IDX, false, false);
+  esp_rom_gpio_connect_out_signal(Board::LED_STAT, SIG_GPIO_OUT_IDX, false, false);
+  REG_WRITE(GPIO_OUT_W1TC_REG, LED_PINS);
+  REG_WRITE(GPIO_ENABLE_W1TC_REG, LED_PINS);
 }
 
 // Avant setup(), avant même Arduino. Un redémarrage du programme laisse les
@@ -72,11 +86,13 @@ class BoardIo : public PowerIo {
       digitalWrite(pin, LOW);
     }
     // La carte a ses propres rappels sur toutes ces entrées.
-    for (int pin : {Board::BRIDGE_N_FAULT, Board::EFUSE_N_FAULT, Board::CHARGE_STAT, Board::ON_USB}) pinMode(pin, INPUT);
+    for (int pin : {Board::BRIDGE_N_FAULT, Board::CHARGE_STAT, Board::USB_SENSE, Board::POS_LEFT, Board::POS_RIGHT}) pinMode(pin, INPUT);
     ledcSetup(CH_IN1, PWM_HZ, PWM_BITS);
     ledcSetup(CH_IN2, PWM_HZ, PWM_BITS);
     adc1_config_width(ADC_WIDTH_BIT_12);
-    for (adc1_channel_t ch : {CURRENT, VBAT, CELL}) adc1_config_channel_atten(ch, ADC_ATTEN_DB_12);
+    for (adc1_channel_t ch : {CURRENT, VBAT, CELL, BUS}) adc1_config_channel_atten(ch, ADC_ATTEN_DB_12);
+    // Le courant annoncé par la prise USB : 1,1 V au plus, sur la plage fine elle aussi.
+    adc1_config_channel_atten(CC, ADC_ATTEN_DB_2_5);
     // Le courant se lit d'abord sur une plage plus fine (current_sense.h).
     esp_adc_cal_characterize(ADC_UNIT_1, ADC_ATTEN_DB_2_5, ADC_WIDTH_BIT_12, 1100, &fine_);
     // Étalonnage gravé en usine dans l'ESP32 ; 1100 mV seulement s'il manque.
@@ -91,8 +107,11 @@ class BoardIo : public PowerIo {
     r.vbatMv = esp_adc_cal_raw_to_voltage(adc1_get_raw(VBAT), &adc_);
     r.cellMv = esp_adc_cal_raw_to_voltage(adc1_get_raw(CELL), &adc_);
     r.driverFault = digitalRead(Board::BRIDGE_N_FAULT) == LOW;
-    r.efuseFault = digitalRead(Board::EFUSE_N_FAULT) == LOW;
-    r.onUsb = digitalRead(Board::ON_USB) == HIGH;
+    r.busMv = esp_adc_cal_raw_to_voltage((adc1_get_raw(BUS) + adc1_get_raw(BUS)) / 2, &adc_);
+    r.ccMv = esp_adc_cal_raw_to_voltage(adc1_get_raw(CC), &fine_);
+    r.onUsb = digitalRead(Board::USB_SENSE) == HIGH;
+    r.posLeft = digitalRead(Board::POS_LEFT) == LOW;
+    r.posRight = digitalRead(Board::POS_RIGHT) == LOW;
     r.charging = digitalRead(Board::CHARGE_STAT) == LOW;
     return r;
   }
@@ -124,7 +143,9 @@ class BoardIo : public PowerIo {
   static const adc1_channel_t CURRENT = ADC1_CHANNEL_0;   // IO36
   static const adc1_channel_t VBAT = ADC1_CHANNEL_3;      // IO39
   static const adc1_channel_t CELL = ADC1_CHANNEL_4;      // IO32
-  static_assert(Board::BRIDGE_CURRENT == 36 && Board::VBAT_SENSE == 39 && Board::CELL_SENSE == 32, "voies de mesure a revoir");
+  static const adc1_channel_t CC = ADC1_CHANNEL_5;        // IO33
+  static const adc1_channel_t BUS = ADC1_CHANNEL_6;       // IO34
+  static_assert(Board::BRIDGE_CURRENT == 36 && Board::VBAT_SENSE == 39 && Board::CELL_SENSE == 32 && Board::CC_SENSE == 33 && Board::BUS_SENSE == 34, "voies de mesure a revoir");
   static uint32_t level(uint16_t permille) { return (uint32_t)permille * ((1 << PWM_BITS) - 1) / 1000; }
   void detach() {
     ledcWrite(CH_IN1, 0);
@@ -214,14 +235,14 @@ void powerTask(void *) {
 // Tourne dans une autre tâche, sur l'autre cœur.
 void guard(void *) {
   if (!tripped && millis() - lastTick > STALE_MS) {
-    safeOutputs();
+    safePower();
     tripped = true;
   }
 }
 }  // namespace
 
 // ---------- Vu du reste du programme ----------
-void PowerV1::begin(const Calibration &cal, const ActuatorConfig &cfg) {
+void PowerV1::begin(const Calibration &cal, const ActuatorConfig &cfg, bool sensors) {
   io.begin();
   mutex = xSemaphoreCreateMutex();
   uint32_t already = 0;
@@ -232,6 +253,7 @@ void PowerV1::begin(const Calibration &cal, const ActuatorConfig &cfg) {
   power.begin(io, already);
   power.setCalibration(cal);
   power.configure(cfg);
+  power.setSensors(sensors);
   esp_task_wdt_init(WATCHDOG_S, true);
   lastTick = millis();
   // Même cœur que la boucle principale, mais prioritaire sur elle.
@@ -278,10 +300,16 @@ MoveState PowerV1::poll(uint32_t) {
 
 void PowerV1::setStopped(bool stopped, uint32_t) {
   // Avant même d'attendre la tâche « power ». NSLEEP à 0 suffit à couper le vérin.
-  if (stopped) safeOutputs();
+  if (stopped) safePower();
   Exclusive l;
   power.setStopped(stopped, millis());
   if (stopped) fault_ = ActuatorFault::Stopped;
+}
+
+const char *PowerV1::positionFault(bool left) {
+  Exclusive l;
+  ActuatorFault f = power.positionFault(left ? Side::Left : Side::Right);
+  return f == ActuatorFault::None ? nullptr : actuatorFaultName(f);
 }
 
 PowerStatus PowerV1::status() {
@@ -313,11 +341,17 @@ ActuatorConfig PowerV1::config() {
   return power.config();
 }
 
+void PowerV1::setSensors(bool present) {
+  Exclusive l;
+  power.setSensors(present);
+}
+
 void PowerV1::sleepUntilUsb() {
   setStopped(true, 0);
+  safeOutputs();   // les LED aussi
   // En veille les broches sont relâchées : les rappels de la carte tiennent le
   // pont endormi et la charge bloquée.
-  esp_sleep_enable_ext0_wakeup((gpio_num_t)Board::ON_USB, 1);
+  esp_sleep_enable_ext0_wakeup((gpio_num_t)Board::USB_SENSE, 1);
   Serial.println("[power] batteries too low, sleeping until usb is plugged in");
   Serial.flush();
   esp_deep_sleep_start();

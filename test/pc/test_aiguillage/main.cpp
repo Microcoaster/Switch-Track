@@ -20,6 +20,10 @@ struct CarteMover : Mover {
   bool start(bool left, bool other, uint32_t) override { return banc.power.startMove(left ? Side::Left : Side::Right, other, banc.carte.now); }
   MoveState poll(uint32_t) override { bool ok; return !banc.power.takeFinished(ok) ? MoveState::Running : ok ? MoveState::Arrived : MoveState::Failed; }
   void setStopped(bool s, uint32_t) override { banc.power.setStopped(s, banc.carte.now); }
+  const char *positionFault(bool left) override {
+    ActuatorFault f = banc.power.positionFault(left ? Side::Left : Side::Right);
+    return f == ActuatorFault::None ? nullptr : actuatorFaultName(f);
+  }
   const char *fault() const override { return actuatorFaultName(banc.power.fault()); }
 };
 
@@ -147,6 +151,43 @@ ESSAI("mode automatique avec le vrai pilote : passage, changement de voie, retou
   CHECK(m.m.banc.carte.verin.position > 0.99);
   CHECK(m.failed == 0);
   CHECK(m.m.banc.carte.sain());
+}
+ESSAI("table deplacee a la main : position oubliee, raison rendue une seule fois") {
+  Module m(Position::Left);
+  m.m.banc.power.setSensors(true);
+  m.run(2000);
+  CHECK(m.t.position() == Position::Left && !m.t.takePositionFault());
+  m.m.banc.carte.verin.position = 0.4;
+  m.run(1000);
+  CHECK(m.t.position() == Position::Unknown);
+  const char *why = m.t.takePositionFault();
+  CHECK_TEXTE(why ? why : "", "position_lost");
+  CHECK(!m.t.takePositionFault());
+  CHECK(m.t.request(Position::Left, m.now) == MoveAnswer::Accepted);   // un ordre remet tout en place
+  m.run(4000);
+  CHECK(m.ok == 1 && m.t.position() == Position::Left);
+}
+ESSAI("mode automatique, contact en desaccord : sequence abandonnee, position inconnue") {
+  CircuitConfig c;
+  c.mode = CircuitMode::Auto;
+  Module m(Position::Right, c);
+  m.m.banc.power.setSensors(true);
+  m.run(1000);
+  m.m.banc.carte.contact[0] = 0;       // le contact de gauche est casse
+  m.magnet(0, 60);
+  m.run(8000);
+  CHECK(m.failed == 1 && m.t.position() == Position::Unknown);
+  CHECK(!m.t.sequence().inSequence());
+  CHECK_TEXTE(m.m.fault(), "position_not_reached");
+}
+ESSAI("prise USB trop faible et accus vides : ordre refuse avec sa raison") {
+  Module m(Position::Left);
+  m.m.banc.carte.usb = true;
+  m.m.banc.carte.port = UsbPort::Weak;
+  m.m.banc.carte.cells(3.3, 3.3);
+  m.run(3000);
+  CHECK(m.t.request(Position::Right, m.now) == MoveAnswer::NotReady);
+  CHECK_TEXTE(m.t.refusal(), "source_weak");
 }
 ESSAI("mouvement simule du kit : 1,2 s, comme avant") {
   fronts.clear(); broche[0] = broche[1] = false;

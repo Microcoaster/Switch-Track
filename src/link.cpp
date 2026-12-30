@@ -91,7 +91,7 @@ void Link::begin(Settings &settings, CommandHandler onCommand) {
   // Le serveur déclare le module disparu après 1,5 fois ce délai, soit 6 s.
   mqtt.setKeepAlive(4);
   mqtt.setSocketTimeout(3);
-  mqtt.setBufferSize(1024);
+  mqtt.setBufferSize(1536);   // l'état de la carte v1.0, tous champs présents, dépasse 1 Ko
 }
 
 void Link::loop(uint32_t now) {

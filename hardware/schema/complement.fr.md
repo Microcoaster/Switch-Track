@@ -15,9 +15,9 @@ classe: schema
 | | |
 |---|---|
 | Carte | 100 × 60 mm, 4 couches, 1,6 mm |
-| Contenu | 189 composants, 87 références, 113 liaisons |
+| Contenu | 232 composants, 86 références, 130 liaisons |
 | Révision | v1.0, avant première fabrication |
-| Date | 29 décembre 2026 |
+| Date | 30 décembre 2026 |
 | Outil | EasyEDA Pro, projet dans [hardware/easyeda](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2) |
 | Licence | CERN-OHL-S v2 |
 
@@ -25,12 +25,13 @@ classe: schema
 |---|---|
 | 2 | [Schéma : commande, alimentation, vérin](#feuille-2) |
 | 3 | [Schéma : accus, chargeur, détecteurs](#feuille-3) |
-| 4 | [Chemin de l'énergie et valeurs de conception](#feuille-4) |
-| 5 | [Brochage de l'ESP32](#feuille-5) |
-| 6 | [Prises, LED et boutons](#feuille-6) |
-| 7 | [Charge et protections](#feuille-7) |
-| 8 | [Points de test](#feuille-8) |
-| 9 | [Composants, couches et révisions](#feuille-9) |
+| 4 | [Schéma : limite USB, surveillant de charge](#feuille-4) |
+| 5 | [Chemin de l'énergie et valeurs de conception](#feuille-5) |
+| 6 | [Brochage de l'ESP32](#feuille-6) |
+| 7 | [Prises, LED et boutons](#feuille-7) |
+| 8 | [Charge et protections](#feuille-8) |
+| 9 | [Points de test](#feuille-9) |
+| 10 | [Composants, couches et révisions](#feuille-10) |
 
 Toutes les valeurs sont des valeurs de conception, tirées du schéma et des notices. Aucune n'est une mesure : la carte n'a jamais été fabriquée.
 
@@ -60,16 +61,24 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 !html
 {{cartouche-schema Schéma : accus, chargeur, détecteurs}}
 </section>
+<section class="feuille nue">
+!fin
+
+# Schéma : limite USB, surveillant de charge {#feuille-4 nu}
+
+!html
+{{cartouche-schema Schéma : limite USB, surveillant}}
+</section>
 <section class="feuille">
 !fin
 
-# Chemin de l'énergie et valeurs de conception {#feuille-4 nu}
+# Chemin de l'énergie et valeurs de conception {#feuille-5 nu}
 
 !html
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, `IO17` et `IO2` (en tirets). Six des sept LED sont sur le 3,3 V ; `CHARGE` est alimentée par le chargeur. Les limites de courant sont des valeurs calculées.
+!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB nourrit le chargeur ; les accus s'y remplissent, ou prennent le relais. En tirets verts, les deux autorisations de charge que donne l'ESP32, `IO17` et `IO2`. Six des sept LED sont sur le 3,3 V ; `CHARGE` est alimentée par le chargeur. Tensions et courants sont des valeurs calculées.
 
 !html
 <div class="colonnes c2"><div>
@@ -95,6 +104,8 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 
 !tableau valeurs-alimentation
 
+!figure fig-sources | docs/img/schemas/sources-energie.svg | Ce que permet chaque source. Un contour vide montre ce que la prise annonce, ou les 6 V du vérin ; la partie pleine, ce que la carte en prend ou en donne. Valeurs typiques, calculées.
+
 !html
 </div></div>
 {{cartouche Chemin de l'énergie et valeurs de conception}}
@@ -102,7 +113,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <section class="feuille">
 !fin
 
-# Brochage de l'ESP32 {#feuille-5 nu}
+# Brochage de l'ESP32 {#feuille-6 nu}
 
 !html
 <div class="colonnes c2"><div>
@@ -128,7 +139,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <section class="feuille">
 !fin
 
-# Prises, LED et boutons {#feuille-6 nu}
+# Prises, LED et boutons {#feuille-7 nu}
 
 !html
 <div class="colonnes c2"><div>
@@ -150,7 +161,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 
 !tableau voyants
 
-`POWER` et `CHARGE` ne dépendent d'aucun programme. Les cinq autres sont allumées par l'ESP32, à 0 ; le tableau dit ce qu'elles montrent avec le firmware `carte-v1`.
+`POWER` et `CHARGE` ne dépendent d'aucun programme. Les cinq autres sont allumées par l'ESP32 : `WIFI` a sa broche, les quatre autres en partagent une pour deux ; le tableau dit ce qu'elles montrent avec le firmware `carte-v1`.
 
 !html
 </div></div>
@@ -159,13 +170,21 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <section class="feuille">
 !fin
 
-# Charge et protections {#feuille-7 nu}
+# Charge et protections {#feuille-8 nu}
 
 !html
-<div class="colonnes c2"><div>
+<div class="colonnes c23"><div>
 !fin
 
-!figure fig-charge | docs/img/schemas/charge.svg | Le déroulement d'une charge, accu par accu. À chaque branchement, le programme essaie chaque autorisation seule, puis charge si chaque accu est à 3,00 V ou plus. Pendant la charge, `IO2` retombe 1,2 s à chaque mesure au repos. La charge s'arrête à 4,20 V et reprend sous 4,15 V. Un point marque une mesure qui décide. Séquence calculée ; en haut, l'axe du temps n'est pas à l'échelle et le nombre de mesures est symbolique.
+!figure fig-charge | docs/img/schemas/charge.svg | Le déroulement d'une charge, accu par accu. Pendant la charge, `IO2` retombe 1,2 s à chaque mesure au repos. Un point marque une mesure qui décide. Séquence calculée ; en haut, l'axe du temps n'est pas à l'échelle.
+
+## Charge
+
+!tableau valeurs-charge
+
+!html
+</div><div>
+!fin
 
 ## Les deux autorisations
 
@@ -175,14 +194,6 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 | 1 | 0 | suspendue | clignotante |
 | 0 | 1 | bloquée, chargeur arrêté | éteinte |
 | 1 | 1 | permise | fixe pendant la charge |
-
-!html
-</div><div>
-!fin
-
-## Charge
-
-!tableau valeurs-charge
 
 ## Protections
 
@@ -195,13 +206,13 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 <section class="feuille">
 !fin
 
-# Points de test {#feuille-8 nu}
+# Points de test {#feuille-9 nu}
 
 !html
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-points | docs/img/schemas/points-de-test.svg | Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points reliés aux accus sans fusible.
+!figure fig-points | docs/img/schemas/points-de-test.svg | Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points des accus, à travers 1 kΩ.
 
 !html
 </div><div>
@@ -212,7 +223,7 @@ Toutes les valeurs sont des valeurs de conception, tirées du schéma et des not
 Positions en millimètres, depuis le coin bas gauche de la carte vue de dessus. Pastilles rondes de 1,3 mm.
 
 > [!CAUTION]
-> `B+`, `MID` et `B-` sont reliés aux accus **sans aucun fusible**. Ne jamais les relier entre eux.
+> Les pattes des supports d'accus n'ont **aucun fusible**. Mesurer sur `B+`, `MID` et `B-`, derrière 1 kΩ chacun : s'ils se touchent, 4 mA environ, pas plus.
 
 !html
 </div></div>
@@ -221,7 +232,7 @@ Positions en millimètres, depuis le coin bas gauche de la carte vue de dessus. 
 <section class="feuille">
 !fin
 
-# Composants, couches et révisions {#feuille-9 nu}
+# Composants, couches et révisions {#feuille-10 nu}
 
 !html
 <div class="colonnes c23"><div>

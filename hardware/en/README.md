@@ -2,7 +2,7 @@
 
 <a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/projet-dark.svg"><img src="../../docs/en/img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/francais-dark.svg"><img src="../../docs/en/img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/english-actif-dark.svg"><img src="../../docs/en/img/boutons/english-actif.svg" alt="English" height="40"></picture></a>
 
-Everything needed to understand, order, check or modify the track switch control board: 100 × 60 mm, 4 layers, 189 parts.
+Everything needed to understand, order, check or modify the track switch control board: 100 × 60 mm, 4 layers, 232 parts.
 
 > [!IMPORTANT]
 > **This board has never been manufactured.** Its schematic and layout are checked by software and reviewed, not tested. All values in this folder are design values.
@@ -13,7 +13,7 @@ Everything needed to understand, order, check or modify the track switch control
 
 <a href="../manuel/Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/manuel-dark.svg"><img src="../../docs/en/img/boutons/manuel.svg" alt="Manual (PDF)" height="40"></picture></a>
 
-**Understand.** The completed schematic takes 9 A3 sheets: schematic, power, pinout, connectors, charging, test points, parts. The design report, in French, gives every choice, every fault found and how it was fixed. The board in 3D is downloaded, then opened in a browser.
+**Understand.** The completed schematic takes 10 A3 sheets: schematic, power, pinout, connectors, charging, test points, parts. The design report, in French, gives every choice, every fault found and how it was fixed. The board in 3D is downloaded, then opened in a browser.
 
 <a href="../schema/Schematic_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/schema-dark.svg"><img src="../../docs/en/img/boutons/schema.svg" alt="Schematic (PDF)" height="40"></picture></a>&nbsp; <a href="../RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/rapport-dark.svg"><img src="../../docs/en/img/boutons/rapport.svg" alt="Design report" height="40"></picture></a>&nbsp; <a href="../vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/vue3d-dark.svg"><img src="../../docs/en/img/boutons/vue3d.svg" alt="Board in 3D, to download" height="40"></picture></a>
 
@@ -36,7 +36,7 @@ The files are ready for JLCPCB.
 | File in `fabrication/` | What it contains |
 |---|---|
 | `Gerber_SwitchTrack_v1.0.zip` | The printed circuit: layers and drills. |
-| `BOM_SwitchTrack_v1.0.csv` | The list of the 189 parts, 87 part numbers, with their LCSC codes. |
+| `BOM_SwitchTrack_v1.0.csv` | The list of the 232 parts, 86 part numbers, with their LCSC codes. |
 | `CPL_SwitchTrack_v1.0.csv` | The position and orientation of each part. |
 | `PCB_SwitchTrack_v1.0.pdf` | The placement and drill drawings, and the parts list. Neither pin 1 nor polarities. |
 | `Netlist_SwitchTrack_v1.0.net` | The list of connections, for checking. |
@@ -60,13 +60,15 @@ The thinnest mask bridge on the board is 0.149 mm. JLCPCB asks for at least 0.13
 
 A shorter way: open the project in EasyEDA Pro and order the PCB and its assembly from JLCPCB there. The editor sends these three files itself.
 
-Quote of 27 December 2026 for 5 green circuits, 2 of them assembled: €283.02 without shipping. Prices and stock change.
+Only one quote was taken, on 27 December 2026, before the board's power supply was redone: €283.02 without shipping for 5 green circuits, 2 of them assembled. The board now has 43 more parts: a new quote is needed.
 
 Plan for two 18650 cells of the same model, **without built-in protection**.
 
 ## Before using it
 
-- **Follow the test sheet at the first power-up.** It starts without cells or actuator. Never connect the `B+`, `MID` and `B-` points together: they are wired to the cells with no fuse.
+- **Follow the test sheet at the first power-up.** It starts without cells or actuator. The legs of the cell holders have no fuse at all: measure only on the `B+`, `MID` and `B-` points, each protected by 1 kΩ.
+- **Without cells, a 3 A USB-C adapter is needed.** On a 0.5 A port, the board runs but refuses to move. With charged cells, any port will do.
+- **`JP1` stays open**: it is a pair of bare pads, a fallback for debugging. Joining them without removing `R191` and `R192` would charge the cells with no control.
 - **Charging is locked by default.** The board only charges its cells if a program allows it through two signals at once, IO17 and IO2.
 - **Two programs are made for this board, one after the other.**
   1. The test program, for the first power-up. It checks the board part by part, does nothing by itself, and does not supervise charging over time.

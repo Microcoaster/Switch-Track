@@ -3,7 +3,7 @@
     python hardware/schema/completer.py                     refait les PDF à partir de l'export déjà rangé ici
     python hardware/schema/completer.py <export.pdf>        range d'abord un nouvel export
 
-Pour obtenir l'export : EasyEDA Pro, ouvrir le schéma, Fichier > Exporter > PDF, les deux pages, en vectoriel.
+Pour obtenir l'export : EasyEDA Pro, ouvrir le schéma, Fichier > Exporter > PDF, les trois pages, en vectoriel.
 Le script n'ouvre jamais le projet EasyEDA.
 
     Schema_SwitchTrack_v1.0_brut.pdf      l'export, sans nom de personne ni nom de fichier interne
@@ -29,7 +29,8 @@ SORTIES = {
     "fr": (ICI / "complement.fr.md", ICI / "Schema_SwitchTrack_v1.0.pdf", "Schéma du Switch Track v1.0"),
     "en": (ICI / "complement.en.md", ICI / "Schematic_SwitchTrack_v1.0_EN.pdf", "Switch Track v1.0 schematic"),
 }
-CARTOUCHE = pymupdf.Rect(682.6, 709.8, 1188.4, 839.8)  # celui d'EasyEDA, en points, le même sur les deux pages
+CARTOUCHE = pymupdf.Rect(682.6, 709.8, 1188.4, 839.8)  # celui d'EasyEDA, en points, le même sur les trois pages
+LARGEUR = 1198.08                                     # celle du cadre ; l'export ajoute parfois une bande vide à droite
 A3 = pymupdf.Rect(0, 0, 1190.55, 841.89)
 MM = 72 / 25.4
 
@@ -38,6 +39,8 @@ def range_export(export: Path):
     """Garde l'export tel quel, moins ce qui ne doit pas être publié : le nom du dessinateur et celui du fichier interne."""
     d = pymupdf.open(export)
     for p in d:
+        if p.rect.width > LARGEUR + 1:
+            p.set_cropbox(pymupdf.Rect(0, 0, LARGEUR, p.rect.height))
         for b in p.get_text("dict", clip=CARTOUCHE)["blocks"]:
             for ligne in b.get("lines", []):
                 for s in ligne["spans"]:
@@ -48,7 +51,10 @@ def range_export(export: Path):
         p.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
     d.set_metadata({"title": "MicroCoaster Switch Track v1.0", "author": "", "subject": "", "keywords": "", "creator": "EasyEDA Pro", "producer": ""})
     octets = d.tobytes(garbage=4, deflate=True)
+    noms = [m for p in d for m in re.findall(r"(?i)switchtrack-v\S*", p.get_text())] + [t for p in d if (t := p.get_text(clip=pymupdf.Rect(740, 753, 850, 785)).strip())]
     d.close()
+    if noms:
+        sys.exit(f"Restent dans le cartouche : {noms}. Rien n'est écrit.")
     BRUT.write_bytes(octets)
     print(f"{BRUT.name} : rangé")
 
@@ -72,7 +78,7 @@ def cartouches(html, doc):
         nonlocal n
         n += 1
         cases = [("Projet" if fr else "Project", "MicroCoaster Switch Track"), ("Feuille" if fr else "Sheet", m[2]), ("Révision" if fr else "Revision", "v1.0"),
-                 ("Date", "29/12/2026" if fr else "29 Dec 2026"), ("Licence", "CERN-OHL-S v2"), ("Page", f"{n} / {len(feuilles)}")]
+                 ("Date", "30/12/2026" if fr else "30 Dec 2026"), ("Licence", "CERN-OHL-S v2"), ("Page", f"{n} / {len(feuilles)}")]
         corps = "".join(f"<div><span>{a}</span><b>{doc.ligne(b)}</b></div>" for a, b in cases)
         if m[1]:
             logo = '<div class="lg"><img src="{{logo-noir}}" alt="MicroCoaster"></div>'
@@ -82,19 +88,19 @@ def cartouches(html, doc):
 
 
 def pose_feuilles(d, doc):
-    """Glisse les deux pages du schéma, en vectoriel, sous les feuilles 2 et 3."""
+    """Glisse les pages du schéma, en vectoriel, sous les feuilles 2, 3 et 4."""
     brut = pymupdf.open(BRUT)
     for p in brut:
         p.add_redact_annot(CARTOUCHE + (1, 1, -1, -1))
         p.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
-    for i in (0, 1):
+    for i in range(len(brut)):
         d[i + 1].show_pdf_page(cadre_feuille(brut[i])[1], brut, i, overlay=False)
 
 
 def pose(d, doc):
-    """Dans le manuel : les deux feuilles du schéma complété, dans leurs pages A3."""
+    """Dans le manuel : les feuilles du schéma complété, dans leurs pages A3."""
     s = pymupdf.open(SORTIES[doc.l][1])
-    for i, p in enumerate([p for p in d if p.rect.width > 1000][:2]):
+    for i, p in enumerate([p for p in d if p.rect.width > 1000]):
         p.show_pdf_page(pymupdf.Rect(8 * MM, 15 * MM, 412 * MM, 285 * MM), s, i + 1)
 
 

@@ -6,7 +6,7 @@
 <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/francais-actif-dark.svg"><img src="../docs/img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="en/TEST_SHEET_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/english-dark.svg"><img src="../docs/img/boutons/english.svg" alt="English" height="40"></picture></a>&nbsp; <a href="manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/fiche-pdf-dark.svg"><img src="../docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="40"></picture></a>
 <!--fin-->
 
-La vérification d'une carte neuve, sortie de l'assemblage. À suivre **dans l'ordre**, une fiche par carte. Compter environ 45 minutes, d'après une estimation.
+La vérification d'une carte neuve, sortie de l'assemblage. À suivre **dans l'ordre**, une fiche par carte. Compter environ une heure, d'après une estimation. La toute première carte d'une fabrication a en plus une partie 9, avec du matériel de laboratoire.
 
 > [!IMPORTANT]
 > La carte n'a jamais été fabriquée : aucune n'a suivi cette fiche. Les valeurs attendues sont des **valeurs de conception** : elles viennent du schéma et des notices, pas d'une mesure. Les colonnes « Relevé » sont là pour les vraies.
@@ -29,9 +29,10 @@ L'ordre va du moins risqué au plus risqué : la carte seule, puis l'USB, puis l
 | 6 | USB et accus | La carte charge quand elle y est autorisée |
 | 7 | Accus | Passage de l'USB aux accus |
 | 8 | USB, accus et vérin | Les deux sens, la butée |
+| 9 | Selon l'essai | Une seule carte par fabrication : les limites, les défauts provoqués |
 
 <!--github-->
-<a href="#partie-1--carte-seule"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-1-dark.svg"><img src="../docs/img/boutons/numero-1.svg" alt="1" height="40"></picture></a>&nbsp; <a href="#partie-2--sur-usb-sans-accus-ni-vérin"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-2-dark.svg"><img src="../docs/img/boutons/numero-2.svg" alt="2" height="40"></picture></a>&nbsp; <a href="#partie-3--programme-de-test"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-3-dark.svg"><img src="../docs/img/boutons/numero-3.svg" alt="3" height="40"></picture></a>&nbsp; <a href="#partie-4--avec-les-accus"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-4-dark.svg"><img src="../docs/img/boutons/numero-4.svg" alt="4" height="40"></picture></a>&nbsp; <a href="#partie-5--les-deux-blocages-de-charge"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-5-dark.svg"><img src="../docs/img/boutons/numero-5.svg" alt="5" height="40"></picture></a>&nbsp; <a href="#partie-6--vraie-charge-10-secondes"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-6-dark.svg"><img src="../docs/img/boutons/numero-6.svg" alt="6" height="40"></picture></a>&nbsp; <a href="#partie-7--fonctionnement-sur-accus"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-7-dark.svg"><img src="../docs/img/boutons/numero-7.svg" alt="7" height="40"></picture></a>&nbsp; <a href="#partie-8--le-vérin"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-8-dark.svg"><img src="../docs/img/boutons/numero-8.svg" alt="8" height="40"></picture></a>
+<a href="#partie-1--carte-seule"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-1-dark.svg"><img src="../docs/img/boutons/numero-1.svg" alt="1" height="40"></picture></a>&nbsp; <a href="#partie-2--sur-usb-sans-accus-ni-vérin"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-2-dark.svg"><img src="../docs/img/boutons/numero-2.svg" alt="2" height="40"></picture></a>&nbsp; <a href="#partie-3--programme-de-test"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-3-dark.svg"><img src="../docs/img/boutons/numero-3.svg" alt="3" height="40"></picture></a>&nbsp; <a href="#partie-4--avec-les-accus"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-4-dark.svg"><img src="../docs/img/boutons/numero-4.svg" alt="4" height="40"></picture></a>&nbsp; <a href="#partie-5--les-deux-blocages-de-charge"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-5-dark.svg"><img src="../docs/img/boutons/numero-5.svg" alt="5" height="40"></picture></a>&nbsp; <a href="#partie-6--vraie-charge-10-secondes"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-6-dark.svg"><img src="../docs/img/boutons/numero-6.svg" alt="6" height="40"></picture></a>&nbsp; <a href="#partie-7--fonctionnement-sur-accus"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-7-dark.svg"><img src="../docs/img/boutons/numero-7.svg" alt="7" height="40"></picture></a>&nbsp; <a href="#partie-8--le-vérin"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-8-dark.svg"><img src="../docs/img/boutons/numero-8.svg" alt="8" height="40"></picture></a>&nbsp; <a href="#partie-9--la-première-carte-seulement"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/numero-9-dark.svg"><img src="../docs/img/boutons/numero-9.svg" alt="9" height="40"></picture></a>
 <!--fin-->
 
 ## Sécurité
@@ -50,14 +51,15 @@ L'ordre va du moins risqué au plus risqué : la carte seule, puis l'USB, puis l
 
 ## Matériel
 
-- Un multimètre : tension continue et ohmmètre.
+- Un multimètre numérique : tension continue et ohmmètre. Son entrée doit faire **10 MΩ** (la plupart des modèles numériques) ; ne jamais employer un mode basse impédance, souvent noté « LoZ » : il fausserait la mesure des accus.
 - Un câble USB-C **qui transmet les données**, pas un câble « charge seule ».
-- Une alimentation 5 V pour la première mise sous tension (étapes 2.1 à 2.7). Au mieux, une alimentation de laboratoire réglée sur **5,0 V et limitée à 0,5 A**, reliée à la prise USB-C : la limite réduit les dégâts en cas de court-circuit. À défaut, un chargeur USB 5 V / 2 A.
+- Une alimentation 5 V pour la première mise sous tension (étapes 2.1 à 2.7). Au mieux, une alimentation de laboratoire réglée sur **5,0 V et limitée à 0,5 A**, reliée à la prise USB-C : la limite réduit les dégâts en cas de court-circuit. À défaut, un chargeur USB.
 - Pour relier l'alimentation de laboratoire à la prise USB-C : un câble USB-C **à fils nus**, ou un adaptateur USB-C à bornes à vis. Le + va sur `VBUS`, le − sur la masse (`GND`). Les couleurs des fils ne sont pas une garantie : vérifier le sens au multimètre **avant** de brancher la carte.
+- Pour l'étape 2.9 : un adaptateur **USB-C de 3 A**, un testeur USB-C qui affiche le courant, une résistance de **6,8 Ω, 10 W** ou plus et deux pinces.
 - Un ordinateur avec l'IDE Arduino, préparé comme plus bas. À partir de l'étape 2.8, la carte s'y branche directement, sans multiprise USB, sur une prise USB 3 (bleue) ou USB-C.
 - Deux accus 18650 **sans protection intégrée**, du même modèle, chacun entre **3,6 et 3,9 V**.
 - Un fil ou un trombone, pour simuler un bouton ou un détecteur.
-- Le vérin, à la dernière partie seulement.
+- Le vérin, à partir de la partie 8 seulement.
 
 ## Où mesurer
 
@@ -67,21 +69,22 @@ Sauf indication contraire, fil **noir** du multimètre sur **GND**, fil rouge su
 |---|---|---|
 | GND | La masse. | À droite, sous le bornier ACTUATOR. |
 | USB | L'arrivée 5 V de la prise USB-C. | En haut à gauche, zone BATTERY CHARGER. |
-| BUS | L'alimentation générale de la carte. | À droite, près du gros condensateur. |
+| SYS | La sortie du chargeur, qui alimente toute la carte. | En haut à gauche, zone BATTERY CHARGER, sous la puce. |
+| BUS | La même, après le fusible électronique et l'interrupteur. | À droite, près du gros condensateur. |
 | 3V3 | L'alimentation de l'ESP32. | En bas à gauche, zone 3.3V SUPPLY. |
 | VBAT | Les accus, après la protection. | Zone INPUT PROTECTION. |
-| B+ | Le plus de l'accu du haut. | En bas du cadre POWER SELECT, à gauche du bouton BOOT. |
+| B+ | Le plus de l'accu du haut. | Au centre, à gauche du bouton BOOT. |
 | MID | Le point milieu entre les deux accus. | Au bord droit de la carte, à droite du cadre BALANCER 1, juste au-dessus de la patte d'accu. |
-| B- | Le moins de l'accu du bas. | À gauche, au coin du cadre CELL PROTECTION. |
+| B- | Le moins de l'accu du bas. | À gauche, juste au-dessus du cadre CELL PROTECTION. |
 
-Les points SYS et EN existent aussi ; ils ne servent pas ici.
+Le point EN existe aussi ; il ne sert pas ici. B+, MID et B- ont chacun une résistance de 1 kΩ en série : un multimètre de 10 MΩ ne la voit pas, un ohmmètre si.
 
-<!--!figure points | docs/img/schemas/points-de-test.svg | Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points reliés aux accus sans fusible.-->
+<!--!figure points | docs/img/schemas/points-de-test.svg | Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points des accus, à travers 1 kΩ.-->
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/schemas/points-de-test-dark.svg"><img src="../docs/img/schemas/points-de-test.svg" alt="Carte vue de dessus. GND et BUS sont à droite, MID au bord droit, B+ au centre, B- et 3V3 à gauche, VBAT et EN à gauche du centre, USB et SYS en haut à gauche." width="100%"></picture></p>
-<p align="center"><em>Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points reliés aux accus sans fusible.</em></p>
+<p align="center"><em>Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points des accus, à travers 1 kΩ.</em></p>
 
 > [!CAUTION]
-> **B+, MID et B- sont reliés aux accus sans aucun fusible.** Accus en place, ne jamais les relier entre eux, ni par un fil, ni par une pointe, ni par l'ohmmètre. Relier **B-** et **MID** met un accu en court-circuit direct.
+> **Les pattes des supports d'accus n'ont aucun fusible.** Accus en place, une pointe qui relie deux de ces pattes, ou une patte et la masse, met un accu en court-circuit direct. Mesurer seulement sur les points B+, MID et B- : leur résistance limite le courant à 4 mA environ s'ils se touchent.
 
 ## Préparer le programme de test
 
@@ -96,33 +99,38 @@ Les points SYS et EN existent aussi ; ils ne servent pas ici.
 
 | Touche | Ce qu'elle lance |
 |---|---|
-| `e` | État général : source, défauts, accus, charge |
-| `l` | Les cinq LED de l'ESP32, une par une |
+| `e` | État général : source, BUS, défauts, accus, charge |
+| `u` | En direct : USB, courant annoncé par la prise, BUS |
+| `l` `L` | Les cinq LED de l'ESP32, une par une, puis par paires |
 | `b` | Boutons et détecteurs, en direct ; une touche pour sortir |
 | `m` | Tensions des accus |
 | `1` `2` `3` | Les blocages de charge, l'un après l'autre |
 | `W` | Réveil de la protection des accus, 2 s |
 | `C` | Vraie charge, 10 s |
 | `a` `z` | Un à-coup du vérin de 0,3 s, dans un sens puis dans l'autre |
+| `A` `Z` | Une course entière, 6 s au plus |
+| `B` `i` `v` `S` | Partie 9 seulement |
 | `x` | **Tout arrêter** |
 | `?` | Le menu |
 
 ## Partie 1 : carte seule
 
-Aucun accu, aucun câble. Pour les étapes 1.3 à 1.6, le fil **noir est sur GND** : à l'envers, la mesure est fausse.
+Aucun accu, aucun câble. Pour les étapes 1.3 à 1.6 et 1.9, le fil **noir est sur GND** : à l'envers, la mesure est fausse.
 
 | N° | Geste | Valeur attendue | Relevé | Fait |
 |---|---|---|---|---|
-| 1.1 | Regarder la carte à la loupe : prise USB-C, ESP32, puces carrées, supports d'accus. | Aucun pont de soudure, aucune pièce manquante ou de travers. | | ☐ |
+| 1.1 | Regarder la carte à la loupe : prise USB-C, ESP32, puces carrées, supports d'accus. | Aucun pont de soudure, aucune pièce manquante ou de travers. Les deux pastilles nues **JP1** ne sont pas reliées. | | ☐ |
 | 1.2 | Mettre l'interrupteur OFF / ON sur OFF. | | | ☐ |
 | 1.3 | Ohmmètre entre GND et **3V3**. | Plus de 500 Ω. La valeur monte pendant la mesure, c'est normal. | ____ Ω | ☐ |
 | 1.4 | Ohmmètre entre GND et **BUS**. | Plus de 500 Ω, au bout d'une minute au plus : le gros condensateur part de 0 Ω et monte lentement. | ____ Ω | ☐ |
 | 1.5 | Ohmmètre entre GND et **USB**. | Plus de 500 Ω. | ____ Ω | ☐ |
 | 1.6 | Ohmmètre entre GND et **VBAT**. | Plus de 500 Ω. | ____ Ω | ☐ |
-| 1.7 | Ohmmètre, trois mesures : rouge **B+** / noir **MID** ; rouge **MID** / noir **B-** ; rouge **B+** / noir **B-**. | Plus de 500 Ω chaque fois. Sinon, **ne jamais mettre d'accus** : aucun fusible ne protège ces points. | ____ Ω, ____ Ω, ____ Ω | ☐ |
-| 1.8 | Ohmmètre entre les contacts des logements d'accus (dessous) et les points de test. | Dans chaque logement, un contact est relié à **MID** (moins de 2 Ω). L'autre est relié à **B+** dans un logement, côté gravé +, et à **B-** dans l'autre, côté gravé −. | | ☐ |
+| 1.7 | Ohmmètre, trois mesures : rouge **B+** / noir **MID** ; rouge **MID** / noir **B-** ; rouge **B+** / noir **B-**. | **Plus de 2,5 kΩ** chaque fois : les deux résistances de 1 kΩ comptent dans la mesure. Vers 2 kΩ, c'est un court-circuit : **ne jamais mettre d'accus**, aucun fusible ne protège cet endroit. | ____ Ω, ____ Ω, ____ Ω | ☐ |
+| 1.8 | Ohmmètre entre les contacts des logements d'accus (dessous) et les points de test. | Dans chaque logement, un contact est relié à **MID**, par **1 kΩ à 5 % près**. L'autre est relié à **B+** dans un logement, côté gravé +, et à **B-** dans l'autre, côté gravé −, par 1 kΩ aussi. | | ☐ |
+| 1.9 | Ohmmètre entre GND et **SYS**. | Plus de 500 Ω, au bout d'une minute au plus. | ____ Ω | ☐ |
+| 1.10 | Ohmmètre entre **SYS** et **VBAT**, dans les deux sens. | Plus de 500 Ω dans un sens au moins : une diode peut se voir dans l'autre. Sinon, regarder JP1. | ____ Ω, ____ Ω | ☐ |
 
-Une valeur qui reste proche de 0 Ω est un court-circuit : ne pas brancher la carte.
+Une valeur qui reste proche de 0 Ω, ou de 2 kΩ en 1.7, est un court-circuit : ne pas brancher la carte.
 
 ## Partie 2 : sur USB, sans accus ni vérin
 
@@ -130,15 +138,16 @@ Une valeur qui reste proche de 0 Ω est un court-circuit : ne pas brancher la ca
 |---|---|---|---|---|
 | 2.1 | Interrupteur sur **OFF**. Brancher l'alimentation 5 V. | LED POWER éteinte. La LED CHARGE peut clignoter : charge non autorisée, c'est normal. Une alimentation de laboratoire ne reste pas en limite de courant. | | ☐ |
 | 2.2 | Mesurer **USB**. | 4,75 à 5,25 V. | ____ V | ☐ |
-| 2.3 | Mesurer **3V3**. | Moins de 0,5 V : la carte est à l'arrêt. BUS reste à environ 4,8 V tant que l'USB est branché. | ____ V | ☐ |
+| 2.3 | Mesurer **3V3**. | Moins de 0,5 V : la carte est à l'arrêt. **BUS** aussi, une fois le gros condensateur vidé. **SYS**, lui, est déjà entre 6,2 et 6,6 V. | ____ V | ☐ |
 | 2.4 | Interrupteur sur **ON**. | LED POWER allumée, blanche. | | ☐ |
-| 2.5 | Mesurer **BUS**. | Environ **4,8 V**. Accepté de 4,5 à 5,25 V pour la suite ; voir la note sur le vérin. | ____ V | ☐ |
+| 2.5 | Mesurer **BUS**. | **6,2 à 6,6 V**, comme SYS à 0,1 V près. Vers 5 V ou moins, débrancher : le chargeur n'alimente pas la carte. | ____ V | ☐ |
 | 2.6 | Mesurer **3V3**. | **3,2 à 3,45 V**. Sinon, débrancher tout de suite. | ____ V | ☐ |
 | 2.7 | Attendre une minute, puis toucher les puces du bout du doigt. | Rien de chaud. | | ☐ |
 | 2.8 | Débrancher. Brancher la carte sur l'ordinateur, interrupteur sur **ON**. Sur OFF, l'ordinateur ne voit rien. | Un nouveau port série apparaît (CP2102N). Sinon, essayer un autre câble, puis installer le pilote « CP210x » de Silicon Labs. | port ______ | ☐ |
+| 2.9 | Brancher la carte sur l'adaptateur de 3 A, à travers le testeur USB. Interrupteur sur ON, attendre 10 s. Relier la résistance de 6,8 Ω entre **SYS** et **GND**, 5 s au plus : elle chauffe vite. | Le testeur monte vers 1,3 à 1,6 A. SYS reste au-dessus de 5,8 V, la LED POWER ne s'éteint pas. | ____ A, ____ V | ☐ |
 
-> [!NOTE]
-> **Le BUS et le vérin.** Le pont qui alimente le vérin (DRV8876) demande au moins 4,5 V. Un BUS à 4,5 V suffit donc à l'ESP32, qui vit en 3,3 V, mais ne laisse **aucune marge** au vérin : le BUS baisse encore pendant un mouvement. Même à la valeur prévue, 4,8 V, la marge n'est que de 0,3 V. Sous 4,8 V, les parties 3 à 7 restent valables ; avant la partie 8, changer de câble ou de prise USB et mesurer de nouveau.
+> [!IMPORTANT]
+> **L'étape 2.9 est le premier point incertain de la carte.** À l'allumage, le chargeur commence limité à 0,5 A, et sa notice ne dit pas s'il suit ensuite la vraie limite de la prise. Si le testeur reste vers 0,5 A et que SYS s'effondre, la carte reste bonne **avec des accus**, et la suite de la fiche est valable. Sans accus, le vérin ne doit alors pas être utilisé : le noter sur la carte. Le remède est dans le rapport de conception, **Ce qui reste, et pourquoi**.
 
 ## Partie 3 : programme de test
 
@@ -146,13 +155,15 @@ Une valeur qui reste proche de 0 Ω est un court-circuit : ne pas brancher la ca
 |---|---|---|---|---|
 | 3.1 | Dans l'IDE, choisir le port apparu à l'étape 2.8, puis téléverser `SwitchTrack_test.ino`. | Téléversement réussi sans toucher aux boutons. Sinon, maintenir BOOT pendant « Connecting… » et réessayer avant de conclure à une panne. | | ☐ |
 | 3.2 | Ouvrir le moniteur série à 115200 bauds. | Le menu s'affiche, puis l'état général. Sinon, taper `?`. | | ☐ |
-| 3.3 | Lire l'état général (touche `e`). | Source : USB. Fusible électronique : OK. Pilote du vérin : OK ou DEFAUT, les deux conviennent, car il dort. Commandes de charge : IO17=0, IO2=0. « Accu du bas lu a presque 0 : accus absents ». Témoin de charge : clignote, ou fixe à 1. | | ☐ |
+| 3.3 | Lire l'état général (touche `e`). | Source : USB. BUS : 6,2 à 6,6 V, à 3 % près de la mesure au multimètre. Pilote du vérin : OK ou DEFAUT, les deux conviennent, car il dort. Commandes de charge : IO17=0, IO2=0. « Accu du bas lu a presque 0 : accus absents ». Témoin de charge : clignote, ou fixe à 1. | | ☐ |
 | 3.4 | Touche `l`. | De gauche à droite, une par une : WIFI verte, TRAIN blanche, ERR rouge, LEFT verte, RIGHT jaune. | | ☐ |
-| 3.5 | Touche `b`, puis appuyer sur le bouton SWITCH. | SWITCH : « ACTIF », puis « relache ». | | ☐ |
-| 3.6 | Toujours dans `b` : relier avec un fil **S** et **G** du bornier SENSOR 1, puis du bornier SENSOR 2. | SENSOR 1 : « ACTIF », puis SENSOR 2 : « ACTIF ». | | ☐ |
-| 3.7 | Toujours dans `b` : sur le connecteur BUTTONS, relier **A** et **G**, puis **B** et **G**. | BOUTON A : « ACTIF », puis BOUTON B : « ACTIF ». | | ☐ |
-| 3.8 | Mesurer entre **3V** et **G** d'un bornier SENSOR, sans détecteur branché. | 3,1 à 3,45 V. | ____ V | ☐ |
-| 3.9 | Appuyer sur RESET. | Le menu se réaffiche. Sinon, taper `?`. | | ☐ |
+| 3.5 | Touche `L`. | LEFT et RIGHT ensemble, puis ERR et TRAIN ensemble, même programme figé. À la fin, les quatre sont éteintes, sans lueur. | | ☐ |
+| 3.6 | Touche `u`. Débrancher, retourner la fiche USB-C, rebrancher, puis `u` de nouveau. | Le même courant annoncé dans les deux sens : 0,5, 1,5 ou 3 A selon l'ordinateur. | ____ V, ____ V | ☐ |
+| 3.7 | Touche `b`, puis appuyer sur le bouton SWITCH. | SWITCH : « ACTIF », puis « relache ». | | ☐ |
+| 3.8 | Toujours dans `b` : relier avec un fil **S** et **G** du bornier SENSOR 1, puis du bornier SENSOR 2. | SENSOR 1 : « ACTIF », puis SENSOR 2 : « ACTIF ». | | ☐ |
+| 3.9 | Toujours dans `b` : sur le connecteur BUTTONS, relier **A** et **G**, puis **B** et **G**. | BOUTON A : « ACTIF », puis BOUTON B : « ACTIF ». | | ☐ |
+| 3.10 | Mesurer entre **3V** et **G** d'un bornier SENSOR, sans détecteur branché. | 3,1 à 3,45 V. | ____ V | ☐ |
+| 3.11 | Appuyer sur RESET. | Le menu se réaffiche. Sinon, taper `?`. | | ☐ |
 
 ## Partie 4 : avec les accus
 
@@ -163,7 +174,7 @@ Une valeur qui reste proche de 0 Ω est un court-circuit : ne pas brancher la ca
 | ____ V | ____ V | ____ V |
 
 > [!WARNING]
-> Une fois les accus en place, plus jamais d'ohmmètre sur la carte, et ne jamais toucher deux points de test avec la même pointe. Ne jamais relier **B-** et **MID**, ni **MID** et **B+** : c'est le court-circuit direct d'un accu, sans fusible.
+> Une fois les accus en place, plus jamais d'ohmmètre sur la carte, et ne jamais toucher deux pattes des supports d'accus avec la même pointe : c'est le court-circuit direct d'un accu, sans fusible.
 
 | N° | Geste | Valeur attendue | Relevé | Fait |
 |---|---|---|---|---|
@@ -221,30 +232,50 @@ Le programme refuse l'essai si un accu est sous 3,00 V ou au-dessus de 4,15 V. S
 | N° | Geste | Valeur attendue | Relevé | Fait |
 |---|---|---|---|---|
 | 7.1 | Débrancher l'USB, interrupteur sur ON. | La LED POWER reste allumée. | | ☐ |
-| 7.2 | Mesurer **BUS**. | 7,0 à 7,8 V, égal au total des accus à 0,1 V près. | ____ V | ☐ |
+| 7.2 | Mesurer **BUS**. | 7,0 à 7,8 V, égal au total des accus à 0,2 V près. | ____ V | ☐ |
 | 7.3 | Mesurer **3V3**. | 3,2 à 3,45 V. | ____ V | ☐ |
-| 7.4 | Rebrancher l'USB, rouvrir le moniteur série, touche `e`. | Source : USB. | | ☐ |
+| 7.4 | Rebrancher l'USB, rouvrir le moniteur série, touche `e`. | Source : USB. La carte n'a pas redémarré : le menu ne s'est pas réaffiché. | | ☐ |
 | 7.5 | Débrancher l'USB, interrupteur sur OFF. | Tout s'éteint. | | ☐ |
 
-Sur accus, la carte ne démarre qu'au-dessus d'un total de 6,3 à 7,0 V selon les cartes, soit 3,5 V par accu dans le pire cas. Des accus plus bas doivent d'abord être rechargés.
+Sur accus, la carte ne démarre qu'au-dessus d'un total de 6,2 à 7,1 V selon les cartes, soit un peu plus de 3,5 V par accu dans le pire cas. Des accus plus bas doivent d'abord être rechargés.
 
 ## Partie 8 : le vérin
 
 Carte éteinte, USB débranché et interrupteur sur OFF, brancher le vérin sur le bornier ACTUATOR. Rien ne doit gêner sa course. Puis USB sur l'ordinateur, interrupteur sur ON.
 
-Avant de commencer, mesurer **BUS** : environ 4,8 V. Relevé : ____ V. En dessous, changer de câble ou de prise USB (la raison est dans la partie 2).
+Avant de commencer, touche `e` : la ligne « Verin » doit dire « 6.0 V permis (accus bons) ». Il faut pour cela 7,0 V au moins au total, et 3,4 V par accu. Refaire ensuite l'essai de la touche `3` : le programme en a besoin pour laisser les accus aider le vérin.
 
 | N° | Geste | Valeur attendue | Relevé | Fait |
 |---|---|---|---|---|
 | 8.1 | Touche `a`. | Le vérin bouge 0,3 s. Courant affiché : 1,15 A au plus. S'il ne bouge pas et que le courant est presque nul, il est déjà en butée de ce côté : passer à 8.2. | ____ A | ☐ |
 | 8.2 | Touche `z`. | Il bouge 0,3 s dans l'autre sens. Il doit bouger dans au moins un des deux sens. | ____ A | ☐ |
-| 8.3 | Multimètre sur **BUS**, en mode MIN s'il en a un. Refaire `a` puis `z`. | **4,6 V au moins** pendant le mouvement. En dessous, changer de prise ou de câble USB : le pont demande au moins 4,5 V. | ____ V | ☐ |
-| 8.4 | Répéter la même touche jusqu'à la butée. | Le vérin s'arrête de lui-même, par sa fin de course interne. Le programme affiche « Courant presque nul ». | | ☐ |
+| 8.3 | Multimètre sur **BUS**, en mode MIN s'il en a un. Refaire `a` puis `z`. | **6,0 V au moins** pendant le mouvement, au multimètre comme à l'écran. | ____ V | ☐ |
+| 8.4 | Touche `A`, puis `Z`. | Une course entière dans chaque sens. Le vérin s'arrête de lui-même, par sa fin de course interne, et le programme donne la durée. | | ☐ |
 | 8.5 | Après quelques à-coups, toucher la puce du pilote, zone H-BRIDGE. | Tiède au plus. | | ☐ |
 
-- **« Defaut signale par le pilote du verin »** peut venir d'un BUS trop bas pendant le mouvement, pas forcément d'une panne. Mesurer BUS, changer de prise USB, recommencer.
-- **Sur USB, le vérin ne reçoit qu'environ 4,8 V** : il est plus lent que sur accus.
+- **« Defaut signale par le pilote du verin »** : un court-circuit ou une surchauffe côté vérin. Vérifier le bornier et les fils, laisser refroidir, recommencer.
+- **« Refuse : prise trop faible… »** : les accus sont absents ou trop bas, et la prise ne donne que 0,5 A. Recharger les accus, ou changer de prise.
 - **Sens inversé** : échanger les deux fils du vérin sur le bornier.
+
+## Partie 9 : la première carte seulement
+
+Ces essais vérifient la conception, pas la soudure : **une carte suffit** par fabrication. Ils demandent une alimentation de laboratoire à deux sorties, un oscilloscope et l'habitude de s'en servir. Sans ce matériel, laisser cette partie de côté et le noter ; la carte reste utilisable avec des accus, sous surveillance.
+
+> [!CAUTION]
+> **Jamais de vrais accus aux étapes 9.4, 9.6 et 9.7.** Des sorties d'alimentation isolées, en série, prennent leur place : la première entre **B-** et **MID**, la seconde entre **MID** et **B+**, sur les pattes des supports et non sur les points de test. Limiter chacune à 1 A, et poser à ses bornes une résistance de 10 Ω, 5 W : une alimentation ne sait pas recevoir le courant de charge. En 9.7, l'ampèremètre va entre cette résistance et la carte. Au premier branchement, réveiller la protection comme à l'étape 4.5.
+
+| N° | Geste | Valeur attendue | Relevé | Fait |
+|---|---|---|---|---|
+| 9.1 | **Avant la partie 2** : dessouder R191 et R192. Oscilloscope sur **SYS**, brancher l'USB. Les ressouder ensuite. | Une seule montée, sans retour. SYS se pose entre 6,2 et 6,6 V. | ____ V | ☐ |
+| 9.2 | Prise de 0,5 A, sans accus, interrupteur sur ON : brancher vingt fois. | La carte démarre vingt fois, sans redémarrer en boucle. | ____ / 20 | ☐ |
+| 9.3 | Prises de 0,5 A, 1,5 A et 3 A, sans accus. Charger **SYS** peu à peu, lire le courant USB quand SYS commence à baisser. | 0,46 à 0,55 A ; 1,23 à 1,45 A ; 2,25 à 2,65 A. | ____ A, ____ A, ____ A | ☐ |
+| 9.4 | Sans USB, alimentations à la place des accus : monter lentement le total, puis le baisser. | Démarrage entre 6,2 et 7,1 V. Coupure entre 5,6 et 6,4 V. | ____ V, ____ V | ☐ |
+| 9.5 | Vérin branché, table calée à mi-course, touche `B`. D'abord avec les accus sur une prise de 0,5 A ; puis sans accus sur 1,5 A et sur 3 A. Accus et prises se changent carte éteinte. | Aucun redémarrage. SYS reste 0,5 V au-dessus de l'USB. Avec les accus, refaire après la touche `i` et noter la différence. | ____ V, ____ V, ____ V | ☐ |
+| 9.6 | **Second surveillant.** USB branché, chaque alimentation à 3,8 V, touche `S`. Monter lentement la première ; recommencer avec l'autre. | Le témoin passe à « COUPE » entre **4,225 et 4,275 V**, et revient vers 4,05 V. | ____ V, ____ V | ☐ |
+| 9.7 | Interrupteur sur OFF, sans USB, ampèremètre en série avec les alimentations, à 7,4 V au total. | 56 à 76 µA. | ____ µA | ☐ |
+| 9.8 | Accus à moitié vides, prise de 3 A, le vrai programme en charge pendant 30 min. Température de la puce du chargeur. | Moins de 90 °C en surface. | ____ °C | ☐ |
+
+En 9.6, si le témoin ne dit jamais « COUPE » à 4,30 V, arrêter : **le second surveillant ne marche pas**, et rien d'autre ne le signalerait. En 9.5, si la table ne va pas au bout à 4 V, la touche `v` essaie 4,5 V sur une prise de 1,5 A ; la remettre à 4,0 V ensuite.
 
 ## Après cette fiche
 
@@ -267,10 +298,10 @@ Suivre alors les premiers essais du programme, dans `docs/essais-carte-v1.md`. S
 ## Ce que cette fiche ne vérifie pas
 
 - La charge complète jusqu'à 4,2 V par accu, l'équilibrage, l'arrêt en fin de charge et les coupures de sécurité (accu trop bas, trop chaud). Cela se fait avec le vrai programme, en plusieurs heures et sous surveillance.
-- Le vérin sur accus, avec la limitation à 6 V : le moniteur série ne marche pas sans USB.
+- Le vérin sur accus seuls : le moniteur série ne marche pas sans USB.
 - Les gardes du vrai programme : coupure du vérin s'il plante ou se fige.
 - Le Wi-Fi et sa portée.
-- L'autonomie et la consommation à l'arrêt.
+- L'autonomie.
 - Les protections contre les erreurs de branchement : elles ne se provoquent pas volontairement.
 
 <!--github-->

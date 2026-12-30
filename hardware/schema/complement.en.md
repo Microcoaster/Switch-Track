@@ -15,9 +15,9 @@ classe: schema
 | | |
 |---|---|
 | Board | 100 × 60 mm, 4 layers, 1.6 mm |
-| Contents | 189 parts, 87 part numbers, 113 nets |
+| Contents | 232 parts, 86 part numbers, 130 nets |
 | Revision | v1.0, before first manufacture |
-| Date | 29 December 2026 |
+| Date | 30 December 2026 |
 | Tool | EasyEDA Pro, project in [hardware/easyeda](hardware/easyeda/MicroCoaster-SwitchTrack.eprj2) |
 | Licence | CERN-OHL-S v2 |
 
@@ -25,14 +25,15 @@ classe: schema
 |---|---|
 | 2 | [Schematic: control, power, actuator](#feuille-2) |
 | 3 | [Schematic: cells, charger, detectors](#feuille-3) |
-| 4 | [Power path and design values](#feuille-4) |
-| 5 | [ESP32 pinout](#feuille-5) |
-| 6 | [Connectors, LEDs and buttons](#feuille-6) |
-| 7 | [Charging and protections](#feuille-7) |
-| 8 | [Test points](#feuille-8) |
-| 9 | [Parts, layers and revisions](#feuille-9) |
+| 4 | [Schematic: USB limit, charge supervisor](#feuille-4) |
+| 5 | [Power path and design values](#feuille-5) |
+| 6 | [ESP32 pinout](#feuille-6) |
+| 7 | [Connectors, LEDs and buttons](#feuille-7) |
+| 8 | [Charging and protections](#feuille-8) |
+| 9 | [Test points](#feuille-9) |
+| 10 | [Parts, layers and revisions](#feuille-10) |
 
-All values are design values, taken from the schematic and the datasheets. None is a measurement: the board has never been manufactured. The two schematic pages keep the texts of the EasyEDA project, partly in French.
+All values are design values, taken from the schematic and the datasheets. None is a measurement: the board has never been manufactured.
 
 !html
 </div>
@@ -60,16 +61,24 @@ All values are design values, taken from the schematic and the datasheets. None 
 !html
 {{cartouche-schema Schematic: cells, charger, detectors}}
 </section>
+<section class="feuille nue">
+!fin
+
+# Schematic: USB limit, charge supervisor {#feuille-4 nu}
+
+!html
+{{cartouche-schema Schematic: USB limit, charge supervisor}}
+</section>
 <section class="feuille">
 !fin
 
-# Power path and design values {#feuille-4 nu}
+# Power path and design values {#feuille-5 nu}
 
 !html
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-energie | docs/img/schemas/energie.svg | The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, `IO17` and `IO2` (dashed). Six of the seven LEDs run on the 3.3 V; `CHARGE` is powered by the charger. Current limits are calculated values.
+!figure fig-energie | docs/img/schemas/energie.svg | The power path. USB feeds the charger; the cells fill up from it, or take over. Dashed in green, the two charging permissions given by the ESP32, `IO17` and `IO2`. Six of the seven LEDs run on the 3.3 V; `CHARGE` is powered by the charger. Voltages and currents are calculated values.
 
 !html
 <div class="colonnes c2"><div>
@@ -95,6 +104,8 @@ All values are design values, taken from the schematic and the datasheets. None 
 
 !tableau valeurs-alimentation
 
+!figure fig-sources | docs/img/schemas/sources-energie.svg | What each source allows. An empty outline shows what the port advertises, or the actuator's 6 V; the filled part, what the board takes or gives. Typical calculated values.
+
 !html
 </div></div>
 {{cartouche Power path and design values}}
@@ -102,7 +113,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 <section class="feuille">
 !fin
 
-# ESP32 pinout {#feuille-5 nu}
+# ESP32 pinout {#feuille-6 nu}
 
 !html
 <div class="colonnes c2"><div>
@@ -128,7 +139,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 <section class="feuille">
 !fin
 
-# Connectors, LEDs and buttons {#feuille-6 nu}
+# Connectors, LEDs and buttons {#feuille-7 nu}
 
 !html
 <div class="colonnes c2"><div>
@@ -150,7 +161,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 
 !tableau voyants
 
-`POWER` and `CHARGE` do not depend on any program. The other five are lit by the ESP32, at 0; the table gives what they show with the `carte-v1` firmware.
+`POWER` and `CHARGE` do not depend on any program. The other five are lit by the ESP32: `WIFI` has its own pin, the other four share one pin for two; the table gives what they show with the `carte-v1` firmware.
 
 !html
 </div></div>
@@ -159,13 +170,21 @@ All values are design values, taken from the schematic and the datasheets. None 
 <section class="feuille">
 !fin
 
-# Charging and protections {#feuille-7 nu}
+# Charging and protections {#feuille-8 nu}
 
 !html
-<div class="colonnes c2"><div>
+<div class="colonnes c23"><div>
 !fin
 
-!figure fig-charge | docs/img/schemas/charge.svg | How a charge runs, cell by cell. Each time USB is plugged in, the program tries each permission alone, then charges if each cell is at 3.00 V or more. While charging, `IO2` drops for 1.2 s at each reading at rest. Charging stops at 4.20 V and resumes below 4.15 V. A dot marks a reading that decides. Calculated sequence; in the upper part, the time axis is not to scale and the number of readings is symbolic.
+!figure fig-charge | docs/img/schemas/charge.svg | How a charge runs, cell by cell. While charging, `IO2` drops for 1.2 s at each reading at rest. A dot marks a reading that decides. Calculated sequence; in the upper part, the time axis is not to scale.
+
+## Charging
+
+!tableau valeurs-charge
+
+!html
+</div><div>
+!fin
 
 ## The two permissions
 
@@ -175,14 +194,6 @@ All values are design values, taken from the schematic and the datasheets. None 
 | 1 | 0 | suspended | blinking |
 | 0 | 1 | locked, charger stopped | off |
 | 1 | 1 | allowed | steady while charging |
-
-!html
-</div><div>
-!fin
-
-## Charging
-
-!tableau valeurs-charge
 
 ## Protections
 
@@ -195,13 +206,13 @@ All values are design values, taken from the schematic and the datasheets. None 
 <section class="feuille">
 !fin
 
-# Test points {#feuille-8 nu}
+# Test points {#feuille-9 nu}
 
 !html
 <div class="colonnes c32"><div>
 !fin
 
-!figure fig-points | docs/img/schemas/points-de-test.svg | The ten test points, where they are on the board seen from above, with the expected reading. In solid red, the three points wired to the cells with no fuse.
+!figure fig-points | docs/img/schemas/points-de-test.svg | The ten test points, where they are on the board seen from above, with the expected reading. In solid red, the three cell points, through 1 kΩ.
 
 !html
 </div><div>
@@ -212,7 +223,7 @@ All values are design values, taken from the schematic and the datasheets. None 
 Positions in millimetres, from the bottom left corner of the board seen from above. Round pads, 1.3 mm.
 
 > [!CAUTION]
-> `B+`, `MID` and `B-` are wired to the cells **with no fuse at all**. Never connect them together.
+> The legs of the cell holders have **no fuse at all**. Measure on `B+`, `MID` and `B-`, behind 1 kΩ each: if they touch, about 4 mA, no more.
 
 !html
 </div></div>
@@ -221,7 +232,7 @@ Positions in millimetres, from the bottom left corner of the board seen from abo
 <section class="feuille">
 !fin
 
-# Parts, layers and revisions {#feuille-9 nu}
+# Parts, layers and revisions {#feuille-10 nu}
 
 !html
 <div class="colonnes c23"><div>

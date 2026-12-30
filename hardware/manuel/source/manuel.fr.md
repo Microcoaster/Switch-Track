@@ -8,7 +8,7 @@ pied: MicroCoaster Switch Track v1.0, manuel
 <img class="logo" src="{{logo-blanc}}" alt="MicroCoaster">
 <h1>Switch Track</h1>
 <p class="sous">Manuel : construire, câbler, programmer et conduire l'aiguillage motorisé</p>
-<dl><div><dt>Carte</dt><dd>v1.0</dd></div><div><dt>Programme</dt><dd>1.0.0-dev.13</dd></div><div><dt>Édition</dt><dd>B, 30 décembre 2026</dd></div><div><dt>Licence du matériel</dt><dd>CERN-OHL-S v2</dd></div></dl>
+<dl><div><dt>Carte</dt><dd>v1.0</dd></div><div><dt>Programme</dt><dd>1.0.0-dev.14</dd></div><div><dt>Édition</dt><dd>C, 30 décembre 2026</dd></div><div><dt>Licence du matériel</dt><dd>CERN-OHL-S v2</dd></div></dl>
 </div>
 </section>
 !fin
@@ -87,7 +87,7 @@ Le firmware `carte-v1` n'a tourné que sur PC, contre une carte, un vérin et de
 # Sécurité {#securite}
 
 > [!CAUTION]
-> **La carte porte deux accus au lithium.** Un accu en court-circuit débite plusieurs ampères et peut prendre feu. Les points `B+`, `MID` et `B-` de la carte sont reliés aux accus **sans aucun fusible**. Ne jamais les relier entre eux.
+> **La carte porte deux accus au lithium.** Un accu en court-circuit débite plusieurs ampères et peut prendre feu. Les pattes des supports d'accus n'ont **aucun fusible** : ne jamais les relier entre elles, ni à la masse. Pour mesurer, employer les points `B+`, `MID` et `B-`, protégés par 1 kΩ chacun.
 
 **L'ordre à suivre**
 
@@ -95,7 +95,7 @@ Le firmware `carte-v1` n'a tourné que sur PC, contre une carte, un vérin et de
 
 **On ne pose les accus, on ne monte et on ne câble que carte éteinte** : USB débranché, interrupteur sur `OFF`.
 
-1. **Contrôler la carte nue**, posée sur une table, sans USB ni accus : la partie 1 de la fiche (section [[service]]). À l'ohmmètre, plus de 500 Ω entre `B+` et `MID`, entre `MID` et `B-`, et entre `B+` et `B-`. En dessous, ne jamais y mettre d'accus.
+1. **Contrôler la carte nue**, posée sur une table, sans USB ni accus : la partie 1 de la fiche (section [[service]]). À l'ohmmètre, plus de 2,5 kΩ entre `B+` et `MID`, entre `MID` et `B-`, et entre `B+` et `B-`. En dessous, ne jamais y mettre d'accus.
 2. **Suivre la fiche jusqu'au bout**, dans l'ordre, avec le programme de test. Les accus n'arrivent qu'à la partie 4, le vérin à la partie 8.
 3. **Éteindre, retirer les accus et débrancher le vérin.** Installer le firmware et faire les parties 1 et 2 de ses premiers essais, sans accus ni vérin (section [[firmware]]).
 4. **Éteindre et remettre les accus**, puis rallumer pour la partie 3, l'étalonnage (section [[etalonner]]).
@@ -112,9 +112,10 @@ Le firmware `carte-v1` n'a tourné que sur PC, contre une carte, un vérin et de
 **La carte**
 
 - Rien de métallique sous la carte : les supports d'accus sont dessous.
-- Accus en place : plus d'ohmmètre, et jamais une pointe de mesure sur deux points de test à la fois.
+- Accus en place : plus d'ohmmètre, et jamais une pointe de mesure sur deux pattes des supports à la fois.
 - Ne pas laisser la carte charger sans surveillance. Le programme de test ne surveille pas la charge dans la durée ; le firmware la surveille, mais n'a été essayé qu'en simulation.
-- Le bornier `ACTUATOR` sort jusqu'à 8,4 V et 1,1 A. N'y brancher que le vérin, et ne jamais mettre le vérin sur `SENSOR`.
+- **`JP1` reste ouvert.** Ce sont deux pastilles nues, au centre de la carte. Les relier met la sortie du chargeur droit sur les accus : ils se rempliraient sans contrôle. C'est un secours de mise au point, à n'employer qu'après avoir retiré `R191` et `R192`.
+- Le bornier `ACTUATOR` sort jusqu'à 8,5 V et 1,1 A. N'y brancher que le vérin, et ne jamais mettre le vérin sur `SENSOR`.
 
 **Le module**
 
@@ -138,7 +139,7 @@ Le firmware `carte-v1` n'a tourné que sur PC, contre une carte, un vérin et de
 | Détecteur de passage | 1 ou 2 | Contact à lame (ILS) ou capteur à effet Hall fonctionnant dès 2,7 V, à sortie collecteur ouvert : DRV5013, DRV5023, DRV5032 par exemple. |
 | Aimant | 1 par train | Sous le train, à l'aplomb du détecteur. Il doit le faire basculer pendant au moins 20 ms à chaque passage : en dessous, le firmware l'ignore. |
 | Fil souple | quelques dizaines de cm | Rouge et noir pour le vérin ; jaune, rouge et noir pour chaque détecteur. |
-| Alimentation USB-C | 1 | 5 V, 2 A. |
+| Alimentation USB-C | 1 | 5 V, 3 A, à **prise USB-C** : indispensable pour marcher sans accus. |
 
 > [!WARNING]
 > Les capteurs à effet Hall prévus pour 5 V, comme le « 3144 » ou le module KY-003, **ne marchent pas** ici : la carte alimente ses détecteurs en 2,9 V environ.
@@ -149,10 +150,11 @@ Boutons externes, facultatifs : deux boutons à contact simple et un connecteur 
 
 | Quoi | Pour |
 |---|---|
-| Multimètre | La mise en service de la carte (section [[service]]) et l'étalonnage des accus (section [[etalonner]]). |
+| Multimètre numérique, entrée de 10 MΩ | La mise en service de la carte (section [[service]]) et l'étalonnage des accus (section [[etalonner]]). Pas de mode basse impédance (« LoZ ») : il fausse la mesure. |
 | Câble USB-C **qui transmet les données** | Programmer. Un câble « charge seule » ne convient pas. |
 | Alimentation de laboratoire, si possible | La première mise sous tension, réglée sur 5,0 V et limitée à 0,5 A (fiche, partie 2). |
 | Câble USB-C à fils nus, ou adaptateur USB-C à bornes à vis | Relier cette alimentation à la prise USB-C : le + sur `VBUS`, le − sur la masse. Vérifier le sens au multimètre avant de brancher la carte : la couleur des fils n'est pas une garantie. |
+| Testeur USB-C et résistance de 6,8 Ω, 10 W | Vérifier que la carte prend bien le courant d'une prise de 3 A (fiche, étape 2.9). |
 | Oscilloscope | Vérifier que le firmware coupe bien le vérin en cas de panne ([premiers essais](docs/essais-carte-v1.md), partie 2). Un multimètre est trop lent pour cette partie. |
 | Résistance de 47 Ω, 2 W ou plus | La même partie : elle prend la place du vérin sur `ACTUATOR`. Elle peut chauffer. |
 | Ampèremètre, 2 A au moins | Comparer le courant du vérin à la mesure du firmware (premiers essais, partie 4). Le calibre 10 A d'un multimètre convient. |
@@ -177,7 +179,7 @@ Les fichiers sont dans [hardware/fabrication](hardware/fabrication), prêts pour
 | Fichier | Ce qu'il contient |
 |---|---|
 | `Gerber_SwitchTrack_v1.0.zip` | Le circuit imprimé : quatre couches de cuivre, vernis, marquage, perçages. |
-| `BOM_SwitchTrack_v1.0.csv` | La liste des 189 composants : 87 références, avec leur numéro LCSC. |
+| `BOM_SwitchTrack_v1.0.csv` | La liste des 232 composants : 86 références, avec leur numéro LCSC. |
 | `CPL_SwitchTrack_v1.0.csv` | La position et le sens de chaque composant. |
 | `PCB_SwitchTrack_v1.0.pdf` | Les plans de placement et de perçage, et la nomenclature. Il ne montre ni la broche 1 ni les polarités : pour le sens des pièces, section [[sens]]. |
 | `Netlist_SwitchTrack_v1.0.net` | La liste des liaisons, pour contrôle. |
@@ -220,10 +222,10 @@ Si une question arrive sur les vias, répondre : *plug where possible, tent the 
 
 # Mettre la carte en service {#service suite}
 
-Une carte neuve se vérifie **dans l'ordre de la fiche de mise en service**, une fiche par carte. Elle existe en version imprimable, avec les cases à remplir : [Fiche_mise_en_service_SwitchTrack_v1.0.pdf](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf). Compter environ 45 minutes, d'après une estimation.
+Une carte neuve se vérifie **dans l'ordre de la fiche de mise en service**, une fiche par carte. Elle existe en version imprimable, avec les cases à remplir : [Fiche_mise_en_service_SwitchTrack_v1.0.pdf](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf). Compter environ une heure, d'après une estimation.
 
 > [!CAUTION]
-> **Pas d'accus avant la partie 4.** La fiche commence par la carte seule, à l'ohmmètre, sans USB ni accus. Si la mesure donne moins de 500 Ω entre `B+` et `MID`, entre `MID` et `B-`, ou entre `B+` et `B-`, ne jamais mettre d'accus sur cette carte : ces points n'ont aucun fusible.
+> **Pas d'accus avant la partie 4.** La fiche commence par la carte seule, à l'ohmmètre, sans USB ni accus. Si la mesure donne moins de 2,5 kΩ entre `B+` et `MID`, entre `MID` et `B-`, ou entre `B+` et `B-`, ne jamais mettre d'accus sur cette carte : aucun fusible ne protège cet endroit.
 
 Laisser la carte sur une table : ne pas la monter sous la voie avant d'avoir réussi toute la fiche. Une fois sous le châssis, ses points de test sont difficiles à atteindre.
 
@@ -246,28 +248,32 @@ Le programme ne fait rien tout seul : la charge est bloquée, le vérin dort. Ch
 
 | Touche | Essai |
 |---|---|
-| `e` | État général : source, défauts, accus, charge |
-| `l` | Les cinq LED de l'ESP32, une par une |
+| `e` | État général : source, `BUS`, défauts, accus, charge |
+| `u` | En direct : USB, courant annoncé par la prise, `BUS` |
+| `l` `L` | Les cinq LED de l'ESP32, une par une, puis par paires |
 | `b` | Boutons et détecteurs, en direct |
 | `m` | Tension des accus, à comparer au multimètre |
 | `1` `2` `3` | Les blocages de charge, l'un après l'autre |
 | `W` | Réveil de la protection des accus, 2 s |
 | `C` | Vraie charge, 10 s |
 | `a` `z` | Un à-coup du vérin de 0,3 s, dans un sens puis dans l'autre |
+| `A` `Z` | Une course entière, 6 s au plus |
+| `B` `S` `i` `v` | Partie 9 seulement : vérin bloqué, second surveillant, deux réglages |
 | `x` | Tout arrêter |
 
-## Les huit parties de la fiche {#parties}
+## Les neuf parties de la fiche {#parties}
 
 | Partie | La carte est reliée à | Ce qui est vérifié |
 |---|---|---|
-| **1. Carte seule** | rien | Soudures ; aucun court-circuit sur `3V3`, `BUS`, `USB`, `VBAT`, ni entre `B+`, `MID` et `B-`. |
-| **2. Sur USB** | USB | 5 V, `BUS`, 3,3 V ; rien ne chauffe ; le port série apparaît. |
+| **1. Carte seule** | rien | Soudures ; aucun court-circuit sur `3V3`, `BUS`, `USB`, `VBAT`, `SYS`, ni entre `B+`, `MID` et `B-`. |
+| **2. Sur USB** | USB | 5 V, `BUS`, 3,3 V ; rien ne chauffe ; le port série apparaît ; le courant pris sur une prise de 3 A. |
 | **3. Programme de test** | USB | Téléversement, LED, boutons, détecteurs. |
 | **4. Avec les accus** | USB et accus | Sens et tension de chaque accu ; réveil de la protection ; relevé d'étalonnage. |
 | **5. Les blocages de charge** | USB et accus | Aucune charge sans les deux autorisations. |
 | **6. Vraie charge** | USB et accus | La carte charge pendant 10 s, puis s'arrête. |
 | **7. Sur accus** | accus | Passage de l'USB aux accus. |
 | **8. Le vérin** | USB, accus, vérin | Les deux sens, le courant, l'arrêt en butée. |
+| **9. Première carte** | selon l'essai | Les limites et le second surveillant de charge. Une seule carte par fabrication, avec du matériel de laboratoire. |
 
 Un seul échec dans la partie 5, ou une LED `CHARGE` qui reste fixe sans autorisation : débrancher l'USB, retirer les accus et ne plus utiliser la carte.
 
@@ -275,10 +281,10 @@ Un seul échec dans la partie 5, ou une LED `CHARGE` qui reste fixe sans autoris
 
 Chaque point est une pastille ronde, son nom gravé à côté. Valeurs et positions exactes : section [[donnees-points]].
 
-!figure fig-points | docs/img/schemas/points-de-test.svg | Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points reliés aux accus sans fusible.
+!figure fig-points | docs/img/schemas/points-de-test.svg | Les dix points de test, à leur place sur la carte vue de dessus, et la valeur attendue. En rouge plein, les trois points des accus, à travers 1 kΩ.
 
 > [!CAUTION]
-> **Ne jamais relier `B-` et `MID`**, ni `MID` et `B+` : ni par un fil, ni par une pince, ni par l'ohmmètre. C'est le court-circuit direct d'un accu, sans fusible.
+> **Ne jamais mesurer sur les pattes des supports d'accus** : une pointe qui en relie deux est le court-circuit direct d'un accu, sans fusible. Les points `B+`, `MID` et `B-` sont là pour ça : s'ils se touchent, 4 mA environ, pas plus.
 
 # Installer le firmware {#firmware suite}
 
@@ -307,7 +313,7 @@ python -m platformio device monitor
 ```
 
 ```
-MicroCoaster Switch Track 1.0.0-dev.13 (v1.0)
+MicroCoaster Switch Track 1.0.0-dev.14 (v1.0)
   pairing code : 1234 5678
   technical id  : MC-ST-A1B2C3
 ```
@@ -393,7 +399,7 @@ Les étapes 1 à 4 se font sur une table.
 
 **Carte éteinte : USB débranché, interrupteur sur `OFF`.** Toutes les prises sont sur le bord arrière.
 
-Les accus sont déjà en place. Sur `OFF`, le vérin et les détecteurs ne reçoivent plus rien, mais `B+`, `MID` et `B-` restent reliés aux accus, sans fusible : ne pas en approcher un outil ni un fil dénudé.
+Les accus sont déjà en place. Sur `OFF`, le vérin et les détecteurs ne reçoivent plus rien, mais les pattes des supports, elles, restent reliées aux accus, sans fusible : ne pas en approcher un outil ni un fil dénudé.
 
 !figure fig-cablage l132 | docs/img/3d/cablage.jpg | Le câblage : le vérin sur `ACTUATOR` (rouge et noir), le détecteur sur `SENSOR 1` (jaune, rouge et noir).
 
@@ -438,23 +444,29 @@ Le connecteur `BUTTONS` reçoit deux boutons : l'un entre `A` et `G`, l'autre en
 
 # Alimenter {#alimenter suite}
 
-La carte choisit seule sa source, sans coupure : l'USB quand il est branché, les accus sinon.
+Le chargeur alimente toute la carte. L'USB le nourrit quand il est branché, et les accus prennent le relais sinon, sans coupure. Si un effort dépasse ce que donne l'USB, les accus ajoutent ce qui manque.
 
 | Source | Ce qui change |
 |---|---|
-| **USB-C** | 5 V, 2 A conseillés. Le vérin reçoit environ 4,8 V : il est plus lent. |
-| **Deux accus 18650** | 6,0 à 8,4 V. Le vérin peut recevoir ses 6 V. La carte ne démarre qu'au-dessus d'un total de 6,3 à 7,0 V, selon les cartes. |
+| **Deux accus 18650**, avec ou sans USB | Le vérin reçoit ses 6 V, à condition d'avoir 7,0 V au moins au total et 3,4 V par accu. Sans USB, la carte ne démarre qu'au-dessus d'un total de 6,2 à 7,1 V, selon les cartes. |
+| **USB-C de 3 A**, sans accus | Le vérin reçoit 5 V : il est un peu plus lent. |
+| **USB-C de 1,5 A**, sans accus | Le vérin reçoit 4 V. La marge est mince : à essayer. |
+| **Prise de 0,5 A**, sans accus | La carte marche, mais refuse de bouger. Tout chargeur à prise USB-A compte pour 0,5 A. |
 
-!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, `IO17` et `IO2` (en tirets). Six des sept LED sont sur le 3,3 V ; `CHARGE` est alimentée par le chargeur. Les limites de courant sont des valeurs calculées.
+!figure fig-sources | docs/img/schemas/sources-energie.svg | Ce que permet chaque source. Un contour vide montre ce que la prise annonce, ou les 6 V du vérin ; la partie pleine, ce que la carte en prend ou en donne. Valeurs typiques, calculées.
 
-L'interrupteur `OFF` / `ON` coupe l'ESP32 et la sortie des accus. Sur `OFF`, les accus fournissent encore 50 à 70 µA, soit environ 40 mAh par mois. Pour un rangement de plusieurs mois, les retirer.
+La carte lit elle-même ce que la prise annonce, et règle son courant dessus : environ 0,5 A, 1,3 A ou 2,45 A.
+
+!figure fig-energie | docs/img/schemas/energie.svg | Le chemin de l'énergie. L'USB nourrit le chargeur ; les accus s'y remplissent, ou prennent le relais. En tirets verts, les deux autorisations de charge que donne l'ESP32, `IO17` et `IO2`. Six des sept LED sont sur le 3,3 V ; `CHARGE` est alimentée par le chargeur. Tensions et courants sont des valeurs calculées.
+
+L'interrupteur `OFF` / `ON` coupe le `BUS` et le 3,3 V : ni ESP32, ni vérin, même USB branché. Sur `OFF`, les accus fournissent encore 56 à 76 µA, soit environ 50 mAh par mois. Pour un long rangement, les retirer.
 
 ## Mettre les accus {#accus}
 
 !figure fig-dessous l88 | docs/img/3d/carte-dessous.jpg | Le dessous de la carte porte les deux supports et leurs accus 18650, montés tête-bêche.
 
 > [!CAUTION]
-> **Pas d'accus sur une carte qui n'a pas été contrôlée.** Il faut plus de 500 Ω entre `B+` et `MID`, entre `MID` et `B-`, et entre `B+` et `B-` : partie 1 de la fiche (section [[service]]). Une fois les accus en place, plus d'ohmmètre.
+> **Pas d'accus sur une carte qui n'a pas été contrôlée.** Il faut plus de 2,5 kΩ entre `B+` et `MID`, entre `MID` et `B-`, et entre `B+` et `B-` : partie 1 de la fiche (section [[service]]). Une fois les accus en place, plus d'ohmmètre.
 
 Les accus se posent carte éteinte et sur la table : pour la partie 4 de la fiche, pour l'étalonnage, puis une fois la carte vissée sur son support (section [[etapes-montage]]).
 
@@ -479,9 +491,9 @@ Le chargeur ne voit que la tension totale des deux accus. L'ESP32, lui, mesure c
 
 Règles à suivre :
 
-- Utiliser une source de 2 A : la charge prend jusqu'à 0,93 A. Un port USB faible peut lâcher.
+- Préférer une prise USB-C de 1,5 ou 3 A. Sur 0,5 A, la charge marche aussi, mais elle est lente.
 - Compter 5 à 6 heures pour une charge complète, d'après le calcul.
-- Charger entre 2 et 45 °C. Le chargeur s'arrête seul hors de cette plage.
+- Charger entre 2 et 45 °C. Le chargeur s'arrête seul hors de cette plage. Au-dessus de 33 °C environ, il finit à 8,0 V au lieu de 8,4 V : c'est voulu, un accu chaud s'use moins ainsi.
 - Le programme de test ne fait qu'un essai de 10 secondes. Il ne remplace pas un chargeur.
 
 !figure fig-charge l150 | docs/img/schemas/charge.svg | Le déroulement d'une charge, accu par accu. À chaque branchement, le programme essaie chaque autorisation seule, puis charge si chaque accu est à 3,00 V ou plus. Pendant la charge, `IO2` retombe 1,2 s à chaque mesure au repos. La charge s'arrête à 4,20 V et reprend sous 4,15 V. Un point marque une mesure qui décide. Séquence calculée ; en haut, l'axe du temps n'est pas à l'échelle et le nombre de mesures est symbolique.
@@ -489,8 +501,9 @@ Règles à suivre :
 **Avec le firmware `carte-v1`**, la charge se fait seule, USB branché et interrupteur sur `ON`. Il faut d'abord étalonner la mesure des accus (section [[etalonner]]).
 
 - Il essaie les deux autorisations à chaque branchement, puis charge si chaque accu est à 3,00 V ou plus.
-- Il s'arrête quand un accu atteint 4,20 V au repos, et au bout de 12 heures dans tous les cas.
+- Il s'arrête quand un accu atteint 4,20 V au repos, et au bout de 12 heures dans tous les cas, ou de 24 sur une prise de 0,5 A.
 - Il coupe la charge pendant un mouvement, un arrêt d'urgence ou une mise à jour.
+- Un second surveillant, le circuit `U21`, coupe la charge si un accu atteint environ 4,25 V, même si le programme se trompe.
 
 **Sur accus**, il prévient sous 7,2 V au total, ne bouge plus sous 7,0 V, puis se met en veille vers 6,6 V. Seul l'USB le réveille : le bouton n'y fait rien.
 
@@ -532,7 +545,7 @@ Le firmware `devkit` se sert du seul bouton et de la seule LED d'un ESP32 du com
 | Clignote vite | Le Wi-Fi ou le serveur est absent. |
 | Fixe | Il est relié au serveur. |
 
-Deux LED facultatives, avec chacune sa résistance de 330 Ω vers la masse, montrent la voie : IO13 pour `LEFT`, IO33 pour `RIGHT`. Celle de la voie visée clignote pendant le mouvement. Les deux clignotent ensemble pendant un arrêt d'urgence.
+Deux LED facultatives, avec chacune sa résistance de 330 Ω vers la masse, montrent la voie : IO13 pour `LEFT`, IO15 pour `RIGHT`. Celle de la voie visée clignote pendant le mouvement. Les deux clignotent ensemble pendant un arrêt d'urgence.
 
 # Lancer le serveur {#serveur suite}
 
@@ -657,14 +670,16 @@ Le serveur propose à chaque module le programme de sa carte, compilé sur le m�
 |---|---|---|
 | L'ordinateur ne voit aucun port série | Interrupteur sur `OFF`, câble sans données, pilote absent | Passer sur `ON`, changer de câble, installer le pilote « CP210x » de Silicon Labs. |
 | Le téléversement ne démarre pas | La mise en programmation automatique a échoué | Maintenir `BOOT` pendant « Connecting… ». |
-| Rien ne s'allume sur accus | Protection ouverte après la pose, ou accus trop bas | USB branché, touche `W` du programme de test ou ordre `wake_battery`. Accus à 3,5 V chacun au moins. |
+| Rien ne s'allume sur accus | Protection ouverte après la pose, ou accus trop bas | USB branché, touche `W` du programme de test ou ordre `wake_battery`. Accus à 3,6 V chacun au moins. |
 | `CHARGE` clignote, USB branché | Charge non autorisée | Normal avec le programme de test. Avec le firmware : étalonner la mesure des accus, puis vérifier l'arrêt d'urgence et la tension de chaque accu. |
 | Le module s'éteint sur accus et le bouton n'y fait rien | Accus presque vides : il s'est mis en veille | Brancher l'USB. |
 | `ERR` fixe | Défaut du vérin, des accus ou de la charge | Serveur lancé, ouvrir `http://localhost:8080/flux` : `fault`, `power` et `actuator` y donnent la cause. Leur sens est dans le [protocole](docs/protocole.md). |
 | Un mouvement échoue, position inconnue | Vérin débranché, fil coupé ou table bloquée | Vérifier le bornier et la course, puis redemander une voie. |
 | `CHARGE` reste **fixe** sans autorisation | Un blocage de charge est en panne | Débrancher l'USB, retirer les accus, ne plus utiliser la carte. |
-| La carte redémarre pendant la charge | Prise USB trop faible | Utiliser une source de 2 A. |
-| « Defaut signale par le pilote du verin » | `BUS` trop bas pendant le mouvement | Mesurer `BUS`, changer de prise ou de câble USB. |
+| Le module refuse de bouger, raison `source_weak` | Pas d'accus, ou accus trop bas, sur une prise de 0,5 A | Mettre des accus chargés, ou un adaptateur USB-C de 3 A. |
+| Le vérin ralentit puis s'arrête, raison `supply_low` | La prise ou les accus ne suivent pas | Changer de prise et de câble USB, recharger les accus. |
+| « Defaut signale par le pilote du verin » | Court-circuit ou surchauffe au vérin | Vérifier le bornier et les fils, laisser refroidir, recommencer. |
+| La charge finit à 8,0 V au lieu de 8,4 V | Carte à plus de 33 °C environ | Rien : c'est voulu. Charger dans une pièce plus fraîche pour finir le plein. |
 | La table part du mauvais côté | Fils du vérin croisés | Les échanger sur `ACTUATOR`, ou envoyer l'ordre `invert`. |
 | « Courant presque nul » | Vérin débranché, ou déjà en butée | Essayer l'autre sens, puis vérifier le bornier. |
 | Un détecteur ne voit rien | Capteur prévu pour 5 V, aimant trop loin ou à l'envers, passage trop bref | Prendre un capteur qui marche dès 2,7 V ; retourner ou rapprocher l'aimant. Le firmware ignore un passage de moins de 20 ms : aimant plus long, ou train plus lent. |
@@ -757,18 +772,22 @@ Ce que le matériel impose à qui programme la carte v1.0. Le firmware `carte-v1
 ## Au démarrage {#prog-demarrage}
 
 - Mettre IO17, IO2 et IO27 à 0, en sorties, avant toute autre chose. Activer le chien de garde.
-- Ne pas utiliser IO12, ni `LED_BUILTIN`, souvent placée sur IO2, ni le second port série et la mémoire PSRAM, qui prennent IO17.
+- IO12 porte la LED `WIFI` : la laisser à 0 au démarrage, sans jamais la tirer vers le 3,3 V. Ne pas utiliser `LED_BUILTIN`, souvent placée sur IO2, ni le second port série et la mémoire PSRAM, qui prennent IO17.
 - Les entrées sont actives à 0. Le circuit n'arrête que les parasites de moins de 1 ms : c'est le filtre matériel, 47 kΩ et 10 nF. Le programme doit filtrer plus longtemps : `carte-v1` n'accepte un détecteur qu'après 20 ms à 0.
-- Les LED s'allument à 0.
+- `WIFI` s'allume à 1. IO13 à 0 allume `LEFT`, à 1 `RIGHT` ; IO15 à 0 allume `ERR`, à 1 `TRAIN` ; en entrée, ni l'une ni l'autre. Pour les deux ensemble, alterner à 200 Hz au moins.
+- **IO33 ne doit jamais devenir une sortie** : elle fausserait la limite de courant du chargeur.
 
 ## Le vérin {#prog-verin}
 
-- IO27 à 1 seulement pendant un mouvement. Découper sur IO25 ou IO26 pour rester à 6 V en moyenne.
+- IO27 à 1 seulement pendant un mouvement.
+- Choisir la tension avant le départ, et ne jamais la remonter en route : 6 V avec des accus bons ; sinon 5 V sur une prise de 3 A, 4 V sur 1,5 A, refus sur 0,5 A. « USB branché » ne suffit pas.
+- Prise USB : moyenne de IO33. Sous 0,36 V, 0,5 A ; jusqu'à 0,65 V, 1,5 A ; au-dessus, 3 A.
+- Découper sur IO25 ou IO26. Part du temps = tension choisie ÷ `BUS`, soit 5,545 × la tension lue sur IO34. Sans accus, ralentir si le `BUS` perd 0,25 V, arrêter s'il perd 0,45 V.
 - Pendant les temps morts du découpage, freiner (les deux entrées à 1) plutôt que laisser en roue libre : le pont ne mesure pas le courant en roue libre.
 - Fin de course : le courant monte, puis retombe. **Un courant nul ne prouve pas l'arrivée** : un fil coupé donne la même chose. `carte-v1` vérifie par deux impulsions de 8 ms, moteur arrêté : arrivé, le vérin ne laisse passer le courant que dans l'autre sens.
 - Un vérin de ce genre peut ne prendre que 40 à 80 mA à vide, d'après les fiches. La grande plage de mesure de l'ESP32 ne voit rien sous 65 mA ; une plage plus fine descend à 35 mA. `carte-v1` part de 80 mA pour « le courant passe » et de 50 mA pour « peut-être arrivé », deux seuils **tirés d'une simulation**, puis les règle sur le vrai vérin (section [[auto-reglage]]).
-- Toujours une durée maximale. Sur accus, ne pas lancer de mouvement sous 7,0 V au total.
-- IO34 ou IO16 à 0 : arrêt immédiat.
+- Toujours une durée maximale. Les accus ne comptent qu'à 7,0 V au moins au total et 3,4 V chacun.
+- IO16 à 0 : arrêt immédiat.
 
 ## La charge {#prog-charge}
 
@@ -776,8 +795,9 @@ Ce que le matériel impose à qui programme la carte v1.0. Le firmware `carte-v1
 - Accu du bas = 2 × tension lue sur IO32. Total = 5,545 × tension lue sur IO39. Accu du haut = total − accu du bas. Mesurer charge arrêtée depuis 1 s, vérin immobile.
 - Étalonner une fois par carte, au multimètre, sur `VBAT` et `MID` : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut.
 - Charger seulement si chaque accu est à 3,0 V ou plus. Sous 2,5 V, ou devant une mesure incohérente : pas de charge, LED `ERR`.
-- Arrêter quand un accu atteint 4,20 V au repos, reprendre sous 4,15 V, et ne jamais dépasser 12 h : chaque pause par IO17 remet à zéro les minuteries du chargeur.
-- Sur USB, suspendre la charge pendant un mouvement, par IO2 plutôt que par IO17.
+- Arrêter quand un accu atteint 4,20 V au repos, reprendre sous 4,15 V, et ne jamais dépasser 12 h, ou 24 h si la prise n'a donné que 0,5 A : chaque pause par IO17 remet à zéro les minuteries du chargeur.
+- Pendant un mouvement, couper la charge par IO17 seul, laisser IO2 à 1 et attendre 20 ms avant de réveiller le pont. Pour une mesure au repos, couper par IO2.
+- Ne pas prendre pour des défauts la tension stable à 8,0 V par temps chaud, ni la coupure par `U21` quand un accu est plein avant l'autre.
 - À chaque branchement, essayer les deux blocages : IO17 seul, le témoin IO21 clignote ; IO2 seul, il reste à 1.
 
 > [!WARNING]
@@ -793,22 +813,24 @@ L'ESP32 peut refuser un programme qui n'est pas signé (démarrage sécurisé), 
 
 | Contrôle | Résultat |
 |---|---|
-| Schéma (ERC) | 0 erreur, 7 avertissements sans effet : 6 liaisons à plusieurs noms, et 26 broches laissées libres exprès. La netlist compte 42 broches sans liaison : les 16 autres sont les broches inutilisées de la puce USB, `U9`. |
+| Schéma (ERC) | 0 erreur, 0 avertissement. |
 | Circuit (DRC) | 0 erreur, aucune liaison manquante. |
-| Cuivre des Gerber | Les 113 liaisons sont chacune d'un seul tenant, sans contact entre elles. |
+| Cuivre des Gerber | Les 130 liaisons sont chacune d'un seul tenant, sans contact entre elles. |
 | Trous et pastilles | Rien à moins de 0,25 mm d'un trou non métallisé, rien sous la tête des vis M3. |
-| Fichiers de fabrication | Les mêmes 189 composants dans la BOM, le placement et la netlist. |
+| Fichiers de fabrication | Les mêmes 232 composants dans la BOM, le placement et la netlist. |
 | Programme de test | Compile sans erreur pour l'ESP32. Il n'a tourné sur aucune carte. |
 | Firmware `devkit` | Essayé sur PC et sur un ESP32 nu : [docs/essais.md](docs/essais.md). |
-| Firmware `carte-v1` | 134 essais réussis sur PC, contre une carte, un vérin et des accus simulés. Il n'a tourné sur aucune carte. |
+| Firmware `carte-v1` | 166 essais réussis sur PC, contre une carte, un vérin et des accus simulés. Il n'a tourné sur aucune carte. |
 
 ## Les limites connues {#limites-connues}
 
 | Limite | Conséquence |
 |---|---|
 | L'antenne de l'ESP32 pointe vers le vérin | La portée du Wi-Fi dans le module monté est à mesurer. |
-| La sonde de température est entre les accus, sans les toucher | Elle mesure l'air. Un point de pâte thermique améliore la mesure. |
-| Sur USB, le vérin ne reçoit qu'environ 4,8 V | Il est plus lent, et le pont en H, qui demande 4,5 V, n'a que 0,3 V de marge. |
+| La sonde de température est soudée sur la carte, entre les accus, sans les toucher | Elle mesure la carte, pas les accus. Un accu qui chauffe est vu tard. |
+| Sans accus, aucun mouvement sur une prise de 0,5 A, et peu de marge sur 1,5 A | Mettre des accus, ou un adaptateur USB-C de 3 A. |
+| Le courant pris sur une prise de 3 A sans accus n'est pas certain | La notice du chargeur ne le dit pas. À essayer en premier : étape 2.9 de la fiche. |
+| Aucun capteur ne confirme la position de la table | Elle est déduite du courant du vérin. |
 | Les seuils du vérin viennent d'une simulation | Ils sont à vérifier sur un vrai vérin, comme les courants et les durées. |
 | Un détecteur voit un aimant passer, pas un train présent | Un train arrêté entre deux détecteurs est invisible. |
 | Le réseau n'est ni chiffré ni protégé par un compte | À garder sur le réseau de la maison. |
@@ -820,7 +842,7 @@ L'ESP32 peut refuser un programme qui n'est pas signé (démarrage sécurisé), 
 | Document | Contenu |
 |---|---|
 | [Schéma complété](hardware/schema/Schema_SwitchTrack_v1.0.pdf) | Le schéma électrique, avec le brochage, les prises, les valeurs et la nomenclature, en A3. |
-| [Fiche de mise en service](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf) | Les huit parties, à imprimer et à remplir. |
+| [Fiche de mise en service](hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf) | Les neuf parties, à imprimer et à remplir. |
 | [Rapport de conception](hardware/RAPPORT_SwitchTrack_v1.0.md) | Chaque choix, chaque défaut trouvé et sa correction. |
 | [Vue 3D de la carte](hardware/vue3d/SwitchTrack_3D.html) | À télécharger et à ouvrir dans un navigateur. |
 | [Protocole](docs/protocole.md) | Tous les messages entre un module et le serveur. |
@@ -841,6 +863,7 @@ La carte garde le nom **v1.0** jusqu'à sa première fabrication.
 |---|---|---|
 | A | 27/12/2026 | Description de la carte. |
 | B | 30/12/2026 | Montage, câblage, programmes, pages de conduite, dépannage. Carte à jour. Firmware `carte-v1` : charge, étalonnage, auto-réglage. |
+| C | 30/12/2026 | Alimentation de la carte refaite : 6 V au vérin sur USB, courant réglé sur la prise, second surveillant de charge, nouveau brochage. |
 
 ## Licences {#licences}
 
@@ -863,6 +886,13 @@ La carte garde le nom **v1.0** jusqu'à sa première fabrication.
 !fin
 
 # Schéma, page 2 : accus, chargeur, détecteurs {#schema-2 annexe}
+
+!html
+</section>
+<section class="a3">
+!fin
+
+# Schéma, page 3 : limite USB, surveillant de charge {#schema-3 annexe}
 
 !html
 </section>

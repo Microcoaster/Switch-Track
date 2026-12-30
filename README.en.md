@@ -173,7 +173,7 @@ To design an enclosure, allow 32 mm in height and leave the antenna clear: it o
 
 ### The four layers
 
-The copper is spread over four sheets. Power tracks are 1 mm wide almost everywhere; the finest ones are 0.15 mm.
+The copper is spread over four sheets. Power tracks are 1.2 mm wide almost everywhere; the finest ones are 0.15 mm.
 
 | Layer | What it carries |
 |---|---|

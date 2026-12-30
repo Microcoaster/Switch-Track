@@ -373,6 +373,7 @@ Les autres points tiennent aux composants choisis, à la place ou à l'usage.
 |---|---|---|
 | Pistes de puissance, cas général | 1,20 mm | + 5 °C à 2 A |
 | `BUS`, à la patte 11 de `U10` | 0,53 à 0,60 mm sur 1 mm | + 17 °C |
+| `OUT2`, aux deux pattes de `U10` | 0,45 mm, et 0,61 mm sur 0,2 mm | + 11 °C pour 0,61 mm |
 | 5 V de l'USB, à la patte 23 de `U101` | 0,38 mm sur 0,7 mm | + 62 °C, théorique |
 | 5 V de l'USB, juste avant | 0,65 mm sur 0,85 mm | + 26 °C |
 | `SYS`, aux pattes 15 et 16 de `U101` | 0,38 à 0,87 mm | + 11 °C au plus |

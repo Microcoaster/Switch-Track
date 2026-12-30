@@ -173,7 +173,7 @@ Pour dessiner un boîtier, compter 32 mm de haut et laisser libre l'antenne, qu
 
 ### Les quatre couches
 
-Le cuivre est réparti sur quatre feuilles. Les pistes de puissance font 1 mm de large presque partout ; les plus fines font 0,15 mm.
+Le cuivre est réparti sur quatre feuilles. Les pistes de puissance font 1,2 mm de large presque partout ; les plus fines font 0,15 mm.
 
 | Couche | Ce qu'elle porte |
 |---|---|

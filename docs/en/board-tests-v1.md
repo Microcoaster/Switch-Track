@@ -1,0 +1,112 @@
+# First tests of the program on the v1.0 board
+
+*French version: [essais-carte-v1.md](../essais-carte-v1.md).*
+
+To be done **after** the [test sheet](../../hardware/en/TEST_SHEET_SwitchTrack_v1.0.md), board by board, with every part passed. The sheet uses a test program, which powers the board part by part. Here, the real program, `carte-v1`, is loaded in its place, and you check that it uses the board well.
+
+> [!IMPORTANT]
+> The board has never been built. Everything below is a **proposed** procedure, never followed. The thresholds of the program come from a [simulation](actuator-simulation.md), not from measurements.
+
+**What has no automatic test.** The rules (actuator, cells, charging, self-tuning) are tested on a PC. The file `src/power_v1.cpp` is not: it talks directly to the ESP32. It contains the cut-off of the outputs through the registers, the 500 ms guard, the watchdog, the current reading on two ranges and the sleep mode. As long as part 2 below has not been done, **nothing proves that these guards work**.
+
+Rules: only fit cells, connect or wire with the board off, USB unplugged and switch on OFF. Always charge under supervision, on a surface that does not burn. Keep the power switch of the board within reach: a stop sent over the network can get lost. If a step fails: stop, write it down, do not go on to the next one.
+
+Commands are sent with `tools/banc/ordre.js` ([how to use it](../../tools/banc/README.md#envoyer-un-ordre-à-la-main), in French). On Windows, type them in Git Bash. The fields quoted (`power`, `actuator`, `fault`…) are not shown in the pages: read them on `http://localhost:8080/flux`, with the server running. Their meaning is in [the protocol](protocol.md).
+
+Equipment: a multimeter for every part; an oscilloscope and a 47 ohm resistor, 2 W or more, for part 2; an ammeter for at least 2 A for part 4 (the 10 A range of a multimeter will do). PlatformIO installs with `pip install platformio`.
+
+> [!CAUTION]
+> **Before the first upload: switch the board off (USB unplugged, switch on OFF), remove the cells and disconnect the actuator.** The cells come back in part 3, the actuator after it. Once the actuator is connected, and until it has been tuned, the table moves by itself, 15 seconds after power-up at the earliest: keep the track clear.
+
+## 1. Without cells or actuator, on USB
+
+| Action | Expected |
+|---|---|
+| `python -m platformio run -e carte-v1 -t upload` (never `-e devkit`) | The serial port shows `(v1.0)` and the pairing code: write it down |
+| Do the first setup, open `/flux` | `hw`: `v1.0`, `power.source`: `usb`, `battery`: `absent`, charge `blocked` |
+| Wait at least 15 seconds after power-up | Self-tuning tries and gives up: `actuator_tune_failed`, `no_current`. Normal, the actuator is not there |
+| Ask for a change of track | `failed`, `no_current`, `position`: `unknown`. Nothing gets hot |
+| Oscilloscope or multimeter on the ACTUATOR terminal, during a restart and an upload | 0 V, no spike |
+
+## 2. The guards, actuator unplugged
+
+To be done **before** connecting the actuator. In its place, on the ACTUATOR terminal, fit with the board off a resistor of **47 ohms, 2 W or more**. It lets about 100 mA through: the program believes it sees a stalled motor, and powers the bridge for half a second. It can get hot. Oscilloscope on ACTUATOR, serial port open.
+
+Two test programs cause a fault on purpose, 0.3 seconds after the start of a move. In PowerShell:
+
+```
+$env:MC_EXTRA_FLAGS="-DMC_TEST_CRASH_MS=300"; python -m platformio run -e carte-v1 -t upload
+$env:MC_EXTRA_FLAGS="-DMC_TEST_HANG_MS=300";  python -m platformio run -e carte-v1 -t upload
+Remove-Item Env:MC_EXTRA_FLAGS;               python -m platformio run -e carte-v1 -t upload
+```
+
+| Action | Expected |
+|---|---|
+| Normal program, a `left` command | Voltage on ACTUATOR for about half a second, then `stalled` |
+| **Deliberate crash** (first program), a `left` command | The voltage drops to 0 at the moment of the crash, even before the message on the serial port. The ESP32 restarts, nothing starts again: 0 V |
+| **Frozen task** (second program), a `left` command | The voltage drops to 0 at most 0.6 seconds after the freeze. The ESP32 restarts by itself after about 30 seconds. 0 V all along |
+| RESET button during a move (normal program) | 0 V at once, and at restart |
+
+With the test programs, self-tuning also starts 15 seconds after power-up: send the command before, or let self-tuning cause the fault itself.
+
+**Put the normal program back** (third line) before going on, then switch the board off and remove the resistor. If the voltage does not drop to 0 in any one of these cases, do not connect the actuator.
+
+## 3. Calibrate the cell reading
+
+With the board off, fit the cells, each between 3.6 and 3.9 V. Switch on again: USB plugged in, switch on ON. If `power.battery` is `absent`, wake their protection with the `wake_battery` command. Wait 10 seconds with no move. Measure **VBAT** and **MID** with a multimeter (black on GND), then, with these values:
+
+```
+CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3.81}'
+```
+
+Expected: `done`, and `power.cells` equal to the multimeter within 0.02 V. Beyond 8% of difference, the program refuses: the fault is on the board. **Charging stays forbidden before this step.**
+
+**Before part 4**, switch the board off, mount it under the track, and wire the actuator and the detector: step 7 of [Build your own](../../README.en.md#build-your-own), sections 7 and 8 of the [manual](../../hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf).
+
+## 4. The actuator
+
+The module is now **mounted and wired**, board under the track, actuator attached to the table.
+
+> [!WARNING]
+> **Self-tuning may start by itself**, 15 seconds after power-up at the earliest: the table makes five or six moves, in half a minute. Track clear and fingers away from the table **before** switching on.
+
+1. Switch on again: USB plugged in, then switch on ON. Let self-tuning run to the end. Expected: the `actuator_tuned` event, and `tune`: `done` in `state.actuator`, with the measurements and the thresholds. If it did not start or if it failed, start it: `{"cmd":"tune_actuator"}`.
+2. A `left` command, a `right` command. If left and right are swapped: `{"cmd":"set_actuator","invert":true}`.
+3. Compare `startMa`, `peakMa`, `meanMa` and `runMs` with the [simulated figures](actuator-simulation.md#figures-over-1875-actuators-drawn-at-random). Check `startMa` with an ammeter, fitted in series with the board off, table blocked for a short moment. Write these measurements down: the simulated figures have never been compared with a real actuator.
+4. Twenty strokes in each direction, on USB, then on cells. To be done again after part 5, on full cells, then on almost empty ones. Expected: always `ok`, `checks` at 1.
+5. Cause each fault, once. Each time the actuator stops and the position becomes `unknown`:
+
+| Action | Expected |
+|---|---|
+| Actuator unplugged with the board off, then a command | `no_current` |
+| A wire cut in the middle of a stroke, by a small switch fitted in series with the board off | `wire_lost`, never `done` |
+| Table blocked by a wooden wedge | `stalled` in less than a second |
+| Emergency stop in the middle of a stroke | Stops at once |
+| Self-tuning with a train on the detector | Refused, `train`, nothing moves |
+| Emergency stop during self-tuning | Stops at once, `failed`, `stopped`, previous settings kept |
+
+## 5. Charging
+
+Only after part 3. With a multimeter during the whole first cycle.
+
+| Action | Expected |
+|---|---|
+| Plug in USB, emergency stop released | `checking`, `testing` (test of the two locks), then `charging`, CHARGE LED steady |
+| Ask for a move during the charge | The charge is cut first, then resumes |
+| Unplug and plug USB back in | The charge stops, then starts again by itself |
+| Let it finish | `full`, no cell above 4.20 V on the multimeter (4.25 V: unplug everything) |
+| Drain to the warning, then to sleep | `battery_low` near 7.2 V, moves refused near 7.0 V, sleep near 6.6 V |
+| Module asleep: press SWITCH, then plug in USB | The button does **nothing**. Only USB wakes it |
+
+The charge stops after twelve hours. This count survives a cable unplugged for less than ten minutes and a restart of the program. **Known limit**: the RESET button and a cut of the cells set it back to zero. Do not use them to prolong a charge that never ends; the voltage limit stays active in every case.
+
+After the test of the two locks, the charger indicator stays monitored: if it shows a charge the program did not allow, the state becomes `fault`, `interlock`. The program can then no longer cut anything itself: **unplug USB**.
+
+## 6. The rest
+
+| Action | Expected |
+|---|---|
+| Turn off the switch in the middle of a stroke | When it comes back, `position`: `unknown`, nothing moves |
+| Remote update from the bench page, with both programs compiled | The v1.0 board program is offered, installed, confirmed |
+
+Keep these measurements with the board's sheet. To compare them with the model that gave the starting thresholds: [the simulated actuator](actuator-simulation.md#comparing-with-your-actuator).

@@ -1,0 +1,174 @@
+/* Les documents imprimables du Switch Track : manuel, fiche de mise en service, schéma complété.
+   Noir, blanc et gris. La couleur ne vient que des images. */
+@font-face { font-family: "Instrument Sans"; src: url("polices/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; }
+@font-face { font-family: "JetBrains Mono"; src: url("polices/JetBrainsMono-Variable.ttf") format("truetype"); font-weight: 100 800; }
+
+:root {
+  --encre: #111; --second: #5c5c5c; --filet: #d4d4d4; --fond: #f3f3f3;
+  --texte: "Instrument Sans", "Segoe UI", Arial, sans-serif;
+  --code: "JetBrains Mono", Consolas, monospace;
+}
+
+/* ───── pages ───── */
+@page {
+  size: A4; margin: 20mm 20mm 21mm;
+  @bottom-left { content: var(--pied); font: 400 7.6pt "Instrument Sans", sans-serif; color: #5c5c5c; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 500 7.6pt "Instrument Sans", sans-serif; color: #111; }
+}
+@page plein { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+@page large { size: 420mm 297mm; margin: 14mm 16mm 15mm; }
+
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { font: 400 9.6pt/1.52 var(--texte); color: var(--encre); font-variant-numeric: lining-nums; }
+body { margin: 0; }
+p { margin: 0 0 2.8mm; text-wrap: pretty; orphans: 3; widows: 3; }
+b { font-weight: 650; }
+a { color: inherit; text-decoration: underline; text-decoration-color: #aaa; text-underline-offset: .18em; text-decoration-thickness: .4pt; }
+code { font: 450 .88em var(--code); white-space: nowrap; }
+pre { margin: 0 0 4mm; padding: 3mm 4mm; background: var(--fond); font: 400 8pt/1.55 var(--code); white-space: pre-wrap; break-inside: avoid; }
+p:has(+ pre), p:has(+ table), p:has(+ ul), p:has(+ ol) { break-after: avoid; }
+.saut { break-after: page; }
+
+/* ───── titres ───── */
+h1 { break-before: page; break-after: avoid; margin: 0 0 7mm; padding: 1.5mm 0 4mm; border-bottom: .9pt solid var(--encre); font: 600 21pt/1.15 var(--texte); letter-spacing: -.015em; display: flex; gap: 6mm; align-items: baseline; }
+h1 .num { font-weight: 500; color: #8c8c8c; min-width: 8mm; }
+h2 { break-after: avoid; margin: 8mm 0 2.8mm; font: 600 13pt/1.25 var(--texte); letter-spacing: -.008em; display: flex; gap: 3.5mm; align-items: baseline; }
+h2 .num { font-weight: 500; color: #8c8c8c; }
+h3 { break-after: avoid; margin: 5.5mm 0 1.8mm; font: 600 10pt/1.3 var(--texte); }
+h1 + h2, .saut + h2, h2.haut { margin-top: 0; }
+h1.suite { break-before: auto; margin-top: 12mm; }
+
+/* ───── listes ───── */
+ul, ol { margin: 0 0 3.6mm; padding: 0; list-style: none; }
+li { position: relative; padding-left: 6mm; margin-bottom: 1.3mm; text-wrap: pretty; break-inside: avoid; }
+ol:has(+ pre) { break-after: avoid; }
+li:first-child:not(:last-child) { break-after: avoid; } li:last-child:not(:first-child) { break-before: avoid; }
+ul > li::before { content: "–"; position: absolute; left: .6mm; color: #8c8c8c; }
+ol { counter-reset: n var(--n, 0); }
+ol > li { counter-increment: n; padding-left: 8mm; }
+ol > li::before { content: counter(n) "."; position: absolute; left: 0; width: 6mm; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ───── tableaux ───── */
+table { width: 100%; margin: 1.5mm 0 5.5mm; border-collapse: collapse; font-size: 8.6pt; line-height: 1.42; }
+table.court { break-inside: avoid; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+th { text-align: left; vertical-align: bottom; font-weight: 600; font-size: 8pt; padding: 0 3.5mm 1.5mm 0; border-bottom: .9pt solid var(--encre); }
+td { vertical-align: top; padding: 1.5mm 3.5mm 1.5mm 0; border-bottom: .4pt solid var(--filet); }
+table.sans-tete { border-top: .9pt solid var(--encre); }
+td:first-child { font-weight: 550; }
+td:last-child, th:last-child { padding-right: 0; }
+tr.titre td { padding-top: 3.4mm; font-weight: 650; border-bottom-color: #888; break-after: avoid; }
+table.broches td, .t-document td, .t-date td, .t-édition td, .t-edition td { padding-top: 1.05mm; padding-bottom: 1.05mm; }
+.broches td:nth-child(-n+3), .points td:nth-child(-n+2), .revisions td:first-child, .voyants td:nth-child(3), .voyants th { white-space: nowrap; }
+.valeurs td:nth-child(1) { width: 34%; } .valeurs td:nth-child(2) { width: 27%; }
+.connecteurs td:nth-child(1) { width: 13%; } .connecteurs td:nth-child(2) { width: 29%; }
+.fonctions td:last-child, .fonctions th:last-child { text-align: right; white-space: nowrap; }
+
+/* ───── encadrés ───── */
+aside { margin: 2mm 0 5.5mm; padding: 3.4mm 4.5mm 3.6mm; background: var(--fond); break-inside: avoid; }
+aside > :last-child { margin-bottom: 0; }
+aside .genre { display: block; margin-bottom: .8mm; font-weight: 650; }
+aside.warning, aside.important { background: none; border: .9pt solid var(--encre); }
+aside.caution { background: var(--encre); color: #fff; }
+aside.caution table { margin-bottom: 2.6mm; } aside.caution th { border-color: #fff; } aside.caution td { border-color: #555; }
+aside.caution a { text-decoration-color: #888; }
+
+/* ───── figures ───── */
+figure { margin: 3.5mm auto 6.5mm; width: var(--l); max-width: 170mm; break-inside: avoid; }
+figure .images { text-align: center; line-height: 0; }
+figure img { width: 100%; height: auto; }
+figure svg { width: 100%; height: auto; display: block; }
+figure.rang .images { display: flex; gap: 3mm; align-items: flex-start; }
+figure.rang img { flex: 1; min-width: 0; }
+figcaption { margin-top: 2.4mm; text-align: center; font-size: 8.4pt; line-height: 1.45; color: var(--second); text-wrap: balance; }
+figcaption b { color: var(--encre); }
+.cote { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; align-items: start; }
+
+/* ───── sommaire ───── */
+ol.sommaire { margin: 0; }
+ol.sommaire li { padding: 0; margin: 0; }
+ol.sommaire li::before { content: none; }
+ol.sommaire a { display: flex; gap: 4mm; align-items: baseline; padding: 1.15mm 0; text-decoration: none; }
+ol.sommaire .num { width: 9mm; color: #8c8c8c; font-weight: 500; font-variant-numeric: tabular-nums; }
+ol.sommaire .pg { margin-left: auto; font-variant-numeric: tabular-nums; }
+ol.sommaire .n1 { border-top: .4pt solid var(--filet); font-weight: 600; margin-top: .5mm; padding-top: .5mm; }
+ol.sommaire .n2 { font-size: 8.8pt; color: #333; }
+ol.sommaire .n1 { break-after: avoid; }
+ol.sommaire .n2 a { padding: .25mm 0; }
+.deux ol.sommaire { columns: 2; column-gap: 10mm; }
+
+/* ───── couverture ───── */
+.couverture { page: plein; height: 296.8mm; background: var(--encre); color: #fff; position: relative; overflow: hidden; break-after: page; }
+.couverture .vue { width: 210mm; height: 140mm; object-fit: cover; display: block; }
+.couverture .bas { position: absolute; inset: 140mm 20mm 18mm; display: flex; flex-direction: column; }
+.couverture .logo { width: 62mm; margin-top: 16mm; }
+.couverture h1 { break-before: auto; border: 0; margin: 13mm 0 0; padding: 0; font: 600 34pt/1.08 var(--texte); letter-spacing: -.025em; display: block; }
+.couverture .sous { margin: 3mm 0 0; font-size: 13pt; color: #c9c9c9; }
+.couverture dl { margin: auto 0 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 8mm; font-size: 8.6pt; border-top: .5pt solid #666; padding-top: 4mm; }
+.couverture dt { color: #a5a5a5; } .couverture dd { margin: 0; font-weight: 550; }
+.couverture dl div { display: block; }
+
+/* ───── chiffres clés ───── */
+.cles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm 6mm; margin: 0 0 7mm; }
+.cles div { border-top: .9pt solid var(--encre); padding-top: 2mm; font-size: 8.4pt; line-height: 1.35; color: var(--second); }
+.cles b { display: block; font-size: 15pt; line-height: 1.25; color: var(--encre); letter-spacing: -.015em; }
+
+/* ───── annexes du manuel : le schéma, en A3 à l'italienne ───── */
+@page annexe { size: 420mm 297mm; margin: 6mm 8mm 12mm; }
+.a3 { page: annexe; break-before: page; height: 270mm; }
+.a3 h1 { break-before: auto; margin: 0; padding: 0; border: 0; font-size: 11pt; gap: 3mm; }
+.a3 h1 .num { min-width: 0; }
+
+/* ───── à remplir ───── */
+.case { display: inline-block; width: 3.4mm; height: 3.4mm; border: .8pt solid var(--encre); vertical-align: -.5mm; background: #fff; }
+.blanc { display: inline-block; min-width: 12mm; border-bottom: .5pt solid #777; height: 1em; vertical-align: -.1em; }
+
+/* ───── la fiche ───── */
+.fiche { font-size: 9.2pt; }
+.fiche h1 { break-before: auto; }
+.fiche h2 { font-size: 12.5pt; border-top: .9pt solid var(--encre); padding-top: 3mm; }
+.fiche table { font-size: 8.4pt; }
+.fiche table:is(.t-n, .t-no) td:nth-child(1) { width: 9mm; white-space: nowrap; }
+.fiche table:is(.t-n, .t-no) td:nth-child(2) { width: 62mm; }
+.fiche table:is(.t-n, .t-no) td:nth-child(4) { width: 26mm; }
+.fiche table:is(.t-n, .t-no) td:nth-child(5), .fiche table:is(.t-n, .t-no) th:nth-child(5) { width: 9mm; text-align: center; padding-right: 0; }
+.fiche table:is(.t-n, .t-no) td:first-child { font-variant-numeric: tabular-nums; }
+.fiche table.t-carten td, .fiche table.t-boardno td, .fiche table.t-accu1 td, .fiche table.t-cell1 td { height: 9mm; vertical-align: bottom; }
+
+/* ───── le schéma complété : tout en A3 ───── */
+@page nue { size: 420mm 297mm; margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+@page large { @bottom-left { content: none; } @bottom-right { content: none; } }
+.schema { font-size: 11pt; }
+.schema table { font-size: 10.2pt; } .schema th { font-size: 9.2pt; } .schema figcaption { font-size: 9.6pt; } .schema h2 { font-size: 14pt; }
+.schema table.broches { font-size: 8.8pt; } .schema table.connecteurs { font-size: 9.4pt; }
+.schema figure svg { width: 100% !important; }
+.schema .feuille { page: large; height: 267.5mm; position: relative; break-after: page; overflow: hidden; display: flex; flex-direction: column; }
+.schema .feuille:last-child { break-after: auto; }
+.schema .feuille.nue { page: nue; height: 296.8mm; display: block; }
+.schema .nue h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; color: #fff; border: 0; margin: 0; padding: 0; font-size: 1pt; }
+.schema h1 { break-before: auto; margin-bottom: 6mm; font-size: 19pt; }
+.schema .colonnes { display: grid; gap: 0 12mm; align-content: start; }
+.schema .c2 { grid-template-columns: 1fr 1fr; } .schema .c3 { grid-template-columns: repeat(3, 1fr); } .schema .c32 { grid-template-columns: 3fr 2fr; } .schema .c23 { grid-template-columns: 2fr 3fr; }
+.schema .colonnes > div { min-width: 0; }
+.schema .colonnes > div > h2:first-child { margin-top: 0; }
+.schema figure { max-width: none; width: 100%; margin-top: 0; }
+.schema .cartouche { margin-top: auto; display: grid; grid-template-columns: 2.2fr 3fr 1fr 1.2fr 1.5fr .9fr; border: .7pt solid var(--encre); height: 12.6mm; font-size: 9.6pt; line-height: 1.3; }
+.schema .cartouche div { padding: 1.7mm 3mm; border-left: .4pt solid var(--encre); }
+.schema .cartouche div:first-child { border-left: 0; }
+.schema .cartouche span, .cartouche-schema span { display: block; font-size: 6.8pt; color: var(--second); }
+.schema .cartouche b, .cartouche-schema b { white-space: nowrap; }
+.cartouche-schema { position: absolute; background: #fff; border: .7pt solid var(--encre); display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; grid-template-rows: 1.35fr 1fr 1fr; font-size: 10.5pt; line-height: 1.35; }
+.cartouche-schema > div { padding: 2mm 3.5mm; border: 0 solid var(--encre); border-top-width: .4pt; border-left-width: .4pt; }
+.cartouche-schema > .lg { grid-column: 1 / 3; border-width: 0; display: flex; align-items: center; } .cartouche-schema .lg img { width: 52mm; }
+.cartouche-schema > div:nth-child(2) { grid-column: 3 / 5; border-top-width: 0; }
+.cartouche-schema > div:nth-child(3) { grid-column: 1 / 5; border-left-width: 0; font-size: 12pt; }
+.cartouche-schema > div:nth-child(4) { border-left-width: 0; }
+.schema .garde { display: grid; grid-template-columns: 158mm 1fr; gap: 0 14mm; flex: 1; }
+.schema .garde .logo { width: 78mm; margin: 6mm 0 16mm; display: block; }
+.schema .garde h1 { font-size: 34pt; border: 0; margin: 0 0 3mm; padding: 0; letter-spacing: -.025em; line-height: 1.08; }
+.schema .garde .sous { font-size: 13pt; color: var(--second); margin-bottom: 11mm; }
+.schema .garde figure { align-self: center; }
+.fiche table:is(.t-carten, .t-boardno) .blanc { min-width: 24mm; }
+.fiche table:is(.t-carten, .t-boardno) .case ~ .blanc { min-width: 12mm; }
+.fiche table:is(.t-n, .t-no) { break-inside: auto; }

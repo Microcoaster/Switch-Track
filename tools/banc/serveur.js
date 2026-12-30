@@ -31,7 +31,9 @@ const BANC_PASSE = process.env.MC_BANC_PASSE || 'banc';
 
 const RACINE = path.join(__dirname, '..', '..');
 // Les dossiers servis en entier : premier morceau de l'adresse -> dossier.
-const DOSSIERS = { pupitre: path.join(__dirname, '..', 'pupitre'), poste: path.join(__dirname, '..', 'poste'), three: path.join(__dirname, 'node_modules', 'three') };
+const DOSSIERS = { pupitre: path.join(__dirname, '..', 'pupitre'), poste: path.join(__dirname, '..', 'poste'),
+  // les modèles 3D sont rangés avec les outils qui fabriquent les images
+  modeles: path.join(RACINE, 'docs', 'tools', 'scene3d', 'modeles'), three: path.join(__dirname, 'node_modules', 'three') };
 // Un programme par carte : celui du kit ne sait ni commander le vérin de la carte v1.0
 // ni surveiller ses accus, et l'inverse n'a pas de sens non plus.
 const compile = cible => path.join(RACINE, '.pio', 'build', cible, 'firmware.bin');
@@ -476,6 +478,8 @@ function fichiers(req, res, chemin) {
   if (!trois && rel === '') rel = 'index.html';
   // De three, seulement ce que la vue 3D charge.
   if (trois && !/^(build\/three\.module(\.min)?\.js|examples\/jsm\/[\w./-]+\.js)$/.test(rel)) return erreur(res, 404, 'introuvable');
+  // Des modèles, seulement les trois fichiers de la maquette.
+  if (dossier === 'modeles' && !/^(switch\.glb|carte\.json|carte\.bin)$/.test(rel)) return erreur(res, 404, 'introuvable');
   const fichier = cheminSur(DOSSIERS[dossier], rel);
   if (!fichier) return erreur(res, 404, 'introuvable');
   return envoieFichier(res, fichier, { page: /\.html$/i.test(fichier), garde: trois || /\.(glb|bin|ttf|woff2)$/i.test(fichier) });
@@ -504,7 +508,7 @@ const garde = G.creeGarde(hotes);
 function traite(req, res) {
   if (!garde(req, res)) return;
   const chemin = req.url.split('?')[0];
-  const route = ROUTES.get(chemin) || (/^\/(pupitre|poste|three)\//.test(chemin) ? { GET: (q, r) => fichiers(q, r, chemin) } : null);
+  const route = ROUTES.get(chemin) || (/^\/(pupitre|poste|modeles|three)\//.test(chemin) ? { GET: (q, r) => fichiers(q, r, chemin) } : null);
   if (!route) return erreur(res, 404, 'introuvable');
   if (!Object.hasOwn(route, req.method)) {
     res.setHeader('Allow', Object.keys(route).join(', '));

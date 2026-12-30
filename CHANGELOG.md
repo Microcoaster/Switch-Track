@@ -1,40 +1,78 @@
 # Journal des modifications
 
-Tous les changements notables de ce projet sont consignés ici.
+Les changements notables du projet, du plus récent au plus ancien. Ce qui a été essayé, et ce qui ne l'a pas été, est dans [docs/essais.md](docs/essais.md).
 
-## [Unreleased]
+Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0.0-dev.13`.
 
-- Firmware, premier jalon : réglage du Wi-Fi sur le module, liaison MQTT, ordres avec compte rendu en deux temps, code d'appairage à huit chiffres, mise en route par Bluetooth sans adresse à taper. Tourne sur un ESP32 nu, mouvement simulé. Protocole décrit dans `docs/protocole.md`, banc d'essai dans `tools/banc/`.
-- Firmware : comptage des passages et mode automatique (passage puis marche arrière, spike derrière le train, va-et-vient, alternance), réglables à distance et gardés dans le module. Logique essayée sur PC (`test/`) et sur ESP32.
-- Firmware : second détecteur, au rôle réglable selon son emplacement autour du module (même voie que le premier, voie directe ou voie déviée de l'autre côté de la table, ou loin après un top hat). Le détecteur 1, lui, fait partie du module.
-- Firmware : revue complète. Détecteurs lus par interruption (aucun train perdu quand le réseau occupe le programme), réglages et redémarrage refusés avec un train sur l'aiguillage, détecteur resté actif signalé, ordres rejoués ignorés, Wi-Fi connu réessayé sans fin, programme à l'essai renvoyé aussi s'il se fige. Tableau des essais dans `docs/essais.md`.
-- Firmware : changement de Wi-Fi à distance avec retour automatique à l'ancien, oubli d'un module à distance, Bluetooth rallumé par un appui de 5 à 10 s. Ces ordres exigent le code d'appairage. L'effacement complet passe de 5 à 10 s d'appui.
-- Firmware : arrêt d'urgence (`stop`, `release_stop`). Coupe le mouvement en cours, bloque la table jusqu'au réarmement, et reste enclenché après une coupure de courant.
-- Firmware `1.0.0-dev.13` : programme pour la carte v1.0 (`pio run -e carte-v1`), à côté de celui du kit (`pio run -e devkit`). Pont en H, arrivée vérifiée par deux impulsions de courant, blocage, fil coupé, accus, charge et ses deux blocages, gardes contre un programme figé. Auto-réglage du vérin à la première mise en service. Essayé sur PC avec une carte et un vérin simulés (`docs/verin-simulation.md`) ; aucune carte n'existe encore.
-- Kit de développement : les voyants facultatifs `LEFT` et `RIGHT` passent des broches 26 et 27 aux broches 13 et 33. Sur la carte v1.0, 26 et 27 commandent le vérin.
-- Banc : chaque carte se voit proposer son propre programme. Le module de la carte v1.0 refuse celui du kit.
-- Pupitre (`tools/pupitre`) : une page « Modules » qui liste tous les modules, avec leurs voies et leur arrêt, puis un pupitre par module qui tient sur un écran. Le module y est vu de dessus en 3D, en direct ; commandes de voie, sélecteur manuel / automatique, voie libre, arrêt d'urgence ; réglages du second détecteur, de la séquence, et onglet d'essai. Style de la documentation MicroCoaster.
-- Pupitre refait d'après une revue d'experts : la vue du module au centre, les commandes sur une seule rangée basse, les réglages dans une colonne sans onglets. L'arrêt part dès l'appui, le réarmement et la voie libre demandent un appui maintenu d'une seconde. Page « Modules » qui s'adapte au nombre de modules, bouton « Tout arrêter », ajout d'un module par Bluetooth.
-- Banc : serveur durci. Pages ouvertes sur ce PC seulement, ordres limités à une liste, code d'appairage jamais renvoyé, chaque module ne peut écrire que sur ses propres sujets, protections contre les pages piégées et les messages malformés. Essais de sécurité automatiques dans `tools/banc/securite.js` (247 vérifications).
-- Firmware `1.0.0-dev.11` : l'arrêt d'urgence s'exécute même si son numéro d'ordre a déjà servi, il abandonne une séquence en cours de comptage sans oublier le train, et rien ne bouge au réarmement. Le mode manuel / automatique reste réglable pendant l'arrêt. Après dix codes faux en Bluetooth, le module attend cinq minutes.
-- Firmware `1.0.0-dev.12` : après un réarmement, le premier passage ne lance jamais de séquence, et un train vu avant ou pendant l'arrêt n'est plus oublié quand l'arrêt dure. Le bouton tenu 2 à 5 s pendant l'arrêt réarme seulement ; il faut un second appui pour déclarer la voie libre. Les noms Bluetooth et Wi-Fi de réglage portent la fin de l'identifiant, plus celle du code.
-- Banc : codes faux comptés aussi par module, toutes adresses confondues, sans pouvoir bloquer le vrai module. Nouveaux modules limités à trois par minute, et un module éteint se retire sans son code (`/module/retirer`, `/module/connus`).
-- Firmware : mise à jour à distance avec empreinte vérifiée, période d'essai et retour automatique à l'ancienne version (essayé sur ESP32).
-- Firmware : ordre pris en compte en 20 ms, module disparu vu en 4 à 6 s, retour en ligne en 2 s (mesures sur ESP32).
-- Retrait du programme 2.0.0 (montage DRV8871) : il ne convient pas à la carte v1.0. Le firmware v1.0 est en cours d'écriture.
-- Page du dépôt refaite autour du module : film et plans 3D, planches techniques de la carte v1.0, comportement prévu du firmware.
-- Maquette 3D : support de carte sous la voie, câblage du vérin et du détecteur, détecteur encastré dans la voie de sortie.
-- Fichiers de la carte v1.0 publiés dans `hardware/` : schéma, fabrication, projet EasyEDA, manuel en français et en anglais, fiche de tests.
+## [Non publié]
 
-## 2.0.0 - 04-10-2025
+### Carte v1.0
+
+- **30 décembre 2026.** Le projet EasyEDA ne contient plus que le Switch Track, son schéma et son tracé. La carte n'a pas changé.
+- **29 décembre 2026.** Fiche de tests complétée : valeurs de conception, colonnes de relevé, marge du BUS pour le vérin (environ 4,8 V sur USB).
+- **29 décembre 2026, retouches.** La carte garde le nom v1.0 jusqu'à sa première fabrication.
+  - Ouvertures du vernis resserrées autour de `USB1`, `U4`, `U7`, `U9` et `U101`. La bande de vernis la plus fine fait 0,149 mm : toutes les couleurs peuvent être commandées. La remarque « Solder mask bridge is required » est à joindre à la commande.
+  - Point de test `MID` déplacé au bord droit de la carte, à côté de la pastille d'accu de la même liaison. Il était trop près de `B-` : les relier met un accu en court-circuit.
+  - Sérigraphie : le cadre H-BRIDGE ne passe plus sur `C92`.
+  - Schéma, première page : textes périmés retirés, titres ERROR LED et TRAIN LED.
+  - Rien d'autre ne change : perçages, contour, nomenclature, placement et liaisons sont les mêmes (113 liaisons, 584 broches). 0 erreur aux contrôles du tracé et du schéma.
+- **28 décembre 2026.** Fichiers publiés dans `hardware/` : schéma, fabrication, projet EasyEDA, manuel en français et en anglais, programme et fiche de tests. La carte n'a jamais été fabriquée.
+
+### Programme du module
+
+Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mouvement de la table est simulé, et `carte-v1` pour la carte v1.0.
+
+- **`1.0.0-dev.13`** : le programme de la carte v1.0, à côté de celui de l'ESP32 nu. Il n'a tourné que sur PC, avec une carte, un vérin et des accus simulés.
+  - **Le vérin** : pont en H, arrivée vérifiée par deux impulsions de courant, arrêt sur blocage, fil coupé ou durée dépassée.
+  - **L'auto-réglage** : le module mesure son vérin à la première mise en service et en tire ses seuils. Les seuils de départ viennent d'un modèle calculé ([docs/verin-simulation.md](docs/verin-simulation.md)).
+  - **Les accus et la charge** : chaque accu mesuré au repos, charge derrière ses deux blocages, mouvement refusé puis veille quand les accus faiblissent.
+  - **Les gardes** : sorties remises au repos si le programme plante ou se fige.
+  - **Chaque carte a son programme** : le module de la carte v1.0 refuse, par le réseau, celui de l'ESP32 nu.
+  - **ESP32 nu** : les LED facultatives `LEFT` et `RIGHT` passent de IO26 et IO27 à IO13 et IO33. Sur la carte v1.0, IO26 et IO27 commandent le vérin. La compilation s'arrête si une LED revient sur une broche du vérin ou de la charge.
+- **`1.0.0-dev.12`** : après un réarmement, le premier passage ne lance jamais de séquence. Le bouton tenu de 2 à 5 s pendant l'arrêt réarme seulement. Les noms Bluetooth et Wi-Fi de réglage portent la fin de l'identifiant, plus celle du code.
+- **`1.0.0-dev.11`** : l'arrêt s'exécute même si son numéro d'ordre a déjà servi, et abandonne une séquence en cours de comptage sans oublier le train. Le mode reste réglable pendant l'arrêt. Dix codes faux en Bluetooth bloquent le module 5 minutes.
+- **Le socle** : liaison MQTT qui se refait seule, ordres numérotés avec réponse en deux temps, code d'appairage à huit chiffres, mise en route par Bluetooth sans adresse à taper.
+- **Les passages de train** : comptage, mode manuel, mode automatique (passage puis marche arrière, spike derrière le train, va-et-vient, alternance).
+- **Le second détecteur**, facultatif, au rôle réglable selon son emplacement.
+- **La robustesse** : détecteurs lus par interruption, ordres rejoués ignorés, détecteur resté actif signalé, réglages refusés avec un train sur l'aiguillage.
+- **Le Wi-Fi** : changement à distance avec retour automatique à l'ancien réseau, oubli d'un module à distance. Ces deux ordres exigent le code d'appairage.
+- **La mise à jour par le réseau**, avec empreinte vérifiée, période d'essai et retour automatique à l'ancienne version.
+- **L'arrêt d'urgence**, qui reste enclenché après une coupure de courant.
+
+### Serveur et pages
+
+- **Le boîtier à deux volets** : la porte pivote sur ses gonds et découvre la séquence, un second volet découvre le module. La vue s'approche de l'intérieur ; la partie ouverte, sa poignée ou Échap ramènent d'un niveau.
+- **Le poste** (`tools/poste`) : la page de conduite actuelle. Ce qui demande un geste vient en premier ; chaque module a son boîtier. Thème sombre sur le téléphone, arrêt d'urgence en couronne.
+- **Le pupitre** (`tools/pupitre`) : première page de conduite, avec l'aiguillage en 3D.
+- **Le serveur** (`tools/banc`) : messages, pages et mises à jour. Pages ouvertes sur cet ordinateur seulement, ordres limités à une liste, codes faux comptés, nouveaux modules freinés, module éteint retiré sans son code. Essais de sécurité dans `securite.js`. Il propose à chaque carte son propre programme. `ordre.js` envoie un ordre à la main, en mode essais.
+
+### Dépôt
+
+- **30 décembre 2026, relecture.** Un seul ordre pour la carte, les accus et le montage, le même dans la page d'accueil, le manuel, la fiche et les premiers essais : on ne pose les accus, on ne monte et on ne câble que carte éteinte. Durée minimale de passage, 20 ms, écrite dans le manuel.
+- Page d'accueil réécrite, en français et en anglais : le module, la carte, le logiciel, la sécurité, la construction.
+- **Schémas redessinés** dans un style commun : onze schémas, en français et en anglais, clairs et sombres, en vectoriel et en image de 4400 pixels de large. Chacun relit dans les fichiers de la carte ou du programme les valeurs qu'il montre.
+- **Animations refaites** : changement de voie, cycle complet, carte en 3D, carte ouverte en étages. Elles sont rendues en 4K à 60 images par seconde. La page les montre en AVIF, avec un WebP de secours ; la vidéo 4K se télécharge d'un clic.
+- **Vues 3D et écrans** refaits, au moins 3840 pixels de large. Les textes explicatifs sont dans les légendes, plus dans les images.
+- Une seule commande refait toutes les images : `python docs/tools/tout.py`. Les modèles 3D dont elle part sont dans le dépôt.
+- Fichiers de fabrication réunis dans `hardware/fabrication/`.
+- Manuel réécrit et réordonné, fiche de mise en service à imprimer et schéma complété, en français et en anglais, avec leurs sources.
+- Verrous matériels de l'ESP32 étudiés (démarrage sécurisé, chiffrement de la mémoire, fermeture de la programmation USB). Ils sont irréversibles et ne sont pas activés.
+- Documents relus d'après le code : [protocole](docs/protocole.md) complet, avec des messages relevés, et traduit en anglais ; guides de chaque dossier.
+- À chaque pull request, la logique est essayée et les deux programmes sont compilés.
+
+### Retiré
+
+- **Le schéma du mouvement et la vue éclatée du mécanisme**, remplacés par des vues 3D.
+- **L'ancien programme 2.0.0**, le 28 décembre 2026. Il était fait pour un montage à pont DRV8871 et ne convient pas à la carte v1.0.
+
+## 2.0.0 - 4 octobre 2025
+
+La première version de ce dépôt, commencée le 1er octobre 2025. Elle porte l'étiquette [v0.0.0], la seule du dépôt, mais son programme se déclarait déjà en 2.0.0.
 
 - Pilotage du vérin par DRV8871 sur les GPIO 21 et 22, en remplacement de la commande directe.
 - Signalisation de position par deux LED, sur les GPIO 2 et 4.
 - Remontée de la position à chaque connexion et à chaque changement, pour que le serveur ne se désynchronise pas.
+- Page de réglage du Wi-Fi, et liaison chiffrée avec le serveur en option.
 
-## [0.0.0]
-
-- Première version du module d'aiguillage.
-
-[unreleased]: https://github.com/Microcoaster/Switch-Track/compare/v0.0.0...HEAD
-[0.0.0]: https://github.com/Microcoaster/Switch-Track/releases/tag/v0.0.0
+[Non publié]: https://github.com/Microcoaster/Switch-Track/compare/v0.0.0...HEAD
+[v0.0.0]: https://github.com/Microcoaster/Switch-Track/releases/tag/v0.0.0

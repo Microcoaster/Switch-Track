@@ -20,7 +20,7 @@ Ces essais tournent aussi à chaque pull request.
 `test/pc/` essaie le vérin, les accus, la charge et les garde-fous sur une carte **simulée** (`simulation.h`) : un vérin calculé d'après les fiches des vendeurs (`verin.h`), deux accus, un chargeur, l'USB qu'on branche et débranche. C'est le même code que sur la carte ; seules les broches sont remplacées. À chaque pas, la simulation vérifie aussi ce qui ne doit jamais arriver, par exemple le pont et la charge actifs ensemble. Une règle violée fait échouer l'essai en cours, même s'il porte sur autre chose.
 
 ```
-pio test -e native
+python -m platformio test -e native
 ```
 
 | Dossier | Ce qu'il essaie |
@@ -32,11 +32,11 @@ pio test -e native
 | `test_reglage` | L'auto-réglage, puis les seuils obtenus dans d'autres conditions |
 | `test_accus`, `test_charge` | Mesure des accus, charge, blocages |
 | `test_puissance` | Des centaines de scénarios au hasard |
-| `test_securites` | Broches, boutons, voyants, programme d'une autre carte |
+| `test_securites` | Broches, boutons, LED, programme d'une autre carte |
 
 Chaque essai porte un nom en clair. Sans g++ sur le PC (Windows), `pip install ziglang` suffit : `compilateur.py` s'en sert tout seul.
 
 **Échec de compilation de temps en temps sous Windows.** Environ une fois sur dix, `zig` n'arrive pas à ouvrir un de ses propres fichiers, et un dossier d'essai ne compile pas. Ce n'est pas un essai raté : aucune ligne `ECHEC` n'apparaît. Relancer la commande suffit. Avec g++ (sur GitHub), cela n'arrive pas.
 
 > [!IMPORTANT]
-> Ces essais valident la logique, pas le matériel. Le vérin est **simulé**, d'après des fiches de vendeurs : [`docs/verin-simulation.md`](../docs/verin-simulation.md). Rien n'a été mesuré. `src/power_v1.cpp` (broches, coupure par registres, garde de 500 ms, chien de garde) n'a **aucun essai automatique** : il se vérifie sur la carte, voir [`docs/essais-carte-v1.md`](../docs/essais-carte-v1.md). Aucune carte v1.0 n'a encore été fabriquée.
+> Ces essais valident la logique, pas le matériel. Le vérin est **simulé**, d'après des fiches de vendeurs : [`docs/verin-simulation.md`](../docs/verin-simulation.md). Rien n'a été mesuré. `src/power_v1.cpp` (broches, coupure par registres, garde de 500 ms, chien de garde) n'a **aucun essai automatique** : il se vérifie sur la carte, voir [`docs/essais-carte-v1.md`](../docs/essais-carte-v1.md). La carte v1.0 n'a jamais été fabriquée.

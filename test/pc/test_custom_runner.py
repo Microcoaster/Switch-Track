@@ -1,6 +1,6 @@
 import re
 
-# Lit le résultat des essais écrits avec essai.h, pour « pio test ».
+# Lit le résultat des essais écrits avec essai.h, pour « python -m platformio test ».
 # Une ligne par essai : « ok    <nom> » ou « ECHEC <nom> ».
 from platformio.test.result import TestCase, TestStatus
 from platformio.test.runners.base import TestRunnerBase

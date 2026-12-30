@@ -273,11 +273,13 @@ async function principaux() {
   await essai(12, 'Sortir du dossier servi', async () => {
     for (const chemin of ['/pupitre/..%2fbanc%2fserveur.js', '/pupitre/..%5cbanc%5cserveur.js', '/pupitre/%2e%2e/banc/serveur.js', '/pupitre/../banc/serveur.js', '/pupitre/../banc/donnees.json', '/three/..%2faedes%2fpackage.json', '/three/package.json', '/three/src/Three.js',
       '/pupitre/%00', '/pupitre/index.html%00.js', '/pupitrefoo', '/pupitre/index.html::$DATA', '/pupitre/index.html%3A%3A%24DATA', '/pupitre/README.md', '/pupitre/C:%5cWindows%5cwin.ini', '/pupitre/.git/config.json', '/pupitre//index.html', '/serveur.js', '/donnees.json',
-      '/poste/..%2fbanc%2fserveur.js', '/poste/..%5cbanc%5cserveur.js', '/poste/%2e%2e/banc/donnees.json', '/poste/vues/..%2f..%2fbanc%2fserveur.js', '/postefoo', '/poste/README.md', '/poste/%00', '/poste/index.html::$DATA', '/constructor/index.html']) {
+      '/poste/..%2fbanc%2fserveur.js', '/poste/..%5cbanc%5cserveur.js', '/poste/%2e%2e/banc/donnees.json', '/poste/vues/..%2f..%2fbanc%2fserveur.js', '/postefoo', '/poste/README.md', '/poste/%00', '/poste/index.html::$DATA', '/constructor/index.html',
+      '/modeles/', '/modeles/compacter.mjs', '/modeles/..%2fvues.json', '/modeles/../vues.json', '/modelesfoo']) {
       const r = await requete({ chemin });
       verifie(`${chemin} : ${r.statut}`, (r.statut === 400 || r.statut === 404) && !/require\(|"version"|<html|\[fonts\]/.test(r.texte), r);
     }
     verifie('un fichier normal est bien servi', (await requete({ chemin: '/three/build/three.module.js' })).statut === 200);
+    for (const nom of ['switch.glb', 'carte.json', 'carte.bin']) verifie(`le modele ${nom} est servi`, (await requete({ chemin: `/modeles/${nom}` })).statut === 200);
   });
 
   await essai(13, 'Ordres MQTT abimes', async () => {

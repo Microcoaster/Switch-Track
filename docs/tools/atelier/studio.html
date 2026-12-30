@@ -1,68 +1,59 @@
-<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0D1117}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
-<canvas id="c"></canvas>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>atelier</title>
+<style>html,body{margin:0;background:#e9eaec}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head>
+<body><canvas id="scene"></canvas>
 <script type="module">
-// L'atelier de la carte seule : la maquette 3D de la carte Switch Track v1.0, sur fond transparent.
-//   tour(k)      : la carte qui tourne, k de 0 à 1, boucle sans raccord
-//   ortho(vue)   : vues à plat (dessus, dessous, chant) à l'échelle, pour les repères et les cotes
-//   eclate()     : la carte ouverte, ses quatre couches de cuivre en couleurs, les accus dessous
-import * as T from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-const cv=document.getElementById('c');const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
-R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.localClippingEnabled=true;
-const sc=new T.Scene();sc.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture;
-const cle=new T.DirectionalLight('#ffffff',2.2);cle.castShadow=true;cle.shadow.mapSize.set(4096,4096);cle.shadow.bias=-.0004;cle.shadow.normalBias=.05;
-Object.assign(cle.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:600});sc.add(cle,cle.target);
-const contre=new T.DirectionalLight('#cfe0ff',.9);sc.add(contre,contre.target);sc.add(new T.HemisphereLight('#ffffff','#30343c',.35));
-let cam=new T.PerspectiveCamera(24,2,1,3000);
-const taille=(w,h)=>{R.setSize(w,h,false);cv.style.width=w/2+'px';cv.style.height=h/2+'px'};
-const LEDS=[['#ffffff',26.8],['#ff3b30',31],['#35e06f',35.2],['#ffffff',39.4],['#ff3b30',43.6],['#35e06f',47.8],['#ffd21f',52]];
-const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.2,'rgba(255,255,255,.6)');g.addColorStop(.5,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
-const tex=n=>new Promise(q=>new T.TextureLoader().load('cu/'+n+'.png',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;q(t)}));
-function modele(me,bin,coupe){const g=new T.Group();
-  for(const q of me.g){if(q.n==='holes')continue;const p16=new Int16Array(bin,q.o[0],q.v*3),n8=new Int8Array(bin,q.o[1],q.v*4),pos=new Float32Array(q.v*3),nor=new Float32Array(q.v*3);
-    for(let i=0;i<q.v*3;i++)pos[i]=(p16[i]+32768)*me.sc+me.off[i%3];for(let i=0;i<q.v;i++)for(let k=0;k<3;k++)nor[i*3+k]=n8[i*4+k]/127;
-    const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(pos,3));ge.setAttribute('normal',new T.BufferAttribute(nor,3));ge.setIndex(new T.BufferAttribute(new Uint32Array(bin,q.o[2],q.i),1));
-    const m=new T.MeshStandardMaterial({color:new T.Color().setRGB(q.c[0],q.c[1],q.c[2],T.SRGBColorSpace),metalness:q.k==2?.9:0,roughness:q.k==2?.3:(q.k==1?.38:.62),side:T.DoubleSide,clippingPlanes:coupe||[],clipShadows:true});
-    if(q.n==='mtl59'){m.color.set('#0a3a25');m.envMapIntensity=.28;m.roughness=.5}
-    const o=new T.Mesh(ge,m);o.name=q.n;o.castShadow=true;o.receiveShadow=true;g.add(o)}
-  return g}
-function leds(g,on){LEDS.forEach(([c,x],i)=>{if(!on.includes(i))return;const s=new T.Sprite(new T.SpriteMaterial({map:halo,color:c,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false}));s.scale.set(7,7,1);s.position.set(x,4.6,1.6);
-    const b=new T.Mesh(new T.BoxGeometry(1.5,.8,.5),new T.MeshStandardMaterial({color:'#fff',emissive:c,emissiveIntensity:3}));b.position.set(x,4.6,.95);g.add(b,s)})}
-const [me,bin,tt]=await Promise.all([fetch('carte.json').then(r=>r.json()),fetch('carte.bin').then(r=>r.arrayBuffer()),Promise.all(['top','in1','in2','bottom'].map(tex))]);
-const pivot=new T.Group();sc.add(pivot);let entier=null,ecl=null;
-const C=new T.Vector3(47,30,-5);   // centre visuel : la carte, son antenne qui dépasse, les accus dessous
-function montreEntier(){if(ecl)ecl.visible=false;if(!entier){entier=modele(me,bin);leds(entier,[0,2,5]);pivot.add(entier)}entier.visible=true}
-window.envoi=async(n,type='image/png')=>{const bl=await new Promise(q=>cv.toBlob(q,type,.95));await fetch('/f?n='+n,{method:'POST',body:bl})};
-// ── la carte qui tourne : un tour complet, et la carte bascule pour montrer le dessous à mi-tour
-window.tour=(k,w=1600,h=900)=>{montreEntier();taille(w,h);cam=new T.PerspectiveCamera(22,w/h,10,3000);
-  const az=k*2*Math.PI-.9,el=(20+34*Math.cos(k*2*Math.PI))*Math.PI/180,d=300;
-  cam.up.set(0,0,1);cam.position.set(C.x+d*Math.cos(el)*Math.cos(az),C.y+d*Math.cos(el)*Math.sin(az),C.z+d*Math.sin(el));cam.lookAt(C);
-  const v=new T.Vector3().subVectors(cam.position,C).normalize(),dr=new T.Vector3().crossVectors(new T.Vector3(0,0,1),v).normalize(),ht=new T.Vector3().crossVectors(v,dr);
-  cle.position.copy(C).addScaledVector(v,160).addScaledVector(dr,-150).addScaledVector(ht,190);cle.target.position.copy(C);
-  contre.position.copy(C).addScaledVector(v,-200).addScaledVector(dr,160).addScaledVector(ht,60);contre.target.position.copy(C);R.render(sc,cam)};
-// ── vues à plat, à l'échelle : px par mm connus, pour poser repères et cotes au millimètre
-window.ortho=(vue,ppm=20,marge=8)=>{montreEntier();const x0=-6.2-marge,x1=100+marge;let w,h;
-  if(vue==='dessus'||vue==='dessous'){const y0=-marge,y1=60.3+marge;w=(x1-x0)*ppm;h=(y1-y0)*ppm;taille(w,h);cam=new T.OrthographicCamera(x0,x1,y1,y0,1,2000);
-    if(vue==='dessus'){cam.up.set(0,1,0);cam.position.set(0,0,500);cam.lookAt(0,0,0)}else{cam=new T.OrthographicCamera(-x1,-x0,y1,y0,1,2000);cam.up.set(0,1,0);cam.position.set(0,0,-500);cam.lookAt(0,0,0)}
-    cle.position.set(-40,140,vue==='dessus'?260:-260);cle.target.position.set(50,30,0);contre.position.set(200,-100,vue==='dessus'?200:-200);contre.target.position.set(50,30,0)}
-  else{const z0=-22-marge,z1=10.5+marge;w=(x1-x0)*ppm;h=(z1-z0)*ppm;taille(w,h);cam=new T.OrthographicCamera(x0,x1,z1,z0,1,2000);cam.up.set(0,0,1);cam.position.set(0,-500,0);cam.lookAt(0,0,0);
-    cle.position.set(-60,-260,160);cle.target.position.set(50,30,-5);contre.position.set(220,-200,-60);contre.target.position.set(50,30,-5)}
-  R.render(sc,cam);return{w,h,ppm,x0,marge}};
-// ── la carte ouverte : dessus et composants, quatre couches de cuivre en couleurs, accus dessous
-const COUL=['#ff4d4d','#d4b24a','#3ddc84','#4d8dff'];
-window.eclate=(w=2400,h=2400,pas=25,az=-.92,elv=30,d=560,cz=-62,fov=22)=>{if(entier)entier.visible=false;taille(w,h);
-  if(ecl)pivot.remove(ecl);ecl=new T.Group();pivot.add(ecl);
-  const haut=modele(me,bin,[new T.Plane(new T.Vector3(0,0,1),1.85)]);leds(haut,[0,2,5]);ecl.add(haut);            // tout ce qui est au-dessus du dessous de la carte
-  const bas=modele(me,bin,[new T.Plane(new T.Vector3(0,0,-1),-1.85-5*pas+5*pas)]);                                 // provisoire, réglé plus bas
-  const zs=[];for(let i=0;i<4;i++){const z=-1.8-(i+1)*pas;zs.push(z);
-    const dal=new T.Mesh(new T.BoxGeometry(100,60,.5),new T.MeshStandardMaterial({color:'#0c1210',roughness:.55,metalness:.1,transparent:true,opacity:.9}));dal.position.set(50,30,z-.3);dal.receiveShadow=true;dal.castShadow=true;ecl.add(dal);
-    const cu=new T.Mesh(new T.PlaneGeometry(100.508,60.508),new T.MeshBasicMaterial({map:tt[i],color:COUL[i],transparent:true,alphaTest:.02,side:T.DoubleSide,toneMapped:false}));cu.position.set(50,30,z);ecl.add(cu)}
-  const zb=-(5*pas);bas.traverse(o=>{if(o.isMesh){o.material.clippingPlanes=[];o.visible=o.name.startsWith('cell_')}});bas.position.z=zb+6;ecl.add(bas);
-  cam=new T.PerspectiveCamera(fov,w/h,10,4000);const e=elv*Math.PI/180,c=new T.Vector3(47,30,cz);cam.up.set(0,0,1);
-  cam.position.set(c.x+d*Math.cos(e)*Math.cos(az),c.y+d*Math.cos(e)*Math.sin(az),c.z+d*Math.sin(e));cam.lookAt(c);
-  cle.position.set(-80,-120,260);cle.target.position.copy(c);contre.position.set(260,160,60);contre.target.position.copy(c);R.render(sc,cam);
-  // où tombent, à l'écran, les coins des étages : pour tirer les traits de la légende
-  const pr=(x,y,z)=>{const v=new T.Vector3(x,y,z).project(cam);return[+((v.x+1)/2*100).toFixed(2),+((1-v.y)/2*100).toFixed(2)]};
-  return{haut:pr(100,0,0),couches:zs.map(z=>pr(100,0,z)),bas:pr(92,8,zb-6),g:{haut:pr(0,60,0),couches:zs.map(z=>pr(0,0,z))}}};
-window.pret=true;
+// La page que photos.py ouvre sans fenêtre. Elle prend la carte de la maquette, la corrige, et la
+// photographie dans le studio de ../scene3d : même lumière, même fond, même courbe que les vues du module.
+//
+// Repère : celui des fichiers de fabrication, en mm. Origine en bas à gauche de la carte, prises vers y = 60.
+import * as T from 'three';
+import { charge, construit, VOYANTS } from '/tools/pupitre/maquette.js';
+import { Studio } from '/docs/tools/scene3d/studio.js';
+import { corrige, condensateur, voyants, vernis } from './matieres.js';
+const poste = (chemin, corps) => fetch(chemin, { method: 'POST', body: corps }), dit = t => poste('/dit', String(t));
+const panne = e => dit('ERREUR ' + (e && (e.stack || e.message) || e));
+addEventListener('error', e => panne(e.error || e.message)); addEventListener('unhandledrejection', e => panne(e.reason));
+
+// Le studio du module, plus deux réglages :
+//   plat         [x0, x1, bas, haut], une projection sans perspective, à l'échelle ;
+//   transparent  ni sol ni fond, pour poser la carte dans un schéma.
+class Atelier extends Studio {
+  camera(vue, w, h) {
+    if (!vue.plat) return super.camera(vue, w, h);
+    const [x0, x1, bas, haut] = vue.plat, C = new T.Vector3(...vue.cible), O = new T.Vector3(...vue.position);
+    const cam = new T.OrthographicCamera(x0, x1, haut, bas, 1, 3000);
+    cam.up.set(...vue.haut); cam.position.copy(O); cam.lookAt(C); cam.updateMatrixWorld(); return cam;
+  }
+  async image(vue, w, h, o) {
+    const sc = this.scene, clair = !!vue.transparent; this.sol.visible = !clair;
+    // le studio repeint le fond à chaque passe : ici on l'en empêche, et la moyenne garde sa transparence
+    if (clair) Object.defineProperty(sc, 'background', { configurable: true, get: () => null, set() {} });
+    else { delete sc.background; sc.background = null; }
+    this.ajoute.fragmentShader = `uniform sampler2D t; varying vec2 v; void main(){ vec4 c = min(texture2D(t, v), vec4(4.)); gl_FragColor = ${clair ? 'c' : 'vec4(c.rgb, 1.)'}; }`; this.ajoute.needsUpdate = true;
+    this.passe && (this.passe.samples = 0);
+    this.opaque ||= this.tire.fragmentShader;
+    this.tire.fragmentShader = clair ? this.opaque.replace('texture2D(t, v).rgb / n', 'c.rgb / max(c.a, 1e-4)').replace('void main(){', 'void main(){ vec4 c = texture2D(t, v);').replace('teinte), 1.)', 'teinte), c.a / n)') : this.opaque; this.tire.needsUpdate = true;
+    return super.image(vue, w, h, o);
+  }
+}
+
+try {
+  const { vues, commandes } = await fetch('/commande').then(r => r.json()), CUIVRE = '/docs/tools/html/cu';
+  const m = await construit(await charge(new URL('/docs/tools/scene3d/modeles/', location.href))), carte = m.pieces.carte;
+  corrige(carte); voyants(carte); m.groupe.remove(carte);
+  const seule = new T.Group(); seule.add(carte);
+  const canevas = document.getElementById('scene'); canevas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const studio = new Atelier(canevas, { groupe: seule, pieces: { carte }, lampes: m.lampes, table() {}, allume: m.allume }, { decor: new T.Group(), train: new T.Group(), place() {} });
+  const finesse = studio.R.capabilities.getMaxAnisotropy(); await vernis(carte, CUIVRE, finesse); studio.metaux.push(...condensateur(carte));
+  for (const c of commandes) {
+    const vue = { ...vues[c.vue], decor: 'module' }, [w, h] = vue.taille || [c.largeur, Math.round(c.largeur * vue.format.split(':')[1] / vue.format.split(':')[0] / 2) * 2];
+    // posée sur ses logements d'accus, ou retournée sur ses prises : dans les deux cas, elle touche le sol
+    carte.rotation.x = vue.retournee ? Math.PI : 0; studio.origines.carte.set(0, vue.retournee ? 60 : 0, vue.retournee ? 10.1 : 21.75);
+    const allumes = vue.voyants || [];
+    for (const [n, couleur] of VOYANTS) m.lampes[n].matiere.color.set(allumes.includes(n) ? couleur : '#cfcdc2');      // de près, une lentille allumée prend sa couleur
+    await poste(`/image?c=${c.n}&i=0`, await studio.image({ ...vue, cache: [] }, w, h, { passes: c.passes || 1500 }));
+  }
+  await poste('/fin', '');
+} catch (e) { panne(e); }
 </script></body></html>

@@ -12,8 +12,10 @@
 
 A small electric actuator slides a section of track by 30 mm, and the train goes straight on or takes the other branch. An ESP32 board drives the move, watches the trains and answers a web page open on a computer at home.
 
-<p align="center"><a href="docs/anim/bascule-4k.mp4"><picture><source type="image/avif" srcset="docs/anim/bascule.avif"><img src="docs/anim/bascule.webp" alt="The table slides from one side to the other and changes the track in line with the rails" width="100%"></picture></a></p>
+<p align="center"><a href="docs/anim/bascule-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/bascule.avif"><img src="docs/anim/bascule.webp" alt="The table slides from one side to the other and changes the track in line with the rails" width="100%"></picture></a></p>
 <p align="center"><em>Figure 2. The table slides from <code>LEFT</code> to <code>RIGHT</code> and back, driven by the actuator rod. One track change takes 1.2 s here, the duration simulated by the bare ESP32 program.</em></p>
+
+Clicking an animation on this page downloads its 4K version, at 60 frames per second (MP4, H.265).
 
 | In short | |
 |---|---|
@@ -59,7 +61,7 @@ In **manual** mode, the module changes track on command, then reports back. In *
 
 The animation follows the "spike behind the train" sequence. The train arrives by the diverging track and leaves on the common side. The table moves to `LEFT`, the train backs up into the spike, rolls down and leaves. The table then returns to `RIGHT`.
 
-<p align="center"><a href="docs/anim/cycle-4k.mp4"><picture><source type="image/avif" srcset="docs/anim/cycle.avif"><img src="docs/anim/cycle.webp" alt="A train crosses the switch, the table changes track, the train backs up the vertical track then leaves" width="100%"></picture></a></p>
+<p align="center"><a href="docs/anim/cycle-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/cycle.avif"><img src="docs/anim/cycle.webp" alt="A train crosses the switch, the table changes track, the train backs up the vertical track then leaves" width="100%"></picture></a></p>
 <p align="center"><em>Figure 5. One full cycle: the train crosses the switch, the table changes track behind it, it backs up into the spike, rolls down and leaves, then the table returns. This is an animation: the train's speed is not a measurement.</em></p>
 
 ## The mechanism and its assembly
@@ -157,7 +159,7 @@ To design an enclosure, allow 32 mm in height and leave the antenna clear: it o
 <p align="center"><img src="docs/img/3d/carte-dessous.jpg" alt="The underside of the board, with two cylindrical cells in their holders" width="100%"></p>
 <p align="center"><em>Figure 13. The underside of the board carries the two 18650 holders and their cells, fitted head to tail.</em></p>
 
-<p align="center"><a href="docs/anim/carte-4k.mp4"><picture><source type="image/avif" srcset="docs/anim/carte.avif"><img src="docs/anim/carte.webp" alt="The board turns around and shows both sides" width="100%"></picture></a></p>
+<p align="center"><a href="docs/anim/carte-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/carte.avif"><img src="docs/anim/carte.webp" alt="The board turns around and shows both sides" width="100%"></picture></a></p>
 <p align="center"><em>Figure 14. The control board in 3D, through one full turn: components and connectors on one side, the two cells on the other.</em></p>
 
 ### The four layers
@@ -171,10 +173,10 @@ The copper is spread over four sheets. Power tracks are 1 mm wide almost everyw
 | **3**, inner | Signals and part of the 3.3 V |
 | **4**, bottom | The power from the cells and USB, and signals |
 
-<p align="center"><a href="docs/en/anim/couches-4k.mp4"><picture><source type="image/avif" srcset="docs/en/anim/couches.avif"><img src="docs/en/anim/couches.webp" alt="The board opens level by level, from the components to the cells, then closes again" width="540"></picture></a></p>
+<p align="center"><a href="docs/en/anim/couches-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/en/anim/couches.avif"><img src="docs/en/anim/couches.webp" alt="The board opens level by level, from the components to the cells, then closes again" width="540"></picture></a></p>
 <p align="center"><em>Figure 15. The board opens level by level, then goes back together, in the real order: components, green solder mask and silkscreen, four copper layers, bottom solder mask, holders and cells. The gaps are enlarged, the circuit board itself is only 1.6 mm thick.</em></p>
 
-The same view exists [as a still picture](docs/en/img/schemas/couches.png) and [as a 4K video](docs/en/anim/couches-4k.mp4). Clicking an animation on this page opens its 4K version.
+The same view exists [as a still picture](docs/en/img/schemas/couches.png) and [as a 4K video, to download](docs/en/anim/couches-4k.mp4?raw=true).
 
 The board was reviewed several times, then its files were checked: 0 errors in the electrical check of the schematic, 0 errors in the check of the layout, and 113 nets out of 113 found again in the copper of the Gerber files. Every choice and every correction is in the [design report](hardware/RAPPORT_SwitchTrack_v1.0.md) (in French). The board can also be viewed [in 3D in a browser](hardware/vue3d/SwitchTrack_3D.html), once downloaded: rotate it, zoom in and read the part names.
 
@@ -186,7 +188,7 @@ The board has two sources, USB-C and the cells. A selector goes from one to the 
   <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/energie-dark.svg">
   <img src="docs/en/img/schemas/energie.svg" alt="Diagram of the power path, from USB and the cells to the actuator, the sensors and the ESP32" width="100%">
 </picture>
-<p align="center"><em>Figure 16. The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, <code>IO17</code> and <code>IO2</code> (dashed). Current limits are calculated values.</em></p>
+<p align="center"><em>Figure 16. The power path. USB takes priority. In green, the charge: the charger only runs when the ESP32 gives both permissions, <code>IO17</code> and <code>IO2</code> (dashed). Six of the seven LEDs run on the 3.3 V; <code>CHARGE</code> is powered by the charger. Current limits are calculated values.</em></p>
 
 Five protections surround the cells. None depends on the firmware:
 
@@ -312,23 +314,23 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
 | `IO35` | `MUX_ST` | input | Power source | 1 = USB, 0 = cells |
 | `IO16` | `EFUSE_FLT` | input | Electronic fuse fault | 0 = fault |
 | `IO17` | `CHG_EN` | output | Charge, permission 1 | 1 = allowed. Held at 0 by a resistor. |
-| `IO2` ◆ | `CHG_EN2` | output | Charge, permission 2 | 1 = allowed. Held at 0 by a resistor. |
+| `IO2`&nbsp;◆ | `CHG_EN2` | output | Charge, permission 2 | 1 = allowed. Held at 0 by a resistor. |
 | `IO21` | `CHG_STAT` | input | Charge in progress | 0 = charging |
 | `IO14` | `DET1` | input | `SENSOR 1` socket, terminal `S` | 0 = train detected |
-| `IO5` ◆ | `DET2` | input | `SENSOR 2` socket, terminal `S` | 0 = train detected |
+| `IO5`&nbsp;◆ | `DET2` | input | `SENSOR 2` socket, terminal `S` | 0 = train detected |
 | `IO4` | `BTN_TOGGLE` | input | `SWITCH` button | 0 = pressed |
 | `IO18` | `BTN_A` | input | `BUTTONS` socket, terminal `A` | 0 = pressed |
 | `IO19` | `BTN_B` | input | `BUTTONS` socket, terminal `B` | 0 = pressed |
 | `IO22` | `LED_WIFI` | output | `WIFI` LED, green | 0 = on |
 | `IO23` | `LED_TRAIN` | output | `TRAIN` LED, white | 0 = on |
-| `IO15` ◆ | `LED_ERR` | output | `ERR` LED, red | 0 = on |
+| `IO15`&nbsp;◆ | `LED_ERR` | output | `ERR` LED, red | 0 = on |
 | `IO13` | `LED_LEFT` | output | `LEFT` LED, green | 0 = on. `LED_A` on the circuit schematic. |
 | `IO33` | `LED_RIGHT` | output | `RIGHT` LED, yellow | 0 = on. `LED_B` on the circuit schematic. |
 | `IO1` | `TXD` | output | Sends to the USB port | through the `CP2102N` converter |
 | `IO3` | `RXD` | input | Receives from the USB port | through the `CP2102N` converter |
-| `IO0` ◆ | | input | `BOOT` button | 0 at start-up = programming |
+| `IO0`&nbsp;◆ | | input | `BOOT` button | 0 at start-up = programming |
 | `EN` | | input | `RESET` button | 0 = ESP32 halted |
-| `IO12` ◆ | | | Left free on purpose | At 1 during start-up, it stops the ESP32 from starting. |
+| `IO12`&nbsp;◆ | | | Left free on purpose | At 1 during start-up, it stops the ESP32 from starting. |
 
 ◆ Pin the ESP32 reads at power-up. `IO34`, `IO35`, `IO36` and `IO39` are inputs only, with no internal resistor. `IO6` to `IO11` serve the module's own flash and are not brought out.
 
@@ -633,13 +635,15 @@ The red mushroom button acts as soon as it is pressed. Holding it for one second
 
 ### Setting it up
 
-The latch, on the right of the box, opens the door on two panels. Nothing goes to the module before **APPLIQUER** (apply).
+The box opens in two steps, like a book. The latch, on the right, opens the door on the sequence. A second latch, on the right of the sequence, opens a second panel on the module. At each opening, the view moves closer to the inside. Pressing the open part, on the left, or the Escape key, goes back one level.
 
-<p align="center"><img src="docs/img/interface/boitier-sequence.png" alt="The box, door open, on the sequence settings" width="100%"></p>
-<p align="center"><em>Figure 26. Door open, <code>SÉQUENCE</code> panel: where the second detector sits and how the automatic mode runs.</em></p>
+In the sequence, nothing goes to the module before **APPLIQUER** (apply).
 
-<p align="center"><img src="docs/img/interface/boitier-module.png" alt="The box, door open, on the module settings" width="100%"></p>
-<p align="center"><em>Figure 27. Door open, <code>MODULE</code> panel: server link, name, Wi-Fi, update and removal.</em></p>
+<p align="center"><img src="docs/img/interface/boitier-sequence.png" alt="The box, door open: the track drawing with the places of the second detector, the start, the passes and the wait" width="100%"></p>
+<p align="center"><em>Figure 26. Door open, the sequence: where the second detector sits and how the automatic mode runs.</em></p>
+
+<p align="center"><img src="docs/img/interface/boitier-module.png" alt="The box, second panel open: the server link, the Wi-Fi, the update, the name and the removal of the module" width="100%"></p>
+<p align="center"><em>Figure 27. Second panel open, the module: server link, name, Wi-Fi, update and removal.</em></p>
 
 With the factory settings, the automatic sequence starts with the table on `RIGHT`. In automatic mode with the table on `LEFT`, the display shows "Mauvais départ" (wrong start): change track, or change `DÉPART` (start).
 
@@ -657,7 +661,7 @@ With the factory settings, the automatic sequence starts with the table on `RIGH
 <p align="center"><img src="docs/img/interface/boitier-hors-ligne.png" alt="The box of an offline module, grey picture and lights out" width="100%"></p>
 <p align="center"><em>Figure 29. Module offline: the picture turns grey and the lights go out.</em></p>
 
-<p align="center"><img src="docs/img/interface/boitier-mise-a-jour.png" alt="The box during an update, progress shown on the display" width="100%"></p>
+<p align="center"><img src="docs/img/interface/boitier-mise-a-jour.png" alt="The second panel open during an update, progress shown on the display" width="100%"></p>
 <p align="center"><em>Figure 30. An update in progress, in demo mode: the display shows how far it has got.</em></p>
 
 <p align="center"><img src="docs/img/interface/pupitre.png" alt="The first console, with the 3D model of the switch and its buttons" width="100%"></p>
@@ -783,7 +787,7 @@ Switch-Track/
 │   ├── manuel/           the manual, in French and in English
 │   ├── fabrication/      Gerber, parts list, placement, netlist, drawings
 │   ├── schema/           the annotated electrical schematic, as PDF
-│   ├── easyeda/          the EasyEDA Pro project
+│   ├── easyeda/          the EasyEDA Pro project of the Switch Track
 │   ├── vue3d/            the board in 3D, to open in a browser
 │   ├── tests/            the board test program
 │   └── en/               the board guide and the commissioning sheet in English

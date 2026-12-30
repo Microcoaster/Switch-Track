@@ -12,8 +12,10 @@
 
 Un petit vérin électrique fait glisser une portion de voie de 30 mm, et le train part tout droit ou prend l'autre branche. Une carte ESP32 commande le mouvement, surveille les trains et répond à une page web ouverte sur un ordinateur de la maison.
 
-<p align="center"><a href="docs/anim/bascule-4k.mp4"><picture><source type="image/avif" srcset="docs/anim/bascule.avif"><img src="docs/anim/bascule.webp" alt="La table glisse d'un côté à l'autre et change la voie alignée avec les rails" width="100%"></picture></a></p>
+<p align="center"><a href="docs/anim/bascule-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/bascule.avif"><img src="docs/anim/bascule.webp" alt="La table glisse d'un côté à l'autre et change la voie alignée avec les rails" width="100%"></picture></a></p>
 <p align="center"><em>Figure 2. La table coulisse de <code>LEFT</code> à <code>RIGHT</code> puis revient, poussée par la tige du vérin. Un changement de voie dure ici 1,2 s, la durée que simule le programme de l'ESP32 nu.</em></p>
+
+Un clic sur une animation de cette page télécharge sa version 4K, à 60 images par seconde (MP4, H.265).
 
 | En bref | |
 |---|---|
@@ -59,7 +61,7 @@ En mode **manuel**, le module change de voie sur ordre, puis rend compte. En mod
 
 L'animation suit la séquence « spike derrière le train ». Le train arrive par la voie déviée et sort du côté commun. La table passe sur `LEFT`, le train recule dans le spike, redescend et repart. La table revient alors sur `RIGHT`.
 
-<p align="center"><a href="docs/anim/cycle-4k.mp4"><picture><source type="image/avif" srcset="docs/anim/cycle.avif"><img src="docs/anim/cycle.webp" alt="Un train passe l'aiguillage, la table change de voie, le train recule dans la voie verticale puis repart" width="100%"></picture></a></p>
+<p align="center"><a href="docs/anim/cycle-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/cycle.avif"><img src="docs/anim/cycle.webp" alt="Un train passe l'aiguillage, la table change de voie, le train recule dans la voie verticale puis repart" width="100%"></picture></a></p>
 <p align="center"><em>Figure 5. Un cycle complet : le train franchit l'aiguillage, la table change de voie derrière lui, il recule dans le spike, redescend et repart, puis la table revient à sa place. C'est une animation : la vitesse du train n'est pas mesurée.</em></p>
 
 ## Le mécanisme et le montage
@@ -157,7 +159,7 @@ Pour dessiner un boîtier, compter 32 mm de haut et laisser libre l'antenne, qu
 <p align="center"><img src="docs/img/3d/carte-dessous.jpg" alt="Le dessous de la carte, avec deux accus cylindriques dans leurs supports" width="100%"></p>
 <p align="center"><em>Figure 13. Le dessous de la carte porte les deux supports et leurs accus 18650, montés tête-bêche.</em></p>
 
-<p align="center"><a href="docs/anim/carte-4k.mp4"><picture><source type="image/avif" srcset="docs/anim/carte.avif"><img src="docs/anim/carte.webp" alt="La carte tourne sur elle-même et montre ses deux faces" width="100%"></picture></a></p>
+<p align="center"><a href="docs/anim/carte-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/carte.avif"><img src="docs/anim/carte.webp" alt="La carte tourne sur elle-même et montre ses deux faces" width="100%"></picture></a></p>
 <p align="center"><em>Figure 14. La carte de commande en 3D, sur un tour complet : les composants et les prises d'un côté, les deux accus de l'autre.</em></p>
 
 ### Les quatre couches
@@ -171,10 +173,10 @@ Le cuivre est réparti sur quatre feuilles. Les pistes de puissance font 1 mm d
 | **3**, interne | Des signaux et une partie du 3,3 V |
 | **4**, dessous | La puissance des accus et de l'USB, et des signaux |
 
-<p align="center"><a href="docs/anim/couches-4k.mp4"><picture><source type="image/avif" srcset="docs/anim/couches.avif"><img src="docs/anim/couches.webp" alt="La carte s'ouvre en étages, des composants aux accus, puis se referme" width="540"></picture></a></p>
+<p align="center"><a href="docs/anim/couches-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/couches.avif"><img src="docs/anim/couches.webp" alt="La carte s'ouvre en étages, des composants aux accus, puis se referme" width="540"></picture></a></p>
 <p align="center"><em>Figure 15. La carte s'ouvre étage par étage, puis se remonte, dans l'ordre réel : composants, vernis vert et sérigraphie, quatre couches de cuivre, vernis du dessous, supports et accus. L'écart est agrandi, le circuit ne fait que 1,6 mm d'épaisseur.</em></p>
 
-La même vue existe [en image fixe](docs/img/schemas/couches.png) et [en vidéo 4K](docs/anim/couches-4k.mp4). Un clic sur une animation de cette page ouvre sa version 4K.
+La même vue existe [en image fixe](docs/img/schemas/couches.png) et [en vidéo 4K, à télécharger](docs/anim/couches-4k.mp4?raw=true).
 
 La carte a été relue plusieurs fois, puis ses fichiers contrôlés : 0 erreur au contrôle électrique du schéma, 0 erreur au contrôle du tracé, et 113 liaisons sur 113 retrouvées dans le cuivre des Gerber. Chaque choix et chaque correction sont dans le [rapport de conception](hardware/RAPPORT_SwitchTrack_v1.0.md). La carte se regarde aussi [en 3D dans un navigateur](hardware/vue3d/SwitchTrack_3D.html), à télécharger d'abord : elle tourne, zoome et nomme ses composants.
 
@@ -186,7 +188,7 @@ La carte a deux sources, l'USB-C et les accus. Un sélecteur passe de l'une à l
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/energie-dark.svg">
   <img src="docs/img/schemas/energie.svg" alt="Schéma du chemin de l'énergie, de l'USB et des accus vers le vérin, les capteurs et l'ESP32" width="100%">
 </picture>
-<p align="center"><em>Figure 16. Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, <code>IO17</code> et <code>IO2</code> (en tirets). Les limites de courant sont des valeurs calculées.</em></p>
+<p align="center"><em>Figure 16. Le chemin de l'énergie. L'USB passe en priorité. En vert, la charge : le chargeur n'agit que si l'ESP32 donne ses deux autorisations, <code>IO17</code> et <code>IO2</code> (en tirets). Six des sept LED sont sur le 3,3 V ; <code>CHARGE</code> est alimentée par le chargeur. Les limites de courant sont des valeurs calculées.</em></p>
 
 Cinq protections entourent les accus. Aucune ne dépend du firmware :
 
@@ -312,23 +314,23 @@ Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son r
 | `IO35` | `MUX_ST` | entrée | Source d'alimentation | 1 = USB, 0 = accus |
 | `IO16` | `EFUSE_FLT` | entrée | Défaut du fusible électronique | 0 = défaut |
 | `IO17` | `CHG_EN` | sortie | Charge, autorisation 1 | 1 = permise. Tenu à 0 par une résistance. |
-| `IO2` ◆ | `CHG_EN2` | sortie | Charge, autorisation 2 | 1 = permise. Tenu à 0 par une résistance. |
+| `IO2`&nbsp;◆ | `CHG_EN2` | sortie | Charge, autorisation 2 | 1 = permise. Tenu à 0 par une résistance. |
 | `IO21` | `CHG_STAT` | entrée | Charge en cours | 0 = en charge |
 | `IO14` | `DET1` | entrée | Prise `SENSOR 1`, borne `S` | 0 = train détecté |
-| `IO5` ◆ | `DET2` | entrée | Prise `SENSOR 2`, borne `S` | 0 = train détecté |
+| `IO5`&nbsp;◆ | `DET2` | entrée | Prise `SENSOR 2`, borne `S` | 0 = train détecté |
 | `IO4` | `BTN_TOGGLE` | entrée | Bouton `SWITCH` | 0 = appuyé |
 | `IO18` | `BTN_A` | entrée | Prise `BUTTONS`, borne `A` | 0 = appuyé |
 | `IO19` | `BTN_B` | entrée | Prise `BUTTONS`, borne `B` | 0 = appuyé |
 | `IO22` | `LED_WIFI` | sortie | LED `WIFI`, verte | 0 = allumée |
 | `IO23` | `LED_TRAIN` | sortie | LED `TRAIN`, blanche | 0 = allumée |
-| `IO15` ◆ | `LED_ERR` | sortie | LED `ERR`, rouge | 0 = allumée |
+| `IO15`&nbsp;◆ | `LED_ERR` | sortie | LED `ERR`, rouge | 0 = allumée |
 | `IO13` | `LED_LEFT` | sortie | LED `LEFT`, verte | 0 = allumée. `LED_A` sur le schéma électrique. |
 | `IO33` | `LED_RIGHT` | sortie | LED `RIGHT`, jaune | 0 = allumée. `LED_B` sur le schéma électrique. |
 | `IO1` | `TXD` | sortie | Envoie vers le port USB | à travers le convertisseur `CP2102N` |
 | `IO3` | `RXD` | entrée | Reçoit du port USB | à travers le convertisseur `CP2102N` |
-| `IO0` ◆ | | entrée | Bouton `BOOT` | 0 au démarrage = programmation |
+| `IO0`&nbsp;◆ | | entrée | Bouton `BOOT` | 0 au démarrage = programmation |
 | `EN` | | entrée | Bouton `RESET` | 0 = ESP32 à l'arrêt |
-| `IO12` ◆ | | | Libre exprès | À 1 au démarrage, elle empêche l'ESP32 de démarrer. |
+| `IO12`&nbsp;◆ | | | Libre exprès | À 1 au démarrage, elle empêche l'ESP32 de démarrer. |
 
 ◆ Broche lue par l'ESP32 à la mise sous tension. `IO34`, `IO35`, `IO36` et `IO39` sont des entrées seulement, sans résistance interne. `IO6` à `IO11` servent à la mémoire du module et n'en sortent pas.
 
@@ -633,13 +635,15 @@ Le champignon rouge part dès l'appui. Le maintenir une seconde réarme.
 
 ### Régler
 
-Le loquet, à droite du boîtier, ouvre la porte sur deux rubriques. Rien ne part vers le module avant **APPLIQUER**.
+Le boîtier s'ouvre en deux temps, comme un livre. Le loquet, à droite, ouvre la porte sur la séquence. Un second loquet, à droite de la séquence, ouvre un second volet sur le module. À chaque ouverture, la vue s'approche de l'intérieur. Un appui sur la partie ouverte, à gauche, ou la touche Échap, ramène d'un niveau.
 
-<p align="center"><img src="docs/img/interface/boitier-sequence.png" alt="Le boîtier, porte ouverte, sur les réglages de la séquence" width="100%"></p>
-<p align="center"><em>Figure 26. Porte ouverte, rubrique <code>SÉQUENCE</code> : la place du second détecteur et le programme du mode automatique.</em></p>
+Dans la séquence, rien ne part vers le module avant **APPLIQUER**.
 
-<p align="center"><img src="docs/img/interface/boitier-module.png" alt="Le boîtier, porte ouverte, sur les réglages du module" width="100%"></p>
-<p align="center"><em>Figure 27. Porte ouverte, rubrique <code>MODULE</code> : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.</em></p>
+<p align="center"><img src="docs/img/interface/boitier-sequence.png" alt="Le boîtier, porte ouverte : le tracé de la voie avec les places du second détecteur, le départ, les passages et l'attente" width="100%"></p>
+<p align="center"><em>Figure 26. Porte ouverte, la séquence : la place du second détecteur et le programme du mode automatique.</em></p>
+
+<p align="center"><img src="docs/img/interface/boitier-module.png" alt="Le boîtier, second volet ouvert : la liaison au serveur, le Wi-Fi, la mise à jour, le nom et le retrait du module" width="100%"></p>
+<p align="center"><em>Figure 27. Second volet ouvert, le module : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.</em></p>
 
 Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`. En mode automatique avec la table sur `LEFT`, l'écran affiche « Mauvais départ » : il suffit de changer de voie, ou de changer `DÉPART`.
 
@@ -657,7 +661,7 @@ Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`.
 <p align="center"><img src="docs/img/interface/boitier-hors-ligne.png" alt="Le boîtier d'un module hors ligne, image grise et voyants éteints" width="100%"></p>
 <p align="center"><em>Figure 29. Module hors ligne : l'image passe en gris et les voyants s'éteignent.</em></p>
 
-<p align="center"><img src="docs/img/interface/boitier-mise-a-jour.png" alt="Le boîtier pendant une mise à jour, avancement affiché à l'écran" width="100%"></p>
+<p align="center"><img src="docs/img/interface/boitier-mise-a-jour.png" alt="Le second volet ouvert pendant une mise à jour, avancement affiché à l'écran" width="100%"></p>
 <p align="center"><em>Figure 30. Une mise à jour en cours, en démonstration : l'écran donne l'avancement.</em></p>
 
 <p align="center"><img src="docs/img/interface/pupitre.png" alt="Le premier pupitre, avec la maquette 3D de l'aiguillage et ses boutons" width="100%"></p>
@@ -783,7 +787,7 @@ Switch-Track/
 │   ├── manuel/           le manuel, en français et en anglais
 │   ├── fabrication/      Gerber, nomenclature, placement, liaisons, plans
 │   ├── schema/           le schéma électrique complété, en PDF
-│   ├── easyeda/          le projet EasyEDA Pro
+│   ├── easyeda/          le projet EasyEDA Pro du Switch Track
 │   ├── vue3d/            la carte en 3D, à ouvrir dans un navigateur
 │   ├── tests/            le programme de test de la carte
 │   └── en/               le guide et la fiche de mise en service en anglais

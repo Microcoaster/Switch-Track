@@ -18,7 +18,7 @@ Everything needed to understand, order, check or modify the track switch control
 | **Manufacture** | [fabrication/](../fabrication/) | The files to send to the manufacturer, detailed below. |
 | **Check** | [TEST_SHEET_SwitchTrack_v1.0.md](TEST_SHEET_SwitchTrack_v1.0.md) | Commissioning a new board, step by step. [To print](../manuel/Commissioning_sheet_SwitchTrack_v1.0_EN.pdf). |
 | | [tests/](../tests/) | The test program, to load during commissioning. |
-| **Modify** | [easyeda/](../easyeda/) | The EasyEDA Pro project: schematic and layout. |
+| **Modify** | [easyeda/](../easyeda/) | The EasyEDA Pro project of the Switch Track: schematic and layout. |
 | | [manuel/source/](../manuel/source/) | The sources of the manual and the sheet. [How to rebuild them](../manuel/README.md), in French. |
 
 ## Having the board made

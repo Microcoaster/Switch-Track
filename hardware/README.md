@@ -18,7 +18,7 @@ Tout ce qu'il faut pour comprendre, faire fabriquer, vérifier ou modifier la ca
 | **Fabriquer** | [fabrication/](fabrication/) | Les fichiers à envoyer au fabricant, détaillés plus bas. |
 | **Vérifier** | [FICHE_TESTS_SwitchTrack_v1.0.md](FICHE_TESTS_SwitchTrack_v1.0.md) | La mise en service d'une carte neuve, pas à pas. [À imprimer](manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf). |
 | | [tests/](tests/) | Le programme de test, à charger pendant la mise en service. |
-| **Modifier** | [easyeda/](easyeda/) | Le projet EasyEDA Pro : schéma et tracé. |
+| **Modifier** | [easyeda/](easyeda/) | Le projet EasyEDA Pro du Switch Track : schéma et tracé. |
 | | [manuel/source/](manuel/source/) | Les sources du manuel et de la fiche. [Comment les refaire](manuel/README.md). |
 
 ## Faire fabriquer la carte

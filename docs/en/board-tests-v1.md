@@ -71,9 +71,9 @@ CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3
 
 Expected: `done`, and `power.cells` equal to the multimeter within 0.02 V. Then unplug USB: `source` becomes `battery`, `limit_mv` stays at 6000, and `measure_mismatch` must not appear. Beyond 8% of difference, the program refuses: the fault is on the board. **Charging stays forbidden before this step.**
 
-**Before part 4**, switch the board off, mount it under the track, and wire the actuator and the detector: step 7 of **Build your own**, on the project page, and sections 7 and 8 of the manual.
+**Before part 4**, switch the board off, mount it under the track, and wire the actuator and the detector: step 6 of **Commissioning the board**, and sections 7 and 8 of the manual.
 
-<a href="../../README.en.md#build-your-own"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/construire-dark.svg"><img src="img/boutons/construire.svg" alt="Build your own" height="40"></picture></a>&nbsp; <a href="../../hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/manuel-dark.svg"><img src="img/boutons/manuel.svg" alt="Manual (PDF)" height="40"></picture></a>
+<a href="commissioning.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/mise-en-service-dark.svg"><img src="img/boutons/mise-en-service.svg" alt="Commissioning the board" height="40"></picture></a>&nbsp; <a href="../../hardware/manuel/Manual_SwitchTrack_v1.0_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/manuel-dark.svg"><img src="img/boutons/manuel.svg" alt="Manual (PDF)" height="40"></picture></a>
 
 ## 4. The actuator
 

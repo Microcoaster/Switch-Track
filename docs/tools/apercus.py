@@ -15,6 +15,9 @@ from PIL import Image
 
 RACINE = Path(__file__).resolve().parents[2]
 PAGES = ["README.md", "README.en.md"]
+# les images des pages docs/application.md et docs/en/application.md, avec leur largeur
+AILLEURS = {**{f"docs/img/interface/{n}.png": 700 for n in ("ajouter-code", "ajouter-wifi", "ajouter-pret")},
+            **{f"docs/img/interface/{n}.png": 2000 for n in ("boitier-hors-ligne", "boitier-mise-a-jour", "pupitre", "banc")}}
 LARGEUR_PLEINE = 2000          # largeur d'un aperçu affiché sur toute la colonne
 LARGEUR_MINI = 700
 QUALITE = 88
@@ -93,7 +96,7 @@ def envelopper(texte):
 
 def main():
     controle = "--controle" in sys.argv
-    besoins, nouveaux = {}, {}
+    besoins, nouveaux = dict(AILLEURS), {}
     for page in PAGES:
         texte = (RACINE / page).read_text(encoding="utf-8")
         nouveaux[page] = envelopper(traiter(texte, besoins))

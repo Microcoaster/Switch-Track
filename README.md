@@ -19,7 +19,7 @@ Un petit vérin électrique fait glisser une portion de voie de 30 mm, et le tr
 |---|---|
 | **Ce que c'est** | Un aiguillage qui change de voie sur ordre, ou tout seul derrière le train. |
 | **Comment ça marche** | Un vérin 6 V pousse une table qui porte deux morceaux de voie, un droit et un courbe. Un détecteur posé entre les rails compte les trains et verrouille la table quand il en passe un. |
-| **Ce que contient ce dépôt** | La carte v1.0 prête à fabriquer, le firmware de l'ESP32, le serveur et ses pages, la maquette 3D, le manuel et les outils qui dessinent toutes les images. |
+| **Ce que contient ce dépôt** | Les fichiers d'un projet personnel : la carte, le firmware, l'application web, la maquette 3D et le manuel. |
 | **Où en est le projet** | Conçu et simulé de bout en bout. Le détail est en bas de page, dans **État du projet**. |
 
 ## À quoi il sert
@@ -105,7 +105,7 @@ Une seule carte fait tout : elle alimente le vérin, charge et protège les acc
 | **Microcontrôleur** | ESP32-WROOM-32E, 8 Mo de mémoire, Wi-Fi et Bluetooth |
 | **Alimentation** | USB-C 5 V, ou deux accus 18650 en série, de 6,0 à 8,4 V |
 | **Vérin** | 6 V, courant limité à 1,1 A |
-| **Vernis** | n'importe quelle couleur du fabricant ; le vert des images n'est qu'un exemple |
+| **Vernis** | vert sur les images ; la couleur ne change rien au circuit |
 
 Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un téléphone, toucher un schéma l'ouvre en grand.
 
@@ -142,7 +142,7 @@ Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un télépho
 
 ### Les dimensions
 
-Pour dessiner un boîtier, compter 32 mm de haut et laisser libre l'antenne, qui dépasse du bord. Ce sont les accus, sous la carte, qui font l'épaisseur.
+La carte fait environ 32 mm de haut avec ses accus, et son antenne dépasse du bord. Ce sont les accus, sous la carte, qui font l'épaisseur.
 
 <a href="docs/img/schemas/cotes.svg?raw=true">
 <picture>
@@ -174,9 +174,9 @@ Le cuivre est réparti sur quatre feuilles. Les pistes de puissance font 1,2 mm
 
 <p align="center"><a href="docs/img/schemas/couches.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/couches-image-dark.svg"><img src="docs/img/boutons/couches-image.svg" alt="Vue éclatée, en image" height="40"></picture></a>&nbsp; <a href="docs/anim/couches-4k.mp4?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/couches-video-dark.svg"><img src="docs/img/boutons/couches-video.svg" alt="Vidéo 4K, à télécharger" height="40"></picture></a></p>
 
-La carte a été relue plusieurs fois, puis ses fichiers contrôlés : 0 erreur au contrôle électrique du schéma, 0 erreur au contrôle du tracé, et 130 liaisons sur 130 retrouvées dans le cuivre des Gerber. Chaque choix et chaque correction sont dans le rapport de conception. La carte se regarde aussi en 3D dans un navigateur, une fois le fichier téléchargé : elle tourne, zoome et nomme ses composants.
+La carte a été relue plusieurs fois, puis ses fichiers contrôlés : 0 erreur au contrôle électrique du schéma, 0 erreur au contrôle du tracé, et 130 liaisons sur 130 retrouvées dans le cuivre des Gerber. Chaque choix et chaque correction sont dans le rapport de conception. La carte se regarde aussi en 3D dans le navigateur : elle tourne, zoome et nomme ses composants.
 
-<a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-dark.svg"><img src="docs/img/boutons/rapport.svg" alt="Rapport de conception" height="40"></picture></a>&nbsp; <a href="hardware/vue3d/SwitchTrack_3D.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/vue3d-dark.svg"><img src="docs/img/boutons/vue3d.svg" alt="Carte en 3D, à télécharger" height="40"></picture></a>
+<a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-dark.svg"><img src="docs/img/boutons/rapport.svg" alt="Rapport de conception" height="40"></picture></a>&nbsp; <a href="https://microcoaster.github.io/Switch-Track/carte-3d.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/vue3d-dark.svg"><img src="docs/img/boutons/vue3d.svg" alt="Carte en 3D" height="40"></picture></a>
 
 ## L'énergie
 
@@ -200,7 +200,7 @@ Le vérin est un modèle de 6 V, et le `BUS` est toujours au-dessus. Le program
 </a>
 <p align="center"><em>Figure 17. Ce que permet chaque source. Un contour vide montre ce que la prise annonce, ou les 6 V du vérin ; la partie pleine, ce que la carte en prend ou en donne. « Avec des accus » : au moins 7,0 V à deux et 3,4 V chacun. Valeurs typiques, calculées.</em></p>
 
-La carte lit elle-même ce que la prise USB-C annonce, et n'en demande jamais plus. Un chargeur à prise USB-A compte pour 0,5 A, quelle que soit sa puissance. Pour marcher **sans accus**, prendre un adaptateur USB-C de 3 A.
+La carte lit elle-même ce que la prise USB-C annonce, et n'en demande jamais plus. Un chargeur à prise USB-A compte pour 0,5 A, quelle que soit sa puissance. Pour marcher **sans accus**, il lui faut un adaptateur USB-C de 3 A.
 
 Six protections entourent les accus. Aucune ne dépend du firmware :
 
@@ -230,9 +230,7 @@ Une charge complète demande 5 à 6 heures, d'après le calcul. Elle s'arrête 
 Quand les accus faiblissent, le module prévient sous 7,2 V, refuse de bouger sous 7,0 V, puis se met en veille vers 6,6 V. Seul l'USB le réveille.
 
 > [!IMPORTANT]
-> Cette charge n'a été essayée que sur PC, avec des accus et un chargeur **simulés**. La première vraie charge se fait sous surveillance, multimètre en main, en suivant les premiers essais du programme, partie 5.
->
-> <a href="docs/essais-carte-v1.md#5-la-charge"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
+> Cette charge n'a été essayée que sur PC, avec des accus et un chargeur **simulés**. La première vraie charge se fera sous surveillance, multimètre en main.
 
 ## Prises, LED et boutons
 
@@ -249,16 +247,16 @@ Le bord des prises, vu de face comme au moment de brancher un câble : l'ordre 
 </a>
 <p align="center"><em>Figure 20. Les cinq prises, broche par broche, dans l'ordre de la vue de dessus. <code>BUTTONS</code> est un connecteur JST XH au pas de 2,5 mm ; les deux <code>SENSOR</code> sont des borniers à vis au pas de 3,5 mm, <code>ACTUATOR</code> au pas de 5 mm. Un capteur met <code>S</code> à 0 V quand un train passe. Tensions et courants sont calculés ; <code>OUT1</code> et <code>OUT2</code> ne sont pas imprimés sur le circuit. Les fils de <code>BUTTONS</code> sont gris parce que leur couleur est libre.</em></p>
 
-| Prise | À brancher |
+| Prise | Ce qui s'y branche |
 |---|---|
 | **USB-C** | Un adaptateur USB-C de 3 A, ou un ordinateur. |
 | **`BUTTONS`** | Un bouton entre `A` et `G`, un autre entre `B` et `G`. |
 | **`SENSOR 1`** | Le détecteur de train du module. |
 | **`SENSOR 2`** | Un second détecteur, facultatif, pour connaître le sens ou la sortie du train. |
-| **`ACTUATOR`** | Les deux fils du vérin. Il n'a ni plus ni moins : si gauche et droite sont échangées, croiser les fils. |
+| **`ACTUATOR`** | Les deux fils du vérin. Il n'a ni plus ni moins : si gauche et droite sont échangées, croiser les fils les remet à l'endroit. |
 
 <details>
-<summary><b>Choisir un détecteur, placer les accus</b></summary>
+<summary><b>Le détecteur et les accus</b></summary>
 
 <br>
 
@@ -272,7 +270,7 @@ Le bord des prises, vu de face comme au moment de brancher un câble : l'ordre 
 
 Un capteur Hall doit accepter 2,7 V et avoir une sortie à collecteur ouvert. Les modèles 5 V courants, `3144` ou `KY-003`, ne conviennent pas.
 
-**Les accus** se montent tête-bêche. Il en faut deux du même modèle, sans protection intégrée, chacun entre 3,6 et 3,9 V pour la première mise en place, avec moins de 0,1 V d'écart. **Pas d'accus sur une carte qui n'a pas été contrôlée** : l'ordre à suivre est dans **Construire le sien**, plus bas.
+**Les accus** se montent tête-bêche. Ce sont deux accus du même modèle, sans protection intégrée, chacun entre 3,6 et 3,9 V pour la première mise en place, avec moins de 0,1 V d'écart. **Pas d'accus sur une carte qui n'a pas été contrôlée** : entre les accus et leur premier fusible, rien n'arrête un court-circuit.
 
 | Logement | Côté antenne | Côté opposé |
 |---|:---:|:---:|
@@ -304,7 +302,7 @@ Le bord opposé porte sept LED, l'interrupteur général et le bouton `SWITCH` 
 | Commande | Effet |
 |---|---|
 | `OFF` / `ON` | Allume ou éteint la carte. Sur `OFF`, elle ne charge pas et ne se programme pas. |
-| `SWITCH` | Appui court : change de voie. Les appuis longs sont ceux du bouton de l'ESP32 nu, décrits dans **Le firmware**. |
+| `SWITCH` | Appui court : change de voie. Tenu 2 à 5 s : réarme après un arrêt, sinon déclare la voie libre. 5 à 10 s : rallume le Bluetooth. 10 s : efface les réglages. |
 | `RESET` | Redémarre l'ESP32. |
 | `BOOT` | Tenu pendant un redémarrage, il ouvre le mode de programmation. Il n'efface rien. |
 
@@ -372,7 +370,7 @@ Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son r
 | Courant du vérin | V(`IO36`) ÷ 2,2 | 1,10 V → 0,50 A |
 | Courant de la prise USB | V(`IO33`) | sous 0,36 V : 0,5 A ; jusqu'à 0,65 V : 1,5 A ; au-dessus : 3 A |
 
-La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte doit être étalonnée une fois au multimètre, avec l'ordre `calibrate` : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut, et le programme refuse de charger.
+La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte s'étalonne une fois au multimètre, avec l'ordre `calibrate` : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut, et le programme refuse de charger.
 
 <a href="docs/protocole.md#les-ordres-de-la-carte-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/ordres-carte-dark.svg"><img src="docs/img/boutons/ordres-carte.svg" alt="Ordres de la carte v1.0" height="40"></picture></a>
 
@@ -387,40 +385,21 @@ La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte
 
 ## Le firmware
 
-Un ESP32 surveille les détecteurs, change la voie et parle à un serveur sur le réseau de la maison. **Le module décide, le serveur demande** : un ordre peut être refusé, et la réponse dit toujours pourquoi. Sans Wi-Fi, le bouton, les détecteurs, les séquences et le verrou marchent quand même ; le module se reconnecte seul.
+Un ESP32 surveille les détecteurs, change la voie et parle à un serveur sur le réseau de la maison. **Le module décide, le serveur demande** : un ordre peut être refusé, et la réponse dit toujours pourquoi. Sans Wi-Fi, le bouton, les détecteurs, les séquences et le verrou marchent quand même.
 
-La version `1.0.0-dev.14` donne **deux programmes**, faits des mêmes sources.
-
-| Programme | Pour | Le mouvement |
-|---|---|---|
-| `devkit` | Un ESP32 nu, une simple carte de développement | Simulé : il dure 1,2 s et réussit toujours. |
-| `carte-v1` | La carte v1.0 | Le vrai vérin, avec les accus et la charge. |
-
-Le programme `carte-v1` n'a jamais tourné sur une carte. Sa logique est essayée sur PC, contre une carte, un vérin et des accus **simulés**.
-
-> [!CAUTION]
-> **Chaque carte a son programme** : `-e devkit` pour un ESP32 nu, `-e carte-v1` pour la carte. Ne jamais mettre celui de l'ESP32 nu sur la carte : il annoncerait des mouvements que le vérin ne fait pas, et ne surveillerait pas les accus.
-
-Deux garde-fous limitent les conséquences d'une erreur. La compilation s'arrête si une LED ou un bouton est placé sur une broche du vérin ou de la charge. Par le réseau, la carte v1.0 refuse un programme qui n'est pas le sien : le sien porte le nom interne de son brochage, `v1.0r2`. Le câble, lui, ne vérifie rien.
+Le programme de la carte, `carte-v1`, n'a tourné que sur PC, contre une carte, un vérin et des accus **simulés**. Une version pour un ESP32 seul, `devkit`, sert à essayer le reste sans la carte : le mouvement y est simulé.
 
 ### Comment la carte sent son vérin
 
 Le vérin n'a que deux fils, et aucun capteur de position. Le programme le suit par son **courant**.
 
 - **L'arrivée est vérifiée.** Au bout de sa course, le vérin se coupe seul et le courant tombe à zéro. Un fil coupé donnerait la même chose. Le programme envoie donc deux impulsions très courtes, une dans chaque sens : arrivé, le vérin ne répond que dans l'autre sens ; débranché, il ne répond dans aucun.
-- **Les défauts arrêtent le mouvement** : table bloquée, fil coupé, course trop longue ou trop courte, tension qui s'effondre, puce en défaut. La position devient `unknown`, et la réponse dit pourquoi.
-- **L'auto-réglage adapte les seuils au vrai vérin.** Tant qu'il n'a pas été fait, et en mode manuel, la table fait seule cinq ou six mouvements, en une demi-minute, au plus tôt 15 s après l'allumage. Le programme mesure le courant et la durée, puis en tire ses seuils. Si les mesures ne se ressemblent pas, il garde les valeurs de départ et le dit. L'ordre `tune_actuator` le relance.
-
-Les valeurs de départ viennent d'un **modèle calculé**, d'après des fiches de vendeurs.
-
-<a href="docs/verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/verin-dark.svg"><img src="docs/img/boutons/verin.svg" alt="Le vérin simulé" height="40"></picture></a>
-
-> [!WARNING]
-> L'auto-réglage fait bouger la table sans qu'on le demande. Tant qu'il n'est pas fait, la voie doit être libre à chaque allumage. Un train détecté ou un arrêt d'urgence le retarde sans l'annuler : la table part alors dès que la voie est dégagée, ou dès le réarmement.
+- **Les défauts arrêtent le mouvement** : table bloquée, fil coupé, course trop longue ou trop courte, tension qui s'effondre. La position devient `unknown`, et la réponse dit pourquoi.
+- **La carte se règle sur son vérin.** Tant que ce réglage n'est pas fait, et en mode manuel, la table fait seule cinq ou six mouvements, au plus tôt 15 s après l'allumage. Un train ou un arrêt d'urgence les retarde sans les annuler. Le programme mesure le courant et la durée, puis en tire ses seuils. La voie doit rester libre jusque-là.
 
 ### Comment la table décide de bouger
 
-Le module est toujours dans un de ces quatre états. Il démarre **libre**, sauf si un arrêt d'urgence était enclenché avant la coupure.
+Le module est toujours dans un de ces quatre états.
 
 | État | La table | Ce qui l'en fait sortir |
 |---|---|---|
@@ -429,269 +408,49 @@ Le module est toujours dans un de ces quatre états. Il démarre **libre**, sauf
 | **Verrouillée par un train** | ne part pas | la voie est dégagée → **libre**<br>un arrêt → **arrêt d'urgence** |
 | **Arrêt d'urgence** | ne bouge plus, vérin coupé | le réarmement → **libre**, ou **verrouillée** si le train est encore là |
 
-En mode automatique, un passage déclenche la séquence : compter, attendre que la voie soit dégagée, changer de voie, compter encore, attendre, revenir.
+En mode automatique, un passage déclenche la séquence : compter, attendre que la voie soit dégagée, changer de voie, compter encore, attendre, revenir. Pendant une séquence, un ordre ou un appui court est refusé.
 
 ### Ce qui protège les trains
 
 - **Un train verrouille la table** jusqu'à ce qu'il ait dégagé.
-- **L'arrêt d'urgence passe avant tout.** Il coupe le mouvement, survit à une coupure de courant, et rien ne repart seul au réarmement : le premier passage est compté, mais ne lance pas de séquence.
-- **Une position douteuse est annoncée.** Courant coupé ou arrêt en plein mouvement : la position devient `unknown`, et aucune séquence ne démarre avant un nouvel ordre.
-- **Un ordre reçu deux fois** n'est exécuté qu'une fois.
+- **L'arrêt d'urgence passe avant tout.** Il coupe le mouvement, survit à une coupure de courant, et aucune séquence ne repart seule au réarmement.
+- **Une position douteuse est annoncée**, et aucune séquence ne démarre avant un nouvel ordre.
 - **Un train qui ne revient pas** ne bloque pas le module : la séquence est abandonnée après un délai réglable.
 - **Une mise à jour ratée** ramène l'ancien programme.
 
 > [!WARNING]
-> Le module voit un aimant qui passe, pas un train arrêté. Et un arrêt d'urgence envoyé par le réseau peut se perdre, si le Wi-Fi tombe par exemple : il ne doit jamais être le seul moyen d'arrêter le module.
-
-### Compiler, essayer, téléverser
-
-Il faut Python (`python.org`) et PlatformIO (`platformio.org`), qui s'installe avec lui :
-
-```sh
-pip install platformio
-```
-
-Puis, depuis la racine du dépôt :
-
-```sh
-# compiler les deux programmes
-python -m platformio run -e devkit -e carte-v1
-
-# téléverser dans un ESP32 nu
-python -m platformio run -e devkit -t upload
-
-# lire le port série : le code du module s'y affiche au démarrage
-python -m platformio device monitor
-```
-
-> [!CAUTION]
-> **Avant de téléverser `carte-v1` dans la carte v1.0 : éteindre la carte, retirer les accus et débrancher le vérin.** Dès qu'un vérin sera branché, la table bougera seule, au plus tôt 15 s après l'allumage, pour son auto-réglage. L'ordre complet est dans **Construire le sien**, plus bas.
-
-Une fois les accus retirés et le vérin débranché :
-
-```sh
-# téléverser dans la carte v1.0
-python -m platformio run -e carte-v1 -t upload
-```
-
-La logique ne dépend pas de l'ESP32. Elle s'essaie sur un PC, sans rien brancher :
-
-```sh
-# 166 essais de la carte simulée, 355 vérifications du circuit
-python -m platformio test -e native
-```
-
-Il faut un compilateur C++. Sous Windows, sans `g++`, `pip install ziglang` suffit : les essais s'en servent tout seuls. Avec lui, la première compilation échoue parfois. Ce n'est pas un essai raté : relancer la même commande.
-
-Avec `g++`, les 355 vérifications du circuit se lancent aussi seules, sans PlatformIO :
-
-```sh
-g++ -std=c++17 -Wall -Wextra -o test_circuit test/test_circuit.cpp src/circuit.cpp
-./test_circuit
-```
-
-| Programme | Place prise dans son emplacement | Mémoire vive |
-|---|---|---|
-| `devkit` | 61,7 % | 18,5 % |
-| `carte-v1` | 37,4 % | 18,8 % |
-
-À chaque pull request, GitHub refait ces essais et les deux compilations.
-
-<details>
-<summary><b>Les fichiers de <code>src/</code></b></summary>
-
-<br>
-
-| Fichier | Rôle | Commun à tous les modules |
-|---|---|---|
-| `main.cpp` | Le chef d'orchestre : reçoit les ordres, répond, publie l'état, lit le bouton. | en partie |
-| `guard.h` | Qui passe : tri des numéros d'ordre, réglages permis pendant un arrêt, codes faux. | oui |
-| `config.h` | Ce qui est gardé en mémoire : identifiant, code, réglages, position. | en partie |
-| `link.cpp` | Wi-Fi, liaison MQTT, réseau de réglage. | oui |
-| `pairing.cpp` | Mise en route par Bluetooth. | oui |
-| `updater.cpp` | Mise à jour par le réseau, essai, retour en arrière. | oui |
-| `circuit.cpp` | La logique de circuit : passages, séquence, verrou. | non |
-| `switch_track.cpp` | L'aiguillage : ordres, mouvement, train présent, arrêt d'urgence. | non |
-| `button.h`, `lights.h` | Les gestes du bouton, ce que montrent les LED. | en partie |
-| `sensors.cpp` | Les deux détecteurs, lus par interruption. | non |
-| `board.h`, `board_devkit.h`, `board_v1.h`, `pin_rules.h` | Les broches de chaque carte, et la règle qui protège celles du vérin et de la charge. | non |
-| `image_tag.h` | L'étiquette qui dit à quelle carte va un programme. | oui |
-| `mover.h` | Ce qui déplace la table : le vrai vérin, ou le mouvement simulé. | non |
-| `actuator.cpp`, `current_sense.h`, `tuner.cpp` | Carte v1.0 : le vérin, la mesure de son courant, l'auto-réglage. | non |
-| `battery.cpp`, `charger.cpp` | Carte v1.0 : les accus et leur charge. | non |
-| `supply.h` | Carte v1.0 : ce que donne la prise USB, et la tension permise au vérin. | non |
-| `power.cpp`, `power_v1.cpp` | Carte v1.0 : les règles qui lient vérin, accus et charge, puis les broches et les gardes. | non |
-
-</details>
-
-<details>
-<summary><b>Le bouton, et les broches de l'ESP32 nu</b></summary>
-
-<br>
-
-Le bouton est `BOOT` sur un ESP32 nu, `SWITCH` sur la carte v1.0. La LED bleue, ou la LED `WIFI`, s'éteint à 2 s et scintille à 5 s : c'est le moment de relâcher.
-
-| Appui | Effet |
-|---|---|
-| Court | Change de voie. |
-| 2 à 5 s | Réarme après un arrêt d'urgence. Sinon, déclare la voie libre. |
-| 5 à 10 s | Rallume le Bluetooth 2 minutes, pour changer de Wi-Fi. |
-| 10 s | Efface les réglages. Le code du module est gardé, ainsi que l'étalonnage des accus et les seuils du vérin. |
-
-Sur la carte v1.0, les boutons externes `A` et `B` demandent la voie de gauche et celle de droite.
-
-Les broches de l'ESP32 nu :
-
-| Broche | Rôle |
-|---|---|
-| `IO0` | Bouton `BOOT` |
-| `IO2` | LED bleue. Clignote lentement : attend ses réglages. Vite : Wi-Fi ou serveur absent. Fixe : relié. |
-| `IO14`, `IO5` | Détecteurs 1 et 2, actifs quand ils sont reliés à la masse |
-| `IO13`, `IO15` | LED `LEFT` et `RIGHT`, facultatives, allumées à 1 |
-
-</details>
-
-<details>
-<summary><b>Le second détecteur</b></summary>
-
-<br>
-
-| Réglage | Où il est posé | Ce qu'il apporte |
-|---|---|---|
-| `off` | Nulle part | Le module compte les passages, sans connaître leur sens. |
-| `zone` | De l'autre côté de la table | Le module sait quand le train entre et quand il est sorti. |
-| `direction` | Sur la même voie que le premier, juste à côté | Le sens du passage. |
-| `release` | Loin sur le circuit | Le train est parti pour de bon : la table peut revenir. |
-
-</details>
-
-<details>
-<summary><b>Ajouter une fonction</b></summary>
-
-<br>
-
-Exemple suivi de bout en bout dans une copie du dépôt : `reset_count`, un ordre qui remet le compteur de passages à zéro.
-
-1. **L'action.** Dans `src/circuit.h`, à côté de `count()` : `void clearCount() { count_ = 0; }`. Dans `src/switch_track.h` : `void clearCount() { seq_.clearCount(); }`.
-2. **L'ordre.** Dans `onCommand()` de `src/main.cpp` :
-
-   ```cpp
-   } else if (!strcmp(cmd, "reset_count")) {
-     if (track.busy()) {
-       sendAck(id, "rejected", "busy");
-     } else {
-       track.clearCount();
-       stateDirty = true;          // republie state
-       sendAck(id, "done");
-     }
-   ```
-
-3. **Le droit de passer.** Dans `tools/banc/gardes.js`, ajouter `'reset_count'` à `SANS_CHAMP`. Sans cette ligne, le serveur refuse l'ordre. Un ordre avec des champs se vérifie dans `valideOrdre()`.
-4. **Le module simulé.** Le même ordre dans `tools/banc/faux-module.js`.
-5. **Les essais.** Un cas dans `test/test_circuit.cpp`, un autre dans `tools/banc/essais.js`.
-6. **Le bouton.** Depuis une page du poste : `commande(m, { cmd: 'reset_count' })`, de `tools/poste/ordres.js`.
-7. **Le document.** Une ligne dans `docs/protocole.md` et sa jumelle dans `docs/en/protocol.md`.
-
-</details>
-
-<details>
-<summary><b>Ajouter un type de module</b></summary>
-
-<br>
-
-Le socle (Wi-Fi, messages, mise en route, mises à jour) sert à tous les modules MicroCoaster. Un nouveau module change la mécanique, pas la liaison.
-
-1. **Partir de `src/`.** Garder `guard.h`, `link`, `pairing`, `updater`, `image_tag.h` et l'essentiel de `config.h`. Remplacer `switch_track` et `circuit` par la mécanique du nouveau module. Une autre carte demande son fichier `board_….h` et sa cible dans `platformio.ini`.
-2. **Lui donner un préfixe de deux lettres** dans `config.h` : `MC-ST-…` devient `MC-XX-…`. Le serveur accepte tout préfixe de deux majuscules.
-3. **Dire ce qu'il est** : `type` et `name` dans `sendStatus()` (`main.cpp`), `type`, `name` et nom Bluetooth dans `pairing.cpp`, nom du réseau de réglage dans `link.cpp`.
-4. **Choisir ce que contient `state`.** Garder `stopped`, `lock`, `rssi` et `uptime` : les pages s'en servent.
-5. **Déclarer ses ordres et ses réglages** dans `tools/banc/gardes.js`.
-6. **Le montrer** : une ligne dans `TYPES` (`tools/poste/regles.js`), puis une vue à lui.
-
-Un module d'un type inconnu apparaît déjà dans les listes, avec l'arrêt d'urgence, le nom, le Wi-Fi, la mise à jour et le retrait.
-
-</details>
+> Le module voit un aimant qui passe, pas un train arrêté. Et un arrêt d'urgence envoyé par le réseau peut se perdre : il ne doit jamais être le seul moyen d'arrêter le module.
 
 ## L'application web
 
-Un seul programme Node.js tourne sur un ordinateur de la maison. Il reçoit les messages des modules et sert les pages. Il n'y a ni compte, ni internet.
+Un petit serveur, sur un ordinateur de la maison, relie les modules aux pages de conduite. Il n'y a pas de compte, et rien ne passe par internet. La démonstration s'ouvre dans le navigateur, avec dix modules fictifs :
 
-| Qui | Parle à | Pour | Port |
-|---|---|---|---|
-| **Le navigateur** | le serveur, dans les deux sens | les pages, les ordres et l'état des modules | 8080 |
-| **Chaque module** | le serveur, dans les deux sens | les messages MQTT : ordres, réponses, état | 1883 |
-| **Chaque module** | le serveur | télécharger une mise à jour | 8081 |
-
-Les modules ne se parlent pas entre eux. Le navigateur ne parle directement à un module que pour sa mise en route, en Bluetooth ou sur la page de réglage du module.
-
-### Démarrer
-
-Il faut Node.js 22.19 ou plus récent (`nodejs.org`).
-
-```sh
-cd tools/banc
-npm ci --ignore-scripts      # une seule fois
-npm start
-```
-
-Sans matériel, un module simulé se lance dans un second terminal. Il porte le numéro `MC-ST-FA0001` et le code `12345678` :
-
-```sh
-cd tools/banc
-npm run faux-module
-```
-
-Ouvrir ensuite cette adresse dans un navigateur :
-
-```text
-http://localhost:8080/poste/boitiers.html
-```
-
-En ajoutant `?demo=1` à la fin, la page montre dix modules fictifs, sans rien brancher.
-
-### Ajouter un module
-
-La mise en route se fait en Bluetooth, dans Chrome ou Edge, avec **Ajouter un module** en haut à droite. La page trouve le module, puis demande trois choses : son code à huit chiffres, le Wi-Fi à rejoindre et un nom.
-
-**Le code** est tiré au hasard au premier démarrage du module, puis ne change plus. Le module l'affiche à chaque démarrage sur son port série (`python -m platformio device monitor`), et nulle part ailleurs. Le noter sur une étiquette collée au module : c'est « le code de l'étiquette » que la page demande.
-
-<p align="center">
-  <a href="docs/img/interface/ajouter-code.png?raw=true"><img src="docs/img/web/interface/ajouter-code.webp" alt="Fenêtre d'ajout d'un module : saisie du code à huit chiffres" width="32%"></a>
-  <a href="docs/img/interface/ajouter-wifi.png?raw=true"><img src="docs/img/web/interface/ajouter-wifi.webp" alt="Fenêtre d'ajout d'un module : liste des réseaux Wi-Fi" width="32%"></a>
-  <a href="docs/img/interface/ajouter-pret.png?raw=true"><img src="docs/img/web/interface/ajouter-pret.webp" alt="Fenêtre d'ajout d'un module : le module est prêt, champ pour son nom" width="32%"></a>
-</p>
-<p align="center"><em>Figure 23. Ajouter un module : son code à huit chiffres, le réseau Wi-Fi choisi parmi ceux qu'il capte, puis son nom une fois relié au serveur.</em></p>
-
-Sans Bluetooth, sur un iPhone par exemple, un module qui ne connaît aucun Wi-Fi crée son propre réseau, avec une page de réglage.
-
-### Conduire
+<a href="https://microcoaster.github.io/Switch-Track/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/demonstration-dark.svg"><img src="docs/img/boutons/demonstration.svg" alt="Essayer la démonstration" height="40"></picture></a>
 
 Chaque module a son boîtier. La page du circuit les montre tous ; un clic ouvre celui d'un module.
 
 <p align="center"><a href="docs/img/interface/circuit.png?raw=true"><img src="docs/img/web/interface/circuit.webp" alt="Page web montrant dix petits boîtiers de commande, un par module" width="100%"></a></p>
-<p align="center"><em>Figure 24. La page du circuit : chaque module y est un petit boîtier avec sa voie en place. Ici dix modules simulés, dont un hors ligne et un en arrêt d'urgence.</em></p>
+<p align="center"><em>Figure 23. La page du circuit : chaque module y est un petit boîtier avec sa voie en place. Ici dix modules simulés, dont un hors ligne et un en arrêt d'urgence.</em></p>
 
 `LEFT` et `RIGHT` choisissent la voie. Un voyant change quand le module a confirmé, jamais au clic. `MODE` passe de manuel à automatique. `VOIE LIBRE`, maintenu une seconde, dit au module que le train est parti.
 
 <p align="center"><a href="docs/img/interface/boitier.png?raw=true"><img src="docs/img/web/interface/boitier.webp" alt="Boîtier de commande à l'écran : l'aiguillage vu de dessus, deux boutons de voie, un sélecteur et un champignon rouge" width="100%"></a></p>
-<p align="center"><em>Figure 25. Le boîtier d'un module : l'aiguillage vu de dessus, les voies <code>LEFT</code> et <code>RIGHT</code>, le mode, <code>VOIE LIBRE</code> et l'arrêt d'urgence.</em></p>
+<p align="center"><em>Figure 24. Le boîtier d'un module : l'aiguillage vu de dessus, les voies <code>LEFT</code> et <code>RIGHT</code>, le mode, <code>VOIE LIBRE</code> et l'arrêt d'urgence.</em></p>
 
 Le champignon rouge part dès l'appui. Le maintenir une seconde réarme.
 
 <p align="center"><a href="docs/img/interface/boitier-arret.png?raw=true"><img src="docs/img/web/interface/boitier-arret.webp" alt="Le même boîtier, arrêt d'urgence enclenché, boutons de voie éteints" width="100%"></a></p>
-<p align="center"><em>Figure 26. Arrêt d'urgence enclenché : les commandes de voie sont éteintes jusqu'au réarmement.</em></p>
-
-### Régler
+<p align="center"><em>Figure 25. Arrêt d'urgence enclenché : les commandes de voie sont éteintes jusqu'au réarmement.</em></p>
 
 Le boîtier s'ouvre en deux temps, comme un livre. Le loquet, à droite, ouvre la porte sur la séquence. Un second loquet, à droite de la séquence, ouvre un second volet sur le module. À chaque ouverture, la vue s'approche de l'intérieur. Un appui sur la partie ouverte, à gauche, ou la touche Échap, ramène d'un niveau.
 
 Dans la séquence, rien ne part vers le module avant **APPLIQUER**.
 
 <p align="center"><a href="docs/img/interface/boitier-sequence.png?raw=true"><img src="docs/img/web/interface/boitier-sequence.webp" alt="Le boîtier, porte ouverte : le tracé de la voie avec les places du second détecteur, le départ, les passages et l'attente" width="100%"></a></p>
-<p align="center"><em>Figure 27. Porte ouverte, la séquence : la place du second détecteur et le programme du mode automatique.</em></p>
+<p align="center"><em>Figure 26. Porte ouverte, la séquence : la place du second détecteur et le programme du mode automatique.</em></p>
 
 <p align="center"><a href="docs/img/interface/boitier-module.png?raw=true"><img src="docs/img/web/interface/boitier-module.webp" alt="Le boîtier, second volet ouvert : la liaison au serveur, le Wi-Fi, la mise à jour, le nom et le retrait du module" width="100%"></a></p>
-<p align="center"><em>Figure 28. Second volet ouvert, le module : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.</em></p>
+<p align="center"><em>Figure 27. Second volet ouvert, le module : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.</em></p>
 
 Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`. En mode automatique avec la table sur `LEFT`, l'écran affiche « Mauvais départ » : il suffit de changer de voie, ou de changer `DÉPART`.
 
@@ -699,38 +458,7 @@ Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`.
   <a href="docs/img/interface/circuit-telephone.png?raw=true"><img src="docs/img/web/interface/circuit-telephone.webp" alt="La page du circuit sur un écran de téléphone" width="26%"></a>
   <a href="docs/img/interface/boitier-telephone.png?raw=true"><img src="docs/img/web/interface/boitier-telephone.webp" alt="Le boîtier d'un module sur un écran de téléphone" width="42.4%"></a>
 </p>
-<p align="center"><em>Figure 29. Les deux mêmes pages à la largeur d'un téléphone.</em></p>
-
-<details>
-<summary><b>D'autres écrans</b></summary>
-
-<br>
-
-<p align="center"><a href="docs/img/interface/boitier-hors-ligne.png?raw=true"><img src="docs/img/web/interface/boitier-hors-ligne.webp" alt="Le boîtier d'un module hors ligne, image grise et voyants éteints" width="100%"></a></p>
-<p align="center"><em>Figure 30. Module hors ligne : l'image passe en gris et les voyants s'éteignent.</em></p>
-
-<p align="center"><a href="docs/img/interface/boitier-mise-a-jour.png?raw=true"><img src="docs/img/web/interface/boitier-mise-a-jour.webp" alt="Le second volet ouvert pendant une mise à jour, avancement affiché à l'écran" width="100%"></a></p>
-<p align="center"><em>Figure 31. Une mise à jour en cours, en démonstration : l'écran donne l'avancement.</em></p>
-
-<p align="center"><a href="docs/img/interface/pupitre.png?raw=true"><img src="docs/img/web/interface/pupitre.webp" alt="Le premier pupitre, avec la maquette 3D de l'aiguillage et ses boutons" width="100%"></a></p>
-<p align="center"><em>Figure 32. Le premier pupitre, avec la maquette 3D en direct.</em></p>
-
-<p align="center"><a href="docs/img/interface/banc.png?raw=true"><img src="docs/img/web/interface/banc.webp" alt="La page du banc d'essai, avec la liste des messages échangés" width="100%"></a></p>
-<p align="center"><em>Figure 33. La page du banc d'essai : les ordres envoyés à un module simulé et ses réponses.</em></p>
-
-</details>
-
-Le même serveur donne aussi le banc d'essai, qui montre chaque message, et le premier pupitre, en 3D.
-
-<a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/banc-dark.svg"><img src="docs/img/boutons/banc.svg" alt="Serveur et banc d'essai" height="40"></picture></a>&nbsp; <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/poste-dark.svg"><img src="docs/img/boutons/poste.svg" alt="Poste de conduite" height="40"></picture></a>&nbsp; <a href="tools/pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/pupitre-dark.svg"><img src="docs/img/boutons/pupitre.svg" alt="Premier pupitre" height="40"></picture></a>
-
-Les essais des pages et du serveur se lancent depuis la racine du dépôt :
-
-```sh
-node tools/poste/regles.test.js     # 29 essais : ce que la page affiche
-node tools/poste/gestes.test.js     # 12 essais : maintenir, arrêter
-node tools/banc/securite.js         # 311 vérifications du serveur
-```
+<p align="center"><em>Figure 28. Les deux mêmes pages à la largeur d'un téléphone.</em></p>
 
 ## Le protocole
 
@@ -756,143 +484,72 @@ cmd  {"id":"c10","cmd":"set_position","position":"toggle"}
 ack  {"id":"c10","status":"rejected","reason":"train","position":"left"}
 ```
 
-L'état d'un module pendant qu'il change de voie :
-
-```json
-{
-  "position": "left", "moving": true, "target": "right",
-  "train": false, "trainCount": 0, "stopped": false, "lock": "none",
-  "rssi": -58, "uptime": 3
-}
-```
-
-Un module qui disparaît est déclaré absent après 6 s environ. Tous les ordres, les réglages, le dialogue Bluetooth et les mises à jour sont décrits dans le protocole complet.
-
-<a href="docs/protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/protocole-dark.svg"><img src="docs/img/boutons/protocole.svg" alt="Protocole complet" height="40"></picture></a>
+Un module qui disparaît est déclaré absent après 6 s environ.
 
 ## La sécurité
 
-L'utilisateur final n'a pas à programmer la carte. Les protections sont d'abord dans le logiciel.
+Les protections sont dans le logiciel et, pour la charge, dans le circuit.
 
 | Ce qui est protégé | Comment |
 |---|---|
 | **Conduire les modules** | Par défaut, les pages ne s'ouvrent que sur l'ordinateur du serveur. Aucun autre site ouvert dans le navigateur ne peut leur envoyer d'ordre. |
 | **Se faire passer pour un module** | Chaque module a un code à huit chiffres. Le serveur n'en garde qu'une empreinte et bloque après dix codes faux. |
 | **Écrire à un module** | Un module ne publie que sur ses propres sujets. Seul le serveur envoie des ordres, reconstruits champ par champ. |
-| **Changer son Wi-Fi, l'effacer** | Le module exige son code. En Bluetooth, dix codes faux le bloquent 5 minutes. |
+| **Changer son Wi-Fi, l'effacer** | Le module exige son code, sauf au bouton, carte en main. En Bluetooth, dix codes faux le bloquent 5 minutes. |
 | **Remplacer son programme par le réseau** | La mise à jour part du serveur. Le module vérifie son empreinte SHA-256, l'essaie 10 s, et revient à l'ancien programme si elle échoue. Il refuse aussi le programme d'une autre carte : cela évite une erreur, pas une malveillance. |
 | **Charger les accus** | Rien ne charge sans deux autorisations distinctes. C'est le circuit qui l'impose. Étalonner, régler ou réveiller cette partie exige le code du module. |
 
 Les limites sont connues. Rien n'est chiffré : le code et le mot de passe du Wi-Fi passent en clair, et ce protocole est fait pour le réseau d'une maison. L'empreinte d'une mise à jour protège d'un fichier abîmé, pas d'un fichier malveillant, car elle n'est pas signée. Enfin, le port USB reste ouvert : qui a la carte en main peut y mettre un autre programme.
 
-**Verrouiller la carte elle-même.** L'ESP32 sait le faire, et ces verrous ont été étudiés :
+## Les documents
 
-| Verrou de l'ESP32 | Ce qu'il apporte |
+Un clic sur une image ouvre le document.
+
+**La carte**
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="hardware/manuel/Manuel_SwitchTrack_v1.0.pdf"><img src="docs/img/vignettes/manuel.webp" alt="Manuel" width="100%"></a><br><b>Manuel</b><br><sub>La carte, son câblage et son usage. PDF, 45 pages.</sub></td>
+<td width="33%" align="center" valign="top"><a href="hardware/schema/Schema_SwitchTrack_v1.0.pdf"><img src="docs/img/vignettes/schema.webp" alt="Schéma électrique" width="100%"></a><br><b>Schéma électrique</b><br><sub>Le schéma et ses explications. PDF, 10 feuilles.</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://microcoaster.github.io/Switch-Track/carte-3d.html"><img src="docs/img/vignettes/carte-3d.webp" alt="Carte en 3D" width="100%"></a><br><b>Carte en 3D</b><br><sub>À faire tourner dans le navigateur.</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="hardware/fabrication/Gerber_SwitchTrack_v1.0.zip?raw=true"><img src="docs/img/vignettes/gerber.webp" alt="Gerber" width="100%"></a><br><b>Gerber</b><br><sub>Le circuit imprimé : couches et perçages. ZIP.</sub></td>
+<td width="33%" align="center" valign="top"><a href="hardware/fabrication/BOM_SwitchTrack_v1.0.csv"><img src="docs/img/vignettes/nomenclature.webp" alt="Nomenclature" width="100%"></a><br><b>Nomenclature</b><br><sub>Les 232 composants et leurs références. CSV.</sub></td>
+<td width="33%" align="center" valign="top"><a href="hardware/fabrication/CPL_SwitchTrack_v1.0.csv"><img src="docs/img/vignettes/placement.webp" alt="Placement" width="100%"></a><br><b>Placement</b><br><sub>La position et le sens de chaque composant. CSV.</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="hardware/easyeda/"><img src="docs/img/vignettes/easyeda.webp" alt="Projet EasyEDA Pro" width="100%"></a><br><b>Projet EasyEDA Pro</b><br><sub>Le schéma et le tracé d'origine.</sub></td>
+<td width="33%" align="center" valign="top"><a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><img src="docs/img/vignettes/rapport.webp" alt="Rapport de conception" width="100%"></a><br><b>Rapport de conception</b><br><sub>Chaque choix, chaque défaut trouvé et sa correction.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/mise-en-service.md"><img src="docs/img/vignettes/mise-en-service.webp" alt="Mise en service" width="100%"></a><br><b>Mise en service</b><br><sub>L'ordre des contrôles, jusqu'au premier mouvement.</sub></td>
+</tr>
+</table>
+
+**Le logiciel**
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="docs/firmware.md"><img src="docs/img/vignettes/firmware.webp" alt="Firmware" width="100%"></a><br><b>Firmware</b><br><sub>Les deux programmes, leurs fichiers, leurs essais.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/application.md"><img src="docs/img/vignettes/application.webp" alt="Application web" width="100%"></a><br><b>Application web</b><br><sub>Le serveur, les échanges, les autres écrans.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/protocole.md"><img src="docs/img/vignettes/protocole.webp" alt="Protocole" width="100%"></a><br><b>Protocole</b><br><sub>Tous les messages, les ordres et les réglages.</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="docs/verin-simulation.md"><img src="docs/img/vignettes/verin.webp" alt="Vérin simulé" width="100%"></a><br><b>Vérin simulé</b><br><sub>Le modèle calculé et les seuils qu'il donne.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/essais.md"><img src="docs/img/vignettes/essais.webp" alt="Essais" width="100%"></a><br><b>Essais</b><br><sub>Ce qui est essayé, et ce qui ne l'est pas.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/tools/README.md"><img src="docs/img/vignettes/images.webp" alt="Images" width="100%"></a><br><b>Images</b><br><sub>Les outils qui dessinent toutes les vues de cette page.</sub></td>
+</tr>
+</table>
+
+**Les dossiers**
+
+| Dossier | Contenu |
 |---|---|
-| **Démarrage sécurisé** (*Secure Boot*) | L'ESP32 ne lance qu'un programme signé avec la bonne clé. |
-| **Chiffrement de la mémoire** (*flash encryption*) | Le programme et les réglages ne se lisent plus depuis l'extérieur. |
-| **Fermeture du mode de programmation USB** | Le câble ne permet plus d'écrire quoi que ce soit. |
-
-Ils sont réalisables sur cette carte. Ils grillent aussi des fusibles internes à l'ESP32, sans retour possible : une erreur ou une clé perdue, et la carte ne se programme plus jamais. Ils ne sont donc **pas activés**. La question se posera si le module part en production.
-
-## Construire le sien
-
-> [!CAUTION]
-> **Pas d'accus sur une carte qui n'a pas été contrôlée.** Entre les accus et leur premier fusible, une soudure ratée fait un court-circuit que rien n'arrête : il peut mettre le feu. L'ohmmètre d'abord, les accus ensuite.
-
-1. **Lire le manuel** : la carte, ses limites, sa mise en service et son montage.
-
-   <a href="hardware/manuel/Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/manuel-dark.svg"><img src="docs/img/boutons/manuel.svg" alt="Manuel (PDF)" height="40"></picture></a>
-
-2. **Commander la carte.** Les fichiers de `hardware/fabrication/` sont au format de JLCPCB : le Gerber pour le circuit, la nomenclature (`BOM`) et le placement (`CPL`) pour l'assemblage. Choisir 4 couches, 1,6 mm, finition ENIG, assemblage « Standard » sur les deux faces, et n'importe quelle couleur de vernis. La bande de vernis la plus fine fait 0,149 mm ; JLCPCB en demande 0,13 mm en noir ou en blanc, et 0,10 mm dans les autres couleurs. Ajouter ces remarques à la commande :
-
-   ```text
-   Solder mask bridge is required.
-   ESP32 antenna overhangs the board edge on purpose.
-   ```
-
-   <a href="hardware/fabrication/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fabrication-dark.svg"><img src="docs/img/boutons/fabrication.svg" alt="Fichiers de fabrication" height="40"></picture></a>
-
-3. **Contrôler le placement avant de payer.** C'est là que se vérifie le sens de chaque pièce polarisée. Comparer l'image du fabricant avec le tableau « Le sens des pièces » du manuel, section 4.2, puis suivre la liste du rapport. Le plan `PCB_SwitchTrack_v1.0.pdf` ne montre ni la broche 1 ni les polarités : il ne sert pas à ce contrôle.
-
-   <a href="hardware/RAPPORT_SwitchTrack_v1.0.md#6-contrôles-avant-de-payer-chez-jlcpcb"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-controles-dark.svg"><img src="docs/img/boutons/rapport-controles.svg" alt="Contrôles avant de payer" height="40"></picture></a>
-
-4. **Contrôler la carte nue, puis la mettre en service**, posée sur une table, avec la fiche de mise en service, à lire ici ou à imprimer. Elle commence à l'ohmmètre, sans rien brancher. Viennent ensuite l'USB, les accus, la charge, et le vérin en dernier. Son programme de test ne fait rien tout seul : il sert à vérifier la carte, pas à la faire marcher.
-
-   <a href="hardware/FICHE_TESTS_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fiche-dark.svg"><img src="docs/img/boutons/fiche.svg" alt="Fiche de mise en service" height="40"></picture></a>&nbsp; <a href="hardware/manuel/Fiche_mise_en_service_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/fiche-pdf-dark.svg"><img src="docs/img/boutons/fiche-pdf.svg" alt="Fiche à imprimer (PDF)" height="40"></picture></a>&nbsp; <a href="hardware/tests/SwitchTrack_test/SwitchTrack_test.ino"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/programme-test-dark.svg"><img src="docs/img/boutons/programme-test.svg" alt="Programme de test" height="40"></picture></a>
-
-5. **Charger le vrai programme**, `carte-v1`, une fois toute la fiche réussie. D'abord éteindre, retirer les accus et débrancher le vérin, puis téléverser, comme dans **Compiler, essayer, téléverser**.
-6. **Commencer les premiers essais du programme**, toujours sur la table, parties 1 à 3 : la carte sans accus ni vérin, sur un adaptateur de 3 A, puis les gardes, puis l'étalonnage, accus remis carte éteinte. Le serveur doit être lancé et le module ajouté, comme dans **L'application web** : les ordres passent par lui.
-
-   <a href="docs/essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
-
-7. **Éteindre : USB débranché, interrupteur sur `OFF`.** Retirer les accus, visser la carte sur son support, remettre les accus. Monter alors le support sous la voie, puis câbler le vérin et le détecteur, comme dans **Le mécanisme et le montage**. Tout se fait carte éteinte.
-8. **Rallumer, voie libre, et finir les premiers essais**, parties 4 à 6 : le vérin, puis une première charge complète, sous surveillance. Dégager la voie avant chaque allumage : la table bouge seule, au plus tôt 15 s après, tant que l'auto-réglage n'est pas fait.
-
-Pour essayer le logiciel sans la carte, un ESP32 nu avec le programme `devkit` suffit, ou aucun matériel : voir **L'application web**, plus haut.
-
-### Les pièces autour de la carte
-
-| Pièce | Ce qu'il faut |
-|---|---|
-| **Support de carte** | Un cadre imprimé, tenu au châssis par trois pattes. Son dessin coté est dans le manuel, section 7.1. |
-| **Vérin** | 6 V, deux fils, course de 30 mm, environ 30 mm/s, fins de course internes, 1,1 A au plus. |
-| **Détecteur** | Un contact à lame, ou un capteur à effet Hall à collecteur ouvert qui marche dès 2,7 V. Il met sa sortie à 0 V au passage du train. |
-| **Aimant** | Sous le train, à l'aplomb du détecteur. Il doit le faire basculer pendant au moins 20 ms à chaque passage : en dessous, le programme l'ignore. |
-
-## Ce que contient le dépôt
-
-```text
-Switch-Track/
-├── src/                  le firmware de l'ESP32
-├── test/                 ses essais sur PC, avec la carte v1.0 simulée
-├── platformio.ini        ses deux programmes, devkit et carte-v1
-├── tools/
-│   ├── banc/             le serveur, le banc d'essai et le module simulé
-│   ├── poste/            les pages de conduite : les boîtiers
-│   └── pupitre/          la maquette 3D et le premier pupitre
-├── hardware/
-│   ├── manuel/           le manuel, en français et en anglais
-│   ├── fabrication/      Gerber, nomenclature, placement, liaisons, plans
-│   ├── schema/           le schéma électrique complété, en PDF
-│   ├── easyeda/          le projet EasyEDA Pro du Switch Track
-│   ├── vue3d/            la carte en 3D, à ouvrir dans un navigateur
-│   ├── tests/            le programme de test de la carte
-│   └── en/               le guide et la fiche de mise en service en anglais
-├── docs/
-│   ├── protocole.md      les messages, les ordres, la mise en route
-│   ├── essais.md         ce qui est essayé, et ce qui ne l'est pas
-│   ├── essais-carte-v1.md   les premiers essais du programme sur la carte
-│   ├── verin-simulation.md  le vérin simulé et les seuils qui en sortent
-│   ├── img/  anim/       les images et les animations
-│   ├── en/               les documents et les schémas en anglais
-│   └── tools/            ce qui fabrique toutes les images
-└── CHANGELOG.md          le journal des modifications
-```
-
-**La carte.** La fabriquer, la vérifier ou la modifier ; suivre un signal et dépanner ; comprendre un choix de conception.
-
-<a href="hardware/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/carte-dark.svg"><img src="docs/img/boutons/carte.svg" alt="Dossier de la carte" height="40"></picture></a>&nbsp; <a href="hardware/schema/Schema_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/schema-dark.svg"><img src="docs/img/boutons/schema.svg" alt="Schéma électrique (PDF)" height="40"></picture></a>&nbsp; <a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/rapport-dark.svg"><img src="docs/img/boutons/rapport.svg" alt="Rapport de conception" height="40"></picture></a>
-
-**Le programme.** Écrire un client ou un nouveau module ; savoir ce qui a été essayé ; mettre le programme sur la carte ; comprendre les seuils du vérin.
-
-<a href="docs/protocole.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/protocole-dark.svg"><img src="docs/img/boutons/protocole.svg" alt="Protocole complet" height="40"></picture></a>&nbsp; <a href="docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-dark.svg"><img src="docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="40"></picture></a>&nbsp; <a href="docs/essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-carte-dark.svg"><img src="docs/img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>&nbsp; <a href="docs/verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/verin-dark.svg"><img src="docs/img/boutons/verin.svg" alt="Le vérin simulé" height="40"></picture></a>
-
-**Le serveur et les pages.** Installer et régler le serveur ; conduire les modules.
-
-<a href="tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/banc-dark.svg"><img src="docs/img/boutons/banc.svg" alt="Serveur et banc d'essai" height="40"></picture></a>&nbsp; <a href="tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/poste-dark.svg"><img src="docs/img/boutons/poste.svg" alt="Poste de conduite" height="40"></picture></a>
-
-## Refaire les images
-
-Aucune image n'est dessinée à la main. Les vues 3D et les animations sortent de la maquette, les schémas sont écrits en Python à partir des fichiers de fabrication, et les écrans sont ceux des vraies pages. Une commande refait tout :
-
-```sh
-python docs/tools/tout.py
-```
-
-`python docs/tools/tout.py --liste` donne les familles d'images et leur durée, pour n'en refaire qu'une. Les outils ont leur propre guide.
-
-<a href="docs/tools/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/outils-dark.svg"><img src="docs/img/boutons/outils.svg" alt="Outils des images" height="40"></picture></a>
+| `src/` | Le firmware de l'ESP32. |
+| `test/` | Ses essais sur PC, avec la carte simulée. |
+| `tools/` | Le serveur, les pages de conduite et la maquette 3D. |
+| `hardware/` | La carte : schéma, tracé, fichiers de fabrication, manuel. |
+| `docs/` | Les documents, les images et les outils qui les dessinent. |
+| `CHANGELOG.md` | Le journal des modifications. |
 
 ## État du projet
 
@@ -903,8 +560,6 @@ python docs/tools/tout.py
 | **Firmware** | `devkit` tourne sur un ESP32 nu, mouvement simulé. `carte-v1` pilote le vérin, les accus et la charge, mais n'a tourné que sur PC, contre une carte simulée. |
 | **Serveur et pages** | Fonctionnent sur un PC, avec un ESP32 nu ou un module simulé. |
 | **Essais** | Sur PC : 355 vérifications du circuit, 166 essais de la carte v1.0 simulée, 311 vérifications du serveur. Sur un ESP32 nu : 140 vérifications, avec la version `1.0.0-dev.12`. Aucun essai avec la carte, un vérin, un détecteur ou un train. |
-
-<a href="docs/essais.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/essais-dark.svg"><img src="docs/img/boutons/essais.svg" alt="Ce qui est essayé" height="40"></picture></a>
 
 Toutes les vues du module et de la carte sont des images de synthèse.
 

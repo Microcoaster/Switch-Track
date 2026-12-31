@@ -8,6 +8,7 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 ### Pages du dépôt
 
+- **31 décembre 2026, une page qui présente.** La page du projet ne garde que la présentation technique et visuelle. Les modes d'emploi ont leurs propres documents : `docs/firmware.md`, `docs/application.md` et `docs/mise-en-service.md`, en français et en anglais. Les fichiers s'ouvrent en cliquant sur leur image, faite par `docs/tools/vignettes.py`. La démonstration du poste de conduite remarche, et la carte en 3D s'ouvre dans le navigateur.
 - **30 décembre 2026, des boutons à la place des liens bleus.** Le choix de la langue, les sommaires, les documents et les téléchargements sont des images à cliquer, en clair et en sombre, en français et en anglais. Les renvois dans le texte sont écrits en toutes lettres. Les boutons sont décrits dans `docs/tools/boutons.py` et se refont avec les autres images.
 
 ### Carte v1.0

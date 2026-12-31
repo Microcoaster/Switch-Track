@@ -71,9 +71,9 @@ CODE=12345678 node ordre.js MC-ST-XXXXXX '{"cmd":"calibrate","vbat":7.62,"mid":3
 
 Attendu : `done`, et `power.cells` égal au multimètre à 0,02 V près. Débrancher ensuite l'USB : `source` passe à `battery`, `limit_mv` reste à 6000, et `measure_mismatch` ne doit pas apparaître. Au-delà de 8 % d'écart, le programme refuse : le défaut est sur la carte. **La charge reste interdite avant cette étape.**
 
-**Avant la partie 4**, éteindre la carte, la monter sous la voie et câbler le vérin et le détecteur : étape 7 de **Construire le sien**, sur la page du projet, et sections 7 et 8 du manuel.
+**Avant la partie 4**, éteindre la carte, la monter sous la voie et câbler le vérin et le détecteur : étape 6 de **Mise en service de la carte**, et sections 7 et 8 du manuel.
 
-<a href="../README.md#construire-le-sien"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/construire-dark.svg"><img src="img/boutons/construire.svg" alt="Construire le sien" height="40"></picture></a>&nbsp; <a href="../hardware/manuel/Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/manuel-dark.svg"><img src="img/boutons/manuel.svg" alt="Manuel (PDF)" height="40"></picture></a>
+<a href="mise-en-service.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/mise-en-service-dark.svg"><img src="img/boutons/mise-en-service.svg" alt="Mise en service de la carte" height="40"></picture></a>&nbsp; <a href="../hardware/manuel/Manuel_SwitchTrack_v1.0.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/manuel-dark.svg"><img src="img/boutons/manuel.svg" alt="Manuel (PDF)" height="40"></picture></a>
 
 ## 4. Le vérin
 

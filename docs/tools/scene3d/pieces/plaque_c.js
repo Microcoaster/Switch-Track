@@ -1,224 +1,90 @@
-// MicroCoaster Legacy - plaque de sol "Platform-C" (trois douilles hexagonales).
-// Unites : mm. +X = sens de marche, +Y = gauche, +Z = haut. Origine : centre de la premiere douille, posee sur z=0.
+// MicroCoaster Legacy - plaque de sol "Platform-C" : un anneau, un corps à trois douilles rondes et six encoches, un disque.
+// Unités : mm. +X = sens de marche, +Y = gauche, +Z = haut. Origine : centre de la première douille, posée sur z = 0.
+// Les profils (encoche, anneau, disque, logement de l'anneau) sont ceux de la base du Switch Track, qui porte les mêmes accroches.
 export const PAS = 35;                 // entraxe des douilles
-export const ANNEAU_X = -35;           // centre de l'anneau (cote -X)
-export const DISQUE_X = 2 * PAS + 35;  // centre du disque (cote +X) = 105
+export const ANNEAU_X = -35;           // centre de l'anneau (côté -X)
+export const DISQUE_X = 2 * PAS + 35;  // centre du disque (côté +X) = 105
+
+const DEMI = 18.15;                    // demi-largeur du corps
+const H = 10.55, CH = 1.2;              // hauteur, chanfrein du dessus
+const Z_LOGEMENT = 6.9;                // sous le bout droit, la place de l'anneau de la plaque suivante
+const Z_CREUX = 10.1;                  // fond des flèches et du tour des douilles
+const Z_FOND = 1.4;                    // fond des douilles
+const R_BOUT = 22, X_BOUT = 23;        // l'arrondi des bouts, tangent au flanc à X_BOUT de l'anneau et du disque
+const R_GAUCHE = 13.3, R_LOGEMENT = 16.3, R_GORGE = 9;   // les découpes rondes : autour du disque reçu, de l'anneau reçu, de la gorge du disque
+const R_DOUILLE = 6.2, R_COL = 8.6, R_TOUR = 11.1;
+const DOUILLES = [0, PAS, 2 * PAS];
+
+// L'encoche, en queue d'aronde : la languette d'un pied s'y glisse par le dessus. [demi-largeur, distance à l'axe], du flanc au fond.
+const largeur = y => 2.65 + (17.75 - y) * .342;
+const encoche = y => [[largeur(y - .4) + .4, y], [largeur(y - .4), y - .4], [largeur(13.95), 13.95], [3.65, 13.5]];
 
 export function build(T) {
-  const g = new T.Group();
-  g.name = 'plaque_c';
+  const g = new T.Group(); g.name = 'plaque_c';
   const mat = new T.MeshStandardMaterial({ color: '#252528', metalness: 0, roughness: 0.72 });
-  const matFond = new T.MeshStandardMaterial({ color: '#1b1b1e', metalness: 0, roughness: 0.85 });
+  const pose = geo => { const m = new T.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
 
-  const matDouble = mat.clone(); matDouble.side = T.DoubleSide;
-  // ---- cotes ----
-  const DEMI = 17.5;          // demi-largeur du corps (35 mm)
-  const H = 10.5;             // hauteur du corps
-  const XL = -25, XR = 2 * PAS + 28.5; // extremites du corps
-  const RC_L = 5.5, RC_R = 9.5;        // rayons des coins
-  const R_AN_EXT = 16, R_AN_INT = 12.75, H_AN = 7;
-  const R_DISQUE = 12.5, JEU_DISQUE = 0.9;
-  const Z_PLANCHER = 2.5;     // fond des douilles
-  const Z_LAMAGE = 9.9;       // fond du lamage circulaire autour des douilles
-  const CH = 0.58;            // chanfrein d'arete superieure
-  const R_HEX = 6.2;          // rayon circonscrit de l'hexagone
-  const R_LAM = 11.2;         // rayon du lamage
-  const SOCKETS = [0, PAS, 2 * PAS];
+  // ───────────── les contours ─────────────
+  const arc = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  // le demi-bout, côté +Y : du flanc jusqu'au cercle de rayon rc centré en cx. sens = +1 à droite, -1 à gauche ; d = retrait du contour.
+  function bout(sens, d, rc, n = 28) {
+    const cx = sens > 0 ? DISQUE_X : ANNEAU_X, ax = cx - sens * X_BOUT, ay = DEMI - R_BOUT, r = R_BOUT - d;
+    let a = 0, b = Math.PI / 2;                                            // l'angle, depuis le flanc, où l'arrondi entre dans le cercle
+    for (let i = 0; i < 40; i++) { const m = (a + b) / 2; Math.hypot(ax + sens * r * Math.sin(m) - cx, ay + r * Math.cos(m)) > rc ? a = m : b = m; }
+    return Array.from({ length: n + 1 }, (_, i) => [ax + sens * r * Math.sin(a * i / n), ay + r * Math.cos(a * i / n)]);
+  }
+  const miroir = l => l.map(([x, y]) => [x, -y]).reverse();
+  const rond = (cx, p, q, n = 40) => { const r = Math.hypot(p[0] - cx, p[1]); let a = Math.atan2(p[1], p[0] - cx), b = Math.atan2(q[1], q[0] - cx); if (cx > 0) { if (a < 0) a += 2 * Math.PI; if (b < 0) b += 2 * Math.PI; } return arc(cx, 0, r, a, b, n).slice(1, -1); };
+  // le bord de la moitié +Y, de droite à gauche : l'arrondi droit, le flanc et ses encoches, l'arrondi gauche
+  const bord = (d, droite) => [...bout(1, d, droite).reverse(), ...DOUILLES.slice().reverse().flatMap(x => { const e = encoche(DEMI - d); return [...e.map(([l, y]) => [x + l, y]), ...e.reverse().map(([l, y]) => [x - l, y])]; }), ...bout(-1, d, R_GAUCHE + d)];
+  function contour(d, droite) {
+    const h = bord(d, droite), b = miroir(h);
+    return [...h, ...rond(ANNEAU_X, h.at(-1), b[0]), ...b, ...rond(DISQUE_X, b.at(-1), h[0])];
+  }
+  // la flèche en creux : un chevron, puis un bord parallèle à l'arrondi, jusqu'au cercle de rayon rc
+  const fleche = (sens, rc) => { const x = sens > 0 ? 2 * PAS : 0; return [[x + sens * 17.5, 0], [x + sens * 9.8, DEMI - 4.6], ...bout(sens, 4.6, rc)]; };
 
-  // ---- contour du corps (polygone, sens trigonometrique) ----
-  function contour(inset, rCoupeAnneau) {
-    const d = inset || 0;
-    const pts = [];
-    const arc = (cx, cy, r, a0, a1, n) => {
-      for (let i = 0; i <= n; i++) {
-        const a = a0 + (a1 - a0) * i / n;
-        pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
-      }
-    };
-    const yb = DEMI - d;
-    // cote -Y, de gauche a droite, avec les encoches en dent de scie au droit de chaque douille
-    arc(XL + d + RC_L - d, -yb + RC_L - d, RC_L - d, Math.PI, 1.5 * Math.PI, 8);
-    for (const xs of SOCKETS) {
-      pts.push([xs - 1.6 - d, -yb]);
-      pts.push([xs - 1.6 - d, -yb + 3.3]);
-      pts.push([xs - 0.4 + d, -yb + 3.3]);
-      pts.push([xs + 3.9 + d * 1.6, -yb]);
+  // ───────────── les volumes ─────────────
+  const trace = (F, l) => { const f = new F(); l.forEach((p, i) => i ? f.lineTo(...p) : f.moveTo(...p)); f.closePath(); return f; };
+  const cercle = (x, r) => arc(x, 0, r, 0, 2 * Math.PI, 72).slice(0, -1);
+  const plein = (l, z0, z1, trous = []) => { const s = trace(T.Shape, l); s.holes = trous.map(t => trace(T.Path, t)); pose(new T.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false })).position.z = z0; };
+  const tour = (x, profil, a0 = 0, a = 2 * Math.PI) => { const m = pose(new T.LatheGeometry(profil.flatMap((p, i) => i && i < profil.length - 1 ? [p, p] : [p]).map(p => new T.Vector2(...p)), Math.round(96 * a / 2 / Math.PI), a0, a)); m.geometry = facettes(m.geometry); m.rotation.x = Math.PI / 2; m.position.x = x; };
+  // des arêtes franches le long du profil : chaque bande garde sa propre normale
+  function facettes(geo) {
+    const o = geo.toNonIndexed(), p = o.attributes.position, n = o.attributes.normal, A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), N = new T.Vector3(), garde = [];
+    for (let i = 0; i < p.count; i += 3) {
+      A.fromBufferAttribute(p, i); B.fromBufferAttribute(p, i + 1); C.fromBufferAttribute(p, i + 2); N.crossVectors(C.clone().sub(B), A.clone().sub(B)); if (N.length() < 1e-7) continue; N.normalize();
+      garde.push(i); const h = Math.hypot(N.x, N.z);
+      for (let k = 0; k < 3; k++) { const x = p.getX(i + k), z = p.getZ(i + k), r = Math.hypot(x, z), s = Math.sign(N.x * (A.x + B.x + C.x) + N.z * (A.z + B.z + C.z)) || 1; r > 1e-6 && h > 1e-3 ? n.setXYZ(i + k, s * h * x / r, N.y, s * h * z / r) : n.setXYZ(i + k, N.x, N.y, N.z); }
     }
-    arc(XR - RC_R, -yb + RC_R - d, RC_R - d, 1.5 * Math.PI, 2 * Math.PI, 12);
-    arc(XR - RC_R, yb - RC_R + d, RC_R - d, 0, 0.5 * Math.PI, 12);
-    for (const xs of SOCKETS.slice().reverse()) {
-      pts.push([xs + 3.9 + d * 1.6, yb]);
-      pts.push([xs - 0.4 + d, yb - 3.3]);
-      pts.push([xs - 1.6 - d, yb - 3.3]);
-      pts.push([xs - 1.6 - d, yb]);
-    }
-    arc(XL + RC_L, yb - RC_L + d, RC_L - d, 0.5 * Math.PI, Math.PI, 8);
-
-    // decoupes concaves : anneau (a gauche) et disque (a droite)
-    const coupes = [
-      { cx: ANNEAU_X, r: (rCoupeAnneau || R_AN_EXT - 0.15) + d, gauche: true },
-      { cx: DISQUE_X, r: R_DISQUE + JEU_DISQUE + d, gauche: false },
-    ];
-    let poly = pts;
-    for (const c of coupes) {
-      const dedans = (p) => Math.hypot(p[0] - c.cx, p[1]) < c.r;
-      const n = poly.length;
-      // on tourne la liste pour commencer sur un point exterieur
-      let s = 0; while (dedans(poly[s])) s++;
-      const rot = poly.slice(s).concat(poly.slice(0, s));
-      const out = [];
-      let i = 0;
-      while (i < n) {
-        if (!dedans(rot[i])) { out.push(rot[i]); i++; continue; }
-        const avant = rot[i - 1];
-        let j = i; while (j < n && dedans(rot[j])) j++;
-        const apres = rot[j % n];
-        const pin = croise(avant, rot[i], c), pout = croise(apres, rot[j - 1], c);
-        let a0 = Math.atan2(pin[1], pin[0] - c.cx), a1 = Math.atan2(pout[1], pout[0] - c.cx);
-        if (!c.gauche) { if (a0 < 0) a0 += 2 * Math.PI; if (a1 < 0) a1 += 2 * Math.PI; }
-        const k = 28;
-        for (let q = 0; q <= k; q++) {
-          const a = a0 + (a1 - a0) * q / k;
-          out.push([c.cx + c.r * Math.cos(a), c.r * Math.sin(a)]);
-        }
-        i = j;
-      }
-      poly = out;
-    }
-    return poly;
-  }
-  // intersection du segment (exterieur -> interieur) avec le cercle
-  function croise(a, b, c) {
-    let lo = 0, hi = 1;
-    for (let k = 0; k < 30; k++) {
-      const m = (lo + hi) / 2;
-      const x = a[0] + (b[0] - a[0]) * m, y = a[1] + (b[1] - a[1]) * m;
-      if (Math.hypot(x - c.cx, y) < c.r) hi = m; else lo = m;
-    }
-    return [a[0] + (b[0] - a[0]) * lo, a[1] + (b[1] - a[1]) * lo];
-  }
-  function forme(poly) {
-    const s = new T.Shape();
-    poly.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])));
-    s.closePath();
-    return s;
-  }
-  function trouPoly(poly) {
-    const h = new T.Path();
-    poly.forEach((p, i) => (i ? h.lineTo(p[0], p[1]) : h.moveTo(p[0], p[1])));
-    h.closePath();
-    return h;
-  }
-  const hexa = (cx, r) => { const p = []; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; p.push([cx + r * Math.cos(a), r * Math.sin(a)]); } return p; };
-  const cercle = (cx, r, n) => { const p = []; for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n; p.push([cx + r * Math.cos(a), r * Math.sin(a)]); } return p; };
-  // rainure = rectangle fin oriente de p a q
-  const rainure = (p, q, w) => {
-    const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), nx = -dy / l * w / 2, ny = dx / l * w / 2;
-    return [[p[0] + nx, p[1] + ny], [p[0] - nx, p[1] - ny], [q[0] - nx, q[1] - ny], [q[0] + nx, q[1] + ny]];
-  };
-  const add = (geo, m, z) => { const me = new T.Mesh(geo, m || mat); if (z) me.position.z = z; g.add(me); return me; };
-
-  const polyBas = contour(0);          // sous z=7 : epouse l'anneau
-  const Z_GRADIN = H_AN + 0.25;
-  const poly = contour(0, R_AN_EXT + 2.6); // au-dessus : gradin en croissant autour de l'anneau
-
-  // ---- semelle (legerement rentree en bas : petit chanfrein de pied) ----
-  add(new T.ExtrudeGeometry(forme(contour(0.35)), { depth: 0.4, bevelEnabled: false }), mat, 0);
-  const Z_FRAISE = Z_LAMAGE - 1.7, R_FRAISE = 8.7; // fraisure conique d'entree des douilles
-  // ---- etage bas (epouse l'anneau), perce des trois hexagones ----
-  const sBas = forme(polyBas);
-  for (const xs of SOCKETS) sBas.holes.push(trouPoly(hexa(xs, R_HEX)));
-  add(new T.ExtrudeGeometry(sBas, { depth: Z_GRADIN - 0.4, bevelEnabled: false }), mat, 0.4);
-  // ---- etage haut (gradin en croissant cote anneau), perce au diametre de la fraisure ----
-  const sHaut = forme(poly);
-  for (const xs of SOCKETS) sHaut.holes.push(trouPoly(cercle(xs, R_FRAISE, 48)));
-  add(new T.ExtrudeGeometry(sHaut, { depth: Z_LAMAGE - Z_GRADIN, bevelEnabled: false }), mat, Z_GRADIN);
-  // planchers hexagonaux et parois hexagonales hautes des douilles
-  for (const xs of SOCKETS) {
-    add(new T.ExtrudeGeometry(forme(hexa(xs, R_HEX + 0.05)), { depth: Z_PLANCHER - 0.2, bevelEnabled: false }), mat, 0.2);
-    const v = [], idx = [];
-    for (let i = 0; i < 6; i++) {
-      const a0 = i * Math.PI / 3, a1 = (i + 1) * Math.PI / 3, bI = v.length / 3;
-      v.push(xs + R_HEX * Math.cos(a1), R_HEX * Math.sin(a1), Z_GRADIN - 0.02, xs + R_HEX * Math.cos(a0), R_HEX * Math.sin(a0), Z_GRADIN - 0.02,
-             xs + R_HEX * Math.cos(a0), R_HEX * Math.sin(a0), Z_FRAISE + 0.03, xs + R_HEX * Math.cos(a1), R_HEX * Math.sin(a1), Z_FRAISE + 0.03);
-      idx.push(bI, bI + 1, bI + 2, bI, bI + 2, bI + 3);
-    }
-    const gh = new T.BufferGeometry();
-    gh.setAttribute('position', new T.Float32BufferAttribute(v, 3)); gh.setIndex(idx); gh.computeVertexNormals();
-    const mh = add(gh, mat); mh.material = matDouble;
+    const q = new T.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) { const a = o.attributes[k], t = []; for (const i of garde) for (let j = 0; j < 3; j++) for (let c = 0; c < a.itemSize; c++) t.push(a.getComponent(i + j, c)); q.setAttribute(k, new T.Float32BufferAttribute(t, a.itemSize)); }
+    return q;
   }
 
-  // ---- peau superieure : chanfrein d'arete, lamages circulaires, rainure diagonale en chevron ----
-  const sPeau = forme(poly);
-  for (const xs of SOCKETS) sPeau.holes.push(trouPoly(cercle(xs, R_LAM, 48)));
-  const G1 = [80.6, -14.6], G2 = [88.4, -3.2], G3 = [83.4, 8.8];
-  sPeau.holes.push(trouPoly(rainure(G1, G2, 1.1)));
-  sPeau.holes.push(trouPoly(rainure([G2[0] - 0.75, G2[1] + 2.0], G3, 0.7)));
-  const ep = H - Z_LAMAGE; // 0.6
-  add(new T.ExtrudeGeometry(sPeau, {
-    depth: ep - CH, bevelEnabled: true, bevelThickness: CH, bevelSize: CH, bevelOffset: -CH, bevelSegments: 1, curveSegments: 4,
-  }), mat, Z_LAMAGE - CH + CH); // biseau bas noye dans le corps (z 9.9-0.45 .. ), dessus a 10.5
-  // (ExtrudeGeometry : z va de -bevelThickness a depth+bevelThickness -> 9.9-0.45+0.45 ... ) on recale :
-  g.children[g.children.length - 1].position.z = H - (ep - CH) - CH;
-
-  // ---- douilles : collerette, chanfrein d'entree hexagonal, fond ----
-  for (const xs of SOCKETS) {
-    // jonc annulaire en relief dans le lamage
-    const prof = [
-      new T.Vector2(9.25, 0), new T.Vector2(9.4, 0.26), new T.Vector2(9.55, 0.32),
-      new T.Vector2(10.2, 0.32), new T.Vector2(10.35, 0.26), new T.Vector2(10.5, 0),
-    ];
-    const col = add(new T.LatheGeometry(prof, 48), mat);
-    col.rotation.x = Math.PI / 2; col.position.set(xs, 0, Z_LAMAGE);
-    // fraisure conique : petit plat, cone, levre
-    const cone = [
-      new T.Vector2(R_HEX * 0.866 - 0.04, Z_FRAISE + 0.02), new T.Vector2(R_HEX + 0.35, Z_FRAISE + 0.02),
-      new T.Vector2(R_FRAISE - 0.25, Z_LAMAGE - 0.12), new T.Vector2(R_FRAISE + 0.02, Z_LAMAGE + 0.005),
-    ];
-    const co = add(new T.LatheGeometry(cone, 48), mat);
-    co.rotation.x = Math.PI / 2; co.position.set(xs, 0, 0);
-    // fond de douille : pastille + teton central de centrage
-    const fond = add(new T.CylinderGeometry(2.2, 2.6, 0.5, 24), matFond);
-    fond.rotation.x = Math.PI / 2; fond.position.set(xs, 0, Z_PLANCHER + 0.25);
-    const trou = add(new T.CylinderGeometry(1.1, 1.1, 0.12, 20), new T.MeshStandardMaterial({ color: '#0c0c0d', roughness: 1 }));
-    trou.rotation.x = Math.PI / 2; trou.position.set(xs, 0, Z_PLANCHER + 0.56);
+  const douilles = r => DOUILLES.map(x => cercle(x, r));
+  plein(contour(0, R_LOGEMENT), 0, Z_LOGEMENT, douilles(R_DOUILLE));                              // le bas, échancré à droite pour l'anneau suivant
+  plein(contour(0, R_GORGE), Z_LOGEMENT, H - CH, douilles(R_DOUILLE));                            // le haut, qui rejoint le disque
+  plein(contour(CH, R_GORGE), H - CH, Z_CREUX, douilles(R_COL - .3));                             // le fond des creux
+  {                                                                                               // la peau : le tour des douilles et les deux flèches y sont ajourés
+    const h = bord(CH, R_GORGE), b = miroir(h), f = fleche(1, R_GORGE), m = miroir(f), g1 = fleche(-1, R_GAUCHE + 2.3), g2 = miroir(g1.slice(1));
+    const peau = [...h, ...rond(ANNEAU_X, h.at(-1), b[0]), ...b, ...rond(DISQUE_X, b.at(-1), m[0], 12), ...m, ...f.slice(1), ...rond(DISQUE_X, f.at(-1), h[0], 12)];
+    plein(peau, Z_CREUX, H, [...douilles(R_TOUR), [...g1, ...rond(ANNEAU_X, g1.at(-1), g2[0]), ...g2]]);
   }
-
-  // ---- anneau (tour) : chanfreins haut / bas, levre interieure ----
-  {
-    const p = [
-      [R_AN_INT, 0.35], [R_AN_INT + 0.35, 0], [R_AN_EXT - 2.2, 0], [R_AN_EXT, 2.6],
-      [R_AN_EXT, H_AN - 0.6], [R_AN_EXT - 0.6, H_AN], [R_AN_INT + 0.9, H_AN], [R_AN_INT, H_AN - 0.9], [R_AN_INT, 0.35],
-    ].map((q) => new T.Vector2(q[0], q[1]));
-    const an = add(new T.LatheGeometry(p, 72), mat);
-    an.rotation.x = Math.PI / 2; an.position.set(ANNEAU_X, 0, 0);
+  {                                                                                               // le chanfrein, du contour au contour rentré
+    const a = contour(0, R_GORGE), b = contour(CH, R_GORGE), v = [];
+    for (let i = 0; i < a.length; i++) { const j = (i + 1) % a.length, p = [...a[i], H - CH], q = [...a[j], H - CH], r = [...b[j], H], s = [...b[i], H]; v.push(...p, ...q, ...r, ...p, ...r, ...s); }
+    const c = new T.BufferGeometry(); c.setAttribute('position', new T.Float32BufferAttribute(v, 3)); c.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(v.length / 3 * 2), 2)); c.computeVertexNormals(); pose(c);
   }
-
-  // ---- disque : pied chanfreine, epaulement, plateau etage a 11 mm, gorge et pastille en relief ----
-  {
-    const R = R_DISQUE;
-    const p = [
-      [0, 0], [R - 0.5, 0], [R, 0.5], [R, 8.3], [R - 0.7, 9.0],
-      [10.4, 9.0], [10.0, 9.25], [10.0, 10.55], [9.55, 11.0],
-      [7.6, 11.0], [7.35, 10.7], [6.75, 10.7], [6.5, 11.0],
-      [2.3, 11.0], [2.1, 10.8], [0, 10.8],
-    ].map((q) => new T.Vector2(q[0], q[1]));
-    const di = add(new T.LatheGeometry(p, 72), mat);
-    di.rotation.x = Math.PI / 2; di.position.set(DISQUE_X, 0, 0);
-    // fente verticale de moulage sur le flanc (visible sur les photos, cote exterieur)
-    const f = add(new T.BoxGeometry(0.5, 0.5, 8.0), matFond);
-    f.position.set(DISQUE_X + R * Math.cos(-0.9) - 0.12 * Math.cos(-0.9), R * Math.sin(-0.9) + 0.12 * 0.78, 4.3);
-    f.rotation.z = -0.9;
+  for (const x of DOUILLES) {
+    plein(cercle(x, R_DOUILLE + .1), .2, Z_FOND);
+    tour(x, [[R_COL, Z_CREUX - .05], [R_COL - .12, H - .1], [7.35, H - .1], [R_DOUILLE, H - CH - .02]]);   // la collerette et son entrée évasée
   }
-
-  // ---- col de liaison corps -> disque (pont bas) ----
-  {
-    const x0 = XR - 9, x1 = DISQUE_X - R_DISQUE + 1.5;
-    const s = new T.Shape();
-    s.moveTo(x0, -4.2); s.lineTo(x1, -3.2); s.lineTo(x1, 3.2); s.lineTo(x0, 4.2); s.closePath();
-    add(new T.ExtrudeGeometry(s, { depth: 5.2, bevelEnabled: false }), mat, 0);
+  tour(ANNEAU_X, [[12.75, .3], [13.05, 0], [15.7, 0], [16, .3], [16, 4.7], [14, 6.75], [13, 6.75], [12.75, 6.5], [12.75, .3]]);
+  tour(DISQUE_X, [[0, 0], [12.2, 0], [12.5, .3], [12.5, 8.2], [12.3, 9.2], [11.5, 10], [R_GORGE - .1, 10], [8.4, 9.9], [6.4, 9.9], [6, 10.35], [0, 10.35]]);
+  {                                                                                               // le rebord du disque, là où le corps ne le couvre pas ; ses bouts sont noyés dans le corps
+    const p = bout(1, 0, 11.5).at(-1), a = Math.atan2(p[1], p[0] - DISQUE_X) + .12;
+    tour(DISQUE_X, [[12.3, 9.2], [10.9, H - .02], [R_GORGE, H - .02], [R_GORGE - .25, 9.8]], Math.PI / 2 - a, 2 * a);
   }
-
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const ergot = pose(new T.CylinderGeometry(.5, .5, 6.6, 16)); ergot.rotation.x = Math.PI / 2; ergot.position.set(DISQUE_X + 12.45, 0, 4.9);   // le cran qui tient l'angle entre deux plaques
   return g;
 }

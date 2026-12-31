@@ -10,8 +10,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as T from 'three';
 import { train, cotes } from './pieces/train/index.js';
-import { traverse } from './pieces/train/voie.js';
-import { maille } from './pieces/train/outils.js';
+import { geoTraverse } from './pieces/voie/voie.js';
 
 export function exporte() {
   const sommaire = { cotes: cotes().cle, niveaux: {} }, blocs = []; let place = 0;
@@ -25,7 +24,7 @@ export function exporte() {
       l[cle] = { n, t: ix.length, gros: n >= 65536, boite: [...b.min.toArray(), ...b.max.toArray()].map(x => +x.toFixed(5)), p: pose(q), N: pose(N), U: pose(U), ix: pose(ix) };
     };
     for (const n of train({ detail, instancie: true }).noeuds) met(n.userData.cle, n.userData.geo);
-    met('traverse', maille(`traverse ${cotes().cle}`, detail, () => traverse(cotes())));
+    met('traverse', geoTraverse(cotes(), detail));
   }
   const texte = Buffer.from(JSON.stringify(sommaire)), tete = Buffer.alloc(12); tete.write('TRAIN1'); const vide = (4 - texte.length % 4) % 4; tete.writeUInt32LE(texte.length + vide, 8);
   return Buffer.concat([tete, texte, Buffer.alloc(vide, 32), ...blocs]);

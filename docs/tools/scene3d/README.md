@@ -38,7 +38,7 @@ Une ligne de `vues.json`. Les longueurs sont en millimètres, les angles en degr
 | `focale` | De 35 à 50 mm. |
 | `format` | `16:9`, `3:2` ou `21:9`. |
 | `table` | De 0 (LEFT) à 1 (RIGHT). |
-| `train` | `{"voie": "directe" ou "deviee", "x": …}`, ou rien. Sur la voie directe, le train monte dans le spike quand x descend sous -113. |
+| `train` | `{"voie": "directe" ou "deviee", "x": …}`, ou rien. Sur la voie directe, le train monte dans le spike quand x descend sous -110. |
 | `cache` | Les pièces à cacher. Les boulons d'un pied, les vis du support et celles de la passerelle suivent leur pièce. |
 | `ecarte` | Les pièces à éloigner : `{"carte": [0, 0, -60]}`. |
 | `voyants`, `brille` | Les LED allumées, et leur éclat `[force, halo, taille]`. Sans `voyants`, la carte est hors tension : tout est éteint et l'interrupteur est sur OFF. |
@@ -117,13 +117,15 @@ Mesures du 30 décembre 2026, sur un seul ordinateur, puissant. Rien n'a été m
 | `couches.py`, `couches.html` | La carte ouverte en étages : le film et le fond du schéma. |
 | `studio.js` | Lumière, fond, ombres, caméra. |
 | `matieres.js` | Les matières de la carte et les accus. |
-| `circuit.js`, `pieces/` | La voie, le spike, les supports, le train. |
+| `circuit.js` | Le décor autour du module : il assemble la voie, les supports, le spike et le train. |
+| `pieces/voie/` | La voie et ses supports, pièce par pièce. `voie.js` : rail fendu, épine, traverses. `supports.js` : tubes, articulations, colliers, têtes, pieds, et leur assemblage. Le pas des traverses est `PAS_TRAVERSE`. |
 | `pieces/train/` | Le train, pièce par pièce : `cotes.js` (toutes les cotes), `catalogue.js` (les 24 pièces et leur rôle), `assemblage.js` (qui s'accroche à quoi), `matieres.js`, `outils.js` (le modelage). |
 | `train.py`, `train.html`, `vues_train.json` | Le train seul, ou une de ses pièces, dans le même studio. |
 | `exporter_train.mjs` | Range les pièces déjà calculées dans `tools/train/pieces.bin`, pour la page du train. |
 | `films.js`, `vues.json` | Les films et les vues. |
 | `modeles/` | `switch.glb` (le module), `carte.json` et `carte.bin` (la carte), refaits par `carte.js` et `carte.py` depuis le projet EasyEDA. `compacter.mjs` refait `switch.glb` depuis l'export de la CAO. |
 | `verifier.mjs` | Cherche les pièces qui se traversent ou qui flottent, et compare la carte au fichier de placement. |
+| `verifier_voie.mjs` | Fait pareil pour la voie du circuit et ses supports, contrôle leur raccord avec le module et le passage du train. |
 
 Après toute retouche de la maquette (une minute environ) :
 
@@ -131,11 +133,12 @@ Après toute retouche de la maquette (une minute environ) :
 node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier.mjs
 ```
 
-Après toute retouche d'une pièce du train :
+Après toute retouche d'une pièce du train ou de la voie :
 
 ```
 node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/exporter_train.mjs
 node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier_train.mjs
+node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier_voie.mjs
 ```
 
 La page du train (le tourner, le faire rouler, l'ouvrir en pièces) se sert depuis la racine du dépôt, une fois `npm ci --ignore-scripts` passé dans `tools/banc` : `python -m http.server 8470 --bind 127.0.0.1`, puis `http://localhost:8470/tools/train/`.

@@ -15,8 +15,6 @@ A small electric actuator slides a section of track by 30 mm, and the train goe
 <p align="center"><a href="docs/anim/bascule-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/bascule.avif"><img src="docs/anim/bascule.webp" alt="The table slides from one side to the other and changes the track in line with the rails" width="100%"></picture></a></p>
 <p align="center"><em>Figure 2. The table slides from <code>LEFT</code> to <code>RIGHT</code> and back, driven by the actuator rod. One track change takes 1.2 s here, the duration simulated by the bare ESP32 program.</em></p>
 
-Clicking an animation on this page downloads its 4K version, at 60 frames per second (MP4, H.265).
-
 | In short | |
 |---|---|
 | **What it is** | A track switch that changes track on command, or on its own behind the train. |
@@ -31,7 +29,7 @@ MicroCoaster is a miniature roller coaster, with printed rails and small trains.
 <p align="center"><a href="docs/img/3d/circuit.jpg?raw=true"><img src="docs/img/web/3d/circuit.webp" alt="A miniature layout: the switch in the middle, a vertical track behind it and a loop to the side" width="100%"></a></p>
 <p align="center"><em>Figure 3. The module in a layout: the straight track climbs the spike, the other branch leaves to the side.</em></p>
 
-That is why the switch is needed. Once the train has gone by, the table changes track behind it, and it does not return the way it came. The module knows four patterns, set by two numbers:
+That is why the switch is needed. Once the train has gone by, the table changes track behind it, and it does not return the way it came. The module knows four patterns. For each one, you set how many times the train goes by before the table changes track, then how many times after:
 
 | Situation | Passes before, then after | What happens |
 |---|:---:|---|
@@ -293,13 +291,13 @@ The opposite edge carries seven LEDs, the main switch and the `SWITCH` button:
 
 | LED | Colour | On | Blinking |
 |---|---|---|---|
-| `POWER` | white | the board is powered | |
-| `CHARGE` | red | charging | charge not allowed, or fault |
-| `WIFI` | green | connected to the server | slowly: waiting for its first setup; fast: no Wi-Fi or no server |
-| `TRAIN` | white | train detected | |
-| `ERR` | red | actuator, cell or charging fault | one flash every 2 s: weak cells |
-| `LEFT` | green | straight track in line | the table is on its way |
-| `RIGHT` | yellow | diverging track in line | the table is on its way |
+| `POWER` | <img src="docs/img/led/blanche.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;white | the board is powered | |
+| `CHARGE` | <img src="docs/img/led/rouge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;red | charging | <img src="docs/img/led/rouge-clignote.svg" width="16" height="16" align="absmiddle" alt="blinking">&nbsp;charge not allowed, or fault |
+| `WIFI` | <img src="docs/img/led/verte.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;green | connected to the server | <img src="docs/img/led/verte-lente.svg" width="16" height="16" align="absmiddle" alt="blinking">&nbsp;slowly: waiting for its first setup<br><img src="docs/img/led/verte-rapide.svg" width="16" height="16" align="absmiddle" alt="blinking">&nbsp;fast: no Wi-Fi or no server |
+| `TRAIN` | <img src="docs/img/led/blanche.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;white | train detected | |
+| `ERR` | <img src="docs/img/led/rouge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;red | actuator, cell or charging fault | <img src="docs/img/led/rouge-eclair.svg" width="16" height="16" align="absmiddle" alt="blinking">&nbsp;one flash every 2 s: weak cells |
+| `LEFT` | <img src="docs/img/led/verte.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;green | straight track in line | <img src="docs/img/led/verte-rapide.svg" width="16" height="16" align="absmiddle" alt="blinking">&nbsp;the table is on its way |
+| `RIGHT` | <img src="docs/img/led/jaune.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;yellow | diverging track in line | <img src="docs/img/led/jaune-rapide.svg" width="16" height="16" align="absmiddle" alt="blinking">&nbsp;the table is on its way |
 
 `POWER` and `CHARGE` are driven by the circuit. The other five are driven by the `carte-v1` program. During an emergency stop, `LEFT` and `RIGHT` blink together.
 

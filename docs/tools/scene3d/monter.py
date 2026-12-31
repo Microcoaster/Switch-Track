@@ -9,6 +9,7 @@
     --brouillon        peu de passes par image : pour juger le mouvement en quelques minutes
     --sortie dossier   écrire ailleurs que dans docs/anim
     --images dossier   garder les images, ou reprendre celles d'un montage précédent
+    --recoder          ne rien rendre : recoder l'AVIF déjà dans docs/anim au réglage de son film (carte, couches)
 
 Chaque film donne trois fichiers : <nom>.avif pour le README, <nom>.webp pour les navigateurs sans AVIF, <nom>-4k.mp4 à télécharger.
 Le mouvement et la caméra sont dans films.js ; rendre.py fait les images ; ce fichier les assemble. couches.py prend ici
@@ -30,7 +31,10 @@ LOT = 60                                             # un navigateur garde en m�
 # Les réglages communs. Le README montre l'AVIF : un navigateur décode une image animée sans l'aide de la carte graphique
 # (mesures dans README.md). « lag-in-frames 0 » : pas d'image cachée à décoder d'un coup, chaque image coûte le même temps.
 # Dix bits : en huit, le dégradé du fond se raye de fines lignes horizontales.
-AVIF = ('-c:v', 'libaom-av1', '-cpu-used', 3, '-crf', 12, '-b:v', 0, '-lag-in-frames', 0, '-tiles', '4x2', '-row-mt', 1, '-g', 9999)
+# La finesse de l'AVIF se règle par film : la carte qui tourne et les couches changent toute l'image à chaque instant, et
+# pesaient 9 et 19 Mo à 12. À 34, elles font 2,5 et 4 Mo, sans différence visible à la taille de la page.
+FINESSE, FINESSES = 12, {'carte': 34, 'couches': 34}
+AVIF = ('-c:v', 'libaom-av1', '-cpu-used', 3, '-b:v', 0, '-lag-in-frames', 0, '-tiles', '4x2', '-row-mt', 1, '-g', 9999)
 WEBP = 92
 VIDEO = ('-c:v', 'libx265', '-preset', 'slow', '-crf', 10, '-x265-params', 'log-level=error')
 COULEUR = ('-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-colorspace', 'bt709', '-color_range', 'pc')
@@ -46,9 +50,31 @@ def avif(images, durees, sortie, largeur):
     """L'image animée du README. Les images sont codées à cadence fixe, puis chacune reçoit sa vraie durée."""
     with tempfile.TemporaryDirectory(prefix='monter-') as d:
         brut = os.path.join(d, 'f.ivf')
-        ffmpeg('-framerate', IPS, '-i', images, '-vf', 'scale=%d:-2:flags=lanczos:out_color_matrix=bt709:out_range=pc,format=yuv444p10le' % largeur, *COULEUR, *AVIF, brut)
-        temps = 'N' + ''.join('+%d*gt(N\\,%d)' % (n - 1, i) for i, n in enumerate(durees) if n > 1)
-        ffmpeg('-i', brut, '-c', 'copy', '-bsf:v', 'setts=ts=%s:duration=if(eq(N\\,%d)\\,%d\\,1)' % (temps, len(durees) - 1, durees[-1]), '-loop', 0, sortie)
+        ffmpeg('-framerate', IPS, '-i', images, '-vf', 'scale=%d:-2:flags=lanczos:out_color_matrix=bt709:out_range=pc,format=yuv444p10le' % largeur, *COULEUR, *AVIF, '-crf', finesse(sortie), brut)
+        cadence(brut, durees, sortie)
+
+
+def finesse(sortie):
+    return FINESSES.get(os.path.splitext(os.path.basename(sortie))[0], FINESSE)
+
+
+def cadence(brut, durees, sortie):
+    """Donne à chaque image codée sa vraie durée, et range le tout dans un AVIF qui boucle."""
+    temps = 'N' + ''.join('+%d*gt(N\\,%d)' % (n - 1, i) for i, n in enumerate(durees) if n > 1)
+    ffmpeg('-i', brut, '-c', 'copy', '-bsf:v', 'setts=ts=%s:duration=if(eq(N\\,%d)\\,%d\\,1)' % (temps, len(durees) - 1, durees[-1]), '-loop', 0, sortie)
+
+
+def recode(fichier):
+    """Recode un AVIF du dépôt au réglage de son film, sans refaire les images : mêmes images, mêmes durées."""
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:1', '-show_entries', 'stream=time_base:packet=duration', '-of', 'json', fichier], capture_output=True, text=True, check=True)
+    j = json.loads(r.stdout); pas = int(j['streams'][0]['time_base'].split('/')[1]) // IPS
+    durees = [round(int(p['duration']) / pas) for p in j['packets']]
+    with tempfile.TemporaryDirectory(prefix='monter-') as d:
+        brut, neuf = os.path.join(d, 'f.ivf'), os.path.join(d, 'f.avif')
+        ffmpeg('-i', fichier, '-map', '0:1', '-fps_mode', 'passthrough', '-pix_fmt', 'yuv444p10le', *COULEUR, *AVIF, '-crf', finesse(fichier), brut)
+        cadence(brut, durees, neuf)
+        avant = os.path.getsize(fichier); shutil.move(neuf, fichier)
+    print('%s  %.2f s, %d images, %.1f Mo au lieu de %.1f' % (fichier, sum(durees) / IPS, len(durees), os.path.getsize(fichier) / 1e6, avant / 1e6), flush=True)
 
 
 def webp(images, durees, sortie, largeur):
@@ -132,11 +158,16 @@ def images(film, instants, passes, dossier):
 
 def main():
     p = argparse.ArgumentParser(description='Les animations du dépôt.')
-    p.add_argument('nom', nargs='+', choices=[*FILMS, 'tout'])
+    p.add_argument('nom', nargs='+', choices=[*FILMS, 'couches', 'tout'])
+    p.add_argument('--recoder', action='store_true')
     p.add_argument('--brouillon', action='store_true')
     p.add_argument('--sortie', default=os.path.join(DEPOT, 'docs', 'anim'))
     p.add_argument('--images')
     a = p.parse_args()
+    if a.recoder:
+        for nom in a.nom:
+            recode(os.path.join(os.path.abspath(a.sortie), nom + '.avif'))
+        return
     for nom in FILMS if 'tout' in a.nom else a.nom:
         dossier = os.path.join(os.path.abspath(a.images), nom) if a.images else tempfile.mkdtemp(prefix='monter-')
         os.makedirs(dossier, exist_ok=True)

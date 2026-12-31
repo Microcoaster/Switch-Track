@@ -1116,7 +1116,6 @@ var adresse = lisAdresse(location);
 var demo = adresse.demo;
 var suite = demo ? "?demo=1" + (adresse.cas ? "&cas=" + adresse.cas : "") : "";
 ouvreMemoire(demo);
-$("ajouter").href = "./" + (demo ? "?demo=1" : "") + "#/ajouter";
 var tuiles = /* @__PURE__ */ new Map();
 var voie2 = (p) => el("span", { class: "voie" }, el("i", { class: "lampe", "data-p": p }, el("i", { class: "verre" })), el("span", { text: COTE[p] }));
 function nouvelle(m) {

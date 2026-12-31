@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 # The Switch Track v1.0 board
 
 <a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/projet-dark.svg"><img src="../../docs/en/img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/francais-dark.svg"><img src="../../docs/en/img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/english-actif-dark.svg"><img src="../../docs/en/img/boutons/english-actif.svg" alt="English" height="40"></picture></a>
@@ -85,4 +87,4 @@ This folder is open hardware, under the **CERN-OHL-S v2** licence. It only cover
 
 <a href="../LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/licence-carte-dark.svg"><img src="../../docs/en/img/boutons/licence-carte.svg" alt="Board licence" height="40"></picture></a>&nbsp; <a href="../../LICENCE"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/licence-depot-dark.svg"><img src="../../docs/en/img/boutons/licence-depot.svg" alt="Repository licence" height="40"></picture></a>
 
-<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/projet-dark.svg"><img src="../../docs/en/img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="#the-switch-track-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/haut-dark.svg"><img src="../../docs/en/img/boutons/haut.svg" alt="Back to top" height="40"></picture></a>
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/projet-dark.svg"><img src="../../docs/en/img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/haut-dark.svg"><img src="../../docs/en/img/boutons/haut.svg" alt="Back to top" height="40"></picture></a>

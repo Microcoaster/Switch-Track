@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 # Les schémas
 
 <a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/outils-dark.svg"><img src="../../img/boutons/outils.svg" alt="Outils des images" height="40"></picture></a>
@@ -166,4 +168,4 @@ Il signale aussi une marge vide de plus de 16 unités. Le SVG passé à `brut()`
 - GitHub garde `<picture>`, `<source media srcset>`, `<img width>` et `<p align>`. Il retire `style` et `class`.
 - `<img>` porte la version claire : c'est elle qui s'affiche là où `<picture>` n'est pas compris.
 
-<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#les-schémas"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/haut-dark.svg"><img src="../../img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
+<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/haut-dark.svg"><img src="../../img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

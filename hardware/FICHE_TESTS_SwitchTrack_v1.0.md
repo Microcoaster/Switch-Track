@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 <!-- Cette page est aussi la source du PDF à imprimer : python hardware/manuel/source/construire.py fiche -->
 
 # Mise en service de la carte Switch Track v1.0
@@ -305,5 +307,5 @@ Suivre alors les premiers essais du programme, dans `docs/essais-carte-v1.md`. S
 - Les protections contre les erreurs de branchement : elles ne se provoquent pas volontairement.
 
 <!--github-->
-<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#mise-en-service-de-la-carte-switch-track-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/haut-dark.svg"><img src="../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/haut-dark.svg"><img src="../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
 <!--fin-->

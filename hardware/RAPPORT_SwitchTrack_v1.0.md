@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 # Switch Track v1.0 : rapport de conception
 
 <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/carte-dark.svg"><img src="../docs/img/boutons/carte.svg" alt="Dossier de la carte" height="40"></picture></a>
@@ -519,4 +521,4 @@ Résumé : à faire **sans accus et sans vérin** d'abord, avec un multimètre.
 - Capteurs de passage : interrupteur à lame souple « ILS », ou capteur à effet Hall acceptant 2,7 V à sortie collecteur ouvert (par exemple DRV5013, DRV5023, DRV5032). Les modèles courants « 3144 » / KY-003 (4,5 V mini) ne fonctionneront pas. Ils reçoivent environ 2,9 V, 60 mA au total au maximum.
 - Demander si possible un nettoyage de la carte après soudure (résidus de flux).
 
-<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#switch-track-v10--rapport-de-conception"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/haut-dark.svg"><img src="../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/projet-dark.svg"><img src="../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/boutons/haut-dark.svg"><img src="../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 <!-- This page is also the source of the printable PDF: python hardware/manuel/source/construire.py fiche -->
 
 # Commissioning the Switch Track v1.0 board
@@ -305,5 +307,5 @@ Then follow the first tests of the program, in `docs/en/board-tests-v1.md`. On t
 - The protections against wiring mistakes: they are not triggered on purpose.
 
 <!--github-->
-<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/projet-dark.svg"><img src="../../docs/en/img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="#commissioning-the-switch-track-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/haut-dark.svg"><img src="../../docs/en/img/boutons/haut.svg" alt="Back to top" height="40"></picture></a>
+<a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/projet-dark.svg"><img src="../../docs/en/img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/en/img/boutons/haut-dark.svg"><img src="../../docs/en/img/boutons/haut.svg" alt="Back to top" height="40"></picture></a>
 <!--fin-->

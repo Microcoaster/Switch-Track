@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 # Lancer l'application web
 
 <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="application.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-actif-dark.svg"><img src="img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="en/application.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-dark.svg"><img src="img/boutons/english.svg" alt="English" height="40"></picture></a>
@@ -84,4 +86,4 @@ Le serveur, ses réglages et son banc d'essai ; les pages de conduite ; le pre
 
 <a href="../tools/banc/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/banc-dark.svg"><img src="img/boutons/banc.svg" alt="Serveur et banc d'essai" height="40"></picture></a>&nbsp; <a href="../tools/poste/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/poste-dark.svg"><img src="img/boutons/poste.svg" alt="Poste de conduite" height="40"></picture></a>&nbsp; <a href="../tools/pupitre/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/pupitre-dark.svg"><img src="img/boutons/pupitre.svg" alt="Premier pupitre" height="40"></picture></a>
 
-<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#lancer-lapplication-web"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
+<a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/haut-dark.svg"><img src="img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

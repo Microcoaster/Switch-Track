@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 # Le manuel et les documents à imprimer
 
 <a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/carte-dark.svg"><img src="../../docs/img/boutons/carte.svg" alt="Dossier de la carte" height="40"></picture></a>
@@ -37,4 +39,4 @@ Il faut Python 3.10 ou plus récent, `pip install pillow pymupdf`, et Edge ou Ch
 | `source/document.css` | Le style de tous ces documents. |
 | `source/polices/` | Instrument Sans et JetBrains Mono, avec leur licence OFL. |
 
-<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#le-manuel-et-les-documents-à-imprimer"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/projet-dark.svg"><img src="../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/img/boutons/haut-dark.svg"><img src="../../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

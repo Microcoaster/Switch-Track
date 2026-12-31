@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 # La scène 3D
 
 <a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/outils-dark.svg"><img src="../../img/boutons/outils.svg" alt="Outils des images" height="40"></picture></a>
@@ -143,4 +145,4 @@ node --import ./docs/tools/scene3d/trois.mjs docs/tools/scene3d/verifier_voie.mj
 
 La page du train (le tourner, le faire rouler, l'ouvrir en pièces) se sert depuis la racine du dépôt, une fois `npm ci --ignore-scripts` passé dans `tools/banc` : `python -m http.server 8470 --bind 127.0.0.1`, puis `http://localhost:8470/tools/train/`.
 
-<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#la-scène-3d"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/haut-dark.svg"><img src="../../img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
+<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/projet-dark.svg"><img src="../../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="../../img/boutons/haut-dark.svg"><img src="../../img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

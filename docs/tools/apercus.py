@@ -18,17 +18,16 @@ PAGES = ["README.md", "README.en.md"]
 LARGEUR_PLEINE = 2000          # largeur d'un aperçu affiché sur toute la colonne
 LARGEUR_MINI = 700
 QUALITE = 88
-SOURCES = ("docs/img/3d/", "docs/img/interface/", "docs/img/schemas/")
-WEB = "docs/img/web/"
+SOURCES = ("docs/img/3d/", "docs/img/interface/", "docs/img/schemas/", "docs/en/img/schemas/")
 
 IMG = re.compile(r'(<a href="[^"]+">)?<img src="([^"]+\.(?:jpg|png|webp))"([^>]*)>(</a>)?')
-SRCSET = re.compile(r'srcset="((?:docs/img/schemas/|docs/img/web/schemas/)[^"]+\.(?:png|webp))"')
+SRCSET = re.compile(r'srcset="(docs/(?:en/)?img/(?:web/)?schemas/[^"]+\.(?:png|webp))"')
 
 
 def origine(chemin):
     """Chemin de l'image d'origine, que la page pointe déjà sur l'aperçu ou non."""
-    if chemin.startswith(WEB):
-        base = "docs/img/" + chemin[len(WEB):]
+    if "/img/web/" in chemin:
+        base = chemin.replace("/img/web/", "/img/", 1)
         for ext in (".jpg", ".png"):
             if (RACINE / base).with_suffix(ext).exists():
                 return str(Path(base).with_suffix(ext)).replace("\\", "/")
@@ -37,7 +36,7 @@ def origine(chemin):
 
 
 def apercu(orig):
-    return WEB + str(Path(orig[len("docs/img/"):]).with_suffix(".webp")).replace("\\", "/")
+    return str(Path(orig.replace("/img/", "/img/web/", 1)).with_suffix(".webp")).replace("\\", "/")
 
 
 def largeur_cible(attributs):
@@ -87,7 +86,7 @@ def envelopper(texte):
             def lier(m):
                 orig = origine(m.group(1))
                 return f'<a href="{orig}?raw=true">{m.group(0)}</a>' if orig else m.group(0)
-            lignes[i] = re.sub(r'<img src="(docs/img/web/[^"]+)"[^>]*>', lier, ligne)
+            lignes[i] = re.sub(r'<img src="(docs/(?:en/)?img/web/[^"]+)"[^>]*>', lier, ligne)
         dans_lien = (dans_lien or ouvre > ferme) and not (ferme > ouvre)
     return "\n".join(lignes)
 

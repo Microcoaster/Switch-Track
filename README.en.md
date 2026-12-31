@@ -113,8 +113,8 @@ Each function has its own area, framed and named on the circuit. On a phone, tap
 
 <a href="docs/en/img/schemas/reperes.png?raw=true">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/schemas/reperes-dark.png">
-  <img src="docs/en/img/schemas/reperes.png" alt="Top view of the board, each functional area linked to its name" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/img/web/schemas/reperes-dark.webp">
+  <img src="docs/en/img/web/schemas/reperes.webp" alt="Top view of the board, each functional area linked to its name" width="100%">
 </picture>
 </a>
 <p align="center"><em>Figure 10. The functions of the board, each with its part reference. The named parts are lit, the rest is dimmed. The ESP32 antenna overhangs on the left; both cells are underneath.</em></p>

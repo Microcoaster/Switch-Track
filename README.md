@@ -7,7 +7,7 @@
 
 <p align="center"><a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/francais-actif-dark.svg"><img src="docs/img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/english-dark.svg"><img src="docs/img/boutons/english.svg" alt="English" height="40"></picture></a></p>
 
-<p align="center"><img src="docs/img/3d/module-large.jpg" alt="L'aiguillage dans un circuit : un petit train blanc passe sur la voie courbe, la carte verte est sous la voie" width="100%"></p>
+<p align="center"><a href="docs/img/3d/module-large.jpg?raw=true"><img src="docs/img/web/3d/module-large.webp" alt="L'aiguillage dans un circuit : un petit train blanc passe sur la voie courbe, la carte verte est sous la voie" width="100%"></a></p>
 <p align="center"><em>Figure 1. Le Switch Track dans son circuit : un train prend la voie déviée, au-dessus de la carte de commande.</em></p>
 
 Un petit vérin électrique fait glisser une portion de voie de 30 mm, et le train part tout droit ou prend l'autre branche. Une carte ESP32 commande le mouvement, surveille les trains et répond à une page web ouverte sur un ordinateur de la maison.
@@ -28,7 +28,7 @@ Un clic sur une animation de cette page télécharge sa version 4K, à 60 image
 
 MicroCoaster est un circuit de montagnes russes miniatures, en rails imprimés et en petits trains. Le Switch Track est l'endroit où la voie se sépare en deux. Dans le circuit ci-dessous, la voie directe monte dans un *spike*, une voie verticale en cul-de-sac : le train y grimpe en marche arrière, redescend et repart en avant.
 
-<p align="center"><img src="docs/img/3d/circuit.jpg" alt="Un circuit miniature : l'aiguillage au centre, une voie verticale derrière lui et une boucle sur le côté" width="100%"></p>
+<p align="center"><a href="docs/img/3d/circuit.jpg?raw=true"><img src="docs/img/web/3d/circuit.webp" alt="Un circuit miniature : l'aiguillage au centre, une voie verticale derrière lui et une boucle sur le côté" width="100%"></a></p>
 <p align="center"><em>Figure 3. Le module dans un circuit : la voie droite monte dans le spike, l'autre branche part sur le côté.</em></p>
 
 C'est ce qui rend l'aiguillage nécessaire. Une fois le train passé, la table change de voie derrière lui, et il ne revient pas par où il est arrivé. Le module sait faire quatre enchaînements, réglables par deux nombres :
@@ -45,8 +45,8 @@ C'est ce qui rend l'aiguillage nécessaire. Une fois le train passé, la table c
 La table porte deux voies côte à côte. Le vérin la pousse ou la tire, et l'une des deux se retrouve en face des rails. Le projet appelle ces positions `LEFT` et `RIGHT`, partout : sur la carte, dans le firmware et à l'écran.
 
 <p align="center">
-  <img src="docs/img/3d/table-left.jpg" alt="Aiguillage vu de dessus, table à gauche, voie droite alignée" width="49%">
-  <img src="docs/img/3d/table-right.jpg" alt="Aiguillage vu de dessus, table à droite, voie courbe alignée" width="49%">
+  <a href="docs/img/3d/table-left.jpg?raw=true"><img src="docs/img/web/3d/table-left.webp" alt="Aiguillage vu de dessus, table à gauche, voie droite alignée" width="49%"></a>
+  <a href="docs/img/3d/table-right.jpg?raw=true"><img src="docs/img/web/3d/table-right.webp" alt="Aiguillage vu de dessus, table à droite, voie courbe alignée" width="49%"></a>
 </p>
 <p align="center"><em>Figure 4. La table glisse de 30 mm. À gauche, table sur <code>LEFT</code> : le train passe tout droit. À droite, table sur <code>RIGHT</code> : la voie courbe relie la branche déviée. Un train peut passer dans les deux sens. Le détecteur, petite plaque claire entre les rails, est du côté commun.</em></p>
 
@@ -65,20 +65,20 @@ La maquette 3D reprend les pièces du kit MicroCoaster : rails, pieds, plaques 
 
 **La carte** est suspendue sous la voie, dans un support imprimé que trois pattes vissent au châssis. Quatre vis M3 la tiennent. Ses deux accus sont dessous, au-dessus du vide, et ses prises s'ouvrent vers l'arrière du module. L'antenne de l'ESP32 pointe vers le vérin : garder les fils loin d'elle, ils réduisent la portée du Wi-Fi.
 
-<p align="center"><img src="docs/img/3d/carte-montee.jpg" alt="L'arrière du module, la carte logée dans son support sous la voie" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-montee.jpg?raw=true"><img src="docs/img/web/3d/carte-montee.webp" alt="L'arrière du module, la carte logée dans son support sous la voie" width="100%"></a></p>
 <p align="center"><em>Figure 6. L'arrière du module : la carte et ses accus tiennent dans le support, sous le châssis, prises vers l'extérieur.</em></p>
 
 **Le vérin** a deux fils et ses propres butées : arrivé au bout de sa course, il se coupe tout seul. Ses fils font une boucle souple derrière la carte, jusqu'au bornier `ACTUATOR`.
 
 <p align="center">
-  <img src="docs/img/3d/verin.jpg" alt="Le vérin électrique sous la table, tige sortie" width="49%">
-  <img src="docs/img/3d/verin-right.jpg" alt="Le vérin électrique sous la table, tige rentrée" width="49%">
+  <a href="docs/img/3d/verin.jpg?raw=true"><img src="docs/img/web/3d/verin.webp" alt="Le vérin électrique sous la table, tige sortie" width="49%"></a>
+  <a href="docs/img/3d/verin-right.jpg?raw=true"><img src="docs/img/web/3d/verin-right.webp" alt="Le vérin électrique sous la table, tige rentrée" width="49%"></a>
 </p>
 <p align="center"><em>Figure 7. Le vérin vu de côté, pieds, socle et carte masqués. À gauche, tige sortie, table sur <code>LEFT</code> ; à droite, tige rentrée, table sur <code>RIGHT</code>.</em></p>
 
 **Le détecteur** affleure au fond de la voie, entre les rails, du côté commun : tous les trains passent devant lui, quelle que soit la branche. Il voit l'aimant fixé sous le train. Ses trois fils descendent derrière la carte, jusqu'au bornier `SENSOR 1`.
 
-<p align="center"><img src="docs/img/3d/detecteur.jpg" alt="Le module vu de derrière, un petit détecteur entre les rails et ses trois fils jusqu'à la carte" width="100%"></p>
+<p align="center"><a href="docs/img/3d/detecteur.jpg?raw=true"><img src="docs/img/web/3d/detecteur.webp" alt="Le module vu de derrière, un petit détecteur entre les rails et ses trois fils jusqu'à la carte" width="100%"></a></p>
 <p align="center"><em>Figure 8. Le détecteur de train est posé entre les rails, à l'entrée de l'aiguillage. Ses trois fils vont au bornier vert ; les deux fils du vérin, au bornier bleu. La passerelle est masquée pour le montrer.</em></p>
 
 **Le câblage** tient en cinq fils :
@@ -95,7 +95,7 @@ La maquette 3D reprend les pièces du kit MicroCoaster : rails, pieds, plaques 
 
 Une seule carte fait tout : elle alimente le vérin, charge et protège les accus, lit les détecteurs et les boutons, et porte l'ESP32. Les prises sont sur un bord, les LED et les commandes sur l'autre.
 
-<p align="center"><img src="docs/img/3d/carte-dessus.jpg" alt="La carte de commande vue de dessus, avec tous ses composants" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-dessus.jpg?raw=true"><img src="docs/img/web/3d/carte-dessus.webp" alt="La carte de commande vue de dessus, avec tous ses composants" width="100%"></a></p>
 <p align="center"><em>Figure 9. La carte de commande v1.0 vue de dessus : l'ESP32 à gauche, les prises en haut, les LED et l'interrupteur en bas.</em></p>
 
 | | La carte en chiffres |
@@ -113,8 +113,8 @@ Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un télépho
 
 <a href="docs/img/schemas/reperes.png?raw=true">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/schemas/reperes-dark.png">
-  <img src="docs/img/schemas/reperes.png" alt="Vue de dessus de la carte, chaque zone fonctionnelle reliée à son nom" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/web/schemas/reperes-dark.webp">
+  <img src="docs/img/web/schemas/reperes.webp" alt="Vue de dessus de la carte, chaque zone fonctionnelle reliée à son nom" width="100%">
 </picture>
 </a>
 <p align="center"><em>Figure 10. Les fonctions de la carte, chacune avec le repère de son composant. Les organes nommés sont éclairés, le reste est assombri. L'antenne de l'ESP32 dépasse à gauche ; les deux accus sont dessous.</em></p>
@@ -139,7 +139,7 @@ Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un télépho
 
 </details>
 
-<p align="center"><img src="docs/img/3d/carte-detail.jpg" alt="Gros plan sur la carte, l'ESP32 au premier plan" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-detail.jpg?raw=true"><img src="docs/img/web/3d/carte-detail.webp" alt="Gros plan sur la carte, l'ESP32 au premier plan" width="100%"></a></p>
 <p align="center"><em>Figure 11. La carte de près : l'ESP32 au premier plan ; au fond, le pont en H, près du condensateur de 470 µF et du bornier <code>ACTUATOR</code>.</em></p>
 
 ### Les dimensions
@@ -154,7 +154,7 @@ Pour dessiner un boîtier, compter 32 mm de haut et laisser libre l'antenne, qu
 </a>
 <p align="center"><em>Figure 12. Les cotes de la carte en millimètres : à gauche vue de dessus, à droite vue par son bout droit, accus à droite. Les positions des prises et des commandes sont comptées depuis le bord gauche ; les trous sont à 4 mm et 3,5 mm des bords, les coins ont un rayon de 2 mm. En pointillé, les logements des accus, sous la carte. Les hauteurs marquées ≈ viennent du modèle 3D, accus en place.</em></p>
 
-<p align="center"><img src="docs/img/3d/carte-dessous.jpg" alt="Le dessous de la carte, avec deux accus cylindriques dans leurs supports" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-dessous.jpg?raw=true"><img src="docs/img/web/3d/carte-dessous.webp" alt="Le dessous de la carte, avec deux accus cylindriques dans leurs supports" width="100%"></a></p>
 <p align="center"><em>Figure 13. Le dessous de la carte porte les deux supports et leurs accus 18650, montés tête-bêche.</em></p>
 
 <p align="center"><a href="docs/anim/carte-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/carte.avif"><img src="docs/anim/carte.webp" alt="La carte tourne sur elle-même et montre ses deux faces" width="100%"></picture></a></p>
@@ -240,7 +240,7 @@ Quand les accus faiblissent, le module prévient sous 7,2 V, refuse de bouger s
 
 Le bord des prises, vu de face comme au moment de brancher un câble : l'ordre est inversé par rapport à la vue de dessus.
 
-<p align="center"><img src="docs/img/3d/carte-prises.jpg" alt="Le bord de la carte qui porte les cinq prises" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-prises.jpg?raw=true"><img src="docs/img/web/3d/carte-prises.webp" alt="Le bord de la carte qui porte les cinq prises" width="100%"></a></p>
 <p align="center"><em>Figure 19. Le bord des prises, de gauche à droite : <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> et USB-C.</em></p>
 
 <a href="docs/img/schemas/ports.svg?raw=true">
@@ -288,7 +288,7 @@ Un capteur Hall doit accepter 2,7 V et avoir une sortie à collecteur ouvert. L
 
 Le bord opposé porte sept LED, l'interrupteur général et le bouton `SWITCH` :
 
-<p align="center"><img src="docs/img/3d/commandes.jpg" alt="Gros plan sur les LED, l'interrupteur et les boutons de la carte" width="100%"></p>
+<p align="center"><a href="docs/img/3d/commandes.jpg?raw=true"><img src="docs/img/web/3d/commandes.webp" alt="Gros plan sur les LED, l'interrupteur et les boutons de la carte" width="100%"></a></p>
 <p align="center"><em>Figure 21. Le bord avant de la carte : sept LED, l'interrupteur <code>OFF</code> / <code>ON</code> et le bouton <code>SWITCH</code> ; plus haut, <code>BOOT</code> et <code>RESET</code>. Les LED allumées sont une illustration.</em></p>
 
 | LED | Couleur | Allumée | Clignotante |
@@ -658,9 +658,9 @@ La mise en route se fait en Bluetooth, dans Chrome ou Edge, avec **Ajouter un mo
 **Le code** est tiré au hasard au premier démarrage du module, puis ne change plus. Le module l'affiche à chaque démarrage sur son port série (`python -m platformio device monitor`), et nulle part ailleurs. Le noter sur une étiquette collée au module : c'est « le code de l'étiquette » que la page demande.
 
 <p align="center">
-  <img src="docs/img/interface/ajouter-code.png" alt="Fenêtre d'ajout d'un module : saisie du code à huit chiffres" width="32%">
-  <img src="docs/img/interface/ajouter-wifi.png" alt="Fenêtre d'ajout d'un module : liste des réseaux Wi-Fi" width="32%">
-  <img src="docs/img/interface/ajouter-pret.png" alt="Fenêtre d'ajout d'un module : le module est prêt, champ pour son nom" width="32%">
+  <a href="docs/img/interface/ajouter-code.png?raw=true"><img src="docs/img/web/interface/ajouter-code.webp" alt="Fenêtre d'ajout d'un module : saisie du code à huit chiffres" width="32%"></a>
+  <a href="docs/img/interface/ajouter-wifi.png?raw=true"><img src="docs/img/web/interface/ajouter-wifi.webp" alt="Fenêtre d'ajout d'un module : liste des réseaux Wi-Fi" width="32%"></a>
+  <a href="docs/img/interface/ajouter-pret.png?raw=true"><img src="docs/img/web/interface/ajouter-pret.webp" alt="Fenêtre d'ajout d'un module : le module est prêt, champ pour son nom" width="32%"></a>
 </p>
 <p align="center"><em>Figure 23. Ajouter un module : son code à huit chiffres, le réseau Wi-Fi choisi parmi ceux qu'il capte, puis son nom une fois relié au serveur.</em></p>
 
@@ -670,17 +670,17 @@ Sans Bluetooth, sur un iPhone par exemple, un module qui ne connaît aucun Wi-Fi
 
 Chaque module a son boîtier. La page du circuit les montre tous ; un clic ouvre celui d'un module.
 
-<p align="center"><img src="docs/img/interface/circuit.png" alt="Page web montrant dix petits boîtiers de commande, un par module" width="100%"></p>
+<p align="center"><a href="docs/img/interface/circuit.png?raw=true"><img src="docs/img/web/interface/circuit.webp" alt="Page web montrant dix petits boîtiers de commande, un par module" width="100%"></a></p>
 <p align="center"><em>Figure 24. La page du circuit : chaque module y est un petit boîtier avec sa voie en place. Ici dix modules simulés, dont un hors ligne et un en arrêt d'urgence.</em></p>
 
 `LEFT` et `RIGHT` choisissent la voie. Un voyant change quand le module a confirmé, jamais au clic. `MODE` passe de manuel à automatique. `VOIE LIBRE`, maintenu une seconde, dit au module que le train est parti.
 
-<p align="center"><img src="docs/img/interface/boitier.png" alt="Boîtier de commande à l'écran : l'aiguillage vu de dessus, deux boutons de voie, un sélecteur et un champignon rouge" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier.png?raw=true"><img src="docs/img/web/interface/boitier.webp" alt="Boîtier de commande à l'écran : l'aiguillage vu de dessus, deux boutons de voie, un sélecteur et un champignon rouge" width="100%"></a></p>
 <p align="center"><em>Figure 25. Le boîtier d'un module : l'aiguillage vu de dessus, les voies <code>LEFT</code> et <code>RIGHT</code>, le mode, <code>VOIE LIBRE</code> et l'arrêt d'urgence.</em></p>
 
 Le champignon rouge part dès l'appui. Le maintenir une seconde réarme.
 
-<p align="center"><img src="docs/img/interface/boitier-arret.png" alt="Le même boîtier, arrêt d'urgence enclenché, boutons de voie éteints" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-arret.png?raw=true"><img src="docs/img/web/interface/boitier-arret.webp" alt="Le même boîtier, arrêt d'urgence enclenché, boutons de voie éteints" width="100%"></a></p>
 <p align="center"><em>Figure 26. Arrêt d'urgence enclenché : les commandes de voie sont éteintes jusqu'au réarmement.</em></p>
 
 ### Régler
@@ -689,17 +689,17 @@ Le boîtier s'ouvre en deux temps, comme un livre. Le loquet, à droite, ouvre l
 
 Dans la séquence, rien ne part vers le module avant **APPLIQUER**.
 
-<p align="center"><img src="docs/img/interface/boitier-sequence.png" alt="Le boîtier, porte ouverte : le tracé de la voie avec les places du second détecteur, le départ, les passages et l'attente" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-sequence.png?raw=true"><img src="docs/img/web/interface/boitier-sequence.webp" alt="Le boîtier, porte ouverte : le tracé de la voie avec les places du second détecteur, le départ, les passages et l'attente" width="100%"></a></p>
 <p align="center"><em>Figure 27. Porte ouverte, la séquence : la place du second détecteur et le programme du mode automatique.</em></p>
 
-<p align="center"><img src="docs/img/interface/boitier-module.png" alt="Le boîtier, second volet ouvert : la liaison au serveur, le Wi-Fi, la mise à jour, le nom et le retrait du module" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-module.png?raw=true"><img src="docs/img/web/interface/boitier-module.webp" alt="Le boîtier, second volet ouvert : la liaison au serveur, le Wi-Fi, la mise à jour, le nom et le retrait du module" width="100%"></a></p>
 <p align="center"><em>Figure 28. Second volet ouvert, le module : la liaison au serveur, le nom, le Wi-Fi, la mise à jour et le retrait.</em></p>
 
 Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`. En mode automatique avec la table sur `LEFT`, l'écran affiche « Mauvais départ » : il suffit de changer de voie, ou de changer `DÉPART`.
 
 <p align="center">
-  <img src="docs/img/interface/circuit-telephone.png" alt="La page du circuit sur un écran de téléphone" width="26%">
-  <img src="docs/img/interface/boitier-telephone.png" alt="Le boîtier d'un module sur un écran de téléphone" width="42.4%">
+  <a href="docs/img/interface/circuit-telephone.png?raw=true"><img src="docs/img/web/interface/circuit-telephone.webp" alt="La page du circuit sur un écran de téléphone" width="26%"></a>
+  <a href="docs/img/interface/boitier-telephone.png?raw=true"><img src="docs/img/web/interface/boitier-telephone.webp" alt="Le boîtier d'un module sur un écran de téléphone" width="42.4%"></a>
 </p>
 <p align="center"><em>Figure 29. Les deux mêmes pages à la largeur d'un téléphone.</em></p>
 
@@ -708,16 +708,16 @@ Avec les réglages d'usine, la séquence automatique démarre table sur `RIGHT`.
 
 <br>
 
-<p align="center"><img src="docs/img/interface/boitier-hors-ligne.png" alt="Le boîtier d'un module hors ligne, image grise et voyants éteints" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-hors-ligne.png?raw=true"><img src="docs/img/web/interface/boitier-hors-ligne.webp" alt="Le boîtier d'un module hors ligne, image grise et voyants éteints" width="100%"></a></p>
 <p align="center"><em>Figure 30. Module hors ligne : l'image passe en gris et les voyants s'éteignent.</em></p>
 
-<p align="center"><img src="docs/img/interface/boitier-mise-a-jour.png" alt="Le second volet ouvert pendant une mise à jour, avancement affiché à l'écran" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-mise-a-jour.png?raw=true"><img src="docs/img/web/interface/boitier-mise-a-jour.webp" alt="Le second volet ouvert pendant une mise à jour, avancement affiché à l'écran" width="100%"></a></p>
 <p align="center"><em>Figure 31. Une mise à jour en cours, en démonstration : l'écran donne l'avancement.</em></p>
 
-<p align="center"><img src="docs/img/interface/pupitre.png" alt="Le premier pupitre, avec la maquette 3D de l'aiguillage et ses boutons" width="100%"></p>
+<p align="center"><a href="docs/img/interface/pupitre.png?raw=true"><img src="docs/img/web/interface/pupitre.webp" alt="Le premier pupitre, avec la maquette 3D de l'aiguillage et ses boutons" width="100%"></a></p>
 <p align="center"><em>Figure 32. Le premier pupitre, avec la maquette 3D en direct.</em></p>
 
-<p align="center"><img src="docs/img/interface/banc.png" alt="La page du banc d'essai, avec la liste des messages échangés" width="100%"></p>
+<p align="center"><a href="docs/img/interface/banc.png?raw=true"><img src="docs/img/web/interface/banc.webp" alt="La page du banc d'essai, avec la liste des messages échangés" width="100%"></a></p>
 <p align="center"><em>Figure 33. La page du banc d'essai : les ordres envoyés à un module simulé et ses réponses.</em></p>
 
 </details>

@@ -118,7 +118,7 @@ Mesures du 30 décembre 2026, sur un seul ordinateur, puissant. Rien n'a été m
 | `studio.js` | Lumière, fond, ombres, caméra. |
 | `matieres.js` | Les matières de la carte et les accus. |
 | `circuit.js` | Le décor autour du module : il assemble la voie, les supports, le spike et le train. |
-| `pieces/voie/` | La voie et ses supports, pièce par pièce. `voie.js` : rail fendu, épine, traverses. `supports.js` : tubes, articulations, colliers, têtes, pieds, et leur assemblage. Le pas des traverses est `PAS_TRAVERSE`. |
+| `pieces/voie/` | La voie et ses supports, pièce par pièce. `voie.js` : rail fendu, épine, traverses. `supports.js` : tubes, articulations, colliers, têtes, pieds, et leur assemblage. Le pas des traverses est `PAS_TRAVERSE`. Sous la voie à plat, un chevalet en A monté comme dans la notice du Legacy Kit ; il met les rails 2 mm plus haut que ceux du module, et la voie prend cette hauteur en pente douce avant le premier. |
 | `pieces/train/` | Le train, pièce par pièce : `cotes.js` (toutes les cotes), `catalogue.js` (les 24 pièces et leur rôle), `assemblage.js` (qui s'accroche à quoi), `matieres.js`, `outils.js` (le modelage). |
 | `train.py`, `train.html`, `vues_train.json` | Le train seul, ou une de ses pièces, dans le même studio. |
 | `exporter_train.mjs` | Range les pièces déjà calculées dans `tools/train/pieces.bin`, pour la page du train. |

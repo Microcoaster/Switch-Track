@@ -4,33 +4,35 @@
 // On les reprend telles quelles dans sa maquette. Les autres tubes sont le même, à une autre longueur.
 // Trois pièces n'y sont pas et sont modélisées ici, d'après le kit et les photos : la tête de voie, le collier articulé (Joint B), le collier à embout (Joint F).
 //
-// Déduit, faute de cote : les longueurs des tubes D et E (chaque tube est 1,618 fois le précédent, ce que vérifient A, B et C), celles des pieds B, C et D
-// (proportions du kit, à l'échelle du pied A), la hauteur de la tête (ce qu'il faut pour qu'une colonne de tube C mette la voie à la hauteur du module)
-// et l'enfoncement d'une embase sur une plaque de sol.
+// Le chevalet en A suit la notice du Legacy Kit (pages 11, 14 et 26) : un tube A couché, une articulation à chaque bout, une jambe de chaque côté,
+// et au milieu un collier qui porte la tête de voie. Les longueurs des tubes D et E sont celles de la notice (page 8).
+//
+// Déduit, faute de cote : les longueurs des pieds B, C et D (proportions du kit, à l'échelle du pied A), la hauteur de la tête (mesurée sur le dessin
+// de la notice, page 6, à l'échelle de son embout) et l'enfoncement d'une embase sur une plaque de sol.
 import * as T from 'three';
 import { maille, union, moins, commun, cylindre, tige, pave, prisme } from '../train/outils.js';
 import { EPINE, FACE, FOND } from './voie.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
-export const TUBES = { A: 22.65, B: 36.65, C: 59.38, D: 96, E: 155.3 };
+export const TUBES = { A: 22.65, B: 36.65, C: 59.38, D: 96, E: 156 };
 export const PIEDS = { A: 38.1, B: 54, C: 79.7, D: 121.3 };      // du centre du pied au bout de sa languette
 export const ENCOCHE = 13.6;                                     // de l'axe de la chaîne au fond d'une encoche
 export const PIVOT = 8.05, JEU = 2.1;                            // d'un boulon au bout du tube ; entre deux tubes, l'épaisseur du manchon
 export const PIVOT_COLLIER = 14.9, PIVOT_PIED = 16.35;           // du tube serré au boulon ; du sol au boulon d'un pied
-export const TETE = 9.1, TETE_EMBOUT = 7.75, BAS_TETE = FACE - TETE, PIVOT_TETE = -(BAS_TETE - .65 - PIVOT);   // hauteur de la tête, à douille et à embout ; des rails au boulon de l'articulation enfichée dessous
+export const TETE = 9.5, BAS_TETE = FACE - TETE, PIVOT_TETE = -(BAS_TETE - .65 - PIVOT);           // hauteur de la tête ; des rails au boulon de l'articulation enfichée dessous
 export const COLLIER_TETE = 8.45 - BAS_TETE;                     // des rails à l'axe du tube, quand la tête est sur un collier à embout
-export const SUR_PLAQUE = { embase: 6.4, manchon: 6.4, pivot: PIVOT_PIED + 6.4 };       // ce que la plaque de sol ajoute
+export const SUR_PLAQUE = { embase: 6.4, pivot: PIVOT_PIED + 6.4 };       // ce que la plaque de sol ajoute
 
 // ───────────── les pièces modélisées ─────────────
 const RAYON_TUBE = 6.01;
-// La tête : un cône à nervures ajourées, un plateau à dix ergots, un berceau où repose l'épine. `embout` : elle entre dans un tube ; sinon elle reçoit un embout.
-function tete(embout) {
-  const b = FACE - (embout ? TETE_EMBOUT : TETE); let s = union(.3, cylindre('z', [0, 0], 5.95, b, FACE - .5, .1), cylindre('z', [0, 0], 6.2, b, b + 1.3, .2), cylindre('z', [0, 0], 8.8, FACE - 1.7, FACE, .25));
+// La tête : un cône à douze nervures, un plateau à douze boutons, un berceau où repose l'épine. Elle reçoit un embout par-dessous.
+function tete() {
+  const b = FACE - TETE; let s = union(.3, cylindre('z', [0, 0], 5.95, b, FACE - .5, .1), cylindre('z', [0, 0], 6.2, b, b + 1.3, .2), cylindre('z', [0, 0], 8.97, FACE - 1.55, FACE, .25));
   for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, co = Math.cos(a), si = Math.sin(a), n = prisme('y', [[5, b + .5], [6.2, b + .5], [8.5, FACE - 1.8], [8.5, FACE - .6], [5, FACE - .6]], -.55, .55, .12); s = union(.12, s, { b: [-9, -9, b, 9, 9, FACE], d: (x, y, z) => n.d(co * x + si * y, co * y - si * x, z) }); }
   s = moins(.1, s, pave(-3.4, 3.4, -5.7, 5.7, FOND, FACE + 1, .2));
   s = union(.1, s, pave(-2.9, 2.9, -1.95, 1.95, FOND - .4, -11.9, .15)); s = moins(.05, s, cylindre('x', [0, EPINE[0]], EPINE[1] + .02, -5, 5, 0));
-  for (let k = 0; k < 10; k++) { const a = (k + .5) * Math.PI / 5; s = union(.05, s, cylindre('z', [7.55 * Math.cos(a), 7.55 * Math.sin(a)], .75, FACE - .3, FACE + .7, .15)); }
-  return embout ? union(.1, s, cylindre('z', [0, 0], 4.95, b - 8, b + 1, .8)) : moins(.1, s, union(.05, cylindre('z', [0, 0], 5.03, b - 1, b + 7.45, .1), cylindre('z', [0, 0], 5.45, b - 1, b + .5, .1)));
+  for (let k = 0; k < 12; k++) { const a = (k + .5) * Math.PI / 6, c = [7.57 * Math.cos(a), 7.57 * Math.sin(a)]; s = union(.03, s, cylindre('z', c, .95, FACE - .3, FACE + .45, .08), cylindre('z', c, .6, FACE, FACE + .95, .08)); }
+  return moins(.1, s, union(.05, cylindre('z', [0, 0], 5.03, b - 1, b + 7.45, .1), cylindre('z', [0, 0], 5.45, b - 1, b + .5, .1)));
 }
 // la bague commune aux deux colliers : axe z, serrée sur un tube
 const bague = () => cylindre('z', [0, 0], 7.35, -5.85, 5.85, .3), alesage = () => cylindre('z', [0, 0], RAYON_TUBE + .02, -8, 8, 0);
@@ -65,7 +67,7 @@ const deplace = (g, axe, f) => { g = g.clone(); const p = g.attributes.position;
 // Toutes les pièces, chacune dans son repère :
 //   tube : axe z, de 0 à sa longueur ;  manchon : axe z, le milieu de sa collerette à 0 ;  boulon : axe x, tête et écrou de part et d'autre de 0
 //   articulation : le boulon à 0, l'embout vers -z, la demi-chape du côté +x ;  embase : axe z, posée à 0
-//   pied : le sol à 0, le centre du disque à l'origine, la languette vers +y ;  tetes : le repère de la voie ;  colliers : le tube serré sur l'axe z, le départ vers +x
+//   pied : le sol à 0, le centre du disque à l'origine, la languette vers +y ;  tête : le repère de la voie ;  colliers : le tube serré sur l'axe z, le départ vers +x
 export function kit(maquette, detail = 'moyen') {
   const xa = maquette.axe, D = morceaux(maquette.pieces.pieds_droite), G = morceaux(maquette.pieces.pieds_gauche), B = morceaux(maquette.pieces.boulons_droite), p = {};
   const c = extrait(G, [129, 355, 13], [142, 368.5, 73], [135.531, 361.919, 13.2], 1000), C = TUBES.C;
@@ -75,7 +77,7 @@ export function kit(maquette, detail = 'moyen') {
   p.embase = extrait(D, [263.5, 332.5, 4.1], [293.5, 358.5, 14], [xa, 345.32, 4.2]);
   const pied = extrait(D, [262, 329, 0], [295, 383.6, 10.6], [xa, 345.32, 0], 5000); for (const [k, L] of Object.entries(PIEDS)) p[`pied ${k}`] = deplace(pied, 1, y => (y < 17 ? y : y > 27 ? y + L - PIEDS.A : y + (L - PIEDS.A) * (y - 17) / 10));
   p.boulon = extrait(B, [271.9, 342.4, 13.1], [285.3, 348.3, 19.6], [xa, 345.32, PIVOT_PIED]);
-  p['tête à embout'] = maille('tête à embout', detail, () => tete(true)); p['tête'] = maille('tête', detail, () => tete(false));
+  p['tête'] = maille('tête', detail, tete);
   p['collier articulé'] = maille('collier articulé', detail, collierArticule); p['collier à embout'] = maille('collier à embout', detail, collierEmbout);
   return p;
 }
@@ -85,6 +87,11 @@ const repere = (o, x, z) => new T.Matrix4().makeBasis(x, new T.Vector3().crossVe
 const plus = (p, u, s) => p.clone().addScaledVector(u, s);
 const longueur = l => l.reduce((s, k) => s + TUBES[k], 0) + JEU * (l.length - 1);
 export const portee = l => longueur(l) + 2 * PIVOT;               // d'un boulon à l'autre, pour une suite de tubes
+// Le chevalet en A sous une voie à plat : un tube A en travers, deux jambes de deux tubes A, deux pieds A. Rien n'y est réglable en hauteur :
+// ces pièces fixent celle du tube couché, donc celle des rails.
+const CHEVALET = { travers: ['A'], jambe: ['A', 'A'], pied: 'A' }, DEMI = portee(CHEVALET.travers) / 2;
+const COUCHE = PIVOT_PIED + Math.sqrt(portee(CHEVALET.jambe) ** 2 - (ENCOCHE + PIEDS[CHEVALET.pied] - DEMI) ** 2);
+export const HAUTEUR_VOIE = COUCHE + COLLIER_TETE;
 // les suites de tubes possibles, de `max` tubes au plus, dont la portée est la plus proche de d
 export const SUITES = (function () { const r = [], k = Object.keys(TUBES).reverse(); (function f(i, l) { if (l.length) r.push(l); if (l.length < 6) for (let j = i; j < k.length; j++) f(j, [...l, k[j]]); })(0, []); return r; })();
 
@@ -110,6 +117,13 @@ export class Montage {
   collier(c, u, q, pose = true) { const r = q.clone().sub(c); r.addScaledVector(u, -r.dot(u)).normalize(); const p = plus(c, r, PIVOT_COLLIER), ax = new T.Vector3().crossVectors(u, r); if (pose) { this.met('collier articulé', repere(c, r, u)); this.boulon(p, ax); } return { p, ax }; }
   // un collier à embout serré en c sur un tube d'axe u, son embout vers r
   embout(c, u, r) { this.met('collier à embout', repere(c, r, u)); }
+  // un chevalet en A au-dessus de base, en travers de la direction t
+  chevalet(base, t) {
+    const n = t.clone().negate(), lat = new T.Vector3().crossVectors(Z, t).normalize(), hauts = [];
+    for (const c of [1, -1]) { const cote = lat.clone().multiplyScalar(c), q = this.pied(base, cote, CHEVALET.pied, t), h = plus(base, cote, DEMI).setZ(COUCHE); this.barre(q, h, CHEVALET.jambe, n, n); this.boulon(h, t); hauts.push(h); }
+    this.barre(hauts[0], hauts[1], CHEVALET.travers, t, t);
+    const o = base.clone().setZ(COUCHE); this.embout(o, lat, Z); this.met('tête', repere(o.setZ(HAUTEUR_VOIE), t, Z));
+  }
   groupe(pieces, noir, acier) {
     const g = new T.Group(); g.name = 'supports';
     for (const [nom, l] of this.poses) { const im = new T.InstancedMesh(pieces[nom], nom === 'boulon' ? acier : noir, l.length); l.forEach((M, i) => im.setMatrixAt(i, M)); im.name = nom; im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); im.frustumCulled = false; g.add(im); }

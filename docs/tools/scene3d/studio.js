@@ -48,7 +48,7 @@ export class Studio {
     const faites = new Set(); this.metaux = [];
     this.scene.traverse(o => {
       if (!o.isMesh || faites.has(o.material)) return; faites.add(o.material);
-      const m = o.material, c = m.color.getHexString();
+      const m = o.material, c = m.color.getHexString(); if (m.userData.train) return;                 // réglées dans pieces/train/matieres.js
       if (m.userData.carte) { if (m.metalness > .5) { m.userData.r = m.roughness; this.metaux.push(m); } return; }
       m.envMapIntensity = 1;
       if (c === '252528' || c === '17181a') { m.color.set('#1d1e20'); m.roughness = .5; }

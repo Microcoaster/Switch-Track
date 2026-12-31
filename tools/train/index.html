@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090a">
+<meta name="color-scheme" content="dark">
+<title>Le train, pièce par pièce</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../banc/node_modules/three/build/three.module.js","three/addons/":"../banc/node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="entete">
+  <span class="logo"><img src="../pupitre/microcoaster_blanc.svg" alt="MicroCoaster"></span>
+  <i class="regle"></i>
+  <h1>Train</h1>
+</header>
+
+<main>
+  <section class="scene" aria-label="Le train en 3D">
+    <canvas id="vue" tabindex="0" aria-label="Le train. Glisser pour tourner autour, cliquer sur une pièce pour l'isoler."></canvas>
+    <p id="attente" role="status">Chargement des pièces</p>
+    <p id="etiquette" hidden></p>
+    <div class="commandes" id="commandes">
+      <button class="pilule" id="rouler" aria-pressed="false">Rouler</button>
+      <button class="pilule" id="eclater" aria-pressed="false">Vue éclatée</button>
+      <button class="pilule" id="harnais" aria-pressed="false">Relever les harnais</button>
+    </div>
+    <button class="pilule" id="retour" hidden>Revenir au train</button>
+  </section>
+
+  <aside class="cote" id="cote">
+    <article id="fiche" hidden aria-live="polite">
+      <h2 id="f-nom" tabindex="-1"></h2>
+      <p id="f-role"></p>
+      <dl>
+        <div><dt>Matière</dt><dd id="f-matiere"></dd></div>
+        <div><dt>Taille</dt><dd id="f-taille"></dd></div>
+        <div><dt>Montage</dt><dd id="f-tenu"></dd></div>
+        <div><dt>Nombre</dt><dd id="f-nombre"></dd></div>
+      </dl>
+      <p class="deduit" id="f-deduit" hidden>Cette pièce ne se voit sur aucune photo. Elle est déduite du montage.</p>
+    </article>
+    <nav id="liste" aria-label="Les pièces du train"></nav>
+  </aside>
+</main>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="mise-en-service.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-actif-dark.svg"><img src="img/boutons/francais-actif.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="en/commissioning.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-dark.svg"><img src="img/boutons/english.svg" alt="English" height="40"></picture></a>
 
-L'ordre à suivre quand la première carte arrivera, de la commande au premier mouvement. **Aucune étape n'a encore été faite** : la carte n'a jamais été fabriquée.
+L'ordre à suivre pour la première carte, de la commande au premier mouvement. **Aucune étape n'a encore été faite** : la carte n'a jamais été fabriquée.
 
 > [!CAUTION]
 > **Pas d'accus sur une carte qui n'a pas été contrôlée.** Entre les accus et leur premier fusible, une soudure ratée fait un court-circuit que rien n'arrête : il peut mettre le feu. L'ohmmètre d'abord, les accus ensuite.
@@ -25,7 +25,7 @@ L'ordre à suivre quand la première carte arrivera, de la commande au premier m
 
    <a href="firmware.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/firmware-dark.svg"><img src="img/boutons/firmware.svg" alt="Travailler sur le firmware" height="40"></picture></a>
 
-5. **Commencer les premiers essais du programme**, toujours sur la table, parties 1 à 3 : la carte sans accus ni vérin, sur un adaptateur de 3 A, puis les gardes, puis l'étalonnage, accus remis carte éteinte. Le serveur doit être lancé et le module ajouté, comme dans **Lancer l'application web** : les ordres passent par lui.
+5. **Commencer les premiers essais du programme**, toujours sur la table, parties 1 à 3 : la carte sans accus ni vérin, sur un adaptateur de 3 A, puis les gardes, puis l'étalonnage, accus remis carte éteinte. Le serveur doit être lancé en mode essais (`npm run start:essais` au lieu de `npm start`) et le module ajouté, comme dans **Lancer l'application web** : les ordres passent par lui.
 
    <a href="essais-carte-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="Premiers essais sur la carte" height="40"></picture></a>
 

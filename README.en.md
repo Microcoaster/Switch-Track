@@ -19,7 +19,7 @@ A small electric actuator slides a section of track by 30 mm, and the train goe
 |---|---|
 | **What it is** | A track switch that changes track on command, or on its own behind the train. |
 | **How it works** | A 6 V actuator pushes a table carrying two pieces of track, one straight and one curved. A detector set between the rails counts the trains and locks the table while one goes by. |
-| **What is in this repository** | A personal project, presented here with its files: the board, the firmware, the web app, the 3D model and the manual. |
+| **What is in this repository** | The files of a personal project: the board, the firmware, the web app, the 3D model and the manual. |
 | **Where the project stands** | Designed and simulated from end to end. The details are at the bottom of the page, in **Project status**. |
 
 ## What it is for
@@ -61,7 +61,7 @@ The 3D model uses the parts of the MicroCoaster kit: rails, legs, ground plates,
 
 **The table** is the only part that moves, with the actuator rod. It carries the two tracks and slides on a fixed frame, held by four legs on a base. The walkway, behind the track, does not move. This is what figure 2 shows.
 
-**The board** hangs under the track, in a printed support that three lugs screw to the frame. Four M3 screws hold it. Its two cells are underneath, over empty space, and its connectors open towards the rear of the module. The ESP32 antenna points towards the actuator: keep the wires away from it, they shorten the Wi-Fi range.
+**The board** hangs under the track, in a printed support that three legs screw to the chassis. Four M3 screws hold it. Its two cells are underneath, over empty space, and its connectors open towards the rear of the module. The ESP32 antenna points towards the actuator: keep the wires away from it, they shorten the Wi-Fi range.
 
 <p align="center"><a href="docs/img/3d/carte-montee.jpg?raw=true"><img src="docs/img/web/3d/carte-montee.webp" alt="The rear of the module, the board housed in its support under the track" width="100%"></a></p>
 <p align="center"><em>Figure 6. Rear of the module: the board and its cells sit in the support under the frame, connectors facing out.</em></p>
@@ -105,7 +105,7 @@ A single board does everything: it powers the actuator, charges and protects the
 | **Microcontroller** | ESP32-WROOM-32E, 8 MB of memory, Wi-Fi and Bluetooth |
 | **Power supply** | 5 V USB-C, or two 18650 cells in series, 6.0 to 8.4 V |
 | **Actuator** | 6 V, current limited to 1.1 A |
-| **Solder mask** | any colour the manufacturer offers; the green in the pictures is only an example |
+| **Solder mask** | green in the pictures; the colour makes no difference to the circuit |
 
 Each function has its own area, framed and named on the circuit. On a phone, tap a diagram to open it full size.
 
@@ -142,7 +142,7 @@ Each function has its own area, framed and named on the circuit. On a phone, tap
 
 ### Dimensions
 
-To design an enclosure, allow 32 mm in height and leave the antenna clear: it overhangs the edge. The cells, under the board, account for most of the thickness.
+The board is about 32 mm high with its cells, and its antenna overhangs the edge. The cells, under the board, account for most of the thickness.
 
 <a href="docs/en/img/schemas/cotes.svg?raw=true">
 <picture>
@@ -200,7 +200,7 @@ The actuator is a 6 V model, and the `BUS` always sits above that. The program 
 </a>
 <p align="center"><em>Figure 17. What each source allows. An empty outline shows what the port announces, or the 6 V of the actuator; the filled part, what the board draws or gives. "With cells": at least 7.0 V together and 3.4 V each. Typical calculated values.</em></p>
 
-The board reads by itself what the USB-C port announces, and never asks for more. A charger with a USB-A socket counts as 0.5 A, whatever its power. To run **without cells**, use a 3 A USB-C adapter.
+The board reads by itself what the USB-C port announces, and never asks for more. A charger with a USB-A socket counts as 0.5 A, whatever its power. To run **without cells**, it needs a 3 A USB-C adapter.
 
 Six protections surround the cells. None depends on the firmware:
 
@@ -247,16 +247,16 @@ The connector edge, seen from the front as when plugging in a cable: the order i
 </a>
 <p align="center"><em>Figure 20. The five connectors, pin by pin, in the order of the top view. <code>BUTTONS</code> is a JST XH connector with a 2.5 mm pitch; both <code>SENSOR</code> connectors are 3.5 mm screw terminals, <code>ACTUATOR</code> a 5 mm one. A sensor pulls <code>S</code> to 0 V when a train passes. Voltages and currents are calculated; <code>OUT1</code> and <code>OUT2</code> are not printed on the circuit. The <code>BUTTONS</code> wires are grey because their colour is up to you.</em></p>
 
-| Connector | What to plug in |
+| Connector | What plugs in |
 |---|---|
 | **USB-C** | A 3 A USB-C adapter, or a computer. |
 | **`BUTTONS`** | One button between `A` and `G`, another between `B` and `G`. |
 | **`SENSOR 1`** | The module's train detector. |
 | **`SENSOR 2`** | A second detector, optional, to know the direction or the exit of the train. |
-| **`ACTUATOR`** | The two wires of the actuator. It has no plus or minus: if left and right are swapped, cross the wires. |
+| **`ACTUATOR`** | The two wires of the actuator. It has no plus or minus: if left and right are swapped, crossing the wires puts them right. |
 
 <details>
-<summary><b>Choosing a detector, fitting the cells</b></summary>
+<summary><b>The detector and the cells</b></summary>
 
 <br>
 
@@ -270,7 +270,7 @@ The connector edge, seen from the front as when plugging in a cable: the order i
 
 A Hall sensor must accept 2.7 V and have an open-collector output. The common 5 V parts, `3144` or `KY-003`, are not suitable.
 
-**The cells** are fitted head to tail. Use two of the same model, without built-in protection, each between 3.6 and 3.9 V the first time they are fitted, and less than 0.1 V apart. **No cells in a board that has not been checked**: between the cells and their first fuse, nothing stops a short circuit.
+**The cells** are fitted head to tail. They are two cells of the same model, without built-in protection, each between 3.6 and 3.9 V the first time they are fitted, and less than 0.1 V apart. **No cells in a board that has not been checked**: between the cells and their first fuse, nothing stops a short circuit.
 
 | Holder | Antenna side | Opposite side |
 |---|:---:|:---:|
@@ -302,7 +302,7 @@ The opposite edge carries seven LEDs, the main switch and the `SWITCH` button:
 | Control | Effect |
 |---|---|
 | `OFF` / `ON` | Turns the board on or off. On `OFF`, it does not charge and cannot be programmed. |
-| `SWITCH` | Short press: changes track. Long press: resets after a stop, declares the track clear or turns Bluetooth back on. |
+| `SWITCH` | Short press: changes track. Held 2 to 5 s: resets after a stop, otherwise declares the track clear. 5 to 10 s: turns Bluetooth back on. 10 s: erases the settings. |
 | `RESET` | Restarts the ESP32. |
 | `BOOT` | Held during a restart, it opens the programming mode. It erases nothing. |
 
@@ -370,7 +370,7 @@ Every ESP32 pin used by the board, with its name, its direction and its role:
 | Actuator current | V(`IO36`) ÷ 2.2 | 1.10 V → 0.50 A |
 | USB port current | V(`IO33`) | below 0.36 V: 0.5 A; up to 0.65 V: 1.5 A; above: 3 A |
 
-Read the cell voltages with the charge stopped and the actuator at rest. Each board must be calibrated once with a multimeter, using the `calibrate` command: without that, the error can reach 0.3 V on the upper cell, and the program refuses to charge.
+Read the cell voltages with the charge stopped and the actuator at rest. Each board is calibrated once with a multimeter, using the `calibrate` command: without that, the error can reach 0.3 V on the upper cell, and the program refuses to charge.
 
 <a href="docs/en/protocol.md#the-commands-of-the-v10-board"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/ordres-carte-dark.svg"><img src="docs/en/img/boutons/ordres-carte.svg" alt="v1.0 board commands" height="40"></picture></a>
 
@@ -395,7 +395,7 @@ The actuator has only two wires, and no position sensor. The program follows it 
 
 - **The arrival is checked.** At the end of its travel, the actuator cuts itself off and the current drops to zero. A cut wire would give the same thing. So the program sends two very short pulses, one each way: once arrived, the actuator only answers the other way; unplugged, it answers neither.
 - **Faults stop the move**: table blocked, wire cut, stroke too long or too short, collapsing voltage. The position becomes `unknown`, and the answer says why.
-- **The board tunes itself to its actuator.** Until this tuning has been done, the table makes five or six moves by itself after power-up: the program measures the current and the duration, then works out its thresholds. The track must then be clear.
+- **The board tunes itself to its actuator.** Until this tuning is done, and in manual mode, the table makes five or six moves by itself, 15 s after power-up at the earliest. A train or an emergency stop delays them without cancelling them. The program measures the current and the duration, then works out its thresholds. The track must stay clear until then.
 
 ### How the table decides to move
 
@@ -408,12 +408,12 @@ The module is always in one of these four states.
 | **Locked by a train** | does not start | the track is clear → **free**<br>a stop → **emergency stop** |
 | **Emergency stop** | no longer moves, actuator cut off | the reset → **free**, or **locked** if the train is still there |
 
-In automatic mode, a pass starts the sequence: count, wait for the track to clear, change track, count again, wait, return.
+In automatic mode, a pass starts the sequence: count, wait for the track to clear, change track, count again, wait, return. During a sequence, a command or a short press is refused.
 
 ### What protects the trains
 
 - **A train locks the table** until it has cleared.
-- **The emergency stop comes first.** It cuts the move, survives a power cut, and nothing starts again by itself at the reset.
+- **The emergency stop comes first.** It cuts the move, survives a power cut, and no sequence starts again by itself at the reset.
 - **A doubtful position is reported**, and no sequence starts before a new command.
 - **A train that does not return** does not block the module: the sequence is dropped after an adjustable delay.
 - **A failed update** brings the old program back.
@@ -423,11 +423,11 @@ In automatic mode, a pass starts the sequence: count, wait for the track to clea
 
 ## The web app
 
-A small server, on a computer at home, links the modules to the driving pages. There is no account and no internet. The pages are in French. The demo opens in the browser, with ten made-up modules:
+A small server, on a computer at home, links the modules to the driving pages. There is no account, and nothing goes through the internet. The pages are in French. The demo opens in the browser, with ten made-up modules:
 
 <a href="https://microcoaster.github.io/Switch-Track/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/demonstration-dark.svg"><img src="docs/en/img/boutons/demonstration.svg" alt="Try the demo" height="40"></picture></a>
 
-Each module has its operator box. The circuit page shows them all; a click opens the one of a module.
+Each module has its operator box. The circuit page shows them all; click one to open it.
 
 <p align="center"><a href="docs/img/interface/circuit.png?raw=true"><img src="docs/img/web/interface/circuit.webp" alt="Web page showing ten small operator boxes, one per module" width="100%"></a></p>
 <p align="center"><em>Figure 23. The circuit page: each module is a miniature operator box showing its current track. Here, ten simulated modules, one offline and one in emergency stop.</em></p>
@@ -442,7 +442,7 @@ The red mushroom button acts as soon as it is pressed. Holding it for one second
 <p align="center"><a href="docs/img/interface/boitier-arret.png?raw=true"><img src="docs/img/web/interface/boitier-arret.webp" alt="The same box, emergency stop engaged, track buttons off" width="100%"></a></p>
 <p align="center"><em>Figure 25. Emergency stop engaged: the track controls stay off until it is reset.</em></p>
 
-The box opens in two steps, like a book. The latch, on the right, opens the door on the sequence. A second latch, on the right of the sequence, opens a second panel on the module. At each opening, the view moves closer to the inside. Pressing the open part, on the left, or the Escape key, goes back one level.
+The box opens in two steps, like a book. The latch, on the right, opens the door to reveal the sequence. A second latch, on the right of the sequence, opens a second panel to reveal the module. At each opening, the view moves closer to the inside. Pressing the open part, on the left, or the Escape key, goes back one level.
 
 In the sequence, nothing goes to the module before **APPLIQUER** (apply).
 
@@ -495,7 +495,7 @@ The protections are in the software and, for charging, in the circuit.
 | **Driving the modules** | By default, the pages only open on the server's own computer. No other site open in the browser can send them a command. |
 | **Posing as a module** | Each module has an eight-digit code. The server keeps only a fingerprint of it and blocks after ten wrong codes. |
 | **Writing to a module** | A module only publishes on its own topics. Only the server sends commands, rebuilt field by field. |
-| **Changing its Wi-Fi, erasing it** | The module demands its code. Over Bluetooth, ten wrong codes block it for 5 minutes. |
+| **Changing its Wi-Fi, erasing it** | The module demands its code, except with the button, board in hand. Over Bluetooth, ten wrong codes block it for 5 minutes. |
 | **Replacing its program over the network** | The update comes from the server. The module checks its SHA-256 fingerprint, tries it for 10 s, and goes back to the old program if it fails. It also refuses the program of another board: this prevents a mistake, not malice. |
 | **Charging the cells** | Nothing charges without two separate permissions. The circuit itself enforces it. Calibrating, setting or waking this part requires the module code. |
 
@@ -521,7 +521,7 @@ Click a picture to open the document.
 <tr>
 <td width="33%" align="center" valign="top"><a href="hardware/easyeda/"><img src="docs/img/vignettes/easyeda.webp" alt="EasyEDA Pro project" width="100%"></a><br><b>EasyEDA Pro project</b><br><sub>The original schematic and layout.</sub></td>
 <td width="33%" align="center" valign="top"><a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><img src="docs/en/img/vignettes/rapport.webp" alt="Design report" width="100%"></a><br><b>Design report</b><br><sub>Every choice, every fault found and its fix. In French.</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/en/commissioning.md"><img src="docs/en/img/vignettes/mise-en-service.webp" alt="Commissioning" width="100%"></a><br><b>Commissioning</b><br><sub>From the order to the first move.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/en/commissioning.md"><img src="docs/en/img/vignettes/mise-en-service.webp" alt="Commissioning" width="100%"></a><br><b>Commissioning</b><br><sub>The order of the checks, up to the first move.</sub></td>
 </tr>
 </table>
 
@@ -529,8 +529,8 @@ Click a picture to open the document.
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><a href="docs/en/firmware.md"><img src="docs/en/img/vignettes/firmware.webp" alt="Firmware" width="100%"></a><br><b>Firmware</b><br><sub>Building, flashing, adding a function.</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/en/application.md"><img src="docs/img/vignettes/application.webp" alt="Web app" width="100%"></a><br><b>Web app</b><br><sub>Starting the server, connecting a module.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/en/firmware.md"><img src="docs/en/img/vignettes/firmware.webp" alt="Firmware" width="100%"></a><br><b>Firmware</b><br><sub>The two programs, their files, their tests.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/en/application.md"><img src="docs/img/vignettes/application.webp" alt="Web app" width="100%"></a><br><b>Web app</b><br><sub>The server, the exchanges, the other screens.</sub></td>
 <td width="33%" align="center" valign="top"><a href="docs/en/protocol.md"><img src="docs/en/img/vignettes/protocole.webp" alt="Protocol" width="100%"></a><br><b>Protocol</b><br><sub>Every message, command and setting.</sub></td>
 </tr>
 <tr>
@@ -549,6 +549,7 @@ Click a picture to open the document.
 | `tools/` | The server, the driving pages and the 3D model. |
 | `hardware/` | The board: schematic, layout, manufacturing files, manual. |
 | `docs/` | The documents, the pictures and the tools that draw them. |
+| `CHANGELOG.md` | The change log, in French. |
 
 ## Project status
 

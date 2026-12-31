@@ -2,7 +2,7 @@
 
 <a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="../mise-en-service.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="commissioning.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="40"></picture></a>
 
-The order to follow when the first board arrives, from the purchase to the first move. **No step has been done yet**: the board has never been manufactured.
+The steps to follow for the first board, from the order to the first move. **No step has been done yet**: the board has never been manufactured.
 
 > [!CAUTION]
 > **No cells in a board that has not been checked.** Between the cells and their first fuse, a bad solder joint makes a short that nothing stops: it can start a fire. The ohmmeter first, the cells afterwards.
@@ -25,7 +25,7 @@ The order to follow when the first board arrives, from the purchase to the first
 
    <a href="firmware.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/firmware-dark.svg"><img src="img/boutons/firmware.svg" alt="Working on the firmware" height="40"></picture></a>
 
-5. **Start the first tests of the program**, still on the table, parts 1 to 3: the board without cells or actuator, on a 3 A adapter, then the guards, then the calibration, with the cells put back while the board is off. The server must be running and the module added, as in **Running the web app**: the commands go through it.
+5. **Start the first tests of the program**, still on the table, parts 1 to 3: the board without cells or actuator, on a 3 A adapter, then the guards, then the calibration, with the cells put back while the board is off. The server must be running in test mode (`npm run start:essais` instead of `npm start`) and the module added, as in **Running the web app**: the commands go through it.
 
    <a href="board-tests-v1.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/essais-carte-dark.svg"><img src="img/boutons/essais-carte.svg" alt="First tests on the board" height="40"></picture></a>
 

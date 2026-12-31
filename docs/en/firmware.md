@@ -2,7 +2,7 @@
 
 <a href="../../README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/projet-dark.svg"><img src="img/boutons/projet.svg" alt="Project page" height="40"></picture></a>&nbsp; <a href="../firmware.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/francais-dark.svg"><img src="img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="firmware.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/english-actif-dark.svg"><img src="img/boutons/english-actif.svg" alt="English" height="40"></picture></a>
 
-The commands and the landmarks of the ESP32 program. What it does is presented on the project page.
+How the ESP32 program is built, tested and organised. What it does is presented on the project page.
 
 ## The two programs
 
@@ -39,6 +39,8 @@ python -m platformio device monitor
 
 > [!CAUTION]
 > **Before flashing `carte-v1` to the v1.0 board: switch the board off, remove the cells and disconnect the actuator.** Once an actuator is connected, the table will move by itself, 15 s after power-up at the earliest, for its self-tuning. The full order is in **Commissioning the board**.
+>
+> <a href="commissioning.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/mise-en-service-dark.svg"><img src="img/boutons/mise-en-service.svg" alt="Commissioning the board" height="40"></picture></a>
 
 Once the cells are out and the actuator is disconnected:
 
@@ -94,7 +96,9 @@ On every pull request, GitHub runs these tests and both builds again.
 
 ## The self-tuning of the actuator
 
-**Self-tuning adapts the thresholds to the real actuator.** Until it has been done, and in manual mode, the table makes five or six moves by itself, in half a minute, 15 s after power-up at the earliest. The program measures the current and the duration, then works out its thresholds. If the measurements do not agree, it keeps the starting values and says so. The `tune_actuator` command runs it again.
+**Self-tuning adapts the thresholds to the real actuator.** Until it has been done, and in manual mode, the table makes five or six moves by itself, in half a minute, 15 s after power-up at the earliest. The program measures the current and the duration, then works out its thresholds. If the measurements do not agree, it keeps the starting values and says so. The `tune_actuator` command runs it again. The starting values come from a computed model.
+
+<a href="actuator-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="The simulated actuator" height="40"></picture></a>
 
 > [!WARNING]
 > Self-tuning moves the table without being asked. Until it is done, the track must be clear at every power-up. A detected train or an emergency stop delays it without cancelling it: the table then moves as soon as the track is clear, or as soon as the stop is reset.
@@ -108,7 +112,7 @@ The button is `BOOT` on a bare ESP32, `SWITCH` on the v1.0 board. The blue LED, 
 | Short | Changes track. |
 | 2 to 5 s | Resets after an emergency stop. Otherwise, declares the track clear. |
 | 5 to 10 s | Turns Bluetooth back on for 2 minutes, to change the Wi-Fi. |
-| 10 s | Erases the settings. The module code is kept, and so are the cell calibration and the actuator thresholds. |
+| 10 s | Erases the settings. The module code is kept, and so are the cell calibration and the actuator thresholds. An engaged emergency stop is forgotten. |
 
 On the v1.0 board, the external buttons `A` and `B` ask for the left track and the right one.
 
@@ -169,7 +173,7 @@ A module of an unknown type already appears in the lists, with the emergency sto
 
 ## The locks of the ESP32
 
-The ESP32 can do it, and these locks were studied:
+The ESP32 can be locked against reading or replacing its program. These locks were studied:
 
 | ESP32 lock | What it brings |
 |---|---|

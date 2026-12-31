@@ -39,6 +39,8 @@ python -m platformio device monitor
 
 > [!CAUTION]
 > **Avant de téléverser `carte-v1` dans la carte v1.0 : éteindre la carte, retirer les accus et débrancher le vérin.** Dès qu'un vérin sera branché, la table bougera seule, au plus tôt 15 s après l'allumage, pour son auto-réglage. L'ordre complet est dans **Mise en service de la carte**.
+>
+> <a href="mise-en-service.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/mise-en-service-dark.svg"><img src="img/boutons/mise-en-service.svg" alt="Mise en service de la carte" height="40"></picture></a>
 
 Une fois les accus retirés et le vérin débranché :
 
@@ -94,7 +96,9 @@ g++ -std=c++17 -Wall -Wextra -o test_circuit test/test_circuit.cpp src/circuit.c
 
 ## L'auto-réglage du vérin
 
-**L'auto-réglage adapte les seuils au vrai vérin.** Tant qu'il n'a pas été fait, et en mode manuel, la table fait seule cinq ou six mouvements, en une demi-minute, au plus tôt 15 s après l'allumage. Le programme mesure le courant et la durée, puis en tire ses seuils. Si les mesures ne se ressemblent pas, il garde les valeurs de départ et le dit. L'ordre `tune_actuator` le relance.
+**L'auto-réglage adapte les seuils au vrai vérin.** Tant qu'il n'a pas été fait, et en mode manuel, la table fait seule cinq ou six mouvements, en une demi-minute, au plus tôt 15 s après l'allumage. Le programme mesure le courant et la durée, puis en tire ses seuils. Si les mesures ne se ressemblent pas, il garde les valeurs de départ et le dit. L'ordre `tune_actuator` le relance. Les valeurs de départ viennent d'un modèle calculé.
+
+<a href="verin-simulation.md"><picture><source media="(prefers-color-scheme: dark)" srcset="img/boutons/verin-dark.svg"><img src="img/boutons/verin.svg" alt="Le vérin simulé" height="40"></picture></a>
 
 > [!WARNING]
 > L'auto-réglage fait bouger la table sans qu'on le demande. Tant qu'il n'est pas fait, la voie doit être libre à chaque allumage. Un train détecté ou un arrêt d'urgence le retarde sans l'annuler : la table part alors dès que la voie est dégagée, ou dès le réarmement.
@@ -108,7 +112,7 @@ Le bouton est `BOOT` sur un ESP32 nu, `SWITCH` sur la carte v1.0. La LED bleue, 
 | Court | Change de voie. |
 | 2 à 5 s | Réarme après un arrêt d'urgence. Sinon, déclare la voie libre. |
 | 5 à 10 s | Rallume le Bluetooth 2 minutes, pour changer de Wi-Fi. |
-| 10 s | Efface les réglages. Le code du module est gardé, ainsi que l'étalonnage des accus et les seuils du vérin. |
+| 10 s | Efface les réglages. Le code du module est gardé, ainsi que l'étalonnage des accus et les seuils du vérin. Un arrêt d'urgence enclenché est oublié. |
 
 Sur la carte v1.0, les boutons externes `A` et `B` demandent la voie de gauche et celle de droite.
 
@@ -169,7 +173,7 @@ Un module d'un type inconnu apparaît déjà dans les listes, avec l'arrêt d'ur
 
 ## Les verrous de l'ESP32
 
-L'ESP32 sait le faire, et ces verrous ont été étudiés :
+L'ESP32 peut être verrouillé contre la lecture et le remplacement de son programme. Ces verrous ont été étudiés :
 
 | Verrou de l'ESP32 | Ce qu'il apporte |
 |---|---|

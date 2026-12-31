@@ -19,7 +19,7 @@ Un petit vérin électrique fait glisser une portion de voie de 30 mm, et le tr
 |---|---|
 | **Ce que c'est** | Un aiguillage qui change de voie sur ordre, ou tout seul derrière le train. |
 | **Comment ça marche** | Un vérin 6 V pousse une table qui porte deux morceaux de voie, un droit et un courbe. Un détecteur posé entre les rails compte les trains et verrouille la table quand il en passe un. |
-| **Ce que contient ce dépôt** | Un projet personnel, présenté ici avec ses fichiers : la carte, le firmware, l'application web, la maquette 3D et le manuel. |
+| **Ce que contient ce dépôt** | Les fichiers d'un projet personnel : la carte, le firmware, l'application web, la maquette 3D et le manuel. |
 | **Où en est le projet** | Conçu et simulé de bout en bout. Le détail est en bas de page, dans **État du projet**. |
 
 ## À quoi il sert
@@ -105,7 +105,7 @@ Une seule carte fait tout : elle alimente le vérin, charge et protège les acc
 | **Microcontrôleur** | ESP32-WROOM-32E, 8 Mo de mémoire, Wi-Fi et Bluetooth |
 | **Alimentation** | USB-C 5 V, ou deux accus 18650 en série, de 6,0 à 8,4 V |
 | **Vérin** | 6 V, courant limité à 1,1 A |
-| **Vernis** | n'importe quelle couleur du fabricant ; le vert des images n'est qu'un exemple |
+| **Vernis** | vert sur les images ; la couleur ne change rien au circuit |
 
 Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un téléphone, toucher un schéma l'ouvre en grand.
 
@@ -142,7 +142,7 @@ Chaque fonction a sa zone, encadrée et nommée sur le circuit. Sur un télépho
 
 ### Les dimensions
 
-Pour dessiner un boîtier, compter 32 mm de haut et laisser libre l'antenne, qui dépasse du bord. Ce sont les accus, sous la carte, qui font l'épaisseur.
+La carte fait environ 32 mm de haut avec ses accus, et son antenne dépasse du bord. Ce sont les accus, sous la carte, qui font l'épaisseur.
 
 <a href="docs/img/schemas/cotes.svg?raw=true">
 <picture>
@@ -200,7 +200,7 @@ Le vérin est un modèle de 6 V, et le `BUS` est toujours au-dessus. Le program
 </a>
 <p align="center"><em>Figure 17. Ce que permet chaque source. Un contour vide montre ce que la prise annonce, ou les 6 V du vérin ; la partie pleine, ce que la carte en prend ou en donne. « Avec des accus » : au moins 7,0 V à deux et 3,4 V chacun. Valeurs typiques, calculées.</em></p>
 
-La carte lit elle-même ce que la prise USB-C annonce, et n'en demande jamais plus. Un chargeur à prise USB-A compte pour 0,5 A, quelle que soit sa puissance. Pour marcher **sans accus**, prendre un adaptateur USB-C de 3 A.
+La carte lit elle-même ce que la prise USB-C annonce, et n'en demande jamais plus. Un chargeur à prise USB-A compte pour 0,5 A, quelle que soit sa puissance. Pour marcher **sans accus**, il lui faut un adaptateur USB-C de 3 A.
 
 Six protections entourent les accus. Aucune ne dépend du firmware :
 
@@ -247,16 +247,16 @@ Le bord des prises, vu de face comme au moment de brancher un câble : l'ordre 
 </a>
 <p align="center"><em>Figure 20. Les cinq prises, broche par broche, dans l'ordre de la vue de dessus. <code>BUTTONS</code> est un connecteur JST XH au pas de 2,5 mm ; les deux <code>SENSOR</code> sont des borniers à vis au pas de 3,5 mm, <code>ACTUATOR</code> au pas de 5 mm. Un capteur met <code>S</code> à 0 V quand un train passe. Tensions et courants sont calculés ; <code>OUT1</code> et <code>OUT2</code> ne sont pas imprimés sur le circuit. Les fils de <code>BUTTONS</code> sont gris parce que leur couleur est libre.</em></p>
 
-| Prise | À brancher |
+| Prise | Ce qui s'y branche |
 |---|---|
 | **USB-C** | Un adaptateur USB-C de 3 A, ou un ordinateur. |
 | **`BUTTONS`** | Un bouton entre `A` et `G`, un autre entre `B` et `G`. |
 | **`SENSOR 1`** | Le détecteur de train du module. |
 | **`SENSOR 2`** | Un second détecteur, facultatif, pour connaître le sens ou la sortie du train. |
-| **`ACTUATOR`** | Les deux fils du vérin. Il n'a ni plus ni moins : si gauche et droite sont échangées, croiser les fils. |
+| **`ACTUATOR`** | Les deux fils du vérin. Il n'a ni plus ni moins : si gauche et droite sont échangées, croiser les fils les remet à l'endroit. |
 
 <details>
-<summary><b>Choisir un détecteur, placer les accus</b></summary>
+<summary><b>Le détecteur et les accus</b></summary>
 
 <br>
 
@@ -270,7 +270,7 @@ Le bord des prises, vu de face comme au moment de brancher un câble : l'ordre 
 
 Un capteur Hall doit accepter 2,7 V et avoir une sortie à collecteur ouvert. Les modèles 5 V courants, `3144` ou `KY-003`, ne conviennent pas.
 
-**Les accus** se montent tête-bêche. Il en faut deux du même modèle, sans protection intégrée, chacun entre 3,6 et 3,9 V pour la première mise en place, avec moins de 0,1 V d'écart. **Pas d'accus sur une carte qui n'a pas été contrôlée** : entre les accus et leur premier fusible, rien n'arrête un court-circuit.
+**Les accus** se montent tête-bêche. Ce sont deux accus du même modèle, sans protection intégrée, chacun entre 3,6 et 3,9 V pour la première mise en place, avec moins de 0,1 V d'écart. **Pas d'accus sur une carte qui n'a pas été contrôlée** : entre les accus et leur premier fusible, rien n'arrête un court-circuit.
 
 | Logement | Côté antenne | Côté opposé |
 |---|:---:|:---:|
@@ -302,7 +302,7 @@ Le bord opposé porte sept LED, l'interrupteur général et le bouton `SWITCH` 
 | Commande | Effet |
 |---|---|
 | `OFF` / `ON` | Allume ou éteint la carte. Sur `OFF`, elle ne charge pas et ne se programme pas. |
-| `SWITCH` | Appui court : change de voie. Appui long : réarme après un arrêt, déclare la voie libre ou rallume le Bluetooth. |
+| `SWITCH` | Appui court : change de voie. Tenu 2 à 5 s : réarme après un arrêt, sinon déclare la voie libre. 5 à 10 s : rallume le Bluetooth. 10 s : efface les réglages. |
 | `RESET` | Redémarre l'ESP32. |
 | `BOOT` | Tenu pendant un redémarrage, il ouvre le mode de programmation. Il n'efface rien. |
 
@@ -370,7 +370,7 @@ Chaque broche de l'ESP32 utilisée par la carte, avec son nom, son sens et son r
 | Courant du vérin | V(`IO36`) ÷ 2,2 | 1,10 V → 0,50 A |
 | Courant de la prise USB | V(`IO33`) | sous 0,36 V : 0,5 A ; jusqu'à 0,65 V : 1,5 A ; au-dessus : 3 A |
 
-La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte doit être étalonnée une fois au multimètre, avec l'ordre `calibrate` : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut, et le programme refuse de charger.
+La tension des accus se lit charge arrêtée et vérin à l'arrêt. Chaque carte s'étalonne une fois au multimètre, avec l'ordre `calibrate` : sans cela, l'erreur peut atteindre 0,3 V sur l'accu du haut, et le programme refuse de charger.
 
 <a href="docs/protocole.md#les-ordres-de-la-carte-v10"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/ordres-carte-dark.svg"><img src="docs/img/boutons/ordres-carte.svg" alt="Ordres de la carte v1.0" height="40"></picture></a>
 
@@ -395,7 +395,7 @@ Le vérin n'a que deux fils, et aucun capteur de position. Le programme le suit 
 
 - **L'arrivée est vérifiée.** Au bout de sa course, le vérin se coupe seul et le courant tombe à zéro. Un fil coupé donnerait la même chose. Le programme envoie donc deux impulsions très courtes, une dans chaque sens : arrivé, le vérin ne répond que dans l'autre sens ; débranché, il ne répond dans aucun.
 - **Les défauts arrêtent le mouvement** : table bloquée, fil coupé, course trop longue ou trop courte, tension qui s'effondre. La position devient `unknown`, et la réponse dit pourquoi.
-- **La carte se règle sur son vérin.** Tant que ce réglage n'est pas fait, la table fait seule cinq ou six mouvements après l'allumage : le programme mesure le courant et la durée, puis en tire ses seuils. La voie doit alors être libre.
+- **La carte se règle sur son vérin.** Tant que ce réglage n'est pas fait, et en mode manuel, la table fait seule cinq ou six mouvements, au plus tôt 15 s après l'allumage. Un train ou un arrêt d'urgence les retarde sans les annuler. Le programme mesure le courant et la durée, puis en tire ses seuils. La voie doit rester libre jusque-là.
 
 ### Comment la table décide de bouger
 
@@ -408,12 +408,12 @@ Le module est toujours dans un de ces quatre états.
 | **Verrouillée par un train** | ne part pas | la voie est dégagée → **libre**<br>un arrêt → **arrêt d'urgence** |
 | **Arrêt d'urgence** | ne bouge plus, vérin coupé | le réarmement → **libre**, ou **verrouillée** si le train est encore là |
 
-En mode automatique, un passage déclenche la séquence : compter, attendre que la voie soit dégagée, changer de voie, compter encore, attendre, revenir.
+En mode automatique, un passage déclenche la séquence : compter, attendre que la voie soit dégagée, changer de voie, compter encore, attendre, revenir. Pendant une séquence, un ordre ou un appui court est refusé.
 
 ### Ce qui protège les trains
 
 - **Un train verrouille la table** jusqu'à ce qu'il ait dégagé.
-- **L'arrêt d'urgence passe avant tout.** Il coupe le mouvement, survit à une coupure de courant, et rien ne repart seul au réarmement.
+- **L'arrêt d'urgence passe avant tout.** Il coupe le mouvement, survit à une coupure de courant, et aucune séquence ne repart seule au réarmement.
 - **Une position douteuse est annoncée**, et aucune séquence ne démarre avant un nouvel ordre.
 - **Un train qui ne revient pas** ne bloque pas le module : la séquence est abandonnée après un délai réglable.
 - **Une mise à jour ratée** ramène l'ancien programme.
@@ -423,7 +423,7 @@ En mode automatique, un passage déclenche la séquence : compter, attendre que
 
 ## L'application web
 
-Un petit serveur, sur un ordinateur de la maison, relie les modules aux pages de conduite. Il n'y a ni compte, ni internet. La démonstration s'ouvre dans le navigateur, avec dix modules fictifs :
+Un petit serveur, sur un ordinateur de la maison, relie les modules aux pages de conduite. Il n'y a pas de compte, et rien ne passe par internet. La démonstration s'ouvre dans le navigateur, avec dix modules fictifs :
 
 <a href="https://microcoaster.github.io/Switch-Track/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/demonstration-dark.svg"><img src="docs/img/boutons/demonstration.svg" alt="Essayer la démonstration" height="40"></picture></a>
 
@@ -495,7 +495,7 @@ Les protections sont dans le logiciel et, pour la charge, dans le circuit.
 | **Conduire les modules** | Par défaut, les pages ne s'ouvrent que sur l'ordinateur du serveur. Aucun autre site ouvert dans le navigateur ne peut leur envoyer d'ordre. |
 | **Se faire passer pour un module** | Chaque module a un code à huit chiffres. Le serveur n'en garde qu'une empreinte et bloque après dix codes faux. |
 | **Écrire à un module** | Un module ne publie que sur ses propres sujets. Seul le serveur envoie des ordres, reconstruits champ par champ. |
-| **Changer son Wi-Fi, l'effacer** | Le module exige son code. En Bluetooth, dix codes faux le bloquent 5 minutes. |
+| **Changer son Wi-Fi, l'effacer** | Le module exige son code, sauf au bouton, carte en main. En Bluetooth, dix codes faux le bloquent 5 minutes. |
 | **Remplacer son programme par le réseau** | La mise à jour part du serveur. Le module vérifie son empreinte SHA-256, l'essaie 10 s, et revient à l'ancien programme si elle échoue. Il refuse aussi le programme d'une autre carte : cela évite une erreur, pas une malveillance. |
 | **Charger les accus** | Rien ne charge sans deux autorisations distinctes. C'est le circuit qui l'impose. Étalonner, régler ou réveiller cette partie exige le code du module. |
 
@@ -521,7 +521,7 @@ Un clic sur une image ouvre le document.
 <tr>
 <td width="33%" align="center" valign="top"><a href="hardware/easyeda/"><img src="docs/img/vignettes/easyeda.webp" alt="Projet EasyEDA Pro" width="100%"></a><br><b>Projet EasyEDA Pro</b><br><sub>Le schéma et le tracé d'origine.</sub></td>
 <td width="33%" align="center" valign="top"><a href="hardware/RAPPORT_SwitchTrack_v1.0.md"><img src="docs/img/vignettes/rapport.webp" alt="Rapport de conception" width="100%"></a><br><b>Rapport de conception</b><br><sub>Chaque choix, chaque défaut trouvé et sa correction.</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/mise-en-service.md"><img src="docs/img/vignettes/mise-en-service.webp" alt="Mise en service" width="100%"></a><br><b>Mise en service</b><br><sub>De la commande au premier mouvement.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/mise-en-service.md"><img src="docs/img/vignettes/mise-en-service.webp" alt="Mise en service" width="100%"></a><br><b>Mise en service</b><br><sub>L'ordre des contrôles, jusqu'au premier mouvement.</sub></td>
 </tr>
 </table>
 
@@ -529,8 +529,8 @@ Un clic sur une image ouvre le document.
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><a href="docs/firmware.md"><img src="docs/img/vignettes/firmware.webp" alt="Firmware" width="100%"></a><br><b>Firmware</b><br><sub>Compiler, téléverser, ajouter une fonction.</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/application.md"><img src="docs/img/vignettes/application.webp" alt="Application web" width="100%"></a><br><b>Application web</b><br><sub>Lancer le serveur, relier un module.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/firmware.md"><img src="docs/img/vignettes/firmware.webp" alt="Firmware" width="100%"></a><br><b>Firmware</b><br><sub>Les deux programmes, leurs fichiers, leurs essais.</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/application.md"><img src="docs/img/vignettes/application.webp" alt="Application web" width="100%"></a><br><b>Application web</b><br><sub>Le serveur, les échanges, les autres écrans.</sub></td>
 <td width="33%" align="center" valign="top"><a href="docs/protocole.md"><img src="docs/img/vignettes/protocole.webp" alt="Protocole" width="100%"></a><br><b>Protocole</b><br><sub>Tous les messages, les ordres et les réglages.</sub></td>
 </tr>
 <tr>
@@ -549,6 +549,7 @@ Un clic sur une image ouvre le document.
 | `tools/` | Le serveur, les pages de conduite et la maquette 3D. |
 | `hardware/` | La carte : schéma, tracé, fichiers de fabrication, manuel. |
 | `docs/` | Les documents, les images et les outils qui les dessinent. |
+| `CHANGELOG.md` | Le journal des modifications. |
 
 ## État du projet
 

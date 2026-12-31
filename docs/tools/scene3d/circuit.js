@@ -9,7 +9,7 @@ import { soude } from '../../../tools/pupitre/maquette.js';
 import { train as monte, COTES } from './pieces/train/index.js';
 import { build as plaqueC, ANNEAU_X, DISQUE_X } from './pieces/plaque_c.js';
 import { troncon, PAS_TRAVERSE } from './pieces/voie/voie.js';
-import { Montage, kit, portee, zero, SUITES, SUR_PLAQUE, PIVOT_TETE, COLLIER_TETE } from './pieces/voie/supports.js';
+import { Montage, kit, portee, zero, SUITES, TUBES, PIEDS, SUR_PLAQUE, PIVOT_TETE, COLLIER_TETE, HAUTEUR_VOIE } from './pieces/voie/supports.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), U = 1 / Math.hypot(1, PENTE), X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
 const VOIE = { Y: 9.2, rail: 1.6 }, BAS = -.33;                 // les rails du module : 9,2 mm de part et d'autre de l'axe, 0,33 mm sous ZR
@@ -19,11 +19,15 @@ const P = 35, PAS = DISQUE_X - ANNEAU_X, douille = (plaque, k) => 82.5 - DISQUE_
 // le spike : au bout de la voie directe, un quart de cercle de rayon RS, puis la verticale. Le cadre qui la tient est à l'aplomb d'une douille : XS s'en déduit.
 const RS = 230, ARC = RS * Math.PI / 2, HAUT = 525, CADRE = douille(3, 2), DEPART = dev(BOUTS.deviee);
 export const XS = CADRE + COLLIER_TETE + RS - BAS;                 // là où la voie directe commence à monter
+// Les chevalets du kit portent les rails 2 mm plus haut que ceux du module. La voie est souple : elle prend cette hauteur, en pente douce, avant le premier.
+// PREMIER : du bout du module au premier support, sur chaque voie. leve rend la hauteur prise à la distance s du module, et la pente.
+const LEVE = HAUTEUR_VOIE - (ZR + BAS), ZV = ZR + LEVE, PREMIER = { gauche: BOUTS.gauche - douille(1, 2), droite: 316.5 - ANNEAU_X + 2 * P - BOUTS.droite, deviee: 175.7 };
+const leve = (s, L) => { const u = Math.max(0, Math.min(1, s / L)); return [LEVE * u * u * (3 - 2 * u), LEVE * 6 * u * (1 - u) / L]; };
 // un point du spike, à la distance d le long de la voie et à la hauteur h au-dessus des rails : [x, z, angle]
 export function spike(d, h = 0) {
-  if (d <= 0) return [XS - d, ZR + h, 0];
-  if (d < ARC) { const a = d / RS; return [XS - (RS - h) * Math.sin(a), ZR + RS - (RS - h) * Math.cos(a), a]; }
-  return [XS - (RS - h), ZR + RS + (d - ARC), Math.PI / 2];
+  if (d <= 0) { const [z, p] = leve(BOUTS.gauche - XS + d, PREMIER.gauche), a = Math.atan(p); return [XS - d + h * Math.sin(a), ZR + z + h * Math.cos(a), a]; }
+  if (d < ARC) { const a = d / RS; return [XS - (RS - h) * Math.sin(a), ZV + RS - (RS - h) * Math.cos(a), a]; }
+  return [XS - (RS - h), ZV + RS + (d - ARC), Math.PI / 2];
 }
 // le repère de la voie du spike à la distance d, et la matrice qui y pose une pièce
 const surSpike = d => { const [x, z, a] = spike(d, BAS); return { p: [x, Y0, z], t: [-Math.cos(a), 0, Math.sin(a)], n: [Math.sin(a), 0, Math.cos(a)] }; };
@@ -40,30 +44,26 @@ function contrefiche(m, a, u, bornes, q, pose, l) {
   if (s === null) return null;
   const { p, ax } = m.collier(plus(a, u, s), u, q), h = plat(q.clone().sub(p)); pose(h); m.barre(p, q, l, ax, h.clone().negate()); return s;
 }
-// sous une voie à plat : une colonne d'un seul tube C dans une douille, et une contrefiche sur le côté
-function colonne(m, x, y, t, cote) {
-  const base = V(x, y, 0), z0 = 12.15 + SUR_PLAQUE.manchon, lat = new T.Vector3().crossVectors(Z, t).multiplyScalar(cote);
-  m.met('embase', new T.Matrix4().makeRotationZ(Math.atan2(t.y, t.x)).setPosition(x, y, 4.2 + SUR_PLAQUE.embase)); m.met('manchon', new T.Matrix4().makeTranslation(x, y, z0)); m.tubes(V(x, y, z0 + 1.05), Z, ['C']);
-  m.met('tête à embout', poseSur({ p: [x, y, ZR + BAS], t: t.toArray(), n: [0, 0, 1] }));
-  if (contrefiche(m, base, Z, [27, 70], Montage.boulonPied(base, lat, 'A'), h => m.pied(base, lat, 'A', h), ['B']) === null) throw new Error('contrefiche de colonne impossible');
-}
-// Sous l'arrondi : une tête articulée, une colonne entre deux boulons, deux contrefiches. Les tubes ont des longueurs fixes :
-// c'est la place de la tête le long de la voie qui s'ajuste, au plus près de la verticale de la douille. Rend cette place.
+// Sous l'arrondi : un poteau dans la douille, une tête articulée, et un chevalet de deux jambes serrées sur le poteau, juste sous la tête.
+// Les tubes ont des longueurs fixes : la place de la tête s'ajuste le long de la voie, au plus près de la verticale de la douille,
+// et celle des deux colliers le long du poteau. Rend la place de la tête.
 function pilier(m, x0) {
-  const A = V(x0, Y0, SUR_PLAQUE.pivot), tete = d => { const [x, z] = spike(d, BAS - PIVOT_TETE); return V(x, Y0, z); }; const aplomb = RS * Math.asin((XS - x0) / (RS - BAS + PIVOT_TETE)); let b = null;
-  for (const l of SUITES) { const d = zero(d => tete(d).distanceTo(A) - portee(l), Math.max(1, aplomb - 60), aplomb + 60); if (d === null) continue; const p = tete(d), e = Math.abs(p.x - x0) / (p.z - A.z) + l.length * .02; if (!b || e < b.e) b = { e, d, l, p }; }
-  const { d, l, p } = b, o = surSpike(d), u = p.clone().sub(A).normalize(), L = A.distanceTo(p); m.met('tête', poseSur(o)); m.articulation(p, V(...o.n), Y); m.boulon(p, Y); m.douille(V(x0, Y0, 0), Y); m.barre(A, p, l, Y.clone().negate(), Y.clone().negate());
-  // les colliers se serrent à l'écart des manchons, et l'un au-dessus de l'autre
-  const joints = []; let s = 8.05; l.slice(0, -1).forEach(k => { s += portee([k]) - 16.1; joints.push(s + 1.05); s += 2.1; }); const pris = [...joints.map(j => [j, 8.2])], base = V(x0, Y0, 0);
-  for (const c of [1, -1]) {
-    const cote = V(0, c, 0); let r = null;
-    for (const k of ['A', 'B', 'C', 'D']) for (const q of SUITES) {
-      if (q.length > 3) continue; const pied = Montage.boulonPied(base, cote, k), f = v => m.collier(plus(A, u, v), u, pied, false).p.distanceTo(pied) - portee(q), v = zero(f, 25, L - 15);
-      if (v === null || pris.some(([j, e]) => Math.abs(j - v) < e)) continue; const e = Math.abs(v / L - .72) + Math.abs((pied.y - Y0) * c / L - .5) * .6 + q.length * .05; if (!r || e < r.e) r = { e, k, q, v, pied };
+  const A = V(x0, Y0, SUR_PLAQUE.pivot), base = V(x0, Y0, 0), tete = d => { const [x, z] = spike(d, BAS - PIVOT_TETE); return V(x, Y0, z); }, aplomb = RS * Math.asin((XS - x0) / (RS - BAS + PIVOT_TETE)); let b = null;
+  for (const l of SUITES) {
+    const d = zero(d => tete(d).distanceTo(A) - portee(l), Math.max(1, aplomb - 60), aplomb + 60); if (d === null) continue;
+    const p = tete(d), u = p.clone().sub(A).normalize(), L = A.distanceTo(p), haut = L - 14, joints = [], jambes = []; let s = 8.05; l.slice(0, -1).forEach(k => { s += TUBES[k]; joints.push(s + 1.05); s += 2.1; });
+    // toutes les jambes possibles dont le collier est dans les 30 mm sous la tête, à l'écart des manchons
+    for (const k of Object.keys(PIEDS)) for (const q of SUITES) if (q.length < 4) for (let v0 = haut; v0 > haut - 30; v0 -= 6) {
+      const pied = Montage.boulonPied(base, Y, k), v = zero(v => m.collier(plus(A, u, v), u, pied, false).p.distanceTo(pied) - portee(q), v0 - 6, v0); if (v !== null && !joints.some(j => Math.abs(j - v) < 8.2)) jambes.push({ k, q, v, w: pied.y - Y0 });
     }
-    if (!r) throw new Error(`pas de contrefiche pour la douille ${x0}`);
-    contrefiche(m, A, u, [r.v - .5, r.v + .5], r.pied, h => m.pied(base, cote, r.k, h), r.q); pris.push([r.v, 12.2]);
+    for (const g of jambes) for (const h of jambes) {
+      if (g.v - h.v < 11.9) continue; const ideal = 42 + p.z * .3, e = 4 * Math.abs(p.x - x0) / p.z + l.length * .05 + (2 * haut - g.v - h.v) / 40 + (g.q.length + h.q.length) * .08 + (Math.abs(g.w - ideal) + Math.abs(h.w - ideal)) / 60 + Math.abs(g.w - h.w) / 40;
+      if (!b || e < b.e) b = { e, d, l, p, u, jambes: [g, h] };
+    }
   }
+  if (!b) throw new Error(`pas de trépied pour la douille ${x0}`);
+  const { d, l, p, u, jambes } = b, o = surSpike(d), n = Y.clone().negate(); m.met('tête', poseSur(o)); m.articulation(p, V(...o.n), Y); m.boulon(p, Y); m.douille(base, Y); m.barre(A, p, l, n, n);
+  jambes.forEach(({ k, q, v }, i) => { const cote = i ? n : Y; contrefiche(m, A, u, [v - .5, v + .5], Montage.boulonPied(base, cote, k), h => m.pied(base, cote, k, h), q); });
   return d;
 }
 // Le long de la verticale : un cadre en A sur deux pieds D, trois barres en travers, deux colliers à embout qui portent chacun une tête,
@@ -106,7 +106,8 @@ function sol(g) {
   const gauche = [douille(1, 2), Y0, X.clone().negate()];
   // sous la voie déviée, depuis le second anneau de la base
   const [ax, ay] = [110, 335], d = [-U, -PENTE * U], w = [ax - DEPART[0], ay - DEPART[1]], ec = w[0] * -d[1] + w[1] * d[0], s0 = w[0] * d[0] + w[1] * d[1] + Math.sqrt(Math.max(0, CORPS * CORPS - ec * ec));
-  const s = j => s0 + P * j, pt = j => [DEPART[0] + d[0] * s(j), DEPART[1] + d[1] * s(j)], deviees = [];
+  const s = j => s0 + P * j; if (Math.abs(s(4) - PREMIER.deviee) > .01) throw new Error(`le premier support de la voie déviée est à ${s(4).toFixed(3)} mm`);
+  const pt = j => [DEPART[0] + d[0] * s(j), DEPART[1] + d[1] * s(j)], deviees = [];
   for (let k = 0; k < 11; k++) plaques.push([...pt(2 + 4 * k), Math.atan2(-d[1], -d[0])]);
   for (let m = 0; m < 7; m++) deviees.push([...pt(4 + 6 * m), V(...d, 0), s(4 + 6 * m)]);
   recopie(g, [...parMatiere].map(([m, l]) => [m, soude(l)]), plaques);
@@ -128,9 +129,12 @@ export const NEZ = 27.3, ESSIEU = NEZ - COTES.premier, QUEUE = ESSIEU - (WAGONS 
 // ses couleurs sont celles des photos en lumière neutre : la lumière du studio l'est aussi
 function train() {
   const t = monte({ detail: 'moyen', cotes: { entraxe: 2 * VOIE.Y }, couleurs: { blanc: '#cdc9c0', garniture: '#a3805f' } });
-  const rail = (voie, s) => { const P = TRAJETS[voie], a = point(P, s); if (voie === 'directe' && a[0] < XS) { const q = spike(XS - a[0], BAS); return [q[0], Y0, q[1]]; } return [...a, ZR + BAS]; };
+  const rail = (voie, s) => {
+    const P = TRAJETS[voie], a = point(P, s); if (voie === 'directe' && a[0] < BOUTS.gauche) { const q = spike(XS - a[0], BAS); return [q[0], Y0, q[1]]; }
+    return [...a, ZR + BAS + (a[0] > BOUTS.droite ? leve(a[0] - BOUTS.droite, PREMIER.droite) : leve(voie === 'deviee' ? (DEPART[0] - a[0]) / U : 0, PREMIER.deviee))[0]];
+  };
   // la tangente est prise sur 6 mm : elle lisse les petits angles du tracé relevé
-  const repere = voie => s => { const p = rail(voie, s), a = rail(voie, s - 3), b = rail(voie, s + 3), t = V(...b).sub(V(...a)).normalize(), n = voie === 'directe' ? new T.Vector3().crossVectors(t, V(0, 1, 0)) : V(0, 0, 1); return { p, t: t.toArray(), n: n.toArray() }; };
+  const repere = voie => s => { const p = rail(voie, s), a = rail(voie, s - 3), b = rail(voie, s + 3), t = V(...b).sub(V(...a)).normalize(), n = voie === 'directe' ? new T.Vector3().crossVectors(t, Y) : new T.Vector3().crossVectors(t, plat(t)); return { p, t: t.toArray(), n: n.toArray() }; };
   return { g: t.groupe, place(voie, x) { const s = abscisse(TRAJETS[voie], x) + NEZ; t.place(repere(voie), s); } };
 }
 
@@ -138,14 +142,14 @@ function train() {
 export function circuit(maquette, detail = 'moyen') {
   const decor = new T.Group(), noir = NOIR(), acier = new T.MeshStandardMaterial({ color: '#c9ccd0', metalness: .6, roughness: .35 }), gris = maquette.encres.get('d8dadd') || new T.MeshStandardMaterial({ color: '#d8dadd' }), m = new Montage();
   decor.name = 'circuit';
-  const { droite, gauche, deviees } = sol(decor); let cote = -1;
-  for (const [x, y, t] of [...droite, gauche, ...deviees]) colonne(m, x, y, t, cote = -cote);
+  const { droite, gauche, deviees } = sol(decor);
+  for (const [x, y, t] of [...droite, gauche, ...deviees]) m.chevalet(V(x, y, 0), t);
   const arrondi = [douille(2, 2), douille(2, 0)].map(x => pilier(m, x)), vertical = cadre(m);
   // les trois voies : les rails touchent ceux du module, l'épine entre de 14,5 mm dans son logement, la première traverse est à un pas de la dernière du module
   const debut = XS - BOUTS.gauche, pose = o => decor.add(troncon({ c: VOIE, gris, noir, detail, s0: .1, premiere: PAS_TRAVERSE - 2.1, avant: 14.5, ...o }).groupe);
   pose({ s1: HAUT - debut, porteuses: [BOUTS.gauche - gauche[0], ...[...arrondi, ...vertical].map(d => d - debut)], repere: s => surSpike(s + debut) });
-  pose({ s1: 1050, porteuses: droite.map(([x]) => x - BOUTS.droite), repere: s => ({ p: [BOUTS.droite + s, Y0, ZR + BAS], t: [1, 0, 0], n: [0, 0, 1] }) });
-  pose({ s1: 1155, porteuses: deviees.map(l => l[3]), repere: s => ({ p: [DEPART[0] - U * s, DEPART[1] - PENTE * U * s, ZR + BAS], t: [-U, -PENTE * U, 0], n: [0, 0, 1] }) });
+  pose({ s1: 1050, porteuses: droite.map(([x]) => x - BOUTS.droite), repere: s => { const [z, p] = leve(s, PREMIER.droite), c = 1 / Math.hypot(1, p); return { p: [BOUTS.droite + s, Y0, ZR + BAS + z], t: [c, 0, c * p], n: [-c * p, 0, c] }; } });
+  pose({ s1: 1155, porteuses: deviees.map(l => l[3]), repere: s => { const [z, p] = leve(s, PREMIER.deviee), c = 1 / Math.hypot(1, p); return { p: [DEPART[0] - U * s, DEPART[1] - PENTE * U * s, ZR + BAS + z], t: [-U * c, -PENTE * U * c, c * p], n: [U * c * p, PENTE * U * c * p, c] }; } });
   decor.add(m.groupe(kit(maquette, detail), noir, acier));
   const t = train(); t.g.name = 'train';
   return { decor, train: t.g, place: t.place };

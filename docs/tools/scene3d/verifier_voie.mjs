@@ -23,7 +23,7 @@ const { decor, train, place } = circuit(maquette); decor.updateMatrixWorld(true)
 
 console.log('1. les volumes');
 {
-  const c = { Y: 9.2, rail: 1.6 }, k = kit(maquette), p = { traverse: [geoTraverse(c, 'moyen'), 1], 'traverse porteuse': [geoPorteuse(c, 'moyen'), 1], 'tête': [k['tête'], 0], 'tête à embout': [k['tête à embout'], 0], 'collier articulé': [k['collier articulé'], 2], 'collier à embout': [k['collier à embout'], 1] }, faux = [];
+  const c = { Y: 9.2, rail: 1.6 }, k = kit(maquette), p = { traverse: [geoTraverse(c, 'moyen'), 1], 'traverse porteuse': [geoPorteuse(c, 'moyen'), 1], 'tête': [k['tête'], 0], 'collier articulé': [k['collier articulé'], 2], 'collier à embout': [k['collier à embout'], 1] }, faux = [];
   for (const o of decor.children.flatMap(g => g.name === 'voie' ? g.children.filter(m => !m.isInstancedMesh) : [])) p[`${o.name} ${o.id}`] = [o.geometry, 0];
   for (const [nom, [g, trous]] of Object.entries(p)) { const v = volume(g); if (v.ouvertes || v.vol <= 0 || v.trous !== trous) faux.push(`${nom} (${v.ouvertes} arêtes ouvertes, ${v.vol.toFixed(1)} mm³, ${v.trous} trous au lieu de ${trous})`); }
   dit(!faux.length, faux.length ? faux.join(' ; ') : `${Object.keys(p).length} pièces, toutes fermées, percées seulement où il faut`);
@@ -36,7 +36,7 @@ decor.traverse(o => {
   if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { const M = new T.Matrix4(); o.getMatrixAt(i, M); pieces.push({ nom: `${o.name}.${i + 1}`, geo: o.geometry, M: M.premultiply(o.matrixWorld), sol: sol || o.name.startsWith('pied') }); } return; }
   const M = new T.Matrix4(), p = o.geometry.attributes.position, a = new T.Vector3().fromBufferAttribute(p, 0); if (Math.abs(p.getY(p.count - 1) - a.y) > 100) M.makeRotationZ(Math.atan(.703)); pieces.push({ nom: o.name, geo: o.geometry.clone().applyMatrix4(M.clone().invert()), M });
 });
-// Les colonnes sous les lignes droites sont toutes pareilles : on contrôle celles qui entourent le module, et tout le spike.
+// Les chevalets sous les lignes droites sont tous pareils : on contrôle celles qui entourent le module, et tout le spike.
 const ici = pieces.filter(o => { const x = o.M.elements[12]; return /^rail|^épine/.test(o.nom) || (x < 620 && (x > -500)); });
 // Les pièces reprises du Switch Track y sont emmanchées en force, et sa maquette les fait se chevaucher : on les a remontées à la même distance
 // l'une de l'autre, ce chevauchement-là ne compte donc pas. Il ne vaut qu'entre deux pièces assemblées, pas entre deux pièces qui se croisent.

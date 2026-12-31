@@ -1,4 +1,6 @@
-<h1 align="center" id="switch-track">Switch Track</h1>
+<div id="haut"></div>
+
+<h1 align="center">Switch Track</h1>
 
 <p align="center">
   Le module d'aiguillage motorisé de MicroCoaster, un circuit de montagnes russes miniatures.<br>
@@ -572,4 +574,4 @@ Le nom et le logo MicroCoaster ne sont couverts par aucune de ces deux licences.
 
 <a href="hardware/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/licence-carte-dark.svg"><img src="docs/img/boutons/licence-carte.svg" alt="Licence de la carte" height="40"></picture></a>&nbsp; <a href="LICENCE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/licence-depot-dark.svg"><img src="docs/img/boutons/licence-depot.svg" alt="Licence du dépôt" height="40"></picture></a>
 
-<p align="center"><a href="#switch-track"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/haut-dark.svg"><img src="docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a></p>
+<p align="center"><a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/haut-dark.svg"><img src="docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a></p>

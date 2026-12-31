@@ -1,4 +1,6 @@
-<h1 align="center" id="switch-track">Switch Track</h1>
+<div id="haut"></div>
+
+<h1 align="center">Switch Track</h1>
 
 <p align="center">
   The motorised track switch of MicroCoaster, a miniature roller coaster.<br>
@@ -572,4 +574,4 @@ The MicroCoaster name and logo are not covered by either of these licences.
 
 <a href="hardware/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/licence-carte-dark.svg"><img src="docs/en/img/boutons/licence-carte.svg" alt="Board licence" height="40"></picture></a>&nbsp; <a href="LICENCE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/licence-depot-dark.svg"><img src="docs/en/img/boutons/licence-depot.svg" alt="Repository licence" height="40"></picture></a>
 
-<p align="center"><a href="#switch-track"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/haut-dark.svg"><img src="docs/en/img/boutons/haut.svg" alt="Back to top" height="40"></picture></a></p>
+<p align="center"><a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/haut-dark.svg"><img src="docs/en/img/boutons/haut.svg" alt="Back to top" height="40"></picture></a></p>

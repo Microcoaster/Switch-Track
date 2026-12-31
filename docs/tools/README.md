@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 # Les outils des images
 
 <a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/boutons/projet-dark.svg"><img src="../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>
@@ -103,4 +105,4 @@ Pas de texte explicatif dans une image : il va dans la légende, sous elle. Un s
 
 Un schéma est livré en vectoriel, et en image de 4400 pixels de large. Une vue 3D ou une capture fait au moins 3840 pixels de large, en JPEG de qualité 97 ou en PNG. Une animation est rendue en 4K, à 60 images par seconde.
 
-<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/boutons/projet-dark.svg"><img src="../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#les-outils-des-images"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/boutons/haut-dark.svg"><img src="../img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
+<a href="../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/boutons/projet-dark.svg"><img src="../img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/boutons/haut-dark.svg"><img src="../img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

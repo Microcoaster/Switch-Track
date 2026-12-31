@@ -1,3 +1,5 @@
+<div id="haut"></div>
+
 # Rendu des revers du boîtier
 
 <a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../docs/img/boutons/projet-dark.svg"><img src="../../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../docs/img/boutons/poste-dark.svg"><img src="../../../docs/img/boutons/poste.svg" alt="Poste de conduite" height="40"></picture></a>
@@ -22,4 +24,4 @@ node rendu.mjs volet-large fin 5    # seulement la dernière et la cinquième
 
 Il faut une adresse qui sert `tools/` et, sous `/three/`, `banc/node_modules/three/` (le banc le fait) : `PAGE=http://localhost:8080/poste/boitier.html`. `SORTIE` change le dossier des images.
 
-<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../docs/img/boutons/projet-dark.svg"><img src="../../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#rendu-des-revers-du-boîtier"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../docs/img/boutons/haut-dark.svg"><img src="../../../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>
+<a href="../../../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../docs/img/boutons/projet-dark.svg"><img src="../../../docs/img/boutons/projet.svg" alt="Page du projet" height="40"></picture></a>&nbsp; <a href="#haut"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../docs/img/boutons/haut-dark.svg"><img src="../../../docs/img/boutons/haut.svg" alt="Haut de page" height="40"></picture></a>

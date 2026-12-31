@@ -34,12 +34,13 @@ Les durées sont celles d'un PC avec carte graphique.
 |---|---|---|---|
 | `fonds` | `schemas/sources/refaire.py` | La carte ouverte et la carte à plat, dans `schemas/sources/`. Elles servent aux schémas. | 1 min |
 | `schemas` | `schemas/tout.py` | Les douze schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 2 min |
-| `boutons` | `boutons.py` | Les boutons des pages, dans `docs/img/boutons/` et `docs/en/img/boutons/`. | 5 s |
+| `boutons` | `boutons.py`, `pastilles.py` | Les boutons des pages, dans `docs/img/boutons/` et `docs/en/img/boutons/`, et les pastilles des LED, dans `docs/img/led/`. | 5 s |
 | `module` | `scene3d/images.py` | Dix vues du module, dans `docs/img/3d/`. | 2 min |
 | `carte` | `atelier/photos.py` | Les cinq images de la carte seule, `carte-*` et `commandes`, dans `docs/img/3d/`. | 1 min |
 | `pupitre` | `scene3d/images.py pupitre` | Les images fixes de `tools/pupitre/images/`. | 1 min |
 | `poste` | `scene3d/images.py poste` | L'aiguillage vu de dessus, 201 vues, et trois images fixes, dans `tools/poste/images/`. | 1 min |
 | `ecrans` | `captures.py` | Les écrans de l'application, dans `docs/img/interface/`. | 2 min |
+| `apercus` | `apercus.py` | Les copies légères affichées par la page d'accueil, dans `docs/img/web/` et `docs/en/img/web/`. À relancer quand une image change. | 30 s |
 | `vue3d` | `atelier/vue3d.py` | `hardware/vue3d/SwitchTrack_3D.html`, un seul fichier. | 1 min |
 | `animations` | `scene3d/monter.py`, `scene3d/couches.py film` | Les quatre animations, dans `docs/anim/` et `docs/en/anim/`. | 1 h |
 | `documents` | `hardware/manuel/source/construire.py` | Le manuel, la fiche de mise en service et le schéma complété, en PDF. Ils reprennent les images de `docs/`. | 1 à 2 min |

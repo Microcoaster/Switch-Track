@@ -15,8 +15,6 @@ Un petit vérin électrique fait glisser une portion de voie de 30 mm, et le tr
 <p align="center"><a href="docs/anim/bascule-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/bascule.avif"><img src="docs/anim/bascule.webp" alt="La table glisse d'un côté à l'autre et change la voie alignée avec les rails" width="100%"></picture></a></p>
 <p align="center"><em>Figure 2. La table coulisse de <code>LEFT</code> à <code>RIGHT</code> puis revient, poussée par la tige du vérin. Un changement de voie dure ici 1,2 s, la durée que simule le programme de l'ESP32 nu.</em></p>
 
-Un clic sur une animation de cette page télécharge sa version 4K, à 60 images par seconde (MP4, H.265).
-
 | En bref | |
 |---|---|
 | **Ce que c'est** | Un aiguillage qui change de voie sur ordre, ou tout seul derrière le train. |
@@ -31,7 +29,7 @@ MicroCoaster est un circuit de montagnes russes miniatures, en rails imprimés e
 <p align="center"><a href="docs/img/3d/circuit.jpg?raw=true"><img src="docs/img/web/3d/circuit.webp" alt="Un circuit miniature : l'aiguillage au centre, une voie verticale derrière lui et une boucle sur le côté" width="100%"></a></p>
 <p align="center"><em>Figure 3. Le module dans un circuit : la voie droite monte dans le spike, l'autre branche part sur le côté.</em></p>
 
-C'est ce qui rend l'aiguillage nécessaire. Une fois le train passé, la table change de voie derrière lui, et il ne revient pas par où il est arrivé. Le module sait faire quatre enchaînements, réglables par deux nombres :
+C'est ce qui rend l'aiguillage nécessaire. Une fois le train passé, la table change de voie derrière lui, et il ne revient pas par où il est arrivé. Le module sait faire quatre enchaînements. Pour chacun, on règle combien de fois le train passe avant que la table change de voie, puis combien de fois après :
 
 | Situation | Passages avant, puis après | Ce qui se passe |
 |---|:---:|---|
@@ -293,13 +291,13 @@ Le bord opposé porte sept LED, l'interrupteur général et le bouton `SWITCH` 
 
 | LED | Couleur | Allumée | Clignotante |
 |---|---|---|---|
-| `POWER` | blanche | la carte est alimentée | |
-| `CHARGE` | rouge | charge en cours | charge non autorisée, ou défaut |
-| `WIFI` | verte | relié au serveur | lentement : attend sa mise en route ; vite : Wi-Fi ou serveur absent |
-| `TRAIN` | blanche | train détecté | |
-| `ERR` | rouge | défaut du vérin, des accus ou de la charge | un éclair toutes les 2 s : accus faibles |
-| `LEFT` | verte | voie directe en place | la table y va |
-| `RIGHT` | jaune | voie déviée en place | la table y va |
+| `POWER` | <img src="docs/img/led/blanche.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;blanche | la carte est alimentée | |
+| `CHARGE` | <img src="docs/img/led/rouge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;rouge | charge en cours | <img src="docs/img/led/rouge-clignote.svg" width="16" height="16" align="absmiddle" alt="clignote">&nbsp;charge non autorisée, ou défaut |
+| `WIFI` | <img src="docs/img/led/verte.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;verte | relié au serveur | <img src="docs/img/led/verte-lente.svg" width="16" height="16" align="absmiddle" alt="clignote">&nbsp;lentement : attend sa mise en route<br><img src="docs/img/led/verte-rapide.svg" width="16" height="16" align="absmiddle" alt="clignote">&nbsp;vite : Wi-Fi ou serveur absent |
+| `TRAIN` | <img src="docs/img/led/blanche.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;blanche | train détecté | |
+| `ERR` | <img src="docs/img/led/rouge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;rouge | défaut du vérin, des accus ou de la charge | <img src="docs/img/led/rouge-eclair.svg" width="16" height="16" align="absmiddle" alt="clignote">&nbsp;un éclair toutes les 2 s : accus faibles |
+| `LEFT` | <img src="docs/img/led/verte.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;verte | voie directe en place | <img src="docs/img/led/verte-rapide.svg" width="16" height="16" align="absmiddle" alt="clignote">&nbsp;la table y va |
+| `RIGHT` | <img src="docs/img/led/jaune.svg" width="16" height="16" align="absmiddle" alt="">&nbsp;jaune | voie déviée en place | <img src="docs/img/led/jaune-rapide.svg" width="16" height="16" align="absmiddle" alt="clignote">&nbsp;la table y va |
 
 `POWER` et `CHARGE` sont commandées par le circuit. Les cinq autres le sont par le programme `carte-v1`. Pendant un arrêt d'urgence, `LEFT` et `RIGHT` clignotent ensemble.
 

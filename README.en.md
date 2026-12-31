@@ -7,7 +7,7 @@
 
 <p align="center"><a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/francais-dark.svg"><img src="docs/en/img/boutons/francais.svg" alt="Français" height="40"></picture></a>&nbsp; <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/english-actif-dark.svg"><img src="docs/en/img/boutons/english-actif.svg" alt="English" height="40"></picture></a></p>
 
-<p align="center"><img src="docs/img/3d/module-large.jpg" alt="The switch in a layout: a small white train runs on the curved track, the green board is under the track" width="100%"></p>
+<p align="center"><a href="docs/img/3d/module-large.jpg?raw=true"><img src="docs/img/web/3d/module-large.webp" alt="The switch in a layout: a small white train runs on the curved track, the green board is under the track" width="100%"></a></p>
 <p align="center"><em>Figure 1. The Switch Track in its layout: a train takes the diverging track, above the control board.</em></p>
 
 A small electric actuator slides a section of track by 30 mm, and the train goes straight on or takes the other branch. An ESP32 board drives the move, watches the trains and answers a web page open on a computer at home.
@@ -28,7 +28,7 @@ Clicking an animation on this page downloads its 4K version, at 60 frames per se
 
 MicroCoaster is a miniature roller coaster, with printed rails and small trains. The Switch Track is where the track splits in two. In the layout below, the straight track climbs a *spike*, a vertical dead-end track: the train goes up it backwards, rolls down and leaves forwards.
 
-<p align="center"><img src="docs/img/3d/circuit.jpg" alt="A miniature layout: the switch in the middle, a vertical track behind it and a loop to the side" width="100%"></p>
+<p align="center"><a href="docs/img/3d/circuit.jpg?raw=true"><img src="docs/img/web/3d/circuit.webp" alt="A miniature layout: the switch in the middle, a vertical track behind it and a loop to the side" width="100%"></a></p>
 <p align="center"><em>Figure 3. The module in a layout: the straight track climbs the spike, the other branch leaves to the side.</em></p>
 
 That is why the switch is needed. Once the train has gone by, the table changes track behind it, and it does not return the way it came. The module knows four patterns, set by two numbers:
@@ -45,8 +45,8 @@ That is why the switch is needed. Once the train has gone by, the table changes 
 The table carries two tracks side by side. The actuator pushes or pulls it, and one of the two ends up in line with the rails. The project calls these positions `LEFT` and `RIGHT` everywhere: on the board, in the firmware and on screen.
 
 <p align="center">
-  <img src="docs/img/3d/table-left.jpg" alt="The switch from above, table to the left, straight track in line" width="49%">
-  <img src="docs/img/3d/table-right.jpg" alt="The switch from above, table to the right, curved track in line" width="49%">
+  <a href="docs/img/3d/table-left.jpg?raw=true"><img src="docs/img/web/3d/table-left.webp" alt="The switch from above, table to the left, straight track in line" width="49%"></a>
+  <a href="docs/img/3d/table-right.jpg?raw=true"><img src="docs/img/web/3d/table-right.webp" alt="The switch from above, table to the right, curved track in line" width="49%"></a>
 </p>
 <p align="center"><em>Figure 4. The table slides 30 mm. On the left, table at <code>LEFT</code>: the train goes straight on. On the right, table at <code>RIGHT</code>: the curved track joins the diverging branch. A train can run either way. The detector, a small light plate between the rails, sits on the common side.</em></p>
 
@@ -65,20 +65,20 @@ The 3D model uses the parts of the MicroCoaster kit: rails, legs, ground plates,
 
 **The board** hangs under the track, in a printed support that three lugs screw to the frame. Four M3 screws hold it. Its two cells are underneath, over empty space, and its connectors open towards the rear of the module. The ESP32 antenna points towards the actuator: keep the wires away from it, they shorten the Wi-Fi range.
 
-<p align="center"><img src="docs/img/3d/carte-montee.jpg" alt="The rear of the module, the board housed in its support under the track" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-montee.jpg?raw=true"><img src="docs/img/web/3d/carte-montee.webp" alt="The rear of the module, the board housed in its support under the track" width="100%"></a></p>
 <p align="center"><em>Figure 6. Rear of the module: the board and its cells sit in the support under the frame, connectors facing out.</em></p>
 
 **The actuator** has two wires and its own end stops: at the end of its travel, it cuts out by itself. Its wires make a soft loop behind the board, up to the `ACTUATOR` terminal.
 
 <p align="center">
-  <img src="docs/img/3d/verin.jpg" alt="The electric actuator under the table, rod extended" width="49%">
-  <img src="docs/img/3d/verin-right.jpg" alt="The electric actuator under the table, rod retracted" width="49%">
+  <a href="docs/img/3d/verin.jpg?raw=true"><img src="docs/img/web/3d/verin.webp" alt="The electric actuator under the table, rod extended" width="49%"></a>
+  <a href="docs/img/3d/verin-right.jpg?raw=true"><img src="docs/img/web/3d/verin-right.webp" alt="The electric actuator under the table, rod retracted" width="49%"></a>
 </p>
 <p align="center"><em>Figure 7. The actuator from the side, with legs, base and board hidden. On the left, rod extended, table at <code>LEFT</code>; on the right, rod retracted, table at <code>RIGHT</code>.</em></p>
 
 **The detector** sits flush at the bottom of the track, between the rails, on the common side: every train goes past it, whichever branch it uses. It sees the magnet fixed under the train. Its three wires run down behind the board, to the `SENSOR 1` terminal.
 
-<p align="center"><img src="docs/img/3d/detecteur.jpg" alt="The module from behind, a small detector between the rails and its three wires down to the board" width="100%"></p>
+<p align="center"><a href="docs/img/3d/detecteur.jpg?raw=true"><img src="docs/img/web/3d/detecteur.webp" alt="The module from behind, a small detector between the rails and its three wires down to the board" width="100%"></a></p>
 <p align="center"><em>Figure 8. The train detector sits between the rails, at the entrance of the switch. Its three wires go to the green terminal; the two actuator wires, to the blue one. The walkway is hidden to show it.</em></p>
 
 **The wiring** comes down to five wires:
@@ -95,7 +95,7 @@ The 3D model uses the parts of the MicroCoaster kit: rails, legs, ground plates,
 
 A single board does everything: it powers the actuator, charges and protects the cells, reads the detectors and the buttons, and carries the ESP32. The connectors are on one edge, the LEDs and the controls on the other.
 
-<p align="center"><img src="docs/img/3d/carte-dessus.jpg" alt="The control board from above, with all its parts" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-dessus.jpg?raw=true"><img src="docs/img/web/3d/carte-dessus.webp" alt="The control board from above, with all its parts" width="100%"></a></p>
 <p align="center"><em>Figure 9. The v1.0 control board from above: ESP32 on the left, connectors along the top, LEDs and power switch along the bottom.</em></p>
 
 | | The board in figures |
@@ -139,7 +139,7 @@ Each function has its own area, framed and named on the circuit. On a phone, tap
 
 </details>
 
-<p align="center"><img src="docs/img/3d/carte-detail.jpg" alt="Close-up of the board, the ESP32 in the foreground" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-detail.jpg?raw=true"><img src="docs/img/web/3d/carte-detail.webp" alt="Close-up of the board, the ESP32 in the foreground" width="100%"></a></p>
 <p align="center"><em>Figure 11. The board up close: the ESP32 in the foreground; at the back, the H-bridge, next to the 470 µF capacitor and the <code>ACTUATOR</code> terminal.</em></p>
 
 ### Dimensions
@@ -154,7 +154,7 @@ To design an enclosure, allow 32 mm in height and leave the antenna clear: it o
 </a>
 <p align="center"><em>Figure 12. Board dimensions in millimetres: from above on the left, from its right-hand end on the right, cells on the right. Connector and control positions are counted from the left edge; the holes sit 4 mm and 3.5 mm from the edges, and the corners have a 2 mm radius. Dotted lines show the cell holders, under the board. Heights marked ≈ come from the 3D model, with the cells fitted.</em></p>
 
-<p align="center"><img src="docs/img/3d/carte-dessous.jpg" alt="The underside of the board, with two cylindrical cells in their holders" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-dessous.jpg?raw=true"><img src="docs/img/web/3d/carte-dessous.webp" alt="The underside of the board, with two cylindrical cells in their holders" width="100%"></a></p>
 <p align="center"><em>Figure 13. The underside of the board carries the two 18650 holders and their cells, fitted head to tail.</em></p>
 
 <p align="center"><a href="docs/anim/carte-4k.mp4?raw=true"><picture><source type="image/avif" srcset="docs/anim/carte.avif"><img src="docs/anim/carte.webp" alt="The board turns around and shows both sides" width="100%"></picture></a></p>
@@ -240,7 +240,7 @@ When the cells run low, the module gives a warning below 7.2 V, refuses to move
 
 The connector edge, seen from the front as when plugging in a cable: the order is reversed compared with the top view.
 
-<p align="center"><img src="docs/img/3d/carte-prises.jpg" alt="The edge of the board that carries the five connectors" width="100%"></p>
+<p align="center"><a href="docs/img/3d/carte-prises.jpg?raw=true"><img src="docs/img/web/3d/carte-prises.webp" alt="The edge of the board that carries the five connectors" width="100%"></a></p>
 <p align="center"><em>Figure 19. The connector edge, from left to right: <code>ACTUATOR</code>, <code>SENSOR 2</code>, <code>SENSOR 1</code>, <code>BUTTONS</code> and USB-C.</em></p>
 
 <a href="docs/en/img/schemas/ports.svg?raw=true">
@@ -288,7 +288,7 @@ A Hall sensor must accept 2.7 V and have an open-collector output. The common 5
 
 The opposite edge carries seven LEDs, the main switch and the `SWITCH` button:
 
-<p align="center"><img src="docs/img/3d/commandes.jpg" alt="Close-up of the LEDs, the switch and the buttons of the board" width="100%"></p>
+<p align="center"><a href="docs/img/3d/commandes.jpg?raw=true"><img src="docs/img/web/3d/commandes.webp" alt="Close-up of the LEDs, the switch and the buttons of the board" width="100%"></a></p>
 <p align="center"><em>Figure 21. The front edge of the board: seven LEDs, the <code>OFF</code> / <code>ON</code> switch and the <code>SWITCH</code> button; above, <code>BOOT</code> and <code>RESET</code>. The lit LEDs are an illustration.</em></p>
 
 | LED | Colour | On | Blinking |
@@ -658,9 +658,9 @@ First setup goes over Bluetooth, in Chrome or Edge, with **Ajouter un module** (
 **The code** is drawn at random the first time the module starts, then never changes. The module shows it at every start on its serial port (`python -m platformio device monitor`), and nowhere else. Write it on a label stuck to the module: this is the "code de l'étiquette" (code on the label) the page asks for.
 
 <p align="center">
-  <img src="docs/img/interface/ajouter-code.png" alt="Window for adding a module: entering the eight-digit code" width="32%">
-  <img src="docs/img/interface/ajouter-wifi.png" alt="Window for adding a module: list of Wi-Fi networks" width="32%">
-  <img src="docs/img/interface/ajouter-pret.png" alt="Window for adding a module: the module is ready, field for its name" width="32%">
+  <a href="docs/img/interface/ajouter-code.png?raw=true"><img src="docs/img/web/interface/ajouter-code.webp" alt="Window for adding a module: entering the eight-digit code" width="32%"></a>
+  <a href="docs/img/interface/ajouter-wifi.png?raw=true"><img src="docs/img/web/interface/ajouter-wifi.webp" alt="Window for adding a module: list of Wi-Fi networks" width="32%"></a>
+  <a href="docs/img/interface/ajouter-pret.png?raw=true"><img src="docs/img/web/interface/ajouter-pret.webp" alt="Window for adding a module: the module is ready, field for its name" width="32%"></a>
 </p>
 <p align="center"><em>Figure 23. Adding a module: its eight-digit code, the Wi-Fi network picked among those it can hear, then its name once it is connected to the server.</em></p>
 
@@ -670,17 +670,17 @@ Without Bluetooth, on an iPhone for instance, a module that knows no Wi-Fi creat
 
 Each module has its operator box. The circuit page shows them all; a click opens the one of a module.
 
-<p align="center"><img src="docs/img/interface/circuit.png" alt="Web page showing ten small operator boxes, one per module" width="100%"></p>
+<p align="center"><a href="docs/img/interface/circuit.png?raw=true"><img src="docs/img/web/interface/circuit.webp" alt="Web page showing ten small operator boxes, one per module" width="100%"></a></p>
 <p align="center"><em>Figure 24. The circuit page: each module is a miniature operator box showing its current track. Here, ten simulated modules, one offline and one in emergency stop.</em></p>
 
 `LEFT` and `RIGHT` choose the track. A light changes when the module has confirmed, never on the click. `MODE` goes from manual to automatic. `VOIE LIBRE` (track clear), held for one second, tells the module that the train is gone.
 
-<p align="center"><img src="docs/img/interface/boitier.png" alt="Operator box on screen: the switch from above, two track buttons, a selector and a red mushroom button" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier.png?raw=true"><img src="docs/img/web/interface/boitier.webp" alt="Operator box on screen: the switch from above, two track buttons, a selector and a red mushroom button" width="100%"></a></p>
 <p align="center"><em>Figure 25. A module's operator box: the switch from above, the <code>LEFT</code> and <code>RIGHT</code> tracks, the mode, <code>VOIE LIBRE</code> (track clear) and the emergency stop.</em></p>
 
 The red mushroom button acts as soon as it is pressed. Holding it for one second resets it.
 
-<p align="center"><img src="docs/img/interface/boitier-arret.png" alt="The same box, emergency stop engaged, track buttons off" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-arret.png?raw=true"><img src="docs/img/web/interface/boitier-arret.webp" alt="The same box, emergency stop engaged, track buttons off" width="100%"></a></p>
 <p align="center"><em>Figure 26. Emergency stop engaged: the track controls stay off until it is reset.</em></p>
 
 ### Setting it up
@@ -689,17 +689,17 @@ The box opens in two steps, like a book. The latch, on the right, opens the door
 
 In the sequence, nothing goes to the module before **APPLIQUER** (apply).
 
-<p align="center"><img src="docs/img/interface/boitier-sequence.png" alt="The box, door open: the track drawing with the places of the second detector, the start, the passes and the wait" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-sequence.png?raw=true"><img src="docs/img/web/interface/boitier-sequence.webp" alt="The box, door open: the track drawing with the places of the second detector, the start, the passes and the wait" width="100%"></a></p>
 <p align="center"><em>Figure 27. Door open, the sequence: where the second detector sits and how the automatic mode runs.</em></p>
 
-<p align="center"><img src="docs/img/interface/boitier-module.png" alt="The box, second panel open: the server link, the Wi-Fi, the update, the name and the removal of the module" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-module.png?raw=true"><img src="docs/img/web/interface/boitier-module.webp" alt="The box, second panel open: the server link, the Wi-Fi, the update, the name and the removal of the module" width="100%"></a></p>
 <p align="center"><em>Figure 28. Second panel open, the module: server link, name, Wi-Fi, update and removal.</em></p>
 
 With the factory settings, the automatic sequence starts with the table on `RIGHT`. In automatic mode with the table on `LEFT`, the display shows "Mauvais départ" (wrong start): change track, or change `DÉPART` (start).
 
 <p align="center">
-  <img src="docs/img/interface/circuit-telephone.png" alt="The circuit page on a phone screen" width="26%">
-  <img src="docs/img/interface/boitier-telephone.png" alt="A module's operator box on a phone screen" width="42.4%">
+  <a href="docs/img/interface/circuit-telephone.png?raw=true"><img src="docs/img/web/interface/circuit-telephone.webp" alt="The circuit page on a phone screen" width="26%"></a>
+  <a href="docs/img/interface/boitier-telephone.png?raw=true"><img src="docs/img/web/interface/boitier-telephone.webp" alt="A module's operator box on a phone screen" width="42.4%"></a>
 </p>
 <p align="center"><em>Figure 29. The same two pages at phone width.</em></p>
 
@@ -708,16 +708,16 @@ With the factory settings, the automatic sequence starts with the table on `RIGH
 
 <br>
 
-<p align="center"><img src="docs/img/interface/boitier-hors-ligne.png" alt="The box of an offline module, grey picture and lights out" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-hors-ligne.png?raw=true"><img src="docs/img/web/interface/boitier-hors-ligne.webp" alt="The box of an offline module, grey picture and lights out" width="100%"></a></p>
 <p align="center"><em>Figure 30. Module offline: the picture turns grey and the lights go out.</em></p>
 
-<p align="center"><img src="docs/img/interface/boitier-mise-a-jour.png" alt="The second panel open during an update, progress shown on the display" width="100%"></p>
+<p align="center"><a href="docs/img/interface/boitier-mise-a-jour.png?raw=true"><img src="docs/img/web/interface/boitier-mise-a-jour.webp" alt="The second panel open during an update, progress shown on the display" width="100%"></a></p>
 <p align="center"><em>Figure 31. An update in progress, in demo mode: the display shows how far it has got.</em></p>
 
-<p align="center"><img src="docs/img/interface/pupitre.png" alt="The first console, with the 3D model of the switch and its buttons" width="100%"></p>
+<p align="center"><a href="docs/img/interface/pupitre.png?raw=true"><img src="docs/img/web/interface/pupitre.webp" alt="The first console, with the 3D model of the switch and its buttons" width="100%"></a></p>
 <p align="center"><em>Figure 32. The first console, with the live 3D model.</em></p>
 
-<p align="center"><img src="docs/img/interface/banc.png" alt="The test bench page, with the list of messages exchanged" width="100%"></p>
+<p align="center"><a href="docs/img/interface/banc.png?raw=true"><img src="docs/img/web/interface/banc.webp" alt="The test bench page, with the list of messages exchanged" width="100%"></a></p>
 <p align="center"><em>Figure 33. The test bench page: commands sent to a simulated module and its replies.</em></p>
 
 </details>

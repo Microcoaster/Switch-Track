@@ -1,0 +1,19 @@
+{
+  "name": "microcoaster-banc",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Banc d'essai : un serveur de messages et une page pour voir et commander un module.",
+  "scripts": {
+    "start": "node serveur.js",
+    "start:essais": "node serveur.js --banc",
+    "faux-module": "node faux-module.js",
+    "securite": "node securite.js"
+  },
+  "dependencies": {
+    "aedes": "^2.2.1",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "mqtt": "^5.10.1"
+  }
+}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="couleur" content="#d8dedb">
+<meta name="color-scheme" content="only light">
+<title>MicroCoaster</title>
+<link rel="icon" href="images/icone.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="../pupitre/polices/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../pupitre/polices/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="poste">
+
+<svg class="reserve" aria-hidden="true"><defs>
+  <path id="arc-h" d="M22.5 80A57.5 57.5 0 0 1 137.5 80"/>
+  <radialGradient id="g-dome" cx="42%" cy="34%" r="68%"><stop offset="0" stop-color="#ff7a6f"/><stop offset=".5" stop-color="#d3241b"/><stop offset="1" stop-color="#98110a"/></radialGradient>
+</defs></svg>
+
+<!-- la barre du téléphone : l'arrêt reste sous le pouce, et vient en premier au clavier -->
+<div class="barre" id="barre" hidden>
+  <button type="button" class="barre-arret moins" id="barre-moins" hidden><i></i><span>Arrêter ce module</span></button>
+  <button type="button" class="barre-arret" id="barre-tout"><i></i>Tout arrêter</button>
+</div>
+
+<div class="demo" id="demo" hidden>Démonstration : modules fictifs <a id="quitte" href="./">Quitter</a></div>
+
+<!-- « Tout arrêter » est écrit en premier : c'est le premier arrêt de la touche Tab -->
+<header class="situation" id="situation" data-ton="attente">
+  <button type="button" class="coup tout" id="tout" aria-label="Tout arrêter" hidden><svg viewBox="0 0 160 160" aria-hidden="true"><circle class="collier" cx="80" cy="80" r="79"/><circle class="filet" cx="80" cy="80" r="75"/><text><textPath href="#arc-h" startOffset="50%" text-anchor="middle">TOUT ARRÊTER</textPath></text><circle class="puits" cx="80" cy="80" r="53"/><g class="champignon"><circle cx="80" cy="80" r="49" fill="url(#g-dome)"/></g></svg></button>
+  <a class="logo" href="#/" aria-label="MicroCoaster, revenir au circuit"><img src="../pupitre/microcoaster_blanc.svg" alt=""></a>
+  <h1 class="phrase" id="phrase">Connexion au circuit…</h1>
+  <p class="sous-phrase" id="sous-phrase"></p>
+</header>
+
+<main class="plan" id="plan">
+  <div class="gauche">
+    <section class="file" id="file" aria-labelledby="file-titre">
+      <div class="titre"><h2 id="file-titre" tabindex="-1">À traiter</h2><span class="compte" id="file-compte"></span></div>
+      <ol class="entrees" id="entrees" hidden></ol>
+      <div class="rien" id="rien"></div>
+    </section>
+
+    <section class="circuit" id="circuit" aria-labelledby="circuit-titre">
+      <div id="circuit-tete">
+        <div class="titre"><h2 id="circuit-titre" tabindex="-1">Le circuit</h2><span class="compte" id="circuit-compte"></span><a class="btn trait" id="ajouter" href="#/ajouter" aria-label="Ajouter un module" hidden>Ajouter<span class="plus-long"> un module</span></a></div>
+        <div class="outils" id="outils" hidden>
+          <div class="cherche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="cherche" maxlength="40" placeholder="Chercher" aria-label="Chercher un module" autocomplete="off"></div>
+          <div class="filtres" id="filtres" role="radiogroup" aria-label="Montrer">
+            <button type="button" role="radio" data-f="tous">Tous <span></span></button><button type="button" role="radio" data-f="traiter">À traiter <span></span></button><button type="button" role="radio" data-f="ligne">En ligne <span></span></button><button type="button" role="radio" data-f="hors">Hors ligne <span></span></button><button type="button" role="radio" data-f="auto">En AUTO <span></span></button>
+          </div>
+          <div class="tri"><select id="tri" aria-label="Trier"><option value="nom">Par nom</option><option value="gravite">Par gravité</option><option value="activite">Par activité</option></select></div>
+        </div>
+      </div>
+
+      <div class="liste" id="attente" aria-busy="true">
+        <p class="aucun" id="lent" role="alert" hidden><span>Le serveur ne répond pas.</span><button type="button" class="btn" id="reessaie">Réessayer</button></p>
+        <ul aria-hidden="true">
+          <li class="rang"><i class="rang-voie"></i><div class="rang-corps"><p class="attente-ligne"></p><p class="attente-ligne"></p></div><i class="rang-lampes"></i></li>
+          <li class="rang"><i class="rang-voie"></i><div class="rang-corps"><p class="attente-ligne"></p><p class="attente-ligne"></p></div><i class="rang-lampes"></i></li>
+          <li class="rang"><i class="rang-voie"></i><div class="rang-corps"><p class="attente-ligne"></p><p class="attente-ligne"></p></div><i class="rang-lampes"></i></li>
+        </ul>
+      </div>
+
+      <div class="liste" id="liste" hidden>
+        <div class="liste-tete" aria-hidden="true"><i></i><div><span>Module</span><span>État</span><span>Mode</span></div><div><span>LEFT</span><span>RIGHT</span></div></div>
+        <ul id="rangees"></ul>
+      </div>
+      <div class="aucun" id="aucun" hidden><p>Aucun module ne correspond.</p><button type="button" class="btn" id="tout-afficher">Tout afficher</button></div>
+      <div class="aucun" id="vide" hidden>
+        <div class="plaque"><svg class="voie" viewBox="0 0 100 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-pos="inconnue" style="--k:.5"><path class="d" d="M0 22H24"/><path class="r" d="M24.4 39.5 0 56.7"/><g class="plateau"><rect x="25" y="15" width="51" height="46"/><path class="d" d="M25 22H76"/><path class="r" d="M25 53.5C35 46.5 55 36.6 76 36.6"/></g><path class="tronc" d="M77 22H100"/></svg></div>
+        <div class="vide-dit"><p>Branche ton module, puis ajoute-le ici.</p>
+        <div class="rangee"><a class="btn" href="#/ajouter">Ajouter un module</a><a class="btn trait" href="?demo=1">Voir une démonstration</a></div></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panneau" id="panneau" aria-labelledby="panneau-nom" hidden>
+    <header class="panneau-tete">
+      <a class="carre" id="ferme" href="#/" aria-label="Fermer le module"><svg class="croix" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></a>
+      <div class="panneau-nom"><h2 id="panneau-nom" tabindex="-1"></h2><p id="panneau-etat"></p></div>
+      <a class="btn nu doc" id="doc" target="_blank" rel="noopener" aria-label="Documentation, nouvel onglet">Documentation</a>
+      <a class="btn trait" id="reglages" href="#/">Réglages</a>
+    </header>
+
+    <!-- le canevas doit exister avant scene.js, et n'est jamais recréé -->
+    <div class="scene" role="img"><img class="attente" id="scene-attente" alt="" src="images/switch-milieu.webp"><canvas id="scene"></canvas></div>
+    <div class="aucun absent" id="panneau-absent" hidden><p>Ce module n’est plus sur ce serveur.</p><a class="btn" href="#/">Revenir à la liste</a></div>
+
+    <div class="volet" id="volet" role="region" aria-label="Réglages" hidden>
+      <div class="volet-tete"><div><h2 id="volet-titre">Réglages</h2><p id="volet-etat"></p></div><a class="carre" id="volet-ferme" href="#/" aria-label="Fermer les réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></a></div>
+      <nav class="onglets" aria-label="Réglages"><a href="#/" data-s="detecteur">Détecteur</a><a href="#/" data-s="sequence">Séquence</a><a href="#/" data-s="test">Test</a><a href="#/" data-s="module">Module</a></nav>
+      <div class="volet-corps" id="volet-corps"></div>
+      <div class="volet-pied" id="volet-pied"><p id="volet-dit" role="status"></p><button type="button" class="btn trait" id="annule">Annuler</button><button type="button" class="btn" id="applique">Appliquer</button></div>
+    </div>
+
+    <div class="commandes" id="commandes">
+      <ol class="sequence" id="sequence" aria-label="Séquence" hidden></ol>
+      <div class="voies" id="voies"></div>
+      <div class="milieu" id="milieu"><button type="button" class="mode" id="mode" role="switch" aria-checked="false" aria-label="Mode AUTO"><span aria-hidden="true">MANU</span><span aria-hidden="true">AUTO</span></button></div>
+      <button type="button" class="coup" id="stop" aria-label="Arrêt d’urgence"><svg viewBox="0 0 160 160" aria-hidden="true"><circle class="collier" cx="80" cy="80" r="79"/><circle class="filet" cx="80" cy="80" r="75"/><text><textPath href="#arc-h" startOffset="50%" text-anchor="middle">ARRÊT D'URGENCE</textPath></text><circle class="puits" cx="80" cy="80" r="53"/><g class="champignon"><circle cx="80" cy="80" r="49" fill="url(#g-dome)"/></g></svg></button>
+    </div>
+  </section>
+</main>
+
+<main class="ajouter" id="page-ajout" aria-label="Ajouter un module" hidden>
+  <a class="btn nu retour" href="#/">Revenir au circuit</a>
+  <div id="ajout"></div>
+</main>
+
+<div class="annonce" id="annonce" role="status" hidden></div>
+<dialog class="fenetre" id="fenetre" aria-labelledby="fenetre-titre"></dialog>
+<div class="sr" id="a-etat" role="status"></div>
+<div class="sr" id="a-alerte" role="alert"></div>
+
+<!-- ───────────── les objets recopiés par vues/pieces.js et vues/reglages.js ───────────── -->
+<template id="t-voie"><svg class="voie" viewBox="0 0 100 64" aria-hidden="true" data-pos="inconnue" style="--k:.5"><path class="d" d="M0 22H24"/><path class="r" d="M24.4 39.5 0 56.7"/><g class="plateau"><rect x="25" y="15" width="51" height="46"/><path class="d" d="M25 22H76"/><path class="r" d="M25 53.5C35 46.5 55 36.6 76 36.6"/></g><path class="tronc" d="M77 22H100"/><rect class="train" x="79" y="16.5" width="18" height="11" rx="5.5"/></svg></template>
+<template id="t-lampe"><button type="button" class="lampe"><i class="bague"></i><i class="verre"></i></button></template>
+<template id="t-rang"><li class="rang"><div class="rang-voie"></div><div class="rang-corps"><h3 class="rang-nom"><a></a></h3><p class="rang-etat"><b><span class="rang-mode-court" aria-hidden="true"></span><span class="rang-dit"></span></b></p><span class="rang-mode"></span></div><div class="rang-lampes"></div></li></template>
+<template id="t-plan"><div class="plan-det" role="radiogroup" aria-label="Second détecteur"><svg viewBox="0 0 720 250" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90H222M428 90H720"/><path d="M222 158C172 193 132 212 80 212H0"/><rect class="plateau" x="226" y="66" width="198" height="172"/><path d="M226 90H424"/><path class="repos" d="M226 214C264 188 334 148 424 148"/><path class="coupe" d="m590 66-14 48M604 66l-14 48"/></svg><span class="d1" aria-hidden="true">1</span><button type="button" class="place haut" role="radio" data-place="zone-left" style="--x:13.5%;--y:36%"><i aria-hidden="true">2</i><span>Voie directe</span></button><button type="button" class="place haut" role="radio" data-place="zone-right" style="--x:13.5%;--y:84%"><i aria-hidden="true">2</i><span>Voie déviée</span></button><button type="button" class="place" role="radio" data-place="direction" style="--x:74.5%;--y:36%"><i aria-hidden="true">2</i><span>Juste après</span></button><button type="button" class="place haut" role="radio" data-place="release" style="--x:91%;--y:36%"><i aria-hidden="true">2</i><span>Plus loin</span></button><button type="button" class="place-aucun" role="radio" data-place="off">Aucun</button></div></template>
+</body>
+</html>

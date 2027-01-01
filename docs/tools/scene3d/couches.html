@@ -1,0 +1,196 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>couches</title>
+<style>html,body{margin:0;background:#e9eaec}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head>
+<body><canvas id="scene"></canvas>
+<script type="module">
+// La page que couches.py ouvre sans fenêtre : la carte ouverte en étages, dans le studio des autres images 3D.
+// De haut en bas : les composants, le vernis et sa sérigraphie, les quatre couches de cuivre, le vernis du dessous,
+// les supports d'accus, les accus. Tous les écarts à zéro, c'est la carte finie.
+//
+// Le cuivre et les ouvertures du vernis sont ceux des Gerber (../html/cu, 48 points par mm), les trous ceux des
+// fichiers de perçage. Les composants, la sérigraphie et les accus sont ceux du modèle 3D, corrigé comme pour les
+// photos de la carte (../atelier/matieres.js).
+//
+// Aucun texte ici : la page rend aussi, pour chaque image, l'endroit où accrocher le nom de chaque étage.
+// Repère : celui de la carte, en mm. Le dessus du vernis est à z = 0, le sol sous les accus.
+import * as T from 'three';
+import { charge, construit, VOYANTS } from '/tools/pupitre/maquette.js';
+import { corrige, condensateur, voyants } from '/docs/tools/atelier/matieres.js';
+import { Studio } from './studio.js';
+// un envoi coupé (l'ordinateur change de réseau, par exemple) est repris
+const poste = async (chemin, corps) => { for (let k = 0; ; k++) try { return await fetch(chemin, { method: 'POST', body: corps }); } catch (e) { if (k > 8) throw e; await new Promise(ok => setTimeout(ok, 500)); } };
+const dit = t => poste('/dit', String(t));
+const panne = e => dit('ERREUR ' + (e && (e.stack || e.message) || e));
+addEventListener('error', e => panne(e.error || e.message)); addEventListener('unhandledrejection', e => panne(e.reason));
+
+const L = 100, P = 60, MARGE = .254;                               // la carte, le cadre des images de cuivre
+const EP = .36, HAUT = -.24, FEUILLE = .05;                        // l'épaisseur d'une couche, le dessus de la première, le pas des feuilles de vernis
+const SOL = 21.65;                                                 // le dessous des accus, carte fermée
+const NOMS = ['composants', 'vernis', 'cuivre1', 'cuivre2', 'cuivre3', 'cuivre4', 'vernis_dessous', 'supports', 'accus'];
+const VERT = ['#0c4d2d', '#07331d'], OR = '#d9b25c';               // le vernis sur le cuivre et à côté, la dorure des pastilles
+const BOMBE = .7;                                                  // la pente des normales au bord d'une feuille : voir feuille()
+const CUIVRE = '#b4623a', ISOLANT = '#aaa684';                     // le cuivre, et la fibre de verre qui le porte
+// où s'accroche le nom de chaque étage, à droite ; par défaut, près du bord droit de la feuille
+const BORD = { composants: [91.1, 57, 6.5], supports: [100.5, 44, -9], accus: [94.5, 41.6, -12.55] };
+
+// La lumière et le fond du studio, une projection sans perspective, et, au besoin, ni sol ni fond.
+class Table extends Studio {
+  etat() { this.curseur.position.x = -2; }                          // hors tension : l'interrupteur est sur OFF
+  camera(vue, w, h) {
+    const [tour, hauteur] = vue.orbite.map(a => a * Math.PI / 180), cam = this.oeil = new T.OrthographicCamera(-1, 1, 1, -1, 1, 3000); cam.up.set(0, 0, 1);
+    const vers = new T.Vector3(Math.cos(hauteur) * Math.cos(tour), Math.cos(hauteur) * Math.sin(tour), Math.sin(hauteur)).multiplyScalar(500);
+    // le cadre : sa largeur en mm, et le point de la carte qui tombe en son centre
+    const l = vue.cadre / 2; Object.assign(cam, { left: -l, right: l, top: l * h / w, bottom: -l * h / w });
+    cam.position.set(...vue.cible).add(vers); cam.lookAt(...vue.cible); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); return cam;
+  }
+  // Les reflets du studio, plus une boîte à lumière en face de la caméra : posés à plat, le cuivre, les capots et la
+  // dorure lui renvoient la boîte au lieu du noir du studio.
+  reflets(orbite) {
+    const [tour, hauteur] = orbite.map(a => a * Math.PI / 180), e = new T.Scene();
+    const pan = (x, y, z, w, h, i) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i, i, i), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); };
+    const d = 10 * Math.cos(hauteur);
+    e.background = new T.Color(.17, .17, .175); pan(0, 0, 10, 13, 9, 3.2); pan(-11, -3, 4, 5, 9, 4.5); pan(10, 6, 5, 3, 10, 5); pan(3, -12, 3, 10, 3, 1.6); pan(0, 0, -8, 30, 30, .36);
+    pan(-d * Math.cos(tour), -d * Math.sin(tour), 10 * Math.sin(hauteur), 6, 3.5, 1.6);
+    this.scene.environment = new T.PMREMGenerator(this.R).fromScene(e, .03).texture;
+  }
+  transparent() {
+    this.sol.visible = false;
+    Object.defineProperty(this.scene, 'background', { configurable: true, get: () => null, set() {} });
+    this.ajoute.fragmentShader = 'uniform sampler2D t; varying vec2 v; void main(){ gl_FragColor = min(texture2D(t, v), vec4(4.)); }'; this.ajoute.needsUpdate = true;
+    this.tire.fragmentShader = this.tire.fragmentShader.replace('texture2D(t, v).rgb / n', 'c.rgb / max(c.a, 1e-4)').replace('void main(){', 'void main(){ vec4 c = texture2D(t, v);').replace('teinte), 1.)', 'teinte), c.a / n)');
+    this.tire.needsUpdate = true;
+  }
+}
+
+// Le contour de la carte et ses trous.
+function contour(trous) {
+  const s = new T.Shape(), r = 2, q = Math.PI / 2;
+  s.moveTo(r, 0); s.absarc(L - r, r, r, -q, 0); s.absarc(L - r, P - r, r, 0, q); s.absarc(r, P - r, r, q, 2 * q); s.absarc(r, r, r, 2 * q, 3 * q);
+  for (const [x1, y1, x2, y2, d] of trous) {
+    const h = new T.Path(), a = Math.atan2(y2 - y1, x2 - x1);
+    h.absarc(x2, y2, d / 2, a - q, a + q); h.absarc(x1, y1, d / 2, a + q, a + 3 * q); s.holes.push(h);
+  }
+  return s;
+}
+
+const lue = {}, image = n => lue[n] ||= new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => non(new Error(n)); i.src = `/docs/tools/html/cu/${n}.png`; });
+const toile = (im, f) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; f(c.getContext('2d'), c.width, c.height); return c; };
+// Sans niveaux réduits : la moyenne des passes lisse les bords, et une piste fine garde sa vraie largeur.
+const texture = (c, couleur) => { const t = new T.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = T.LinearFilter; if (couleur) t.colorSpace = T.SRGBColorSpace; return t; };
+const mm = (x, w) => { const k = w / (L + 2 * MARGE); x.setTransform(k, 0, 0, -k, MARGE * k, (P + MARGE) * k); };       // la toile en mm, y vers le haut
+// Vide les trous, d'un rien plus larges que le foret : le bord d'un trou n'est jamais une arête de cuivre en escalier.
+const perce = (x, w, trous) => { x.save(); mm(x, w); x.globalCompositeOperation = 'destination-out'; x.lineCap = 'round'; for (const [a, b, c, d, l] of trous) { x.beginPath(); x.lineWidth = l + (l > 3 ? .2 : .02); x.moveTo(a, b); x.lineTo(c + 1e-4, d); x.stroke(); } x.restore(); };
+// Les Gerber sont lus en tout ou rien : un flou d'un point, recoupé à mi-hauteur par la matière, rend aux obliques un bord lisse.
+const doux = c => toile(c, x => { x.filter = 'blur(1.1px)'; x.drawImage(c, 0, 0); });
+const blanc = (x, w, h) => { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; };
+// Un blanc uni sous la découpe : la matière donne la couleur, et le bord n'en change pas.
+function masque(c) {
+  const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), o = d.data;
+  for (let i = 0; i < o.length; i += 4) o[i] = o[i + 1] = o[i + 2] = 255;
+  const t = new T.DataTexture(new Uint8Array(o.buffer), c.width, c.height, T.RGBAFormat); t.flipY = true; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t;
+}
+
+// Une feuille à la forme de la carte, qui porte une image prise dans le cadre des Gerber. Sa forme est plane, mais ses
+// normales s'ouvrent un peu vers les bords : sans perspective, c'est ce qui fait glisser un reflet sur le métal.
+function feuille(forme, z, matiere) {
+  const g = new T.ShapeGeometry(forme, 48), p = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i); uv.setXY(i, (x + MARGE) / (L + 2 * MARGE), (y + MARGE) / (P + 2 * MARGE));
+    n.setXYZ(i, (x - L / 2) / L * BOMBE, (y - P / 2) / L * BOMBE, 1);
+  }
+  const o = new T.Mesh(g, matiere); o.position.z = z; o.receiveShadow = true; return o;
+}
+
+// Une couche : son isolant, et le cuivre gravé dessus, avec un léger relief à ses bords.
+async function couche(forme, trous, nom, z) {
+  const c = doux(toile(await image(nom), (x, w) => { x.drawImage(lue[nom + '.'], 0, 0); perce(x, w, trous); }));
+  const relief = toile(c, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.drawImage(c, 0, 0); });
+  const dalle = new T.Mesh(new T.ExtrudeGeometry(forme, { depth: EP, bevelEnabled: false, curveSegments: 48 }), new T.MeshStandardMaterial({ color: ISOLANT, roughness: .82, metalness: 0, envMapIntensity: .5 }));
+  dalle.position.z = z - EP; dalle.castShadow = dalle.receiveShadow = true;
+  return [dalle, feuille(forme, z + .02, new T.MeshStandardMaterial({ color: CUIVRE, map: masque(c), alphaTest: .5, bumpMap: texture(relief), bumpScale: .6, metalness: .65, roughness: .4, envMapIntensity: 1.05 }))];
+}
+
+// Le vernis d'une face : le relief du cuivre qu'il recouvrait, et ses ouvertures aux pastilles. Quatre feuilles serrées
+// lui donnent une tranche.
+async function vernis(forme, trous, face, z) {
+  const [cu, ouvert] = [doux(await image(face)), doux(await image('v' + face))];
+  const peint = (fond, trait) => toile(cu, (x, w, h) => {
+    x.drawImage(cu, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = trait; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'destination-over'; x.fillStyle = fond; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'destination-out'; x.drawImage(ouvert, 0, 0, w, h);
+  });
+  const m = new T.MeshPhysicalMaterial({ map: texture(peint(VERT[1], VERT[0]), true), alphaTest: .5, bumpMap: texture(peint('#000', '#fff')), bumpScale: .5, roughness: .46, metalness: 0,
+    specularIntensity: .5, clearcoat: .1, clearcoatRoughness: .3, envMapIntensity: .36, side: T.DoubleSide });
+  return [0, 1, 2, 3].map(i => { const o = feuille(forme, z - i * FEUILLE, m); o.castShadow = !i; return o; });
+}
+// La dorure : le cuivre du dessus là où le vernis est ouvert.
+async function dorure(forme, trous, z) {
+  const [cu, ouvert] = [await image('top'), await image('vtop')];
+  const c = doux(toile(cu, (x, w, h) => { x.drawImage(cu, 0, 0); x.globalCompositeOperation = 'source-in'; x.drawImage(ouvert, 0, 0, w, h); blanc(x, w, h); perce(x, w, trous); }));
+  return feuille(forme, z, new T.MeshStandardMaterial({ map: masque(c), color: OR, alphaTest: .5, metalness: .75, roughness: .32, envMapIntensity: .65 }));
+}
+
+// Partage les pièces du modèle entre le dessus et le dessous. Un corps d'un seul tenant va tout entier d'un côté :
+// une broche de prise qui traverse la carte reste avec sa prise, une patte de support avec son support.
+// Les bouts de patte des supports, dessinés à part, commencent au ras du dessous de la carte.
+function partage(o) {
+  const g = o.geometry, p = g.attributes.position, ix = g.index ? g.index.array : Uint32Array.from({ length: p.count }, (_, i) => i);
+  const pere = new Uint32Array(p.count).map((_, i) => i), vus = new Map(), tete = i => { while (pere[i] !== i) i = pere[i] = pere[pere[i]]; return i; };
+  for (let i = 0; i < p.count; i++) { const c = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 500)).join(); if (vus.has(c)) pere[i] = vus.get(c); else vus.set(c, i); }
+  for (let k = 0; k < ix.length; k += 3) { const a = tete(ix[k]); pere[tete(ix[k + 1])] = a; pere[tete(ix[k + 2])] = a; }
+  const bas = new Float32Array(p.count).fill(1e9), haut = new Float32Array(p.count).fill(-1e9);
+  for (const i of ix) { const t = tete(i), z = p.getZ(i) + o.position.z; if (z < bas[t]) bas[t] = z; if (z > haut[t]) haut[t] = z; }
+  const faces = [[], []];
+  for (let k = 0; k < ix.length; k += 3) { const t = tete(ix[k]); faces[bas[t] < -5 || haut[t] < -1 || bas[t] < -1.75 && bas[t] > -1.95 ? 1 : 0].push(ix[k], ix[k + 1], ix[k + 2]); }
+  return faces.map(f => { if (!f.length) return null; const q = new T.BufferGeometry(); for (const n of ['position', 'normal']) q.setAttribute(n, g.attributes[n]); q.setIndex(f); const m = new T.Mesh(q, o.material); m.position.copy(o.position); m.castShadow = o.castShadow; m.receiveShadow = true; return m; });
+}
+
+try {
+  const c = await fetch('/commande').then(r => r.json()).then(r => r.commandes[0]), v = c.vue, taille = [c.largeur, c.hauteur];
+  const canevas = document.getElementById('scene'); canevas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  for (const n of ['top', 'in1', 'in2', 'bottom', 'vtop', 'vbottom']) lue[n + '.'] = await image(n);
+
+  // la carte du modèle, corrigée et habillée comme pour les photos
+  const m = await construit(await charge(new URL('/docs/tools/scene3d/modeles/', location.href))), carte = m.pieces.carte;
+  corrige(carte); voyants(carte); m.groupe.remove(carte); carte.position.set(0, 0, 0);
+  const pile = new T.Group(); pile.add(carte); pile.position.z = SOL;
+  const studio = new Table(canevas, { groupe: pile, pieces: { carte }, lampes: m.lampes }, { decor: new T.Group(), train: new T.Group() });
+  studio.metaux.push(...condensateur(carte)); for (const [n] of VOYANTS) m.lampes[n].matiere.color.set('#cfcdc2');
+  studio.reflets(v.orbite); if (c.transparent) studio.transparent();
+
+  // ses pièces rejoignent leur étage ; le circuit et les pastilles sont refaits plus bas, couche par couche
+  const etages = Object.fromEntries(NOMS.map(n => { const g = new T.Group(); g.name = n; pile.add(g); return [n, g]; }));
+  etages.accus.add(carte.getObjectByName('accus')); pile.remove(carte);
+  for (const o of [...carte.children]) {
+    if (!o.isMesh || !o.visible || ['mtl59', 'pads'].includes(o.name)) continue;
+    if (o === studio.curseur) { etages.composants.add(o); continue; }
+    const [dessus, dessous] = partage(o), marque = o.name === 'mtl58';
+    if (dessus) etages[marque ? 'vernis' : 'composants'].add(dessus);
+    if (dessous) etages[marque ? 'vernis_dessous' : 'supports'].add(dessous);
+  }
+
+  const forme = contour(c.trous.filter(t => t[4] > .5));
+  for (const [i, n] of ['top', 'in1', 'in2', 'bottom'].entries()) etages['cuivre' + (i + 1)].add(...await couche(forme, c.trous, n, HAUT - i * EP));
+  etages.cuivre1.add(await dorure(forme, c.trous, HAUT + .03));
+  etages.vernis.add(...await vernis(forme, c.trous, 'top', -.02));
+  etages.vernis_dessous.add(...await vernis(forme, c.trous, 'bottom', HAUT - 4 * EP - .02));
+
+  // une pose : la hauteur de chaque étage au-dessus de sa place dans la carte fermée, et le cadre
+  const envois = [];
+  for (const [k, { z, cadre, cible }] of c.poses.entries()) {
+    const i = c.debut + k;
+    NOMS.forEach((n, e) => { etages[n].position.z = z[e]; });
+    const vue = { decor: 'module', ombre: 150, ...v, cadre, cible }, im = await studio.image(vue, ...taille, { passes: c.passes }), cam = studio.oeil;
+    cam.clearViewOffset(); cam.updateProjectionMatrix();
+    const points = {};
+    for (const n of NOMS) {
+      const [x, y, h] = BORD[n] || [L - 1.3, 50, { vernis: 0, vernis_dessous: HAUT - 4 * EP }[n] ?? HAUT - (n.at(-1) - 1) * EP];
+      const p = new T.Vector3(x, y, h + etages[n].position.z + SOL).project(cam); points[n] = [(p.x + 1) / 2 * taille[0], (1 - p.y) / 2 * taille[1]];
+    }
+    // l'envoi se fait pendant le rendu de la suite, trois images au plus d'avance
+    envois.push(poste('/points?i=' + i, JSON.stringify(points)).then(() => poste(`/image?c=0&i=${i}`, im))); if (envois.length > 3) await envois.shift();
+  }
+  await Promise.all(envois);
+  await poste('/fin', '');
+} catch (e) { panne(e); }
+</script></body></html>

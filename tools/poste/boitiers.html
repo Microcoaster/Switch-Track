@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1213">
+<meta name="color-scheme" content="only light">
+<title>Le circuit · MicroCoaster</title>
+<link rel="icon" href="images/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="boitier.css">
+<link rel="stylesheet" href="boitiers.css">
+<script type="module" src="boitiers.js"></script>
+</head>
+<body>
+
+<div class="demo" id="demo" hidden>Démonstration : modules fictifs</div>
+
+<header class="haut">
+  <span class="logo"><img src="../pupitre/microcoaster_blanc.svg" alt="MicroCoaster"></span>
+  <nav class="suite" aria-label="Navigation"><a id="ajouter" href="./#/ajouter">Ajouter un module</a></nav>
+</header>
+
+<main class="etabli">
+  <h1 class="sr">Les modules du circuit</h1>
+  <p class="message" id="message" role="status">Liaison avec le serveur…</p>
+  <ul class="minis" id="minis" hidden></ul>
+</main>
+</body>
+</html>

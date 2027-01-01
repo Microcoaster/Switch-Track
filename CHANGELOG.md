@@ -4,7 +4,7 @@ Les changements notables du projet, du plus récent au plus ancien. Ce qui a ét
 
 Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0.0-dev.14`.
 
-## [Non publié]
+## Non publié
 
 ### Pages du dépôt
 
@@ -94,12 +94,9 @@ Deux programmes, faits des mêmes sources : `devkit` pour un ESP32 nu, où le mo
 
 ## 2.0.0 - 4 octobre 2025
 
-La première version de ce dépôt, commencée le 1er octobre 2025. Elle porte l'étiquette [v0.0.0], la seule du dépôt, mais son programme se déclarait déjà en 2.0.0.
+La première version de ce dépôt, commencée le 1er octobre 2025. Son programme se déclarait en 2.0.0 ; il reste consultable dans l'historique du dépôt.
 
 - Pilotage du vérin par DRV8871 sur les GPIO 21 et 22, en remplacement de la commande directe.
 - Signalisation de position par deux LED, sur les GPIO 2 et 4.
 - Remontée de la position à chaque connexion et à chaque changement, pour que le serveur ne se désynchronise pas.
 - Page de réglage du Wi-Fi, et liaison chiffrée avec le serveur en option.
-
-[Non publié]: https://github.com/Microcoaster/Switch-Track/compare/v0.0.0...HEAD
-[v0.0.0]: https://github.com/Microcoaster/Switch-Track/releases/tag/v0.0.0

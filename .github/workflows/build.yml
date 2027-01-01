@@ -6,9 +6,9 @@ name: Build
 # ce qui l'a été est dans docs/essais.md.
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
 
 jobs:
   platformio:

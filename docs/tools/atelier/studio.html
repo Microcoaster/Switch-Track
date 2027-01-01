@@ -1,0 +1,59 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>atelier</title>
+<style>html,body{margin:0;background:#e9eaec}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head>
+<body><canvas id="scene"></canvas>
+<script type="module">
+// La page que photos.py ouvre sans fenêtre. Elle prend la carte de la maquette, la corrige, et la
+// photographie dans le studio de ../scene3d : même lumière, même fond, même courbe que les vues du module.
+//
+// Repère : celui des fichiers de fabrication, en mm. Origine en bas à gauche de la carte, prises vers y = 60.
+import * as T from 'three';
+import { charge, construit, VOYANTS } from '/tools/pupitre/maquette.js';
+import { Studio } from '/docs/tools/scene3d/studio.js';
+import { corrige, condensateur, voyants, vernis } from './matieres.js';
+const poste = (chemin, corps) => fetch(chemin, { method: 'POST', body: corps }), dit = t => poste('/dit', String(t));
+const panne = e => dit('ERREUR ' + (e && (e.stack || e.message) || e));
+addEventListener('error', e => panne(e.error || e.message)); addEventListener('unhandledrejection', e => panne(e.reason));
+
+// Le studio du module, plus deux réglages :
+//   plat         [x0, x1, bas, haut], une projection sans perspective, à l'échelle ;
+//   transparent  ni sol ni fond, pour poser la carte dans un schéma.
+class Atelier extends Studio {
+  camera(vue, w, h) {
+    if (!vue.plat) return super.camera(vue, w, h);
+    const [x0, x1, bas, haut] = vue.plat, C = new T.Vector3(...vue.cible), O = new T.Vector3(...vue.position);
+    const cam = new T.OrthographicCamera(x0, x1, haut, bas, 1, 3000);
+    cam.up.set(...vue.haut); cam.position.copy(O); cam.lookAt(C); cam.updateMatrixWorld(); return cam;
+  }
+  async image(vue, w, h, o) {
+    const sc = this.scene, clair = !!vue.transparent; this.sol.visible = !clair;
+    // le studio repeint le fond à chaque passe : ici on l'en empêche, et la moyenne garde sa transparence
+    if (clair) Object.defineProperty(sc, 'background', { configurable: true, get: () => null, set() {} });
+    else { delete sc.background; sc.background = null; }
+    this.ajoute.fragmentShader = `uniform sampler2D t; varying vec2 v; void main(){ vec4 c = min(texture2D(t, v), vec4(4.)); gl_FragColor = ${clair ? 'c' : 'vec4(c.rgb, 1.)'}; }`; this.ajoute.needsUpdate = true;
+    this.passe && (this.passe.samples = 0);
+    this.opaque ||= this.tire.fragmentShader;
+    this.tire.fragmentShader = clair ? this.opaque.replace('texture2D(t, v).rgb / n', 'c.rgb / max(c.a, 1e-4)').replace('void main(){', 'void main(){ vec4 c = texture2D(t, v);').replace('teinte), 1.)', 'teinte), c.a / n)') : this.opaque; this.tire.needsUpdate = true;
+    return super.image(vue, w, h, o);
+  }
+}
+
+try {
+  const { vues, commandes } = await fetch('/commande').then(r => r.json()), CUIVRE = '/docs/tools/html/cu';
+  const m = await construit(await charge(new URL('/docs/tools/scene3d/modeles/', location.href))), carte = m.pieces.carte;
+  corrige(carte); voyants(carte); m.groupe.remove(carte);
+  const seule = new T.Group(); seule.add(carte);
+  const canevas = document.getElementById('scene'); canevas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const studio = new Atelier(canevas, { groupe: seule, pieces: { carte }, lampes: m.lampes, table() {}, allume: m.allume }, { decor: new T.Group(), train: new T.Group(), place() {} });
+  const finesse = studio.R.capabilities.getMaxAnisotropy(); await vernis(carte, CUIVRE, finesse); studio.metaux.push(...condensateur(carte));
+  for (const c of commandes) {
+    const vue = { ...vues[c.vue], decor: 'module' }, [w, h] = vue.taille || [c.largeur, Math.round(c.largeur * vue.format.split(':')[1] / vue.format.split(':')[0] / 2) * 2];
+    // posée sur ses logements d'accus, ou retournée sur ses prises : dans les deux cas, elle touche le sol
+    carte.rotation.x = vue.retournee ? Math.PI : 0; studio.origines.carte.set(0, vue.retournee ? 60 : 0, vue.retournee ? 10.1 : 21.75);
+    const allumes = vue.voyants || [];
+    for (const [n, couleur] of VOYANTS) m.lampes[n].matiere.color.set(allumes.includes(n) ? couleur : '#cfcdc2');      // de près, une lentille allumée prend sa couleur
+    await poste(`/image?c=${c.n}&i=0`, await studio.image({ ...vue, cache: [] }, w, h, { passes: c.passes || 1500 }));
+  }
+  await poste('/fin', '');
+} catch (e) { panne(e); }
+</script></body></html>

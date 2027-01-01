@@ -1,0 +1,4 @@
+# Ce que GitHub compte dans la barre « Langages ».
+# La vue 3D est un fichier exporté, les outils de docs servent à fabriquer les images.
+hardware/vue3d/*.html linguist-generated
+docs/** linguist-documentation

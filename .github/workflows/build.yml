@@ -1,8 +1,9 @@
 name: Build
 
-# Compile le firmware à chaque pull request. Le dépôt ne versionne pas
-# include/env.h : le workflow le génère à partir de l'exemple, avec des
-# valeurs factices. On vérifie que le code compile, pas qu'il se connecte.
+# À chaque pull request : essaie la logique sur PC, puis compile les deux programmes,
+# celui de l'ESP32 nu et celui de la carte v1.0. Aucun secret n'y est écrit : le Wi-Fi et le
+# serveur se règlent sur le module lui-même. Rien n'est essayé ici sur un vrai module ;
+# ce qui l'a été est dans docs/essais.md.
 on:
   push:
     branches: [main, develop]
@@ -16,24 +17,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
       - name: Installer PlatformIO
         run: pip install --upgrade platformio
 
-      - name: Générer un env.h de compilation
-        run: |
-          set -e
-          cp include/env.h.example include/env.h
-          sed -i 's|<mot de passe du portail, 8 caracteres minimum>|motdepassecompilation|' include/env.h
-          sed -i 's|<secret du module>|secretdecompilation|' include/env.h
+      # La logique de circuit ne dépend pas de l'ESP32 : elle est essayée ici, sans carte.
+      - name: Essayer la logique de circuit
+        run: g++ -std=c++17 -Wall -Wextra -o /tmp/test_circuit test/test_circuit.cpp src/circuit.cpp && /tmp/test_circuit
 
+      # Vérin, accus, charge et garde-fous, avec une carte v1.0 simulée.
+      - name: Essayer la logique de la carte v1.0
+        run: pio test -e native
+
+      # Les deux programmes : celui de l'ESP32 nu et celui de la carte v1.0.
       - name: Compiler le firmware
-        run: pio run
-
-      # Le firmware peut tenir en flash pendant que le portail déborde de
-      # son système de fichiers. Les deux images se vérifient séparément.
-      - name: Construire l'image du système de fichiers
-        run: pio run -t buildfs
+        run: pio run -e devkit -e carte-v1

@@ -4,14 +4,16 @@
     python docs/tools/scene3d/monter.py bascule      la table va à droite et revient
     python docs/tools/scene3d/monter.py cycle        le train, le spike, les deux bascules
     python docs/tools/scene3d/monter.py carte        la carte fait un tour sur elle-même
-    python docs/tools/scene3d/monter.py tout         les trois
+    python docs/tools/scene3d/monter.py montage      le montage du module, et une boucle par étape dans docs/anim/montage
+    python docs/tools/scene3d/monter.py tout         les quatre
 
     --brouillon        peu de passes par image : pour juger le mouvement en quelques minutes
     --sortie dossier   écrire ailleurs que dans docs/anim
     --images dossier   garder les images, ou reprendre celles d'un montage précédent
+    --doux             ménager l'ordinateur : un seul rendu à la fois, avec des pauses
     --recoder          ne rien rendre : recoder l'AVIF déjà dans docs/anim au réglage de son film (carte, couches)
 
-Chaque film donne trois fichiers : <nom>.avif pour le README, <nom>.webp pour les navigateurs sans AVIF, <nom>-4k.mp4 à télécharger.
+Chaque film, sauf le montage, donne trois fichiers : <nom>.avif pour le README, <nom>.webp pour les navigateurs sans AVIF, <nom>-4k.mp4 à télécharger.
 Le mouvement et la caméra sont dans films.js ; rendre.py fait les images ; ce fichier les assemble. couches.py prend ici
 ses trois formats : toutes les animations sortent avec les mêmes réglages.
 Il faut ce que demande rendre.py, ffmpeg (libaom, libx265) et Node.
@@ -23,7 +25,7 @@ from PIL import Image
 ICI = os.path.dirname(os.path.abspath(__file__))
 DEPOT = os.path.dirname(os.path.dirname(os.path.dirname(ICI)))
 IPS = 60
-FILMS = ('bascule', 'cycle', 'carte')
+FILMS = ('bascule', 'cycle', 'carte', 'montage')
 LARGEUR, FORMAT, PASSES = 3840, '3:2', 400           # l'image rendue ; les fichiers du README en sont des réductions
 PAGE = 1680                                          # leur largeur : le double de la colonne de GitHub
 LOT = 60                                             # un navigateur garde en mémoire les images envoyées : on le relance
@@ -33,9 +35,12 @@ LOT = 60                                             # un navigateur garde en m�
 # Dix bits : en huit, le dégradé du fond se raye de fines lignes horizontales.
 # La finesse de l'AVIF se règle par film : la carte qui tourne et les couches changent toute l'image à chaque instant, et
 # pesaient 9 et 19 Mo à 12. À 34, elles font 2,5 et 4 Mo, sans différence visible à la taille de la page.
-FINESSE, FINESSES = 12, {'carte': 34, 'couches': 34}
+FINESSE, FINESSES = 12, {'carte': 34, 'couches': 34, 'montage': 30}
 AVIF = ('-c:v', 'libaom-av1', '-cpu-used', 3, '-b:v', 0, '-lag-in-frames', 0, '-tiles', '4x2', '-row-mt', 1, '-g', 9999)
 WEBP = 92
+# Le montage dure plus d'une minute : 30 images par seconde, moins de passes, et pas de WebP, qui pèserait plus de 100 Mo.
+PAS, PASSES_FILM = {'montage': 2}, {'montage': 240}
+FILM_LONG, BOUCLE = 1200, 960                       # largeur du film entier, et d'une étape
 VIDEO = ('-c:v', 'libx265', '-preset', 'slow', '-crf', 10, '-x265-params', 'log-level=error')
 COULEUR = ('-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-colorspace', 'bt709', '-color_range', 'pc')
 
@@ -46,11 +51,11 @@ def ffmpeg(*a):
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', *map(str, a)], check=True)
 
 
-def avif(images, durees, sortie, largeur):
+def avif(images, durees, sortie, largeur, debut=0, regle=None):
     """L'image animée du README. Les images sont codées à cadence fixe, puis chacune reçoit sa vraie durée."""
     with tempfile.TemporaryDirectory(prefix='monter-') as d:
         brut = os.path.join(d, 'f.ivf')
-        ffmpeg('-framerate', IPS, '-i', images, '-vf', 'scale=%d:-2:flags=lanczos:out_color_matrix=bt709:out_range=pc,format=yuv444p10le' % largeur, *COULEUR, *AVIF, '-crf', finesse(sortie), brut)
+        ffmpeg('-framerate', IPS, '-start_number', debut, '-i', images, '-frames:v', len(durees), '-vf', 'scale=%d:-2:flags=lanczos:out_color_matrix=bt709:out_range=pc,format=yuv444p10le' % largeur, *COULEUR, *AVIF, '-crf', regle or finesse(sortie), brut)
         cadence(brut, durees, sortie)
 
 
@@ -58,9 +63,15 @@ def finesse(sortie):
     return FINESSES.get(os.path.splitext(os.path.basename(sortie))[0], FINESSE)
 
 
+def debut(durees):
+    """Le moment où l'image N commence, pour ffmpeg. Seules les durées inhabituelles y sont écrites : il refuse les formules trop longues."""
+    u = max(set(durees), key=durees.count)
+    return '%d*N' % u + ''.join('%+d*gt(N\\,%d)' % (n - u, i) for i, n in enumerate(durees) if n != u)
+
+
 def cadence(brut, durees, sortie):
     """Donne à chaque image codée sa vraie durée, et range le tout dans un AVIF qui boucle."""
-    temps = 'N' + ''.join('+%d*gt(N\\,%d)' % (n - 1, i) for i, n in enumerate(durees) if n > 1)
+    temps = debut(durees)
     ffmpeg('-i', brut, '-c', 'copy', '-bsf:v', 'setts=ts=%s:duration=if(eq(N\\,%d)\\,%d\\,1)' % (temps, len(durees) - 1, durees[-1]), '-loop', 0, sortie)
 
 
@@ -114,8 +125,7 @@ def morceaux(octets):
 
 def video(images, durees, sortie, _=None):
     """Le film en 4K, à télécharger : une vidéo que la carte graphique décode, à 60 images par seconde partout."""
-    filtre = '+'.join(['0'] + ['%d*gt(N\\,%d)' % (n - 1, i) for i, n in enumerate(durees) if n > 1])
-    ffmpeg('-framerate', IPS, '-i', images, '-vf', 'setpts=(N+%s)/(%d*TB),fps=%d:round=near,tpad=stop_mode=clone:stop=%d,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,format=yuv420p10le' % (filtre, IPS, IPS, durees[-1] - 1),
+    ffmpeg('-framerate', IPS, '-i', images, '-vf', 'setpts=(%s)/(%d*TB),fps=%d:round=near,tpad=stop_mode=clone:stop=%d,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,format=yuv420p10le' % (debut(durees), IPS, IPS, durees[-1] - 1),
            '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', *VIDEO, '-movflags', '+faststart', '-tag:v', 'hvc1', '-frames:v', sum(durees), sortie)
 
 
@@ -127,19 +137,36 @@ def monte(nom, images, durees, sortie, largeur):
         print('%s  %.2f s, %d images, %.1f Mo%s' % (f, sum(durees) / IPS, len(durees), poids / 1e6, '  TROP LOURD pour GitHub' if poids > 100e6 else ''), flush=True)
 
 
+def monte_etapes(images, suite, sortie):
+    """Le montage : le film entier, sa vidéo, et une boucle par étape."""
+    r = subprocess.run(['node', '--input-type=module', '-e', "import('./montage.js').then(m => console.log(JSON.stringify(m.BOUCLES)))"], cwd=ICI, capture_output=True, text=True, check=True)
+    durees = [n for _, n in suite]; os.makedirs(os.path.join(sortie, 'montage'), exist_ok=True)
+
+    def boucle(b):
+        k = [i for i, (t, n) in enumerate(suite) if t + n / IPS > b['debut'] - .15 and t < b['fin']]
+        with Image.open(images % k[-1]) as im:             # l'étape finie, pour les navigateurs sans AVIF
+            im.resize((BOUCLE, round(BOUCLE * im.height / im.width)), Image.LANCZOS).save(os.path.join(sortie, 'montage', b['nom'] + '.webp'), quality=88, method=6)
+        f = os.path.join(sortie, 'montage', b['nom'] + '.avif'); avif(images, [durees[i] for i in k], f, BOUCLE, k[0], FINESSES['montage']); return f
+    taches = [lambda b=b: boucle(b) for b in json.loads(r.stdout)]
+    taches += [lambda: [f := os.path.join(sortie, 'montage.avif'), avif(images, durees, f, FILM_LONG)][0], lambda: [f := os.path.join(sortie, 'montage-4k.mp4'), video(images, durees, f)][0]]
+    with ThreadPoolExecutor(2) as e:
+        for f in e.map(lambda g: g(), taches):
+            print('%s  %.1f Mo' % (f, os.path.getsize(f) / 1e6), flush=True)
+
+
 # ----------------------------------------------------- les films de films.js ---
 def etapes(film):
     """Les instants à rendre et leur durée, demandés à films.js. Un arrêt n'est qu'une image, montrée longtemps."""
-    code = ("import('./films.js').then(({ FILMS, instant }) => { const n = Math.round(FILMS['%s'].duree * %d), l = []; let avant;"
-            "for (let i = 0; i < n; i++) { const e = JSON.stringify(instant('%s', i / %d)); e === avant ? l.at(-1)[1]++ : l.push([i / %d, 1]); avant = e; }"
-            "console.log(JSON.stringify(l)); })") % (film, IPS, film, IPS, IPS)
+    code = ("import('./films.js').then(({ FILMS, instant }) => { const n = Math.round(FILMS['%s'].duree * %d), p = %d, l = []; let avant;"
+            "for (let i = 0; i < n; i += p) { const e = JSON.stringify(instant('%s', i / %d)); e === avant ? l.at(-1)[1] += p : l.push([i / %d, p]); avant = e; }"
+            "console.log(JSON.stringify(l)); })") % (film, IPS, PAS.get(film, 1), film, IPS, IPS)
     r = subprocess.run(['node', '--import', './trois.mjs', '--input-type=module', '-e', code], cwd=ICI, capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr)
     return json.loads(r.stdout)
 
 
-def images(film, instants, passes, dossier):
+def images(film, instants, passes, dossier, doux=False):
     manque = [i for i in range(len(instants)) if not os.path.isfile(os.path.join(dossier, '%04d.png' % i))]
     lots = [manque[k:k + LOT] for k in range(0, len(manque), LOT)]
 
@@ -147,12 +174,12 @@ def images(film, instants, passes, dossier):
         d = tempfile.mkdtemp(prefix='lot-', dir=dossier)
         try:
             subprocess.run([sys.executable, os.path.join(ICI, 'rendre.py'), '--film', film, '--instant', *('%.6f' % instants[i] for i in lot), '--largeur', str(LARGEUR), '--format', FORMAT,
-                            '--passes', str(passes), '--sortie', d], check=True, stdout=subprocess.DEVNULL)
+                            '--passes', str(passes), '--repos', '15' if doux else '0', '--sortie', d], check=True, stdout=subprocess.DEVNULL)
             for k, i in enumerate(lot):
                 os.replace(os.path.join(d, '%04d.png' % k), os.path.join(dossier, '%04d.png' % i))
         finally:
             shutil.rmtree(d, ignore_errors=True)
-    with ThreadPoolExecutor(2) as e:
+    with ThreadPoolExecutor(1 if doux else 2) as e:
         list(e.map(rend, lots))
 
 
@@ -160,6 +187,7 @@ def main():
     p = argparse.ArgumentParser(description='Les animations du dépôt.')
     p.add_argument('nom', nargs='+', choices=[*FILMS, 'couches', 'tout'])
     p.add_argument('--recoder', action='store_true')
+    p.add_argument('--doux', action='store_true')
     p.add_argument('--brouillon', action='store_true')
     p.add_argument('--sortie', default=os.path.join(DEPOT, 'docs', 'anim'))
     p.add_argument('--images')
@@ -173,7 +201,9 @@ def main():
         os.makedirs(dossier, exist_ok=True)
         try:
             suite = etapes(nom)
-            images(nom, [t for t, _ in suite], 24 if a.brouillon else PASSES, dossier)
+            images(nom, [t for t, _ in suite], 24 if a.brouillon else PASSES_FILM.get(nom, PASSES), dossier, a.doux)
+            if nom == 'montage':
+                monte_etapes(os.path.join(dossier, '%04d.png'), suite, os.path.abspath(a.sortie)); continue
             monte(nom, os.path.join(dossier, '%04d.png'), [n for _, n in suite], os.path.abspath(a.sortie), PAGE)
         finally:
             if not a.images:

@@ -63,7 +63,7 @@ La maquette 3D reprend les pièces du kit MicroCoaster : rails, pieds, plaques 
 
 **La table** est la seule partie qui bouge, avec la tige du vérin. Elle porte les deux voies et glisse sur un châssis fixe, tenu par quatre pieds sur un socle. La passerelle, derrière la voie, ne bouge pas. C'est ce que montre la figure 2.
 
-**Toutes ces pièces s'impriment**, sauf les pieds, qui viennent du kit. Les fichiers sont dans le dépôt, avec les réglages et le montage.
+**Toutes ces pièces s'impriment**, sauf les pieds, qui viennent du kit. Les fichiers sont dans le dépôt, avec les réglages et une animation du montage, pièce par pièce.
 
 <a href="impression-3d/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/impression-dark.svg"><img src="docs/img/boutons/impression.svg" alt="Imprimer les pièces" height="40"></picture></a>
 

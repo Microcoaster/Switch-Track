@@ -8,7 +8,7 @@ import * as T from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const NOIR = () => new T.MeshStandardMaterial({ color: '#252528', roughness: .5, side: T.DoubleSide });
+const NOIR = () => { const m = new T.MeshStandardMaterial({ color: '#252528', roughness: .5, side: T.DoubleSide }); m.userData.noir = true; return m; };
 const RAIL = () => new T.MeshStandardMaterial({ color: '#e4e9ed', roughness: .4, side: T.DoubleSide });
 const mat = (color, metalness = 0, roughness = .5) => new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide });
 const COTE = 220, XS = 265.2, Y = 397;                              // le plateau de la K1C ; le centre du capteur
@@ -24,7 +24,7 @@ function capteur() {
   for (const [k, c] of [[-1, '#b11919'], [0, '#3a3b3f'], [1, '#d9b21c']]) {
     const y = Y + k * 1.27, x = 270.6 + k * 1.15; g.add(maille(boite(XS + 1.5, 270, y - .21, y + .21, 97.3, 97.73), mat('#cfd2d6', .9, .3)));
     const c3 = new T.CatmullRomCurve3([[269.2, y, 97.5], [270.3, y, 97.25], [x, 399.4, 95.1], [x, 402.5, 94.8], [x, 406, 92], [x, 409, 80]].map(p => new T.Vector3(...p)));
-    g.add(maille(new T.TubeGeometry(c3, 90, .55, 20), mat(c, 0, .45)));
+    const fil = maille(new T.TubeGeometry(c3, 90, .55, 20), mat(c, 0, .45)); fil.name = 'fil'; g.add(fil);
   }
   return g;
 }

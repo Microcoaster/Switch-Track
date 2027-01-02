@@ -8,6 +8,7 @@
 import * as T from 'three';
 import { DETECTEUR } from '../../../tools/pupitre/maquette.js';
 import { ESSIEU, PAS_WAGON, QUEUE, WAGONS, XS, spike } from './circuit.js';
+import { DUREE, etat as montage } from './montage.js';
 import { Studio } from './studio.js';
 
 const COUP = .15, DEGAGE = 2, MOUVEMENT = 1.2, JUSTE = 1e-6;
@@ -76,6 +77,7 @@ export const FILMS = {
     const a = tour(t / FILMS.carte.duree);
     return { train: null, table: 0, cache: SANS_CARTE, ecarte: { carte: [0, 0, 22] }, voyants: ['POWER', 'WIFI', 'LEFT'], tourne: { carte: [CENTRE, a] } };
   } },
+  montage: { vue: 'montage', duree: DUREE, camera: { focale: 45, ombre: 420 }, etat: t => ({ train: null, ...montage(t) }) },
 };
 
 // l'état complet d'un film à l'instant t (ramené dans sa durée), caméra comprise, prêt pour Studio.image()
@@ -83,10 +85,14 @@ export function instant(film, t) { const f = FILMS[film]; return { ...f.camera, 
 
 // Un réglage de plus, pour les films : tourne = { carte: [centre, angle] } met la pièce debout, puis la
 // fait tourner autour de la verticale, en degrés, sans déplacer son centre.
+const NOIR = new T.Color('#252528'), CLAIR = new T.Color('#9aa1aa');
 const etat = Studio.prototype.etat;
 Studio.prototype.etat = function (vue) {
   etat.call(this, vue);
   for (const g of Object.values(this.pieces)) g.rotation.set(0, 0, 0);
+  // le film du montage : accus à part, pièces claires qui foncent une fois posées, fils du capteur qui se déroulent
+  const accus = this.maquette.pieces.carte.getObjectByName('accus'); accus.position.set(...(vue.ecarte?.accus || [0, 0, 0])); if (vue.fondu?.accus === 0) accus.visible = false;
+  for (const [n, g] of Object.entries(this.pieces)) { if (vue.fondu?.[n] === 0) g.visible = false; g.traverse(o => { if (o.material?.userData.noir) o.material.color.copy(NOIR).lerp(CLAIR, vue.clair?.[n] || 0); if (o.name === 'fil') o.geometry.setDrawRange(0, Math.round((vue.fils ?? 1) * o.geometry.index.count / 6) * 6); }); }
   for (const [n, [centre, angle]] of Object.entries(vue.tourne || {})) {
     const g = this.pieces[n], c = new T.Vector3(...centre); g.position.add(c);
     g.rotation.set(Math.PI / 2, 0, angle * Math.PI / 180, 'ZXY'); g.position.sub(c.applyEuler(g.rotation));

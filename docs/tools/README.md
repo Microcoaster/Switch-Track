@@ -37,14 +37,14 @@ Les durées sont celles d'un PC avec carte graphique.
 | `fonds` | `schemas/sources/refaire.py` | La carte ouverte et la carte à plat, dans `schemas/sources/`. Elles servent aux schémas. | 1 min |
 | `schemas` | `schemas/tout.py` | Les douze schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 2 min |
 | `boutons` | `boutons.py`, `pastilles.py` | Les boutons des pages, dans `docs/img/boutons/` et `docs/en/img/boutons/`, et les pastilles des LED, dans `docs/img/led/`. | 5 s |
-| `module` | `scene3d/images.py` | Dix vues du module et vingt-huit des pièces à imprimer, dans `docs/img/3d/`. | 2 min |
+| `module` | `scene3d/images.py` | Dix vues du module et vingt-trois des pièces à imprimer, dans `docs/img/3d/`. | 2 min |
 | `carte` | `atelier/photos.py` | Les cinq images de la carte seule, `carte-*` et `commandes`, dans `docs/img/3d/`. | 1 min |
 | `pupitre` | `scene3d/images.py pupitre` | Les images fixes de `tools/pupitre/images/`. | 1 min |
 | `poste` | `scene3d/images.py poste` | L'aiguillage vu de dessus, 201 vues, et trois images fixes, dans `tools/poste/images/`. | 1 min |
 | `ecrans` | `captures.py` | Les écrans de l'application, dans `docs/img/interface/`. | 2 min |
 | `apercus` | `apercus.py`, `vignettes.py` | Les copies légères affichées par la page d'accueil, dans `docs/img/web/`, et les images à cliquer de ses documents, dans `docs/img/vignettes/` ; de même dans `docs/en/`. À relancer quand une image ou un PDF change. | 40 s |
 | `vue3d` | `atelier/vue3d.py` | `hardware/vue3d/SwitchTrack_3D.html`, un seul fichier. | 1 min |
-| `animations` | `scene3d/monter.py`, `scene3d/couches.py film` | Les quatre animations, dans `docs/anim/` et `docs/en/anim/`. | 1 h |
+| `animations` | `scene3d/monter.py`, `scene3d/couches.py film` | Les cinq animations, dans `docs/anim/` et `docs/en/anim/`. Celle du montage donne aussi une boucle par étape. | 1 h 30 |
 | `documents` | `hardware/manuel/source/construire.py` | Le manuel, la fiche de mise en service et le schéma complété, en PDF. Ils reprennent les images de `docs/`. | 1 à 2 min |
 
 <a href="schemas/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/boutons/outils-schemas-dark.svg"><img src="../img/boutons/outils-schemas.svg" alt="Outils des schémas" height="40"></picture></a>&nbsp; <a href="scene3d/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/boutons/outils-3d-dark.svg"><img src="../img/boutons/outils-3d.svg" alt="Outils de la 3D" height="40"></picture></a>&nbsp; <a href="../../hardware/manuel/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/boutons/refaire-documents-dark.svg"><img src="../img/boutons/refaire-documents.svg" alt="Refaire les documents" height="40"></picture></a>

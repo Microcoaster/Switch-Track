@@ -8,7 +8,7 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 ### Impression 3D
 
-- **2 janvier 2027, les pièces à imprimer.** Le dossier `impression-3d/` réunit huit plateaux prêts pour une Creality K1C, les 34 pièces en STL, le châssis et la table d'un seul tenant, et un guide en français et en anglais. Les logements de piles sont retirés, la carte a son support, le capteur son logement dans la voie, et la table glisse de 30,00 mm au lieu de 30,26. La carte a aussi un capot et un bac aérés, le symbole MicroCoaster est sur le socle, et les 30 vis sont listées avec leur place et leur longueur. Rien n'a encore été imprimé.
+- **2 janvier 2027, les pièces à imprimer.** Le dossier `impression-3d/` réunit huit plateaux prêts pour une Creality K1C, les 34 pièces en STL, le châssis et la table d'un seul tenant, et un guide en français et en anglais. Les logements de piles sont retirés, la carte a son support, le capteur son logement dans la voie, et la table glisse de 30,00 mm au lieu de 30,26. La carte a aussi un capot et un bac aérés, le symbole MicroCoaster est sur le socle, et les 30 vis sont listées avec leur place et leur longueur. Une animation montre tout le montage, pièce par pièce. Rien n'a encore été imprimé.
 
 ### Pages du dépôt
 

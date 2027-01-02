@@ -20,7 +20,7 @@ Il faut Python avec Pillow, et Edge ou Chrome. Le rendu passe par un serveur loc
 ## Refaire les images du dépôt
 
 ```
-python docs/tools/scene3d/images.py               les 38 images de docs/img/3d, 3840 pixels de large
+python docs/tools/scene3d/images.py               les 33 images de docs/img/3d, 3840 pixels de large
 python docs/tools/scene3d/images.py module circuit  seulement celles-là
 python docs/tools/scene3d/images.py pupitre       les quatre images de tools/pupitre/images
 python docs/tools/scene3d/images.py poste         les 204 images de tools/poste/images
@@ -59,11 +59,13 @@ Les pièces : `chassis`, `passerelle`, `pieds_droite`, `pieds_gauche`, `socle`, 
 `monter.py` en fait les animations de `docs/anim` :
 
 ```
-python docs/tools/scene3d/monter.py tout                                les trois (environ 40 minutes)
+python docs/tools/scene3d/monter.py tout                                les quatre (environ une heure et quart)
 python docs/tools/scene3d/monter.py bascule --brouillon --sortie dossier/
 ```
 
-Chaque image est rendue en 3840 × 2560, moyenne de 400 passes. Un film donne trois fichiers, comme la carte ouverte plus bas :
+Le quatrième, `montage`, assemble les pièces de `impression-3d/` une par une. Les étapes, les trajets et la caméra sont dans `montage.js`. Il est rendu à 30 images par seconde et 240 passes, et donne `montage.avif`, `montage-4k.mp4`, et dans `docs/anim/montage` une boucle de 960 pixels et une image fixe par étape.
+
+Pour les trois autres, chaque image est rendue en 3840 × 2560, moyenne de 400 passes. Un film donne trois fichiers, comme la carte ouverte plus bas :
 
 | Fichier | Définition | Pour |
 | --- | --- | --- |
@@ -125,7 +127,7 @@ Mesures du 30 décembre 2026, sur un seul ordinateur, puissant. Rien n'a été m
 | `pieces/train/` | Le train, pièce par pièce : `cotes.js` (toutes les cotes), `catalogue.js` (les 24 pièces et leur rôle), `assemblage.js` (qui s'accroche à quoi), `matieres.js`, `outils.js` (le modelage). |
 | `train.py`, `train.html`, `vues_train.json` | Le train seul, ou une de ses pièces, dans le même studio. |
 | `exporter_train.mjs` | Range les pièces déjà calculées dans `tools/train/pieces.bin`, pour la page du train. |
-| `films.js`, `vues.json` | Les films et les vues. |
+| `films.js`, `montage.js`, `vues.json` | Les films, celui du montage, et les vues. |
 | `modeles/` | `switch.glb` (le module), `carte.json` et `carte.bin` (la carte), refaits par `carte.js` et `carte.py` depuis le projet EasyEDA. `compacter.mjs` refait `switch.glb` depuis l'export de la CAO. |
 | `verifier.mjs` | Cherche les pièces qui se traversent ou qui flottent, et compare la carte au fichier de placement. |
 | `verifier_voie.mjs` | Fait pareil pour la voie du circuit et ses supports, contrôle leur raccord avec le module et le passage du train. |

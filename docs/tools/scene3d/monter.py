@@ -10,6 +10,7 @@
     --brouillon        peu de passes par image : pour juger le mouvement en quelques minutes
     --sortie dossier   écrire ailleurs que dans docs/anim
     --images dossier   garder les images, ou reprendre celles d'un montage précédent
+    --doux             ménager l'ordinateur : un seul rendu à la fois, avec des pauses
     --recoder          ne rien rendre : recoder l'AVIF déjà dans docs/anim au réglage de son film (carte, couches)
 
 Chaque film, sauf le montage, donne trois fichiers : <nom>.avif pour le README, <nom>.webp pour les navigateurs sans AVIF, <nom>-4k.mp4 à télécharger.
@@ -138,10 +139,12 @@ def monte_etapes(images, suite, sortie):
 
     def boucle(b):
         k = [i for i, (t, n) in enumerate(suite) if t + n / IPS > b['debut'] - .15 and t < b['fin']]
+        with Image.open(images % k[-1]) as im:             # l'étape finie, pour les navigateurs sans AVIF
+            im.resize((BOUCLE, round(BOUCLE * im.height / im.width)), Image.LANCZOS).save(os.path.join(sortie, 'montage', b['nom'] + '.webp'), quality=88, method=6)
         f = os.path.join(sortie, 'montage', b['nom'] + '.avif'); avif(images, [durees[i] for i in k], f, BOUCLE, k[0], FINESSES['montage']); return f
     taches = [lambda b=b: boucle(b) for b in json.loads(r.stdout)]
     taches += [lambda: [f := os.path.join(sortie, 'montage.avif'), avif(images, durees, f, FILM_LONG)][0], lambda: [f := os.path.join(sortie, 'montage-4k.mp4'), video(images, durees, f)][0]]
-    with ThreadPoolExecutor(4) as e:
+    with ThreadPoolExecutor(2) as e:
         for f in e.map(lambda g: g(), taches):
             print('%s  %.1f Mo' % (f, os.path.getsize(f) / 1e6), flush=True)
 
@@ -158,7 +161,7 @@ def etapes(film):
     return json.loads(r.stdout)
 
 
-def images(film, instants, passes, dossier):
+def images(film, instants, passes, dossier, doux=False):
     manque = [i for i in range(len(instants)) if not os.path.isfile(os.path.join(dossier, '%04d.png' % i))]
     lots = [manque[k:k + LOT] for k in range(0, len(manque), LOT)]
 
@@ -166,12 +169,12 @@ def images(film, instants, passes, dossier):
         d = tempfile.mkdtemp(prefix='lot-', dir=dossier)
         try:
             subprocess.run([sys.executable, os.path.join(ICI, 'rendre.py'), '--film', film, '--instant', *('%.6f' % instants[i] for i in lot), '--largeur', str(LARGEUR), '--format', FORMAT,
-                            '--passes', str(passes), '--sortie', d], check=True, stdout=subprocess.DEVNULL)
+                            '--passes', str(passes), '--repos', '15' if doux else '0', '--sortie', d], check=True, stdout=subprocess.DEVNULL)
             for k, i in enumerate(lot):
                 os.replace(os.path.join(d, '%04d.png' % k), os.path.join(dossier, '%04d.png' % i))
         finally:
             shutil.rmtree(d, ignore_errors=True)
-    with ThreadPoolExecutor(2) as e:
+    with ThreadPoolExecutor(1 if doux else 2) as e:
         list(e.map(rend, lots))
 
 
@@ -179,6 +182,7 @@ def main():
     p = argparse.ArgumentParser(description='Les animations du dépôt.')
     p.add_argument('nom', nargs='+', choices=[*FILMS, 'couches', 'tout'])
     p.add_argument('--recoder', action='store_true')
+    p.add_argument('--doux', action='store_true')
     p.add_argument('--brouillon', action='store_true')
     p.add_argument('--sortie', default=os.path.join(DEPOT, 'docs', 'anim'))
     p.add_argument('--images')
@@ -192,7 +196,7 @@ def main():
         os.makedirs(dossier, exist_ok=True)
         try:
             suite = etapes(nom)
-            images(nom, [t for t, _ in suite], 24 if a.brouillon else PASSES_FILM.get(nom, PASSES), dossier)
+            images(nom, [t for t, _ in suite], 24 if a.brouillon else PASSES_FILM.get(nom, PASSES), dossier, a.doux)
             if nom == 'montage':
                 monte_etapes(os.path.join(dossier, '%04d.png'), suite, os.path.abspath(a.sortie)); continue
             monte(nom, os.path.join(dossier, '%04d.png'), [n for _, n in suite], os.path.abspath(a.sortie), PAGE)

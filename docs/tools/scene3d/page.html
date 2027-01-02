@@ -32,7 +32,7 @@ try {
     for (const [i, t] of instants.entries()) {
       const etat = t === null ? vue : { ...vue, ...instant(c.film, t) }, cle = JSON.stringify(etat);
       if (cle === avant) { await poste(`/image?c=${c.n}&i=${i}&meme=1`, ''); continue; }          // rien n'a bougé : l'image d'avant resservira
-      avant = cle; await poste(`/image?c=${c.n}&i=${i}`, await studio.image(etat, c.largeur, h, { passes: c.passes }));
+      avant = cle; await poste(`/image?c=${c.n}&i=${i}`, await studio.image(etat, c.largeur, h, { passes: c.passes, repos: c.repos }));
     }
   }
   await poste('/fin', '');

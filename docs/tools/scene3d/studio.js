@@ -134,7 +134,7 @@ export class Studio {
   }
 
   // Rend une vue ; donne un Blob PNG de largeur × hauteur.
-  async image(vue, w, h, { passes, suite } = {}) {
+  async image(vue, w, h, { passes, suite, repos = 0 } = {}) {
     const { R, scene, cle, dome, contre } = this, N = passes || vue.passes || 600;
     this.etat(vue); const cam = this.camera(vue, w, h), C = V(vue.cible), O = cam.position;
     R.setSize(w, h, false);
@@ -172,7 +172,7 @@ export class Studio {
       cam.setViewOffset(w, h, (halton(i, 5) - .5) * 1.1 + (cam.userData.decentre?.[0] || 0) * w, (halton(i, 7) - .5) * 1.1 + (cam.userData.decentre?.[1] || 0) * h, w, h);
       R.setRenderTarget(this.passe); R.clear(); R.render(scene, cam);
       this.ajoute.uniforms.t.value = this.passe.texture; this.carre.material = this.ajoute; R.setRenderTarget(this.somme); R.render(this.ecran, this.plat);
-      if (i % 8 === 0) { R.getContext().finish(); await (suite ? suite(i / N) : new Promise(ok => setTimeout(ok, 0))); }
+      if (i % 8 === 0) { R.getContext().finish(); await (suite ? suite(i / N) : new Promise(ok => setTimeout(ok, repos))); }
     }
     this.carre.material = this.tire; this.tire.uniforms.t.value = this.somme.texture; this.tire.uniforms.n.value = N;
     R.setRenderTarget(null); R.clear(); R.render(this.ecran, this.plat);

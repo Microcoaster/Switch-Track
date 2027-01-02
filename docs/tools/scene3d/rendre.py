@@ -124,6 +124,7 @@ def main():
     p.add_argument('--avec', help='réglages ajoutés à la vue, en JSON')
     p.add_argument('--liste', action='store_true')
     p.add_argument('--three', default=os.environ.get('THREE', os.path.join(DEPOT, 'tools', 'banc', 'node_modules', 'three')))
+    p.add_argument('--repos', type=int, default=0, help='pause de la carte graphique toutes les 8 passes, en millisecondes')
     p.add_argument('--temp', help='où créer le profil temporaire du navigateur')
     p.add_argument('--attente', type=int, default=7200, help='secondes avant d\'abandonner')
     a = p.parse_args()
@@ -147,7 +148,7 @@ def main():
         sys.exit('three.js est introuvable dans %s : lancer « npm ci --ignore-scripts » dans tools/banc, ou donner THREE.' % a.three)
 
     fichier = a.sortie.lower().endswith(('.png', '.jpg', '.jpeg'))
-    base = {'largeur': a.largeur, 'format': a.format, 'passes': a.passes}
+    base = {'largeur': a.largeur, 'format': a.format, 'passes': a.passes, 'repos': a.repos}
     if a.film:
         n = len(a.instant) if a.instant else a.images
         if fichier and n > 1:

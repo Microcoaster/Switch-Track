@@ -156,7 +156,10 @@ export class Studio {
     scene.environmentIntensity = vue.reflets ?? (deDessus ? .2 : .55);
     const [ic, id] = vue.lumiere || [2.5, 2.1], boite = vue.boite || .24, plafond = .14; cle.intensity = ic;
     R.setRenderTarget(this.somme); R.setClearColor(0, 0); R.clear(); R.autoClear = false;
+    // un fondu : la pièce n'est là que dans une part des passes
+    const fondu = Object.entries(vue.fondu || {}).filter(([, a]) => a > 0 && a < 1).map(([n, a]) => [n === 'accus' ? this.maquette.pieces.carte.getObjectByName(n) : this.pieces[n], a]);
     for (let i = 1; i <= N; i++) {
+      for (const [g, a] of fondu) g.visible = halton(i, 11) < a;
       const a = halton(i, 2) * 2 * Math.PI, r = Math.sqrt(halton(i, 3)) * boite;
       const dk = dc.clone().addScaledVector(u, r * Math.cos(a)).addScaledVector(t, r * Math.sin(a)).normalize(); cle.position.copy(dk).multiplyScalar(D).add(centre);
       const z = plafond + (1 - plafond) * frac(i * .7548776662 + .13), p = 2 * Math.PI * frac(i * .5698402910 + .41), s = Math.sqrt(1 - z * z);

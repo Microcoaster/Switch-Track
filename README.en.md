@@ -63,7 +63,7 @@ The 3D model uses the parts of the MicroCoaster kit: rails, legs, ground plates,
 
 **The table** is the only part that moves, with the actuator rod. It carries the two tracks and slides on a fixed frame, held by four legs on a base. The walkway, behind the track, does not move. This is what figure 2 shows.
 
-**All these parts can be printed**, except the legs, which come from the kit. The files are in the repository, with the settings and the assembly steps.
+**All these parts can be printed**, except the legs, which come from the kit. The files are in the repository, with the settings and a part-by-part assembly animation.
 
 <a href="impression-3d/en/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/impression-dark.svg"><img src="docs/en/img/boutons/impression.svg" alt="Printing the parts" height="40"></picture></a>
 

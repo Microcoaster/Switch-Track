@@ -63,9 +63,15 @@ def finesse(sortie):
     return FINESSES.get(os.path.splitext(os.path.basename(sortie))[0], FINESSE)
 
 
+def debut(durees):
+    """Le moment où l'image N commence, pour ffmpeg. Seules les durées inhabituelles y sont écrites : il refuse les formules trop longues."""
+    u = max(set(durees), key=durees.count)
+    return '%d*N' % u + ''.join('%+d*gt(N\\,%d)' % (n - u, i) for i, n in enumerate(durees) if n != u)
+
+
 def cadence(brut, durees, sortie):
     """Donne à chaque image codée sa vraie durée, et range le tout dans un AVIF qui boucle."""
-    temps = 'N' + ''.join('+%d*gt(N\\,%d)' % (n - 1, i) for i, n in enumerate(durees) if n > 1)
+    temps = debut(durees)
     ffmpeg('-i', brut, '-c', 'copy', '-bsf:v', 'setts=ts=%s:duration=if(eq(N\\,%d)\\,%d\\,1)' % (temps, len(durees) - 1, durees[-1]), '-loop', 0, sortie)
 
 
@@ -119,8 +125,7 @@ def morceaux(octets):
 
 def video(images, durees, sortie, _=None):
     """Le film en 4K, à télécharger : une vidéo que la carte graphique décode, à 60 images par seconde partout."""
-    filtre = '+'.join(['0'] + ['%d*gt(N\\,%d)' % (n - 1, i) for i, n in enumerate(durees) if n > 1])
-    ffmpeg('-framerate', IPS, '-i', images, '-vf', 'setpts=(N+%s)/(%d*TB),fps=%d:round=near,tpad=stop_mode=clone:stop=%d,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,format=yuv420p10le' % (filtre, IPS, IPS, durees[-1] - 1),
+    ffmpeg('-framerate', IPS, '-i', images, '-vf', 'setpts=(%s)/(%d*TB),fps=%d:round=near,tpad=stop_mode=clone:stop=%d,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,format=yuv420p10le' % (debut(durees), IPS, IPS, durees[-1] - 1),
            '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', *VIDEO, '-movflags', '+faststart', '-tag:v', 'hvc1', '-frames:v', sum(durees), sortie)
 
 

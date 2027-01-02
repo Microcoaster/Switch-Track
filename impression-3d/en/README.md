@@ -11,6 +11,8 @@ The parts of the module, ready for a 3D printer: the chassis, the sliding table,
 
 > [!IMPORTANT]
 > **These parts have never been printed.** They are checked by software: closed meshes, no part running through another, table free over its whole travel, 30 screws checked one by one. All eight plates go through Creality Print 7.3 without a warning. The fits still have to be checked on real parts.
+>
+> **Wait before printing plates 4, 5 and 7.** The control board is being redrawn: the ESP32 moves to the other side, to take its antenna away from the actuator. Its support, its enclosure and the base will change with it.
 
 ## What changes from the kit
 
@@ -30,7 +32,7 @@ Click an image to download the plate. Each 3MF file opens in Creality Print with
 <td width="33%" align="center" valign="top"><a href="../plateaux/3_table-mobile.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-3.webp" alt="Moving table" width="100%"></a><br><b>3. Moving table</b><br><sub>Black, 3 h 09, 32 g</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="../plateaux/4_support-capteur-petites-pieces.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-4.webp" alt="Support, sensor, small parts" width="100%"></a><br><b>4. Support, sensor, small parts</b><br><sub>Black, 2 h 47, 21 g</sub></td>
+<td width="33%" align="center" valign="top"><a href="../plateaux/4_support-capteur-petites-pieces.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-4.webp" alt="Support, sensor, small parts" width="100%"></a><br><b>4. Support, sensor, small parts</b><br><sub>Black, 2 h 46, 21 g</sub></td>
 <td width="33%" align="center" valign="top"><a href="../plateaux/5_socle.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-5.webp" alt="Base" width="100%"></a><br><b>5. Base</b><br><sub>Black, 4 h 49, 43 g</sub></td>
 <td width="33%" align="center" valign="top"><a href="../plateaux/6_passerelle.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-6.webp" alt="Walkway" width="100%"></a><br><b>6. Walkway</b><br><sub>Black, 1 h 19, 7 g</sub></td>
 </tr>
@@ -81,40 +83,49 @@ The tracks are split lengthwise so that their visible faces print cleanly. The o
 
 ## Assembly
 
+<p align="center"><a href="../../docs/anim/montage-4k.mp4?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage.avif"><img src="../../docs/anim/montage/pieds.webp" alt="The module is assembled part by part, from the bare chassis to the module on its legs" width="100%"></picture></a></p>
+<p align="center"><em>Figure 2. The whole assembly, part by part. Each part arrives in a light colour and darkens once in place.</em></p>
+
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><a href="../../docs/img/3d/montage-1.jpg?raw=true"><img src="../../docs/img/web/3d/montage-1.webp" alt="Glue the chassis" width="100%"></a><br><b>1. Glue the chassis</b><br><sub>The two large halves, then the diverging track. Dry-fit first: if everything lines up with the pins (orange), glue.</sub></td>
-<td width="50%" align="center" valign="top"><a href="../../docs/img/3d/montage-2.jpg?raw=true"><img src="../../docs/img/web/3d/montage-2.webp" alt="Glue the table" width="100%"></a><br><b>2. Glue the table</b><br><sub>Same method: the halves, then the tracks on the beams. Let it dry flat.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/chassis.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/chassis.avif"><img src="../../docs/anim/montage/chassis.webp" alt="Glue the chassis" width="100%"></picture></a><br><b>1. Glue the chassis</b><br><sub>The two large halves, then the diverging track. The orange pins align them. Dry-fit first: if everything lines up, glue.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/table.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/table.avif"><img src="../../docs/anim/montage/table.webp" alt="Glue the table" width="100%"></picture></a><br><b>2. Glue the table</b><br><sub>The halves together, then both tracks on the two beams. Let it dry flat.</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><a href="../../docs/img/3d/montage-3.jpg?raw=true"><img src="../../docs/img/web/3d/montage-3.webp" alt="Slide the table in, screw the stops" width="100%"></a><br><b>3. Slide the table in, screw the stops</b><br><sub>One M2 × 5 per stop. Measure the travel from stop to stop: <b>30.00 mm</b>.</sub></td>
-<td width="50%" align="center" valign="top"><a href="../../docs/img/3d/montage-4.jpg?raw=true"><img src="../../docs/img/web/3d/montage-4.webp" alt="Dress the board, on the bench" width="100%"></a><br><b>4. Dress the board, on the bench</b><br><sub>The board on the support, the cover on top, four M3 × 8. Then the cells and the tray, with four M2 × 5.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/butees.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/butees.avif"><img src="../../docs/anim/montage/butees.webp" alt="Slide the table in, screw the stops" width="100%"></picture></a><br><b>3. Slide the table in, screw the stops</b><br><sub><b>The stops hold the table back.</b> Without them it would go too far and leave its slides. One M2 × 5 holds each of them, and comes out if the table has to be removed. Travel to measure: <b>30.00 mm</b>.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/capteur.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/capteur.avif"><img src="../../docs/anim/montage/capteur.webp" alt="Fit the sensor" width="100%"></picture></a><br><b>4. Fit the sensor</b><br><sub>It sits in the track floor, its wires leave at the back. Two countersunk M2 × 6 hold the cover.</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><a href="../../docs/img/3d/montage-5.jpg?raw=true"><img src="../../docs/img/web/3d/montage-5.webp" alt="Screw the block under the chassis" width="100%"></a><br><b>5. Screw the block under the chassis</b><br><sub>Six M2 × 5, from below. Do this <b>after</b> step 4: once the support is in place, the board screws are out of reach.</sub></td>
-<td width="50%" align="center" valign="top"><a href="../../docs/img/3d/montage-6.jpg?raw=true"><img src="../../docs/img/web/3d/montage-6.webp" alt="Fit the actuator and its fork" width="100%"></a><br><b>6. Fit the actuator and its fork</b><br><sub>The actuator clips in, without screws. The fork is screwed to the table with two M2 × 5.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/carte.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/carte.avif"><img src="../../docs/anim/montage/carte.webp" alt="Dress the board, on the bench" width="100%"></picture></a><br><b>5. Dress the board, on the bench</b><br><sub>The board on its support, the cover on top, four M3 × 8. Then the cells and the tray, with four M2 × 5.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/support.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/support.avif"><img src="../../docs/anim/montage/support.webp" alt="Screw the block under the chassis" width="100%"></picture></a><br><b>6. Screw the block under the chassis</b><br><sub>First tighten the wires in the green terminal blocks: some of their screws then sit under the chassis. Then six M2 × 5, from below. The board screws are out of reach afterwards.</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><a href="../../docs/img/3d/montage-7.jpg?raw=true"><img src="../../docs/img/web/3d/montage-7.webp" alt="Fit the walkway" width="100%"></a><br><b>7. Fit the walkway</b><br><sub>Both brackets on the chassis, the walkway on top: eight M2 × 4, hidden underneath. The guardrail is glued.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/verin.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/verin.avif"><img src="../../docs/anim/montage/verin.webp" alt="Fit the actuator and its fork" width="100%"></picture></a><br><b>7. Fit the actuator and its fork</b><br><sub>The actuator clips in, without screws. The fork links it to the table, with two M2 × 5: it is what pushes the table.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/passerelle.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/passerelle.avif"><img src="../../docs/anim/montage/passerelle.webp" alt="Fit the walkway" width="100%"></picture></a><br><b>8. Fit the walkway</b><br><sub>Both brackets on the chassis, the walkway on top: eight M2 × 4, hidden underneath. The guardrail is glued.</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/rails.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/rails.avif"><img src="../../docs/anim/montage/rails.webp" alt="Clip the rails in" width="100%"></picture></a><br><b>9. Clip the rails in</b><br><sub>The flexible rail of the kit, or the rails of plate 8. It stops cleanly at both ends of the table.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../../docs/anim/montage/pieds.avif?raw=true"><picture><source type="image/avif" srcset="../../docs/anim/montage/pieds.avif"><img src="../../docs/anim/montage/pieds.webp" alt="Set the module on its legs" width="100%"></picture></a><br><b>10. Set the module on its legs</b><br><sub>The legs and their screws come from the kit. The table moves back and forth freely: the assembly is done.</sub></td>
 </tr>
 </table>
 
-The sensor is fitted before step 5, and the flexible rail is clipped in last. **Travel too short**: file the ends of the table beams very lightly. **Too long**: glue a thin shim on a stop.
+**Travel too short**: file the ends of the table beams very lightly. **Too long**: glue a thin shim on a stop.
 
 ## The board enclosure
 
 <p align="center"><a href="../../docs/img/3d/boitier.jpg?raw=true"><img src="../../docs/img/web/3d/boitier.webp" alt="The board between its cover and its tray" width="100%"></a></p>
-<p align="center"><em>Figure 2. The cover and the tray around the board. The LEDs, the switch and the button stay within reach.</em></p>
+<p align="center"><em>Figure 3. The cover and the tray around the board. The LEDs, the switch and the button stay within reach.</em></p>
 
 - **It is open on purpose.** The board warms up a little, and slows its charging above 33 °C. A closed box would hold that heat. Air comes in from the sides and leaves through the slots on top.
 - **Wi-Fi.** The antenna sticks out of the cover, and ordinary plastic lets radio waves through. **Do not use carbon-filled or metal-filled filament**, which can block them. The range has not been measured with the enclosure.
+- **The USB-C socket** stays within reach at the back, like the terminal blocks. A plug up to 9.5 mm thick fits.
 - **The cells** are changed by removing the tray: four screws, from below, with the module upside down and the switch on `OFF`.
 - **The cover and the tray are optional.** The support alone is enough to hold the board.
 
 ## The signature
 
 <p align="center"><a href="../../docs/img/3d/signature.jpg?raw=true"><img src="../../docs/img/web/3d/signature.webp" alt="The raised MicroCoaster symbol on the base" width="100%"></a></p>
-<p align="center"><em>Figure 3. The symbol on the disc of the base, as on the other models.</em></p>
+<p align="center"><em>Figure 4. The symbol on the disc of the base, as on the other models.</em></p>
 
 The MicroCoaster name is also engraved on the cover and on the tray.
 

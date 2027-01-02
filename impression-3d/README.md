@@ -11,6 +11,8 @@ Les pièces du module, prêtes pour une imprimante 3D : le châssis, la table qu
 
 > [!IMPORTANT]
 > **Ces pièces n'ont jamais été imprimées.** Elles sont contrôlées par logiciel : maillages fermés, aucune pièce qui en traverse une autre, table libre sur toute sa course, 30 vis vérifiées une par une. Les huit plateaux passent dans Creality Print 7.3 sans alerte. Il reste à vérifier les ajustements sur de vraies pièces.
+>
+> **Attendre pour les plateaux 4, 5 et 7.** La carte de commande est en train d'être redessinée : l'ESP32 change de côté pour éloigner son antenne du vérin. Son support, son boîtier et le socle vont changer avec elle.
 
 ## Ce qui change par rapport au kit
 
@@ -30,7 +32,7 @@ Un clic sur une image télécharge le plateau. Chaque fichier 3MF s'ouvre dans C
 <td width="33%" align="center" valign="top"><a href="plateaux/3_table-mobile.3mf?raw=true"><img src="../docs/img/vignettes/plateau-3.webp" alt="Table mobile" width="100%"></a><br><b>3. Table mobile</b><br><sub>Noir, 3 h 09, 32 g</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="plateaux/4_support-capteur-petites-pieces.3mf?raw=true"><img src="../docs/img/vignettes/plateau-4.webp" alt="Support, capteur, petites pièces" width="100%"></a><br><b>4. Support, capteur, petites pièces</b><br><sub>Noir, 2 h 47, 21 g</sub></td>
+<td width="33%" align="center" valign="top"><a href="plateaux/4_support-capteur-petites-pieces.3mf?raw=true"><img src="../docs/img/vignettes/plateau-4.webp" alt="Support, capteur, petites pièces" width="100%"></a><br><b>4. Support, capteur, petites pièces</b><br><sub>Noir, 2 h 46, 21 g</sub></td>
 <td width="33%" align="center" valign="top"><a href="plateaux/5_socle.3mf?raw=true"><img src="../docs/img/vignettes/plateau-5.webp" alt="Socle" width="100%"></a><br><b>5. Socle</b><br><sub>Noir, 4 h 49, 43 g</sub></td>
 <td width="33%" align="center" valign="top"><a href="plateaux/6_passerelle.3mf?raw=true"><img src="../docs/img/vignettes/plateau-6.webp" alt="Passerelle" width="100%"></a><br><b>6. Passerelle</b><br><sub>Noir, 1 h 19, 7 g</sub></td>
 </tr>
@@ -81,40 +83,49 @@ Les voies sont coupées en deux dans la longueur pour que leurs faces visibles s
 
 ## Le montage
 
+<p align="center"><a href="../docs/anim/montage-4k.mp4?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage.avif"><img src="../docs/anim/montage/pieds.webp" alt="Le module se monte pièce par pièce, du châssis nu au module sur ses pieds" width="100%"></picture></a></p>
+<p align="center"><em>Figure 2. Le montage complet, pièce par pièce. Chaque pièce arrive en clair et fonce une fois posée.</em></p>
+
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><a href="../docs/img/3d/montage-1.jpg?raw=true"><img src="../docs/img/web/3d/montage-1.webp" alt="Coller le châssis" width="100%"></a><br><b>1. Coller le châssis</b><br><sub>Les deux grandes moitiés, puis la voie déviée. D'abord sans colle : si tout tombe en face avec les goupilles (en orange), coller.</sub></td>
-<td width="50%" align="center" valign="top"><a href="../docs/img/3d/montage-2.jpg?raw=true"><img src="../docs/img/web/3d/montage-2.webp" alt="Coller la table" width="100%"></a><br><b>2. Coller la table</b><br><sub>Même méthode : les moitiés, puis les voies sur les poutres. Laisser sécher à plat.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/chassis.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/chassis.avif"><img src="../docs/anim/montage/chassis.webp" alt="Coller le châssis" width="100%"></picture></a><br><b>1. Coller le châssis</b><br><sub>Les deux grandes moitiés, puis la voie déviée. Les goupilles orange les alignent. D'abord sans colle : si tout tombe en face, coller.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/table.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/table.avif"><img src="../docs/anim/montage/table.webp" alt="Coller la table" width="100%"></picture></a><br><b>2. Coller la table</b><br><sub>Les moitiés entre elles, puis les deux voies sur les deux poutres. Laisser sécher à plat.</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><a href="../docs/img/3d/montage-3.jpg?raw=true"><img src="../docs/img/web/3d/montage-3.webp" alt="Glisser la table, visser les butées" width="100%"></a><br><b>3. Glisser la table, visser les butées</b><br><sub>Une M2 × 5 par butée. Mesurer la course d'une butée à l'autre : <b>30,00 mm</b>.</sub></td>
-<td width="50%" align="center" valign="top"><a href="../docs/img/3d/montage-4.jpg?raw=true"><img src="../docs/img/web/3d/montage-4.webp" alt="Habiller la carte, sur l'établi" width="100%"></a><br><b>4. Habiller la carte, sur l'établi</b><br><sub>La carte sur le support, le capot dessus, quatre M3 × 8. Puis les accus et le bac, avec quatre M2 × 5.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/butees.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/butees.avif"><img src="../docs/anim/montage/butees.webp" alt="Glisser la table, visser les butées" width="100%"></picture></a><br><b>3. Glisser la table, visser les butées</b><br><sub><b>Les butées arrêtent la table.</b> Sans elles, elle irait trop loin et sortirait de ses glissières. Une M2 × 5 tient chacune, et se retire si l'on veut ressortir la table. Course à mesurer : <b>30,00 mm</b>.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/capteur.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/capteur.avif"><img src="../docs/anim/montage/capteur.webp" alt="Loger le capteur" width="100%"></picture></a><br><b>4. Loger le capteur</b><br><sub>Il se pose dans le fond de la voie, ses fils sortent à l'arrière. Deux M2 × 6 à tête fraisée tiennent le couvercle.</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><a href="../docs/img/3d/montage-5.jpg?raw=true"><img src="../docs/img/web/3d/montage-5.webp" alt="Visser le bloc sous le châssis" width="100%"></a><br><b>5. Visser le bloc sous le châssis</b><br><sub>Six M2 × 5, par-dessous. À faire <b>après</b> l'étape 4 : une fois le support en place, les vis de la carte ne sont plus accessibles.</sub></td>
-<td width="50%" align="center" valign="top"><a href="../docs/img/3d/montage-6.jpg?raw=true"><img src="../docs/img/web/3d/montage-6.webp" alt="Poser le vérin et sa fourche" width="100%"></a><br><b>6. Poser le vérin et sa fourche</b><br><sub>Le vérin se clipse, sans vis. La fourche se visse à la table avec deux M2 × 5.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/carte.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/carte.avif"><img src="../docs/anim/montage/carte.webp" alt="Habiller la carte, sur l'établi" width="100%"></picture></a><br><b>5. Habiller la carte, sur l'établi</b><br><sub>La carte sur son support, le capot dessus, quatre M3 × 8. Puis les accus et le bac, avec quatre M2 × 5.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/support.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/support.avif"><img src="../docs/anim/montage/support.webp" alt="Visser le bloc sous le châssis" width="100%"></picture></a><br><b>6. Visser le bloc sous le châssis</b><br><sub>Serrer d'abord les fils dans les borniers verts : une partie de leurs vis passe ensuite sous le châssis. Puis six M2 × 5, par-dessous. Les vis de la carte ne sont plus accessibles après.</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><a href="../docs/img/3d/montage-7.jpg?raw=true"><img src="../docs/img/web/3d/montage-7.webp" alt="Poser la passerelle" width="100%"></a><br><b>7. Poser la passerelle</b><br><sub>Les deux équerres sur le châssis, la passerelle dessus : huit M2 × 4, cachées dessous. Le garde-corps se colle.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/verin.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/verin.avif"><img src="../docs/anim/montage/verin.webp" alt="Poser le vérin et sa fourche" width="100%"></picture></a><br><b>7. Poser le vérin et sa fourche</b><br><sub>Le vérin se clipse, sans vis. La fourche le relie à la table, avec deux M2 × 5 : c'est elle qui la pousse.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/passerelle.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/passerelle.avif"><img src="../docs/anim/montage/passerelle.webp" alt="Poser la passerelle" width="100%"></picture></a><br><b>8. Poser la passerelle</b><br><sub>Les deux équerres sur le châssis, la passerelle dessus : huit M2 × 4, cachées dessous. Le garde-corps se colle.</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/rails.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/rails.avif"><img src="../docs/anim/montage/rails.webp" alt="Clipser les rails" width="100%"></picture></a><br><b>9. Clipser les rails</b><br><sub>Le rail souple du kit, ou les rails du plateau 8. Il s'arrête net aux deux bouts de la table.</sub></td>
+<td width="50%" align="center" valign="top"><a href="../docs/anim/montage/pieds.avif?raw=true"><picture><source type="image/avif" srcset="../docs/anim/montage/pieds.avif"><img src="../docs/anim/montage/pieds.webp" alt="Poser le module sur ses pieds" width="100%"></picture></a><br><b>10. Poser le module sur ses pieds</b><br><sub>Les pieds et leurs vis viennent du kit. La table va et vient librement : le montage est fini.</sub></td>
 </tr>
 </table>
 
-Le capteur se monte avant l'étape 5, et le rail souple se clipse à la fin. **Course trop courte** : limer très légèrement le bout des poutres de la table. **Trop longue** : coller une cale fine sur une butée.
+**Course trop courte** : limer très légèrement le bout des poutres de la table. **Trop longue** : coller une cale fine sur une butée.
 
 ## Le boîtier de la carte
 
 <p align="center"><a href="../docs/img/3d/boitier.jpg?raw=true"><img src="../docs/img/web/3d/boitier.webp" alt="La carte entre son capot et son bac" width="100%"></a></p>
-<p align="center"><em>Figure 2. Le capot et le bac autour de la carte. Les voyants, l'interrupteur et le bouton restent accessibles.</em></p>
+<p align="center"><em>Figure 3. Le capot et le bac autour de la carte. Les voyants, l'interrupteur et le bouton restent accessibles.</em></p>
 
 - **Il est ouvert exprès.** La carte chauffe un peu, et elle ralentit sa charge au-dessus de 33 °C. Une boîte fermée garderait cette chaleur. L'air entre par les côtés et sort par les fentes du dessus.
 - **Le Wi-Fi.** L'antenne dépasse du capot, et le plastique ordinaire laisse passer les ondes. **Ne pas utiliser de filament chargé en carbone ou en métal**, qui peut les bloquer. La portée n'a pas été mesurée avec le boîtier.
+- **La prise USB-C** reste accessible par l'arrière, comme les borniers. Une fiche jusqu'à 9,5 mm d'épaisseur passe.
 - **Les accus** se changent en retirant le bac : quatre vis, par-dessous, module retourné et interrupteur sur `OFF`.
 - **Le capot et le bac sont facultatifs.** Le support seul suffit à tenir la carte.
 
 ## La signature
 
 <p align="center"><a href="../docs/img/3d/signature.jpg?raw=true"><img src="../docs/img/web/3d/signature.webp" alt="Le symbole MicroCoaster en relief sur le socle" width="100%"></a></p>
-<p align="center"><em>Figure 3. Le symbole sur le disque du socle, comme sur les autres modèles.</em></p>
+<p align="center"><em>Figure 4. Le symbole sur le disque du socle, comme sur les autres modèles.</em></p>
 
 Le nom MicroCoaster est aussi gravé sur le capot et sur le bac.
 

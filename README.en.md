@@ -67,7 +67,7 @@ The 3D model uses the parts of the MicroCoaster kit: rails, legs, ground plates,
 
 <a href="impression-3d/en/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/impression-dark.svg"><img src="docs/en/img/boutons/impression.svg" alt="Printing the parts" height="40"></picture></a>
 
-**The board** hangs under the track, in a printed support that three legs screw to the chassis. Four M3 screws hold it. Its two cells are underneath, over empty space, and its connectors open towards the rear of the module. The ESP32 antenna points towards the actuator: keep the wires away from it, they shorten the Wi-Fi range.
+**The board** hangs under the track, in a printed support that three legs screw to the chassis. Four M3 screws hold it. A cover and a tray, open to the air, protect and hide it. Its two cells are underneath, over empty space, and its connectors open towards the rear of the module. The ESP32 antenna points towards the actuator: keep the wires away from it, they shorten the Wi-Fi range.
 
 <p align="center"><a href="docs/img/3d/carte-montee.jpg?raw=true"><img src="docs/img/web/3d/carte-montee.webp" alt="The rear of the module, the board housed in its support under the track" width="100%"></a></p>
 <p align="center"><em>Figure 6. Rear of the module: the board and its cells sit in the support under the frame, connectors facing out.</em></p>
@@ -536,8 +536,8 @@ Click a picture to open the document.
 <table>
 <tr>
 <td width="33%" align="center" valign="top"><a href="impression-3d/en/README.md"><img src="docs/img/vignettes/impression.webp" alt="Printing guide" width="100%"></a><br><b>Printing guide</b><br><sub>The plates, the sensor, the assembly.</sub></td>
-<td width="33%" align="center" valign="top"><a href="impression-3d/plateaux/"><img src="docs/img/vignettes/plateaux.webp" alt="Seven plates" width="100%"></a><br><b>Seven plates</b><br><sub>Ready for a Creality K1C. 3MF.</sub></td>
-<td width="33%" align="center" valign="top"><a href="impression-3d/pieces/"><img src="docs/img/vignettes/pieces.webp" alt="Separate parts" width="100%"></a><br><b>Separate parts</b><br><sub>The 32 parts, viewable in 3D. STL.</sub></td>
+<td width="33%" align="center" valign="top"><a href="impression-3d/plateaux/"><img src="docs/img/vignettes/plateaux.webp" alt="Eight plates" width="100%"></a><br><b>Eight plates</b><br><sub>Ready for a Creality K1C. 3MF.</sub></td>
+<td width="33%" align="center" valign="top"><a href="impression-3d/pieces/"><img src="docs/img/vignettes/pieces.webp" alt="Separate parts" width="100%"></a><br><b>Separate parts</b><br><sub>The 34 parts, viewable in 3D. STL.</sub></td>
 </tr>
 </table>
 

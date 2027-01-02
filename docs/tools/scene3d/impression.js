@@ -1,7 +1,9 @@
 // Les pièces à imprimer, lues dans impression-3d/, pour les images de ce dossier.
 //   entieres  le châssis, le support et le couvercle du capteur, à leur place dans le module
-//   plateau_1 à plateau_7  les pièces posées comme sur le plateau de l'imprimante, plaque comprise
-//   loge, capteur, couvercle, vis_couvercle  le détail du capteur, étape par étape
+//   plateau_1 à plateau_8  les pièces posées comme sur le plateau de l'imprimante, plaque comprise
+//   capteur, couvercle, vis_couvercle  le détail du capteur, étape par étape
+//   m_<pièce>, n_<pièce>  une pièce du dossier pieces/ remise à sa place dans le module, noire ou claire (celle que l'on ajoute)
+//   v_<vis>_<sens>, g_<goupilles>  les vis d'un même groupe et d'un même sens, les goupilles d'une même pièce
 import * as T from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -36,11 +38,43 @@ function vis() {
   return g;
 }
 
-export async function ajoute(maquette) {
-  const P = {}, met = (n, ...o) => { P[n] = new T.Group(); P[n].name = n; P[n].add(...o); maquette.groupe.add(P[n]); };
-  const [chassis, support, couvercle, places] = await Promise.all([lis('entier/chassis'), lis('entier/support-carte'), lis('entier/couvercle-capteur'), fetch('./impression.json').then(r => r.json())]);
-  met('chassis_imprime', maille(chassis, NOIR())); met('support_imprime', maille(support, NOIR())); met('couvercle', maille(couvercle, NOIR())); met('capteur', capteur()); met('vis_couvercle', vis());
-  for (const [n, pieces] of Object.entries(places)) {
+// une vis à tête cylindrique six pans creux ; l'origine est sous la tête, la tige descend vers -z
+function visCylindrique(type) {
+  const [, d, l] = type.match(/M(\d)x(\d)/).map(Number), R = d < 3 ? 1.9 : 2.75, k = d < 3 ? .75 : 1.25, g = new T.Group();
+  const profil = [[0, -l], [d * .36, -l], [d * .47, -l + .5], [d * .47, 0], [R, 0], [R, d - .25], [R - .25, d], [k, d], [k, d * .45], [0, d * .45]].map(p => new T.Vector2(...p));
+  g.add(maille(new T.LatheGeometry(profil, 64).rotateX(Math.PI / 2), mat('#c3c6cb', .85, .32))); return g;
+}
+
+export async function ajoute(maquette, noms) {
+  const P = {}, met = (n, ...o) => { P[n] = new T.Group(); P[n].name = n; P[n].add(...o); maquette.groupe.add(P[n]); }, veut = n => noms.has(n);
+  const { plateaux, montage, vis: VIS, goupilles } = await fetch('./impression.json').then(r => r.json());
+  for (const [n, f] of [['chassis_imprime', 'chassis'], ['support_imprime', 'support-carte'], ['couvercle', 'couvercle-capteur'], ['capot', 'boitier-capot'], ['bac', 'boitier-bac']])
+    if (veut(n)) met(n, maille(await lis('entier/' + f), NOIR()));
+  if (veut('capteur')) met('capteur', capteur());
+  if (veut('vis_couvercle')) met('vis_couvercle', vis());
+  for (const [nom, m] of Object.entries(montage)) for (const [lettre, matiere] of [['m_', nom.startsWith('rail') ? RAIL() : NOIR()], ['n_', mat('#8b9199', 0, .55)]]) {
+    if (!veut(lettre + nom)) continue;
+    const o = maille(await lis(`pieces/${nom}`), matiere); o.applyMatrix4(new T.Matrix4().set(...m[0], ...m[1], ...m[2], 0, 0, 0, 1)); met(lettre + nom, o);
+  }
+  const Z = new T.Vector3(0, 0, 1);
+  for (const [nom, type, o, d] of VIS) {
+    const n = `v_${nom}_${'xyz'[d.findIndex(v => v)]}${d.find(v => v) > 0 ? '+' : '-'}`; if (!veut(n) || type.includes('fraisee')) continue;
+    const v = visCylindrique(type); v.quaternion.setFromUnitVectors(Z, new T.Vector3(...d).negate()); v.position.set(...o); if (P[n]) P[n].add(v); else met(n, v);
+  }
+  // t_<vis> : une vis seule, debout sur le sol ; t_goupille : un bout de filament
+  for (const n of noms) if (n.startsWith('t_')) {
+    if (n === 't_goupille') { const c = maille(new T.CylinderGeometry(.875, .875, 6.5, 48), mat('#d9822b', 0, .5)); c.rotation.x = Math.PI / 2; c.position.z = 3.25; met(n, c); continue; }
+    if (n === 't_M2x6_fraisee') {
+      const g = new T.Group(), m = mat('#c3c6cb', .85, .32); g.add(maille(new T.LatheGeometry([[0, 0], [.72, 0], [.94, .5], [.94, 4.8], [1.9, 5.85], [1.9, 6], [0, 6]].map(p => new T.Vector2(...p)), 64).rotateX(Math.PI / 2), m));
+      for (const [a, b] of [[1.05, .2], [.2, 1.05]]) g.add(maille(boite(-a, a, -b, b, 5.95, 6.02), mat('#3c3e42', .6, .5))); met(n, g); continue;
+    }
+    const v = visCylindrique(n); v.position.z = Number(n.at(-1)); met(n, v);
+  }
+  for (const [nom, d, points] of goupilles) if (veut('g_' + nom)) met('g_' + nom, ...points.map(p => {
+    const c = maille(new T.CylinderGeometry(.875, .875, 6.5, 32), mat('#d9822b', 0, .5)); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(...d).normalize()); c.position.set(...p); return c;
+  }));
+  for (const [n, pieces] of Object.entries(plateaux)) {
+    if (!veut(`plateau_${n}`)) continue;
     const g = new T.Group(), plaque = maille(boite(0, COTE, 0, COTE, 0, 2), mat('#6f747b', 0, .9)); g.add(plaque);
     for (const [nom, x, y, z] of pieces) {                         // le 3MF centre chaque pièce ; le STL part de zéro
       const s = await lis(`pieces/${nom}`); s.center(); const o = maille(s, nom.startsWith('rail') ? RAIL() : NOIR()); o.position.set(x, y, z + 2); g.add(o);

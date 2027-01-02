@@ -133,8 +133,8 @@ The `carte-v1` firmware has only run on a PC, against a **simulated** board, act
 | Electric linear actuator | 1 | 6 V, two wires, internal limit switches, 1.1 A at most, 30 mm stroke. |
 | Switch Track v1.0 board | 1 | Ordered assembled: section [[commander]]. |
 | Printed board support | 1 | Dimensions in section [[support]]. |
-| M3 screws | 4 | To hold the board on its support. |
-| Small self-tapping screws | 6 | For the three legs of the support. Heads are 3.4 and 2.6 mm wide in the 3D mock-up. |
+| M3 × 6 screws | 4 | To hold the board on its support. M3 × 8 with the cover. |
+| M2 × 5 screws | 6 | For the three legs of the support. Four more with the tray. |
 | 18650 cells | 2 | Same model, no built-in protection. |
 | Train detector | 1 or 2 | Reed switch, or Hall effect sensor that works from 2.7 V, with an open-collector output: DRV5013, DRV5023 or DRV5032, for example. |
 | Magnet | 1 per train | Under the train, in line with the detector. It must trigger it for at least 20 ms at every pass: below that, the firmware ignores it. |
@@ -386,6 +386,8 @@ Steps 1 to 4 are done on a table.
 2. **Place the board** in the frame, components up. The ESP32 antenna overhangs on the left.
 3. **Fit** the four M3 screws, without forcing. A 7 mm washer fits on top; underneath, it almost touches a cell holder.
 4. **Put the cells back** in their holders, as in section [[accus]], power switch still on `OFF`. This is the moment: once the module is assembled, only about 24 mm remain underneath.
+
+   The `impression-3d/` folder also contains a **cover** and a **tray**, both optional, which protect and hide the board. The cover goes on at step 3, under the same screws, as M3 × 8. The tray is screwed on after the cells, with four M2 × 5 screws; it then has to be removed to change them.
 5. **Offer up the support** under the chassis, antenna towards the actuator, connectors to the back. The narrow part goes between the two legs of the common track.
 6. **Screw the three legs** flat under the cross-beams: the two wide ones on the left, the thin one at the front, between the power switch and the button.
 7. **Check** that the table slides by hand without touching anything, with the actuator rod uncoupled from the table. Even unplugged, the actuator holds its place: as long as its rod is attached, the table does not move. Couple the rod again afterwards.

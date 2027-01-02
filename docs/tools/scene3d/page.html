@@ -20,7 +20,7 @@ try {
   for (const f of [corrige, condensateur, voyants]) f(maquette.pieces.carte);
   // les pièces à imprimer ne sont chargées que pour une vue qui a `seulement`, et cachées dans les autres
   const demandees = commandes.map(c => vues[c.vue || FILMS[c.film]?.vue]).filter(Boolean);
-  if (demandees.some(v => v.seulement)) { const neuves = await ajoute(maquette); for (const v of demandees) v.seulement ? v.cache = [...Object.keys(maquette.pieces), 'circuit', 'train'].filter(n => !v.seulement.includes(n)) : v.cache = [...(v.cache || []), ...neuves]; }
+  if (demandees.some(v => v.seulement)) { const neuves = await ajoute(maquette, new Set(demandees.flatMap(v => v.seulement || []))); for (const v of demandees) v.seulement ? v.cache = [...Object.keys(maquette.pieces), 'circuit', 'train'].filter(n => !v.seulement.includes(n)) : v.cache = [...(v.cache || []), ...neuves]; }
   const studio = new Studio(document.getElementById('scene'), maquette, circuit(maquette)), gl = studio.R.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
   if (info) await dit(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
   for (const c of commandes) {

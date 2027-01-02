@@ -36,7 +36,7 @@ VIGNETTES = {
     "impression": ("photo", "docs/img/3d/impression.jpg", (0, 0, 1), None),
     "plateaux": ("photo", "docs/img/3d/impression-plateaux.jpg", (.08, 0, .84), None),
     "pieces": ("photo", "docs/img/3d/capteur-3.jpg", (0, 0, 1), None),
-    **{f"plateau-{i}": ("photo", f"docs/img/3d/plateau-{i}.jpg", (0, 0, 1), None) for i in range(1, 8)},
+    **{f"plateau-{i}": ("photo", f"docs/img/3d/plateau-{i}.jpg", (0, 0, 1), None) for i in range(1, 9)},
     "images": ("photo", "docs/img/3d/module-large.jpg", (0, 0, 1), None),
 }
 

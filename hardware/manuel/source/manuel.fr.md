@@ -133,8 +133,8 @@ Le firmware `carte-v1` n'a tourné que sur PC, contre une carte, un vérin et de
 | Vérin électrique linéaire | 1 | 6 V, deux fils, fins de course internes, 1,1 A au plus, course de 30 mm. |
 | Carte Switch Track v1.0 | 1 | Commandée montée : section [[commander]]. |
 | Support de carte imprimé | 1 | Cotes à la section [[support]]. |
-| Vis M3 | 4 | Pour tenir la carte sur son support. |
-| Petites vis à tôle ou à plastique | 6 | Pour les trois pattes du support. Les têtes font 3,4 et 2,6 mm dans la maquette. |
+| Vis M3 × 6 | 4 | Pour tenir la carte sur son support. M3 × 8 avec le capot. |
+| Vis M2 × 5 | 6 | Pour les trois pattes du support. Quatre de plus avec le bac. |
 | Accus 18650 | 2 | Même modèle, sans protection intégrée. |
 | Détecteur de passage | 1 ou 2 | Contact à lame (ILS) ou capteur à effet Hall fonctionnant dès 2,7 V, à sortie collecteur ouvert : DRV5013, DRV5023, DRV5032 par exemple. |
 | Aimant | 1 par train | Sous le train, à l'aplomb du détecteur. Il doit le faire basculer pendant au moins 20 ms à chaque passage : en dessous, le firmware l'ignore. |
@@ -386,6 +386,8 @@ Les étapes 1 à 4 se font sur une table.
 2. **Poser la carte** dans le cadre, composants vers le haut. L'antenne de l'ESP32 dépasse à gauche.
 3. **Visser** les quatre vis M3, sans forcer. Une rondelle de 7 mm passe dessus ; dessous, elle touche presque un support d'accu.
 4. **Remettre les accus** dans leurs logements, comme à la section [[accus]], interrupteur toujours sur `OFF`. C'est le moment : une fois le module monté, il ne reste qu'environ 24 mm dessous.
+
+   Le dossier `impression-3d/` contient aussi un **capot** et un **bac**, facultatifs, qui protègent la carte et la cachent. Le capot se pose à l'étape 3, sous les mêmes vis, en M3 × 8. Le bac se visse après les accus, avec quatre vis M2 × 5 ; il faut ensuite le retirer pour les changer.
 5. **Présenter le support** sous le châssis, antenne vers le vérin, prises vers l'arrière. La partie étroite passe entre les deux pieds de la voie commune.
 6. **Visser les trois pattes** à plat sous les traverses : les deux larges à gauche, la fine devant, entre l'interrupteur et le bouton.
 7. **Vérifier** que la table coulisse à la main sans rien toucher, tige du vérin désaccouplée de la table. Même débranché, le vérin tient sa place : tant que sa tige est attachée, la table ne bouge pas. Raccoupler la tige ensuite.

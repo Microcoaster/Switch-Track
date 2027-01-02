@@ -76,6 +76,10 @@ BOUTONS = {
     "refaire-documents":  ("Refaire les documents", "Rebuilding the documents", "contour"),
     "couches-image":      ("Vue éclatée, en image", "Exploded view, still", "contour"),
     "couches-video":      ("Vidéo 4K, à télécharger", "4K video, to download", "contour"),
+    # les pièces à imprimer
+    "impression":         ("Imprimer les pièces", "Printing the parts", "plein"),
+    "pieces-stl":         ("Pièces séparées (STL)", "Separate parts (STL)", "contour"),
+    "pieces-entieres":    ("Pièces entières (STL)", "One-piece parts (STL)", "contour"),
     # le logiciel
     "protocole":          ("Protocole complet", "Full protocol", "contour"),
     "ordres-carte":       ("Ordres de la carte v1.0", "v1.0 board commands", "contour"),

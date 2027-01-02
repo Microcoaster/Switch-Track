@@ -181,7 +181,7 @@ Le vrai code du pilote tourne sur PC contre un vérin calculé. Rien n'est mesur
 | **Un vrai vérin** : courants, durées, limite à 1,1 A, arrêt sur défaut | Tout est simulé. Les seuils de départ sont à comparer au vrai vérin. |
 | **De vrais accus** : mesure, charge, veille | Tout est simulé. |
 | **Un vrai train, un vrai détecteur** | Les passages sont simulés, ou faits par la broche du détecteur mise à la masse. |
-| **Le support imprimé** | Il n'a jamais été imprimé. |
+| **Les pièces à imprimer** | Contrôlées et tranchées par logiciel. Aucune n'a été imprimée. |
 | Wi-Fi coupé puis revenu, box absente à l'allumage, box remplacée | Il aurait fallu couper le Wi-Fi en service. |
 | Changement de Wi-Fi réussi, par le programme d'essai | Il faut le mot de passe d'un second réseau. |
 | Oubli d'un module en ligne, appui de 10 s | L'essai efface le module. |

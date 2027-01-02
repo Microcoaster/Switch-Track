@@ -56,7 +56,7 @@ class Rendu:
                 if p == '/commande':
                     return self.rend(soi.commande, '.json')
                 bouts = p.strip('/').split('/')
-                f = os.path.join(soi.three, *bouts[1:]) if bouts[0] == 'three' else os.path.join(DEPOT, *bouts) if bouts[0] in ('docs', 'tools') else ''
+                f = os.path.join(soi.three, *bouts[1:]) if bouts[0] == 'three' else os.path.join(DEPOT, *bouts) if bouts[0] in ('docs', 'tools', 'impression-3d') else ''
                 if '..' in bouts or not os.path.isfile(f):
                     self.send_response(404); self.end_headers(); return
                 with open(f, 'rb') as g:

@@ -63,6 +63,10 @@ The 3D model uses the parts of the MicroCoaster kit: rails, legs, ground plates,
 
 **The table** is the only part that moves, with the actuator rod. It carries the two tracks and slides on a fixed frame, held by four legs on a base. The walkway, behind the track, does not move. This is what figure 2 shows.
 
+**All these parts can be printed**, except the legs, which come from the kit. The files are in the repository, with the settings and the assembly steps.
+
+<a href="impression-3d/en/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/en/img/boutons/impression-dark.svg"><img src="docs/en/img/boutons/impression.svg" alt="Printing the parts" height="40"></picture></a>
+
 **The board** hangs under the track, in a printed support that three legs screw to the chassis. Four M3 screws hold it. Its two cells are underneath, over empty space, and its connectors open towards the rear of the module. The ESP32 antenna points towards the actuator: keep the wires away from it, they shorten the Wi-Fi range.
 
 <p align="center"><a href="docs/img/3d/carte-montee.jpg?raw=true"><img src="docs/img/web/3d/carte-montee.webp" alt="The rear of the module, the board housed in its support under the track" width="100%"></a></p>
@@ -76,7 +80,7 @@ The 3D model uses the parts of the MicroCoaster kit: rails, legs, ground plates,
 </p>
 <p align="center"><em>Figure 7. The actuator from the side, with legs, base and board hidden. On the left, rod extended, table at <code>LEFT</code>; on the right, rod retracted, table at <code>RIGHT</code>.</em></p>
 
-**The detector** sits flush at the bottom of the track, between the rails, on the common side: every train goes past it, whichever branch it uses. It sees the magnet fixed under the train. Its three wires run down behind the board, to the `SENSOR 1` terminal.
+**The detector** sits flush at the bottom of the track, between the rails, on the common side: every train goes past it, whichever branch it uses. It sees the magnet fixed under the train. Its three wires run down behind the board, to the `SENSOR 1` terminal. In the printed version, it hides under a small screwed cover.
 
 <p align="center"><a href="docs/img/3d/detecteur.jpg?raw=true"><img src="docs/img/web/3d/detecteur.webp" alt="The module from behind, a small detector between the rails and its three wires down to the board" width="100%"></a></p>
 <p align="center"><em>Figure 8. The train detector sits between the rails, at the entrance of the switch. Its three wires go to the green terminal; the two actuator wires, to the blue one. The walkway is hidden to show it.</em></p>
@@ -527,6 +531,16 @@ Click a picture to open the document.
 </tr>
 </table>
 
+**3D printing**
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="impression-3d/en/README.md"><img src="docs/img/vignettes/impression.webp" alt="Printing guide" width="100%"></a><br><b>Printing guide</b><br><sub>The plates, the sensor, the assembly.</sub></td>
+<td width="33%" align="center" valign="top"><a href="impression-3d/plateaux/"><img src="docs/img/vignettes/plateaux.webp" alt="Seven plates" width="100%"></a><br><b>Seven plates</b><br><sub>Ready for a Creality K1C. 3MF.</sub></td>
+<td width="33%" align="center" valign="top"><a href="impression-3d/pieces/"><img src="docs/img/vignettes/pieces.webp" alt="Separate parts" width="100%"></a><br><b>Separate parts</b><br><sub>The 32 parts, viewable in 3D. STL.</sub></td>
+</tr>
+</table>
+
 **The software**
 
 <table>
@@ -550,6 +564,7 @@ Click a picture to open the document.
 | `test/` | Its tests on a PC, with the simulated board. |
 | `tools/` | The server, the driving pages and the 3D model. |
 | `hardware/` | The board: schematic, layout, manufacturing files, manual. |
+| `impression-3d/` | The parts to print: plates, separate parts, guide. |
 | `docs/` | The documents, the pictures and the tools that draw them. |
 | `CHANGELOG.md` | The change log, in French. |
 
@@ -558,7 +573,7 @@ Click a picture to open the document.
 | Part | Status |
 |---|---|
 | **v1.0 board** | Designed, reviewed and checked by software. **It has never been manufactured**: its voltages, currents and durations are calculated, none is measured. Its power supply was redone on 30 December 2026, with a new ESP32 pinout. It keeps the name v1.0 until it is first manufactured, whatever the touch-ups. |
-| **Support and wiring** | Modelled in 3D. The support has never been printed. |
+| **Parts and wiring** | Modelled in 3D. The print files are checked by software, but **nothing has been printed yet**. |
 | **Firmware** | `devkit` runs on a bare ESP32, with a simulated move. `carte-v1` drives the actuator, the cells and charging, but has only run on a PC, against a simulated board. |
 | **Server and pages** | Work on a PC, with a bare ESP32 or a simulated module. |
 | **Tests** | On a PC: 355 checks of the circuit, 166 tests of the simulated v1.0 board, 311 checks of the server. On a bare ESP32: 140 checks, with version `1.0.0-dev.12`. No test with the board, an actuator, a detector or a train. |

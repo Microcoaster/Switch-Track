@@ -30,7 +30,7 @@ Un clic sur une image télécharge le plateau. Chaque fichier 3MF s'ouvre dans C
 <td width="33%" align="center" valign="top"><a href="plateaux/3_table-mobile.3mf?raw=true"><img src="../docs/img/vignettes/plateau-3.webp" alt="Table mobile" width="100%"></a><br><b>3. Table mobile</b><br><sub>Noir, 3 h 09, 32 g</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="plateaux/4_support-capteur-petites-pieces.3mf?raw=true"><img src="../docs/img/vignettes/plateau-4.webp" alt="Support, capteur, petites pièces" width="100%"></a><br><b>4. Support, capteur, petites pièces</b><br><sub>Noir, 2 h 53, 22 g</sub></td>
+<td width="33%" align="center" valign="top"><a href="plateaux/4_support-capteur-petites-pieces.3mf?raw=true"><img src="../docs/img/vignettes/plateau-4.webp" alt="Support, capteur, petites pièces" width="100%"></a><br><b>4. Support, capteur, petites pièces</b><br><sub>Noir, 2 h 47, 21 g</sub></td>
 <td width="33%" align="center" valign="top"><a href="plateaux/5_socle.3mf?raw=true"><img src="../docs/img/vignettes/plateau-5.webp" alt="Socle" width="100%"></a><br><b>5. Socle</b><br><sub>Noir, 4 h 49, 43 g</sub></td>
 <td width="33%" align="center" valign="top"><a href="plateaux/6_passerelle.3mf?raw=true"><img src="../docs/img/vignettes/plateau-6.webp" alt="Passerelle" width="100%"></a><br><b>6. Passerelle</b><br><sub>Noir, 1 h 19, 7 g</sub></td>
 </tr>
@@ -40,7 +40,7 @@ Un clic sur une image télécharge le plateau. Chaque fichier 3MF s'ouvre dans C
 </tr>
 </table>
 
-Les sept premiers plateaux demandent environ **23 h 45** et **200 g** de PLA noir, supports compris. Ce sont les estimations du logiciel.
+Les sept premiers plateaux demandent environ **23 h 40** et **200 g** de PLA noir, supports compris. Ce sont les estimations du logiciel.
 
 **Commencer par le plateau 4.** Il est court, et montre si les vis et le capteur s'ajustent bien avant de lancer les grandes pièces.
 

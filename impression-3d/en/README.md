@@ -30,7 +30,7 @@ Click an image to download the plate. Each 3MF file opens in Creality Print with
 <td width="33%" align="center" valign="top"><a href="../plateaux/3_table-mobile.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-3.webp" alt="Moving table" width="100%"></a><br><b>3. Moving table</b><br><sub>Black, 3 h 09, 32 g</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="../plateaux/4_support-capteur-petites-pieces.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-4.webp" alt="Support, sensor, small parts" width="100%"></a><br><b>4. Support, sensor, small parts</b><br><sub>Black, 2 h 53, 22 g</sub></td>
+<td width="33%" align="center" valign="top"><a href="../plateaux/4_support-capteur-petites-pieces.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-4.webp" alt="Support, sensor, small parts" width="100%"></a><br><b>4. Support, sensor, small parts</b><br><sub>Black, 2 h 47, 21 g</sub></td>
 <td width="33%" align="center" valign="top"><a href="../plateaux/5_socle.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-5.webp" alt="Base" width="100%"></a><br><b>5. Base</b><br><sub>Black, 4 h 49, 43 g</sub></td>
 <td width="33%" align="center" valign="top"><a href="../plateaux/6_passerelle.3mf?raw=true"><img src="../../docs/img/vignettes/plateau-6.webp" alt="Walkway" width="100%"></a><br><b>6. Walkway</b><br><sub>Black, 1 h 19, 7 g</sub></td>
 </tr>
@@ -40,7 +40,7 @@ Click an image to download the plate. Each 3MF file opens in Creality Print with
 </tr>
 </table>
 
-The first seven plates take about **23 h 45** and **200 g** of black PLA, supports included. These are the estimates of the software.
+The first seven plates take about **23 h 40** and **200 g** of black PLA, supports included. These are the estimates of the software.
 
 **Start with plate 4.** It is short, and shows whether the screws and the sensor fit before the large parts are started.
 

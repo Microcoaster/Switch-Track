@@ -12,7 +12,7 @@ The parts of the module, ready for a 3D printer: the chassis, the sliding table,
 > [!IMPORTANT]
 > **These parts have never been printed.** They are checked by software: closed meshes, no part running through another, table free over its whole travel, 30 screws checked one by one. All eight plates go through Creality Print 7.3 without a warning. The fits still have to be checked on real parts.
 >
-> **Wait before printing plates 4, 5 and 7.** The control board is being redrawn: the ESP32 moves to the other side, to take its antenna away from the actuator. Its support, its enclosure and the base will change with it.
+> **Wait before printing plates 4, 5 and 7.** The control board is being redrawn: the ESP32 moves to the other side, to take its antenna away from the actuator. Its support, its enclosure and the base will change with it. The six screws that hold the support under the chassis will change too: on the current version, their heads do not fit through the screwdriver holes.
 
 ## What changes from the kit
 

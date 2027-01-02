@@ -12,7 +12,7 @@ Les pièces du module, prêtes pour une imprimante 3D : le châssis, la table qu
 > [!IMPORTANT]
 > **Ces pièces n'ont jamais été imprimées.** Elles sont contrôlées par logiciel : maillages fermés, aucune pièce qui en traverse une autre, table libre sur toute sa course, 30 vis vérifiées une par une. Les huit plateaux passent dans Creality Print 7.3 sans alerte. Il reste à vérifier les ajustements sur de vraies pièces.
 >
-> **Attendre pour les plateaux 4, 5 et 7.** La carte de commande est en train d'être redessinée : l'ESP32 change de côté pour éloigner son antenne du vérin. Son support, son boîtier et le socle vont changer avec elle.
+> **Attendre pour les plateaux 4, 5 et 7.** La carte de commande est en train d'être redessinée : l'ESP32 change de côté pour éloigner son antenne du vérin. Son support, son boîtier et le socle vont changer avec elle. Les six vis qui tiennent le support sous le châssis sont aussi à revoir : sur la version actuelle, leur tête ne passe pas par les trous prévus pour le tournevis.
 
 ## Ce qui change par rapport au kit
 

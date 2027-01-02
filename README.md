@@ -67,7 +67,7 @@ La maquette 3D reprend les pièces du kit MicroCoaster : rails, pieds, plaques 
 
 <a href="impression-3d/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/impression-dark.svg"><img src="docs/img/boutons/impression.svg" alt="Imprimer les pièces" height="40"></picture></a>
 
-**La carte** est suspendue sous la voie, dans un support imprimé que trois pattes vissent au châssis. Quatre vis M3 la tiennent. Ses deux accus sont dessous, au-dessus du vide, et ses prises s'ouvrent vers l'arrière du module. L'antenne de l'ESP32 pointe vers le vérin : garder les fils loin d'elle, ils réduisent la portée du Wi-Fi.
+**La carte** est suspendue sous la voie, dans un support imprimé que trois pattes vissent au châssis. Quatre vis M3 la tiennent. Un capot et un bac ouverts à l'air la protègent et la cachent. Ses deux accus sont dessous, au-dessus du vide, et ses prises s'ouvrent vers l'arrière du module. L'antenne de l'ESP32 pointe vers le vérin : garder les fils loin d'elle, ils réduisent la portée du Wi-Fi.
 
 <p align="center"><a href="docs/img/3d/carte-montee.jpg?raw=true"><img src="docs/img/web/3d/carte-montee.webp" alt="L'arrière du module, la carte logée dans son support sous la voie" width="100%"></a></p>
 <p align="center"><em>Figure 6. L'arrière du module : la carte et ses accus tiennent dans le support, sous le châssis, prises vers l'extérieur.</em></p>
@@ -536,8 +536,8 @@ Un clic sur une image ouvre le document.
 <table>
 <tr>
 <td width="33%" align="center" valign="top"><a href="impression-3d/README.md"><img src="docs/img/vignettes/impression.webp" alt="Guide d'impression" width="100%"></a><br><b>Guide d'impression</b><br><sub>Les plateaux, le capteur, le montage.</sub></td>
-<td width="33%" align="center" valign="top"><a href="impression-3d/plateaux/"><img src="docs/img/vignettes/plateaux.webp" alt="Sept plateaux" width="100%"></a><br><b>Sept plateaux</b><br><sub>Prêts pour une Creality K1C. 3MF.</sub></td>
-<td width="33%" align="center" valign="top"><a href="impression-3d/pieces/"><img src="docs/img/vignettes/pieces.webp" alt="Pièces séparées" width="100%"></a><br><b>Pièces séparées</b><br><sub>Les 32 pièces, visibles en 3D. STL.</sub></td>
+<td width="33%" align="center" valign="top"><a href="impression-3d/plateaux/"><img src="docs/img/vignettes/plateaux.webp" alt="Huit plateaux" width="100%"></a><br><b>Huit plateaux</b><br><sub>Prêts pour une Creality K1C. 3MF.</sub></td>
+<td width="33%" align="center" valign="top"><a href="impression-3d/pieces/"><img src="docs/img/vignettes/pieces.webp" alt="Pièces séparées" width="100%"></a><br><b>Pièces séparées</b><br><sub>Les 34 pièces, visibles en 3D. STL.</sub></td>
 </tr>
 </table>
 

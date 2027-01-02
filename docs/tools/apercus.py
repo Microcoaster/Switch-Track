@@ -19,7 +19,9 @@ PAGES = ["README.md", "README.en.md"]
 AILLEURS = {**{f"docs/img/interface/{n}.png": 700 for n in ("ajouter-code", "ajouter-wifi", "ajouter-pret")},
             **{f"docs/img/interface/{n}.png": 2000 for n in ("boitier-hors-ligne", "boitier-mise-a-jour", "pupitre", "banc")},
             # celles de impression-3d/README.md
-            "docs/img/3d/impression.jpg": 2000, **{f"docs/img/3d/capteur-{i}.jpg": 1000 for i in range(1, 5)}}
+            "docs/img/3d/impression.jpg": 2000, **{f"docs/img/3d/capteur-{i}.jpg": 1000 for i in range(1, 5)},
+            "docs/img/3d/boitier.jpg": 2000, "docs/img/3d/signature.jpg": 2000, **{f"docs/img/3d/montage-{i}.jpg": 1000 for i in range(1, 8)},
+            **{f"docs/img/3d/vis-{n}.jpg": 700 for n in ("m2x4", "m2x5", "m2x6", "m3x8", "goupille")}}
 LARGEUR_PLEINE = 2000          # largeur d'un aperçu affiché sur toute la colonne
 LARGEUR_MINI = 700
 QUALITE = 88

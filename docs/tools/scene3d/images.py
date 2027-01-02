@@ -18,7 +18,9 @@ import rendre
 from rendre import DEPOT, ICI, TYPES
 
 IMAGES = ['module', 'module-large', 'table-left', 'table-right', 'verin', 'verin-right', 'carte-montee', 'cablage', 'detecteur', 'circuit',
-          'impression', 'impression-plateaux', *('capteur-%d' % i for i in range(1, 5)), *('plateau-%d' % i for i in range(1, 8))]
+          'impression', 'impression-plateaux', *('capteur-%d' % i for i in range(1, 5)), *('plateau-%d' % i for i in range(1, 9)),
+          *('montage-%d' % i for i in range(1, 8)), 'boitier', 'signature',
+          'vis-m2x4', 'vis-m2x5', 'vis-m2x6', 'vis-m3x8', 'vis-goupille']
 LARGEUR, PASSES, QUALITE = 3840, 2000, 97
 SORTIE = os.path.join(DEPOT, 'docs', 'img', '3d')
 PUPITRE = os.path.join(DEPOT, 'tools', 'pupitre', 'images')

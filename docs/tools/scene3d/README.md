@@ -20,7 +20,7 @@ Il faut Python avec Pillow, et Edge ou Chrome. Le rendu passe par un serveur loc
 ## Refaire les images du dépôt
 
 ```
-python docs/tools/scene3d/images.py               les 23 images de docs/img/3d, 3840 pixels de large
+python docs/tools/scene3d/images.py               les 38 images de docs/img/3d, 3840 pixels de large
 python docs/tools/scene3d/images.py module circuit  seulement celles-là
 python docs/tools/scene3d/images.py pupitre       les quatre images de tools/pupitre/images
 python docs/tools/scene3d/images.py poste         les 204 images de tools/poste/images

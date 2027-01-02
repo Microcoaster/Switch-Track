@@ -37,7 +37,7 @@ Les durées sont celles d'un PC avec carte graphique.
 | `fonds` | `schemas/sources/refaire.py` | La carte ouverte et la carte à plat, dans `schemas/sources/`. Elles servent aux schémas. | 1 min |
 | `schemas` | `schemas/tout.py` | Les douze schémas, dans `docs/img/schemas/` et `docs/en/img/schemas/`. | 2 min |
 | `boutons` | `boutons.py`, `pastilles.py` | Les boutons des pages, dans `docs/img/boutons/` et `docs/en/img/boutons/`, et les pastilles des LED, dans `docs/img/led/`. | 5 s |
-| `module` | `scene3d/images.py` | Dix vues du module et treize des pièces à imprimer, dans `docs/img/3d/`. | 2 min |
+| `module` | `scene3d/images.py` | Dix vues du module et vingt-huit des pièces à imprimer, dans `docs/img/3d/`. | 2 min |
 | `carte` | `atelier/photos.py` | Les cinq images de la carte seule, `carte-*` et `commandes`, dans `docs/img/3d/`. | 1 min |
 | `pupitre` | `scene3d/images.py pupitre` | Les images fixes de `tools/pupitre/images/`. | 1 min |
 | `poste` | `scene3d/images.py poste` | L'aiguillage vu de dessus, 201 vues, et trois images fixes, dans `tools/poste/images/`. | 1 min |

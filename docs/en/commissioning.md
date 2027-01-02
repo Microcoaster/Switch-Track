@@ -42,7 +42,7 @@ The details of each step are in the manual.
 
 | Part | What is needed |
 |---|---|
-| **Board support** | A printed frame, held to the chassis by three legs. Its dimensioned drawing is in the manual, section 7.1. |
+| **Board support** | A printed frame, held to the chassis by three legs. The file to print is in `impression-3d/`, on plate 4. |
 | **Actuator** | 6 V, two wires, 30 mm stroke, about 30 mm/s, internal limit switches, 1.1 A at most. |
 | **Detector** | A reed switch, or a Hall-effect sensor with an open collector that works from 2.7 V. It pulls its output to 0 V when the train passes. |
 | **Magnet** | Under the train, in line with the detector. It must trigger it for at least 20 ms at every pass: below that, the program ignores it. |

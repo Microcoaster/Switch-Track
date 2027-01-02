@@ -42,7 +42,7 @@ Le détail de chaque étape est dans le manuel.
 
 | Pièce | Ce qu'il faut |
 |---|---|
-| **Support de carte** | Un cadre imprimé, tenu au châssis par trois pattes. Son dessin coté est dans le manuel, section 7.1. |
+| **Support de carte** | Un cadre imprimé, tenu au châssis par trois pattes. Le fichier à imprimer est dans `impression-3d/`, sur le plateau 4. |
 | **Vérin** | 6 V, deux fils, course de 30 mm, environ 30 mm/s, fins de course internes, 1,1 A au plus. |
 | **Détecteur** | Un contact à lame, ou un capteur à effet Hall à collecteur ouvert qui marche dès 2,7 V. Il met sa sortie à 0 V au passage du train. |
 | **Aimant** | Sous le train, à l'aplomb du détecteur. Il doit le faire basculer pendant au moins 20 ms à chaque passage : en dessous, le programme l'ignore. |

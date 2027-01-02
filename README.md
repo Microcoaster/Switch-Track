@@ -63,6 +63,10 @@ La maquette 3D reprend les pièces du kit MicroCoaster : rails, pieds, plaques 
 
 **La table** est la seule partie qui bouge, avec la tige du vérin. Elle porte les deux voies et glisse sur un châssis fixe, tenu par quatre pieds sur un socle. La passerelle, derrière la voie, ne bouge pas. C'est ce que montre la figure 2.
 
+**Toutes ces pièces s'impriment**, sauf les pieds, qui viennent du kit. Les fichiers sont dans le dépôt, avec les réglages et le montage.
+
+<a href="impression-3d/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/boutons/impression-dark.svg"><img src="docs/img/boutons/impression.svg" alt="Imprimer les pièces" height="40"></picture></a>
+
 **La carte** est suspendue sous la voie, dans un support imprimé que trois pattes vissent au châssis. Quatre vis M3 la tiennent. Ses deux accus sont dessous, au-dessus du vide, et ses prises s'ouvrent vers l'arrière du module. L'antenne de l'ESP32 pointe vers le vérin : garder les fils loin d'elle, ils réduisent la portée du Wi-Fi.
 
 <p align="center"><a href="docs/img/3d/carte-montee.jpg?raw=true"><img src="docs/img/web/3d/carte-montee.webp" alt="L'arrière du module, la carte logée dans son support sous la voie" width="100%"></a></p>
@@ -76,7 +80,7 @@ La maquette 3D reprend les pièces du kit MicroCoaster : rails, pieds, plaques 
 </p>
 <p align="center"><em>Figure 7. Le vérin vu de côté, pieds, socle et carte masqués. À gauche, tige sortie, table sur <code>LEFT</code> ; à droite, tige rentrée, table sur <code>RIGHT</code>.</em></p>
 
-**Le détecteur** affleure au fond de la voie, entre les rails, du côté commun : tous les trains passent devant lui, quelle que soit la branche. Il voit l'aimant fixé sous le train. Ses trois fils descendent derrière la carte, jusqu'au bornier `SENSOR 1`.
+**Le détecteur** affleure au fond de la voie, entre les rails, du côté commun : tous les trains passent devant lui, quelle que soit la branche. Il voit l'aimant fixé sous le train. Ses trois fils descendent derrière la carte, jusqu'au bornier `SENSOR 1`. Dans la version à imprimer, il se cache sous un petit couvercle vissé.
 
 <p align="center"><a href="docs/img/3d/detecteur.jpg?raw=true"><img src="docs/img/web/3d/detecteur.webp" alt="Le module vu de derrière, un petit détecteur entre les rails et ses trois fils jusqu'à la carte" width="100%"></a></p>
 <p align="center"><em>Figure 8. Le détecteur de train est posé entre les rails, à l'entrée de l'aiguillage. Ses trois fils vont au bornier vert ; les deux fils du vérin, au bornier bleu. La passerelle est masquée pour le montrer.</em></p>
@@ -527,6 +531,16 @@ Un clic sur une image ouvre le document.
 </tr>
 </table>
 
+**L'impression 3D**
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="impression-3d/README.md"><img src="docs/img/vignettes/impression.webp" alt="Guide d'impression" width="100%"></a><br><b>Guide d'impression</b><br><sub>Les plateaux, le capteur, le montage.</sub></td>
+<td width="33%" align="center" valign="top"><a href="impression-3d/plateaux/"><img src="docs/img/vignettes/plateaux.webp" alt="Sept plateaux" width="100%"></a><br><b>Sept plateaux</b><br><sub>Prêts pour une Creality K1C. 3MF.</sub></td>
+<td width="33%" align="center" valign="top"><a href="impression-3d/pieces/"><img src="docs/img/vignettes/pieces.webp" alt="Pièces séparées" width="100%"></a><br><b>Pièces séparées</b><br><sub>Les 32 pièces, visibles en 3D. STL.</sub></td>
+</tr>
+</table>
+
 **Le logiciel**
 
 <table>
@@ -550,6 +564,7 @@ Un clic sur une image ouvre le document.
 | `test/` | Ses essais sur PC, avec la carte simulée. |
 | `tools/` | Le serveur, les pages de conduite et la maquette 3D. |
 | `hardware/` | La carte : schéma, tracé, fichiers de fabrication, manuel. |
+| `impression-3d/` | Les pièces à imprimer : plateaux, pièces séparées, guide. |
 | `docs/` | Les documents, les images et les outils qui les dessinent. |
 | `CHANGELOG.md` | Le journal des modifications. |
 
@@ -558,7 +573,7 @@ Un clic sur une image ouvre le document.
 | Partie | État |
 |---|---|
 | **Carte v1.0** | Conçue, relue et contrôlée par logiciel. **Elle n'a jamais été fabriquée** : ses tensions, ses courants et ses durées sont calculés, aucun n'est mesuré. Son alimentation a été refaite le 30 décembre 2026, avec un nouveau brochage de l'ESP32. Elle garde le nom v1.0 jusqu'à sa première fabrication, quelles que soient les retouches. |
-| **Support et câblage** | Modélisés en 3D. Le support n'a jamais été imprimé. |
+| **Pièces et câblage** | Modélisés en 3D. Les fichiers d'impression sont contrôlés par logiciel, mais **rien n'a encore été imprimé**. |
 | **Firmware** | `devkit` tourne sur un ESP32 nu, mouvement simulé. `carte-v1` pilote le vérin, les accus et la charge, mais n'a tourné que sur PC, contre une carte simulée. |
 | **Serveur et pages** | Fonctionnent sur un PC, avec un ESP32 nu ou un module simulé. |
 | **Essais** | Sur PC : 355 vérifications du circuit, 166 essais de la carte v1.0 simulée, 311 vérifications du serveur. Sur un ESP32 nu : 140 vérifications, avec la version `1.0.0-dev.12`. Aucun essai avec la carte, un vérin, un détecteur ou un train. |

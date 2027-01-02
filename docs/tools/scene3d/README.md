@@ -20,7 +20,7 @@ Il faut Python avec Pillow, et Edge ou Chrome. Le rendu passe par un serveur loc
 ## Refaire les images du dépôt
 
 ```
-python docs/tools/scene3d/images.py               les dix images de docs/img/3d, 3840 pixels de large
+python docs/tools/scene3d/images.py               les 23 images de docs/img/3d, 3840 pixels de large
 python docs/tools/scene3d/images.py module circuit  seulement celles-là
 python docs/tools/scene3d/images.py pupitre       les quatre images de tools/pupitre/images
 python docs/tools/scene3d/images.py poste         les 204 images de tools/poste/images
@@ -43,6 +43,7 @@ Une ligne de `vues.json`. Les longueurs sont en millimètres, les angles en degr
 | `train` | `{"voie": "directe" ou "deviee", "x": …}`, ou rien. Sur la voie directe, le train monte dans le spike quand x descend sous -110. |
 | `cache` | Les pièces à cacher. Les boulons d'un pied, les vis du support et celles de la passerelle suivent leur pièce. |
 | `ecarte` | Les pièces à éloigner : `{"carte": [0, 0, -60]}`. |
+| `seulement` | Les pièces à montrer, toutes les autres étant cachées. Charge aussi celles de `impression-3d/` : voir `impression.js`. |
 | `voyants`, `brille` | Les LED allumées, et leur éclat `[force, halo, taille]`. Sans `voyants`, la carte est hors tension : tout est éteint et l'interrupteur est sur OFF. |
 | `lumiere`, `reflets`, `cle` | `[lampe, ciel]`, reflets de 0 à 1, direction de la lampe. |
 | `ombre`, `ombre_centre`, `mat`, `decentre`, `passes` | Réglages fins, voir `studio.js`. |

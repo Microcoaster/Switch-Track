@@ -33,6 +33,10 @@ VIGNETTES = {
     "protocole": ("dessin", "docs/img/schemas/mise-en-route.png", 24, "docs/en/img/schemas/mise-en-route.png"),
     "verin": ("photo", "docs/img/3d/verin.jpg", (0, 0, 1), None),
     "essais": ("photo", "docs/img/interface/banc.png", (0, 0, .75), None),
+    "impression": ("photo", "docs/img/3d/impression.jpg", (0, 0, 1), None),
+    "plateaux": ("photo", "docs/img/3d/impression-plateaux.jpg", (.08, 0, .84), None),
+    "pieces": ("photo", "docs/img/3d/capteur-3.jpg", (0, 0, 1), None),
+    **{f"plateau-{i}": ("photo", f"docs/img/3d/plateau-{i}.jpg", (0, 0, 1), None) for i in range(1, 8)},
     "images": ("photo", "docs/img/3d/module-large.jpg", (0, 0, 1), None),
 }
 

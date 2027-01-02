@@ -6,6 +6,10 @@ Les parties ont leur propre version : la carte est en v1.0, le programme en `1.0
 
 ## Non publié
 
+### Impression 3D
+
+- **2 janvier 2027, les pièces à imprimer.** Le dossier `impression-3d/` réunit sept plateaux prêts pour une Creality K1C, les 32 pièces en STL, le châssis et la table d'un seul tenant, et un guide en français et en anglais. Les logements de piles sont retirés, la carte a son support, le capteur son logement dans la voie, et la table glisse de 30,00 mm au lieu de 30,26. Rien n'a encore été imprimé.
+
 ### Pages du dépôt
 
 - **31 décembre 2026, plaques de sol refaites.** Elles suivent maintenant la pièce d'origine : encoches carrées à angles droits où entre la languette des pieds, douilles rondes, bouts arrondis, anneau glissé sous la plaque voisine. Les images du circuit, l'animation du cycle complet et le manuel sont refaits.

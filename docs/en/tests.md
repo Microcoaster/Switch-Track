@@ -179,7 +179,7 @@ The real driver code runs on a PC against a computed actuator. Nothing is measur
 | **A real actuator**: currents, durations, 1.1 A limit, stop on fault | Everything is simulated. The starting thresholds are to be compared with the real actuator. |
 | **Real cells**: reading, charging, sleep | Everything is simulated. |
 | **A real train, a real detector** | Passes are simulated, or made by the detector pin pulled to ground. |
-| **The printed support** | It has never been printed. |
+| **The parts to print** | Checked and sliced by software. None has been printed. |
 | Wi-Fi cut then restored, router absent at power-up, router replaced | The Wi-Fi in use would have had to be cut. |
 | Successful Wi-Fi change, by the test program | It needs the password of a second network. |
 | Forgetting an online module, 10 s press | The test erases the module. |

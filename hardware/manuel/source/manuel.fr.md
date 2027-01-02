@@ -376,7 +376,7 @@ C'est un cadre imprimé, posé sous les quatre bords de la carte, avec trois pat
 
 !tableau support
 
-Ses cotes viennent de la maquette 3D (`tools/pupitre/maquette.js`). Le plateau doit laisser un passage pour le tournevis à l'aplomb des vis des pattes, qui se serrent par-dessous.
+Ses cotes viennent de la maquette 3D (`tools/pupitre/maquette.js`). **Pour l'imprimer, prendre le fichier du dossier `impression-3d/`**, qui fait foi : son cadre est plus épais, et ses pattes sont un peu décalées. Le plateau doit laisser un passage pour le tournevis à l'aplomb des vis des pattes, qui se serrent par-dessous.
 
 ## Les étapes {#etapes-montage}
 

@@ -376,7 +376,7 @@ It is a printed frame that sits under the four edges of the board, with three le
 
 !tableau support
 
-Its dimensions come from the 3D mock-up (`tools/pupitre/maquette.js`). The frame must leave a passage for the screwdriver below the leg screws, which are tightened from underneath.
+Its dimensions come from the 3D mock-up (`tools/pupitre/maquette.js`). **To print it, use the file in the `impression-3d/` folder**, which prevails: its frame is thicker, and its legs are slightly shifted. The frame must leave a passage for the screwdriver below the leg screws, which are tightened from underneath.
 
 ## The steps {#etapes-montage}
 
